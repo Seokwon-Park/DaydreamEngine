@@ -58,6 +58,9 @@
     <Filter Include="Source\Daydream\Graphics\API\Vulkan">
       <UniqueIdentifier>{F560E735-611A-52E0-EA79-6CBA56320850}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Source\Daydream\Graphics\Cache">
+      <UniqueIdentifier>{2F16C2EE-1B3C-8C55-0482-1121F046B121}</UniqueIdentifier>
+    </Filter>
     <Filter Include="Source\Daydream\Graphics\Camera">
       <UniqueIdentifier>{244D0AC7-9030-1907-9933-47430596DF57}</UniqueIdentifier>
     </Filter>
@@ -66,9 +69,6 @@
     </Filter>
     <Filter Include="Source\Daydream\Graphics\Core\RenderGraph">
       <UniqueIdentifier>{451E6712-B138-CAB3-FA5A-DA4766B4F1BA}</UniqueIdentifier>
-    </Filter>
-    <Filter Include="Source\Daydream\Graphics\Manager">
-      <UniqueIdentifier>{560A2AAA-425B-15EC-6BBF-03AE576FA855}</UniqueIdentifier>
     </Filter>
     <Filter Include="Source\Daydream\Graphics\Pools">
       <UniqueIdentifier>{A835B5EF-945B-7F56-7DA1-04226966A422}</UniqueIdentifier>
@@ -495,6 +495,18 @@
     <ClInclude Include="Source\Daydream\Graphics\API\Vulkan\VulkanUtility.h">
       <Filter>Source\Daydream\Graphics\API\Vulkan</Filter>
     </ClInclude>
+    <ClInclude Include="Source\Daydream\Graphics\Cache\GraphicsCacheRegistry.h">
+      <Filter>Source\Daydream\Graphics\Cache</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Daydream\Graphics\Cache\GraphicsResourceCache.h">
+      <Filter>Source\Daydream\Graphics\Cache</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Daydream\Graphics\Cache\PipelineStateCache.h">
+      <Filter>Source\Daydream\Graphics\Cache</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Daydream\Graphics\Cache\SamplerCache.h">
+      <Filter>Source\Daydream\Graphics\Cache</Filter>
+    </ClInclude>
     <ClInclude Include="Source\Daydream\Graphics\Camera\Camera.h">
       <Filter>Source\Daydream\Graphics\Camera</Filter>
     </ClInclude>
@@ -516,6 +528,12 @@
     <ClInclude Include="Source\Daydream\Graphics\Core\RenderGraph\RenderGraphDrawList.h">
       <Filter>Source\Daydream\Graphics\Core\RenderGraph</Filter>
     </ClInclude>
+    <ClInclude Include="Source\Daydream\Graphics\Core\RenderGraph\RenderGraphPass.h">
+      <Filter>Source\Daydream\Graphics\Core\RenderGraph</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Daydream\Graphics\Core\RenderGraph\RenderGraphResource.h">
+      <Filter>Source\Daydream\Graphics\Core\RenderGraph</Filter>
+    </ClInclude>
     <ClInclude Include="Source\Daydream\Graphics\Core\RenderThread.h">
       <Filter>Source\Daydream\Graphics\Core</Filter>
     </ClInclude>
@@ -533,15 +551,6 @@
     </ClInclude>
     <ClInclude Include="Source\Daydream\Graphics\Core\Swapchain.h">
       <Filter>Source\Daydream\Graphics\Core</Filter>
-    </ClInclude>
-    <ClInclude Include="Source\Daydream\Graphics\Cache\PipelineStateCache.h">
-      <Filter>Source\Daydream\Graphics\Manager</Filter>
-    </ClInclude>
-    <ClInclude Include="Source\Daydream\Graphics\Cache\GraphicsCacheRegistry.h">
-      <Filter>Source\Daydream\Graphics\Manager</Filter>
-    </ClInclude>
-    <ClInclude Include="Source\Daydream\Graphics\Cache\SamplerCache.h">
-      <Filter>Source\Daydream\Graphics\Manager</Filter>
     </ClInclude>
     <ClInclude Include="Source\Daydream\Graphics\Pools\BufferPool\BufferPoolHandle.h">
       <Filter>Source\Daydream\Graphics\Pools\BufferPool</Filter>
@@ -2067,9 +2076,8 @@
     <ClInclude Include="Vendor\xxHash\xxhash.h">
       <Filter>Vendor\xxHash</Filter>
     </ClInclude>
-    <ClInclude Include="Source\Daydream\Graphics\Cache\GraphicsResourceCache.h" />
-    <ClInclude Include="Source\Daydream\Graphics\Core\RenderGraph\RenderGraphPass.h" />
-    <ClInclude Include="Source\Daydream\Graphics\Core\RenderGraph\RenderGraphResource.h" />
+    <ClInclude Include="Source\Daydream\Graphics\Core\RenderGraph\RenderGraphTypes.h" />
+    <ClInclude Include="Source\Daydream\Graphics\Core\RenderGraph\RenderGraphBlackboard.h" />
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="Source\Base\IO\File.cpp">
@@ -2324,6 +2332,18 @@
     <ClCompile Include="Source\Daydream\Graphics\API\Vulkan\VulkanUtility.cpp">
       <Filter>Source\Daydream\Graphics\API\Vulkan</Filter>
     </ClCompile>
+    <ClCompile Include="Source\Daydream\Graphics\Cache\GraphicsCacheRegistry.cpp">
+      <Filter>Source\Daydream\Graphics\Cache</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Daydream\Graphics\Cache\GraphicsResourceCache.cpp">
+      <Filter>Source\Daydream\Graphics\Cache</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Daydream\Graphics\Cache\PipelineStateCache.cpp">
+      <Filter>Source\Daydream\Graphics\Cache</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Daydream\Graphics\Cache\SamplerCache.cpp">
+      <Filter>Source\Daydream\Graphics\Cache</Filter>
+    </ClCompile>
     <ClCompile Include="Source\Daydream\Graphics\Camera\Camera.cpp">
       <Filter>Source\Daydream\Graphics\Camera</Filter>
     </ClCompile>
@@ -2345,6 +2365,12 @@
     <ClCompile Include="Source\Daydream\Graphics\Core\RenderGraph\RenderGraphDrawList.cpp">
       <Filter>Source\Daydream\Graphics\Core\RenderGraph</Filter>
     </ClCompile>
+    <ClCompile Include="Source\Daydream\Graphics\Core\RenderGraph\RenderGraphPass.cpp">
+      <Filter>Source\Daydream\Graphics\Core\RenderGraph</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Daydream\Graphics\Core\RenderGraph\RenderGraphResource.cpp">
+      <Filter>Source\Daydream\Graphics\Core\RenderGraph</Filter>
+    </ClCompile>
     <ClCompile Include="Source\Daydream\Graphics\Core\RenderThread.cpp">
       <Filter>Source\Daydream\Graphics\Core</Filter>
     </ClCompile>
@@ -2362,18 +2388,6 @@
     </ClCompile>
     <ClCompile Include="Source\Daydream\Graphics\Core\Swapchain.cpp">
       <Filter>Source\Daydream\Graphics\Core</Filter>
-    </ClCompile>
-    <ClCompile Include="Source\Daydream\Graphics\Cache\PipelineStateCache.cpp">
-      <Filter>Source\Daydream\Graphics\Manager</Filter>
-    </ClCompile>
-    <ClCompile Include="Source\Daydream\Graphics\Cache\GraphicsCacheRegistry.cpp">
-      <Filter>Source\Daydream\Graphics\Manager</Filter>
-    </ClCompile>
-    <ClCompile Include="Source\Daydream\Graphics\Cache\GraphicsResourceCache.cpp">
-      <Filter>Source\Daydream\Graphics\Manager</Filter>
-    </ClCompile>
-    <ClCompile Include="Source\Daydream\Graphics\Cache\SamplerCache.cpp">
-      <Filter>Source\Daydream\Graphics\Manager</Filter>
     </ClCompile>
     <ClCompile Include="Source\Daydream\Graphics\Pools\BufferPool\BufferPoolHandle.cpp">
       <Filter>Source\Daydream\Graphics\Pools\BufferPool</Filter>
@@ -2549,7 +2563,5 @@
     <ClCompile Include="Vendor\xxHash\xxhash.c">
       <Filter>Vendor\xxHash</Filter>
     </ClCompile>
-    <ClCompile Include="Source\Daydream\Graphics\Core\RenderGraph\RenderGraphPass.cpp" />
-    <ClCompile Include="Source\Daydream\Graphics\Core\RenderGraph\RenderGraphResource.cpp" />
   </ItemGroup>
 </Project>

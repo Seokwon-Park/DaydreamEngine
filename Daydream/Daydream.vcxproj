@@ -26,13 +26,13 @@
     <ConfigurationType>StaticLibrary</ConfigurationType>
     <UseDebugLibraries>true</UseDebugLibraries>
     <CharacterSet>Unicode</CharacterSet>
-    <PlatformToolset>v143</PlatformToolset>
+    <PlatformToolset>v145</PlatformToolset>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'" Label="Configuration">
     <ConfigurationType>StaticLibrary</ConfigurationType>
     <UseDebugLibraries>false</UseDebugLibraries>
     <CharacterSet>Unicode</CharacterSet>
-    <PlatformToolset>v143</PlatformToolset>
+    <PlatformToolset>v145</PlatformToolset>
   </PropertyGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.props" />
   <ImportGroup Label="ExtensionSettings">
@@ -45,14 +45,14 @@
   </ImportGroup>
   <PropertyGroup Label="UserMacros" />
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
-    <OutDir>..\Build\Bin\Debug\Daydream\</OutDir>
-    <IntDir>..\Build\Intermediate\Debug\Daydream\</IntDir>
+    <OutDir>$(ProjectDir)..\Build\Bin\Debug\Daydream\</OutDir>
+    <IntDir>$(ProjectDir)..\Build\Intermediate\Debug\Daydream\</IntDir>
     <TargetName>Daydream</TargetName>
     <TargetExt>.lib</TargetExt>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
-    <OutDir>..\Build\Bin\Release\Daydream\</OutDir>
-    <IntDir>..\Build\Intermediate\Release\Daydream\</IntDir>
+    <OutDir>$(ProjectDir)..\Build\Bin\Release\Daydream\</OutDir>
+    <IntDir>$(ProjectDir)..\Build\Intermediate\Release\Daydream\</IntDir>
     <TargetName>Daydream</TargetName>
     <TargetExt>.lib</TargetExt>
   </PropertyGroup>
@@ -79,6 +79,8 @@
       <AdditionalDependencies>vulkan-1.lib;dxcompiler.lib;dxil.lib;opengl32.lib;spirv-cross-cd.lib;spirv-cross-cored.lib;spirv-cross-cppd.lib;spirv-cross-glsld.lib;spirv-cross-hlsld.lib;spirv-cross-msld.lib;spirv-cross-reflectd.lib;spirv-cross-utild.lib;assimp-vc143-mtd.lib;%(AdditionalDependencies)</AdditionalDependencies>
       <AdditionalLibraryDirectories>$(VULKAN_SDK)\Lib;Vendor\assimp\bin\Debug;Vendor\dxcompiler;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
     </Lib>
+    <ProjectReference>
+    </ProjectReference>
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
     <ClCompile>
@@ -103,6 +105,8 @@
       <AdditionalDependencies>vulkan-1.lib;dxcompiler.lib;dxil.lib;opengl32.lib;spirv-cross-c.lib;spirv-cross-core.lib;spirv-cross-cpp.lib;spirv-cross-glsl.lib;spirv-cross-hlsl.lib;spirv-cross-msl.lib;spirv-cross-reflect.lib;spirv-cross-util.lib;assimp-vc143-mt.lib;%(AdditionalDependencies)</AdditionalDependencies>
       <AdditionalLibraryDirectories>$(VULKAN_SDK)\Lib;Vendor\assimp\bin\Release;Vendor\dxcompiler;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
     </Lib>
+    <ProjectReference>
+    </ProjectReference>
   </ItemDefinitionGroup>
   <ItemGroup>
     <ClInclude Include="Source\Base\Base.h" />
@@ -212,31 +216,27 @@
     <ClInclude Include="Source\Daydream\Graphics\API\Vulkan\VulkanTextureCube.h" />
     <ClInclude Include="Source\Daydream\Graphics\API\Vulkan\VulkanTextureView.h" />
     <ClInclude Include="Source\Daydream\Graphics\API\Vulkan\VulkanUtility.h" />
+    <ClInclude Include="Source\Daydream\Graphics\Cache\GraphicsCacheRegistry.h" />
     <ClInclude Include="Source\Daydream\Graphics\Cache\GraphicsResourceCache.h" />
+    <ClInclude Include="Source\Daydream\Graphics\Cache\PipelineStateCache.h" />
+    <ClInclude Include="Source\Daydream\Graphics\Cache\SamplerCache.h" />
     <ClInclude Include="Source\Daydream\Graphics\Camera\Camera.h" />
     <ClInclude Include="Source\Daydream\Graphics\Core\RenderCommandList.h" />
     <ClInclude Include="Source\Daydream\Graphics\Core\RenderCommandQueue.h" />
     <ClInclude Include="Source\Daydream\Graphics\Core\RenderContext.h" />
     <ClInclude Include="Source\Daydream\Graphics\Core\RenderDevice.h" />
     <ClInclude Include="Source\Daydream\Graphics\Core\RenderGraph\RenderGraph.h" />
+    <ClInclude Include="Source\Daydream\Graphics\Core\RenderGraph\RenderGraphBlackboard.h" />
     <ClInclude Include="Source\Daydream\Graphics\Core\RenderGraph\RenderGraphDrawList.h" />
-    <ClInclude Include="Source\Daydream\Graphics\Core\RenderGraph\RenderGraphResource.h">
-      <SubType>
-      </SubType>
-    </ClInclude>
-    <ClInclude Include="Source\Daydream\Graphics\Core\RenderGraph\RenderGraphPass.h">
-      <SubType>
-      </SubType>
-    </ClInclude>
+    <ClInclude Include="Source\Daydream\Graphics\Core\RenderGraph\RenderGraphPass.h" />
+    <ClInclude Include="Source\Daydream\Graphics\Core\RenderGraph\RenderGraphResource.h" />
+    <ClInclude Include="Source\Daydream\Graphics\Core\RenderGraph\RenderGraphTypes.h" />
     <ClInclude Include="Source\Daydream\Graphics\Core\RenderThread.h" />
     <ClInclude Include="Source\Daydream\Graphics\Core\Renderer.h" />
     <ClInclude Include="Source\Daydream\Graphics\Core\Renderer2D.h" />
     <ClInclude Include="Source\Daydream\Graphics\Core\RenderingInfo.h" />
     <ClInclude Include="Source\Daydream\Graphics\Core\SceneRenderer.h" />
     <ClInclude Include="Source\Daydream\Graphics\Core\Swapchain.h" />
-    <ClInclude Include="Source\Daydream\Graphics\Cache\PipelineStateCache.h" />
-    <ClInclude Include="Source\Daydream\Graphics\Cache\GraphicsCacheRegistry.h" />
-    <ClInclude Include="Source\Daydream\Graphics\Cache\SamplerCache.h" />
     <ClInclude Include="Source\Daydream\Graphics\Pools\BufferPool\BufferPoolHandle.h" />
     <ClInclude Include="Source\Daydream\Graphics\Pools\BufferPool\ConstantBufferPool.h" />
     <ClInclude Include="Source\Daydream\Graphics\Pools\BufferPool\UploadBufferPool.h" />
@@ -831,6 +831,10 @@
     <ClCompile Include="Source\Daydream\Graphics\API\Vulkan\VulkanTextureCube.cpp" />
     <ClCompile Include="Source\Daydream\Graphics\API\Vulkan\VulkanTextureView.cpp" />
     <ClCompile Include="Source\Daydream\Graphics\API\Vulkan\VulkanUtility.cpp" />
+    <ClCompile Include="Source\Daydream\Graphics\Cache\GraphicsCacheRegistry.cpp" />
+    <ClCompile Include="Source\Daydream\Graphics\Cache\GraphicsResourceCache.cpp" />
+    <ClCompile Include="Source\Daydream\Graphics\Cache\PipelineStateCache.cpp" />
+    <ClCompile Include="Source\Daydream\Graphics\Cache\SamplerCache.cpp" />
     <ClCompile Include="Source\Daydream\Graphics\Camera\Camera.cpp" />
     <ClCompile Include="Source\Daydream\Graphics\Core\RenderCommandList.cpp" />
     <ClCompile Include="Source\Daydream\Graphics\Core\RenderCommandQueue.cpp" />
@@ -838,24 +842,14 @@
     <ClCompile Include="Source\Daydream\Graphics\Core\RenderDevice.cpp" />
     <ClCompile Include="Source\Daydream\Graphics\Core\RenderGraph\RenderGraph.cpp" />
     <ClCompile Include="Source\Daydream\Graphics\Core\RenderGraph\RenderGraphDrawList.cpp" />
-    <ClCompile Include="Source\Daydream\Graphics\Core\RenderGraph\RenderGraphResource.cpp">
-      <SubType>
-      </SubType>
-    </ClCompile>
-    <ClCompile Include="Source\Daydream\Graphics\Core\RenderGraph\RenderGraphPass.cpp">
-      <SubType>
-      </SubType>
-    </ClCompile>
+    <ClCompile Include="Source\Daydream\Graphics\Core\RenderGraph\RenderGraphPass.cpp" />
+    <ClCompile Include="Source\Daydream\Graphics\Core\RenderGraph\RenderGraphResource.cpp" />
     <ClCompile Include="Source\Daydream\Graphics\Core\RenderThread.cpp" />
     <ClCompile Include="Source\Daydream\Graphics\Core\Renderer.cpp" />
     <ClCompile Include="Source\Daydream\Graphics\Core\Renderer2D.cpp" />
     <ClCompile Include="Source\Daydream\Graphics\Core\RenderingInfo.cpp" />
     <ClCompile Include="Source\Daydream\Graphics\Core\SceneRenderer.cpp" />
     <ClCompile Include="Source\Daydream\Graphics\Core\Swapchain.cpp" />
-    <ClCompile Include="Source\Daydream\Graphics\Cache\PipelineStateCache.cpp" />
-    <ClCompile Include="Source\Daydream\Graphics\Cache\GraphicsCacheRegistry.cpp" />
-    <ClCompile Include="Source\Daydream\Graphics\Cache\GraphicsResourceCache.cpp" />
-    <ClCompile Include="Source\Daydream\Graphics\Cache\SamplerCache.cpp" />
     <ClCompile Include="Source\Daydream\Graphics\Pools\BufferPool\BufferPoolHandle.cpp" />
     <ClCompile Include="Source\Daydream\Graphics\Pools\BufferPool\ConstantBufferPool.cpp" />
     <ClCompile Include="Source\Daydream\Graphics\Pools\BufferPool\UploadBufferPool.cpp" />

@@ -23,7 +23,7 @@ namespace Daydream
 
 		activeScene = MakeShared<Scene>("MainScene");
 
-		sceneRenderer = MakeShared<DeferredSceneRenderer>();
+		sceneRenderer = MakeShared<SceneRenderer>();
 
 		viewProjMat = ConstantBuffer::Create(sizeof(Daydream::Matrix4x4));
 

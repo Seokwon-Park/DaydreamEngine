@@ -130,13 +130,13 @@ project "Daydream"
 	}
 
 	filter "files:Daydream/Vendor/ImGuizmo/**.cpp"
-		flags {"NoPCH"}
+		enablepch "Off"
 
 	filter "files:Daydream/Vendor/imgui-node-editor/*.cpp"
-		flags {"NoPCH"}
+		enablepch "Off"
 
 	filter "files:Daydream/Vendor/xxHash/*.c"
-		flags {"NoPCH"}
+		enablepch "Off"
 
 	filter "system:windows"
 		cppdialect "C++20"
@@ -146,7 +146,7 @@ project "Daydream"
 			"DAYDREAM_PLATFORM_WINDOWS",
 			"GLFW_INCLUDE_NONE"
 		}
-		flags { "MultiProcessorCompile" }
+		multiprocessorcompile "On"
 
 
 	filter "configurations:Debug"
@@ -219,7 +219,7 @@ project "Sandbox"
 		{
 			"DAYDREAM_PLATFORM_WINDOWS",
 		}
-		flags { "MultiProcessorCompile" }
+		multiprocessorcompile "On"
 	filter "configurations:Debug"
 		defines "DAYDREAM_DEBUG"
 		symbols "On"
@@ -267,7 +267,7 @@ project "DaydreamEditor"
 		{
 			"DAYDREAM_PLATFORM_WINDOWS",
 		}
-		flags { "MultiProcessorCompile" }
+		multiprocessorcompile "On"
 	filter "configurations:Debug"
 		defines "DAYDREAM_DEBUG"
 		symbols "On"

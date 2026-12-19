@@ -26,13 +26,13 @@
     <ConfigurationType>Application</ConfigurationType>
     <UseDebugLibraries>true</UseDebugLibraries>
     <CharacterSet>Unicode</CharacterSet>
-    <PlatformToolset>v143</PlatformToolset>
+    <PlatformToolset>v145</PlatformToolset>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'" Label="Configuration">
     <ConfigurationType>Application</ConfigurationType>
     <UseDebugLibraries>false</UseDebugLibraries>
     <CharacterSet>Unicode</CharacterSet>
-    <PlatformToolset>v143</PlatformToolset>
+    <PlatformToolset>v145</PlatformToolset>
   </PropertyGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.props" />
   <ImportGroup Label="ExtensionSettings">
@@ -46,15 +46,15 @@
   <PropertyGroup Label="UserMacros" />
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
     <LinkIncremental>true</LinkIncremental>
-    <OutDir>..\Build\Bin\Debug\DaydreamEditor\</OutDir>
-    <IntDir>..\Build\Intermediate\Debug\DaydreamEditor\</IntDir>
+    <OutDir>$(ProjectDir)..\Build\Bin\Debug\DaydreamEditor\</OutDir>
+    <IntDir>$(ProjectDir)..\Build\Intermediate\Debug\DaydreamEditor\</IntDir>
     <TargetName>DaydreamEditor</TargetName>
     <TargetExt>.exe</TargetExt>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
     <LinkIncremental>true</LinkIncremental>
-    <OutDir>..\Build\Bin\Release\DaydreamEditor\</OutDir>
-    <IntDir>..\Build\Intermediate\Release\DaydreamEditor\</IntDir>
+    <OutDir>$(ProjectDir)..\Build\Bin\Release\DaydreamEditor\</OutDir>
+    <IntDir>$(ProjectDir)..\Build\Intermediate\Release\DaydreamEditor\</IntDir>
     <TargetName>DaydreamEditor</TargetName>
     <TargetExt>.exe</TargetExt>
   </PropertyGroup>
@@ -76,6 +76,8 @@
       <SubSystem>Console</SubSystem>
       <GenerateDebugInformation>true</GenerateDebugInformation>
     </Link>
+    <ProjectReference>
+    </ProjectReference>
     <PostBuildEvent>
       <Command>copy /B /Y "..\Daydream\Vendor\assimp\bin\Debug" "..\Build\Bin\Debug\$(ProjectName)"</Command>
     </PostBuildEvent>
@@ -98,6 +100,8 @@
       <SubSystem>Console</SubSystem>
       <GenerateDebugInformation>true</GenerateDebugInformation>
     </Link>
+    <ProjectReference>
+    </ProjectReference>
     <PostBuildEvent>
       <Command>copy /B /Y "..\Daydream\Vendor\assimp\bin\Release" "..\Build\Bin\Release\$(ProjectName)"</Command>
     </PostBuildEvent>
