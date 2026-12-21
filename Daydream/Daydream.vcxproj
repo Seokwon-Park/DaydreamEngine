@@ -226,11 +226,9 @@
     <ClInclude Include="Source\Daydream\Graphics\Core\RenderContext.h" />
     <ClInclude Include="Source\Daydream\Graphics\Core\RenderDevice.h" />
     <ClInclude Include="Source\Daydream\Graphics\Core\RenderGraph\RenderGraph.h" />
-    <ClInclude Include="Source\Daydream\Graphics\Core\RenderGraph\RenderGraphBlackboard.h" />
     <ClInclude Include="Source\Daydream\Graphics\Core\RenderGraph\RenderGraphDrawList.h" />
     <ClInclude Include="Source\Daydream\Graphics\Core\RenderGraph\RenderGraphPass.h" />
     <ClInclude Include="Source\Daydream\Graphics\Core\RenderGraph\RenderGraphResource.h" />
-    <ClInclude Include="Source\Daydream\Graphics\Core\RenderGraph\RenderGraphTypes.h" />
     <ClInclude Include="Source\Daydream\Graphics\Core\RenderThread.h" />
     <ClInclude Include="Source\Daydream\Graphics\Core\Renderer.h" />
     <ClInclude Include="Source\Daydream\Graphics\Core\Renderer2D.h" />

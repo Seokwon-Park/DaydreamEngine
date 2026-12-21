@@ -2076,8 +2076,6 @@
     <ClInclude Include="Vendor\xxHash\xxhash.h">
       <Filter>Vendor\xxHash</Filter>
     </ClInclude>
-    <ClInclude Include="Source\Daydream\Graphics\Core\RenderGraph\RenderGraphTypes.h" />
-    <ClInclude Include="Source\Daydream\Graphics\Core\RenderGraph\RenderGraphBlackboard.h" />
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="Source\Base\IO\File.cpp">

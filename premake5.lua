@@ -15,6 +15,15 @@ premake.override(premake.vstudio.vc2010.elements, "globals", function(base, prj)
     return calls
 end)
 
+-- The Vulkan SDK is needed by every backend, not only Vulkan:
+-- SPIRV-Cross (shader reflection) and dxc headers also come from it.
+-- Stop here instead of generating projects with an empty include path,
+-- which otherwise shows up later as dozens of missing-header compile errors.
+local vulkanSdk = os.getenv("VULKAN_SDK")
+if vulkanSdk == nil or vulkanSdk == "" then
+	error("VULKAN_SDK is not set. Install the Vulkan SDK and open a new terminal.", 0)
+end
+
 workspace "Daydream"
 	architecture "x64"
 	startproject "Sandbox"
