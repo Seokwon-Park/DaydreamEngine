@@ -16,7 +16,7 @@ premake.override(premake.vstudio.vc2010.elements, "globals", function(base, prj)
 end)
 
 -- The Vulkan SDK is needed by every backend, not only Vulkan:
--- SPIRV-Cross (shader reflection) and dxc headers also come from it.
+-- SPIRV-Cross (shader reflection) also comes from it.
 -- Stop here instead of generating projects with an empty include path,
 -- which otherwise shows up later as dozens of missing-header compile errors.
 local vulkanSdk = os.getenv("VULKAN_SDK")
@@ -155,6 +155,7 @@ project "Daydream"
 			"DAYDREAM_PLATFORM_WINDOWS",
 			"GLFW_INCLUDE_NONE"
 		}
+		buildoptions { "/utf-8" }
 		multiprocessorcompile "On"
 
 
@@ -230,6 +231,7 @@ project "Sandbox"
 		{
 			"DAYDREAM_PLATFORM_WINDOWS",
 		}
+		buildoptions { "/utf-8" }
 		multiprocessorcompile "On"
 	filter "configurations:Debug"
 		defines "DAYDREAM_DEBUG"
@@ -280,6 +282,7 @@ project "DaydreamEditor"
 		{
 			"DAYDREAM_PLATFORM_WINDOWS",
 		}
+		buildoptions { "/utf-8" }
 		multiprocessorcompile "On"
 	filter "configurations:Debug"
 		defines "DAYDREAM_DEBUG"

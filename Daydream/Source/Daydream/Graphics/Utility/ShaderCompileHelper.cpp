@@ -133,6 +133,8 @@ namespace Daydream
 		DxcBuffer sourceBuffer{};
 		sourceBuffer.Ptr = sourceBlob->GetBufferPointer();
 		sourceBuffer.Size = sourceBlob->GetBufferSize();
+		sourceBuffer.Encoding = DXC_CP_UTF8;
+
 		// 3. 컴파일 인자 구성
 		std::vector<LPCWSTR> args;
 
@@ -187,7 +189,7 @@ namespace Daydream
 		DxcBuffer sourceBuffer;
 		sourceBuffer.Ptr = sourceBlob->GetBufferPointer();
 		sourceBuffer.Size = sourceBlob->GetBufferSize();
-		sourceBuffer.Encoding = DXC_CP_ACP; // LoadFile이 자동으로 인코딩 감지
+		sourceBuffer.Encoding = DXC_CP_UTF8;
 
 		// 3. 컴파일 인자 구성
 		Array<const wchar_t*> args;

@@ -1,0 +1,8 @@
+root = true
+
+[*.{h,hpp,inl,c,cpp,hlsl,lua,md}]
+charset = utf-8
+
+# Vendor code keeps whatever encoding it came with.
+[Daydream/Vendor/**]
+charset = unset
