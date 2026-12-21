@@ -208,7 +208,7 @@ namespace Daydream
 
 	void D3D12RenderContext::CopyBufferToTexture(const GPUBuffer* _src, const GPUTexture* _dst)
 	{
-		// 1. °´Ã¼ Ä³½ºÆÃ ¹× ¸®¼Ò½º °¡Á®¿À±â
+		// 1. ê°ì²´ ìºìŠ¤íŒ… ë° ë¦¬ì†ŒìŠ¤ ê°€ì ¸ì˜¤ê¸°
 		const D3D12GPUBuffer* srcBuffer = Cast<const D3D12GPUBuffer*>(_src);
 		const D3D12GPUTexture* dstTexture = Cast<const D3D12GPUTexture*>(_dst);
 
@@ -226,7 +226,7 @@ namespace Daydream
 		D3D12_TEXTURE_COPY_LOCATION dstLocation{};
 		dstLocation.pResource = dstResource;
 		dstLocation.Type = D3D12_TEXTURE_COPY_TYPE_SUBRESOURCE_INDEX;
-		dstLocation.SubresourceIndex = 0; // ¿øº» ÀÌ¹ÌÁö(0¹ø ¹Ó¸Ê)·Î º¹»ç
+		dstLocation.SubresourceIndex = 0; // ì›ë³¸ ì´ë¯¸ì§€(0ë²ˆ ë°‰ë§µ)ë¡œ ë³µì‚¬
 
 		D3D12_TEXTURE_COPY_LOCATION srcLocation{};
 		srcLocation.pResource = srcResource;
@@ -276,7 +276,7 @@ namespace Daydream
 
 		for (UInt32 i = 0; i < _region.srcSubresource.layerCount; ++i)
 		{
-			// Mip°ú Layer¸¦ Á¶ÇÕÇØ 1Â÷¿ø Subresource Index °è»ê
+			// Mipê³¼ Layerë¥¼ ì¡°í•©í•´ 1ì°¨ì› Subresource Index ê³„ì‚°
 			UINT srcSub = GraphicsUtility::DirectX12::CalcSubresource(_region.srcSubresource.mipLevel, _region.srcSubresource.baseLayer + i, 0, src->GetMipLevels(), src->GetLayerCount());
 			UINT dstSub = GraphicsUtility::DirectX12::CalcSubresource(_region.dstSubresource.mipLevel, _region.dstSubresource.baseLayer + i, 0, dst->GetMipLevels(), dst->GetLayerCount());
 
@@ -458,7 +458,7 @@ namespace Daydream
 			barrier.Type = D3D12_RESOURCE_BARRIER_TYPE_TRANSITION;
 			barrier.Flags = D3D12_RESOURCE_BARRIER_FLAG_NONE;
 			barrier.Transition.pResource = resource;
-			barrier.Transition.Subresource = D3D12_RESOURCE_BARRIER_ALL_SUBRESOURCES; // ÀüÃ¼ ÅëÂ°·Î!
+			barrier.Transition.Subresource = D3D12_RESOURCE_BARRIER_ALL_SUBRESOURCES; // ì „ì²´ í†µì§¸ë¡œ!
 			barrier.Transition.StateBefore = GraphicsUtility::DirectX12::ConvertToD3D12ResourceStates(beforeState);
 			barrier.Transition.StateAfter = GraphicsUtility::DirectX12::ConvertToD3D12ResourceStates(_afterState);
 

@@ -180,7 +180,7 @@ namespace Daydream
 
 		//RenderGraphPassHandle maskPass = renderGraph.AddPass("MaskPass", [this]()
 		//	{
-		//		GameEntity* selectedEntity = sceneHierarchyPanel->GetSelectedEntity(); // ¼±ÅÃµÈ °´Ã¼ °¡Á®¿À±â
+		//		GameEntity* selectedEntity = sceneHierarchyPanel->GetSelectedEntity(); // ì„ íƒëœ ê°ì²´ ê°€ì ¸ì˜¤ê¸°
 
 		//		//Renderer::BeginRenderPass(maskRenderPass, maskFramebuffer);
 		//		if (selectedEntity != nullptr)
@@ -278,14 +278,14 @@ namespace Daydream
 		//UI::DrawMaterialController("SkyboxTextures", materialcube.get());
 		//ImGui::BeginChild("CubemapTexture");
 		{
-			//// ±×¸®µå ·¹ÀÌ¾Æ¿ô °è»ê
+			//// ê·¸ë¦¬ë“œ ë ˆì´ì•„ì›ƒ ê³„ì‚°
 			//float padding = 16.0f;
 			//float thumbnailSize = 80.0f;
 			//float cellSize = thumbnailSize + padding;
 			//float panelWidth = ImGui::GetContentRegionAvail().x;
 			//int columnCount = static_cast<int>(panelWidth / 200);
 			//if (columnCount < 1) columnCount = 1;
-			//// Å×ÀÌºí ±â¹İ ±×¸®µå ½ÃÀÛ
+			//// í…Œì´ë¸” ê¸°ë°˜ ê·¸ë¦¬ë“œ ì‹œì‘
 			//if (ImGui::BeginTable("TestTable", columnCount))
 			//{
 			//	if (!cubeTextures.empty())
@@ -303,7 +303,7 @@ namespace Daydream
 
 		//ImGui::End();
 
-		ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2{ 0, 0 }); // ºäÆ÷Æ® Ã¢ ÆĞµù Á¦°Å
+		ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2{ 0, 0 }); // ë·°í¬íŠ¸ ì°½ íŒ¨ë”© ì œê±°
 		ImGui::Begin("Viewport", nullptr,
 			ImGuiWindowFlags_NoScrollbar |
 			ImGuiWindowFlags_NoScrollWithMouse // | ImGuiWindowFlags_NoTitleBar
@@ -387,10 +387,10 @@ namespace Daydream
 
 			float viewX = windowPos.x + contentMin.x;
 			float viewY = windowPos.y + contentMin.y;
-			float viewWidth = contentMax.x - contentMin.x;   // È¤Àº viewportFramebuffer->GetWidth()
-			float viewHeight = contentMax.y - contentMin.y;  // È¤Àº viewportFramebuffer->GetHeight()
+			float viewWidth = contentMax.x - contentMin.x;   // í˜¹ì€ viewportFramebuffer->GetWidth()
+			float viewHeight = contentMax.y - contentMin.y;  // í˜¹ì€ viewportFramebuffer->GetHeight()
 
-			// ÅÇ ³ôÀÌ¸¸Å­ ¹Ğ·Á³­ Á¤È®ÇÑ À§Ä¡¿¡ Rect ¼³Á¤
+			// íƒ­ ë†’ì´ë§Œí¼ ë°€ë ¤ë‚œ ì •í™•í•œ ìœ„ì¹˜ì— Rect ì„¤ì •
 			ImGuizmo::SetRect(viewX, viewY, viewWidth, viewHeight);
 
 			TransformComponent* transform = selectedEntity->GetComponent<TransformComponent>();
@@ -405,32 +405,32 @@ namespace Daydream
 
 				if (parent != nullptr)
 				{
-					// ºÎ¸ğÀÇ ¿ùµå Çà·ÄÀ» °¡Á®¿È
+					// ë¶€ëª¨ì˜ ì›”ë“œ í–‰ë ¬ì„ ê°€ì ¸ì˜´
 					Matrix4x4 parentWorldMat = parent->GetComponent<TransformComponent>()->GetWorldMatrix();
 
-					// GLMÀ» ÀÌ¿ëÇØ ¿ªÇà·Ä °è»ê (³»ºÎ µ¥ÀÌÅÍ°¡ glmÀÌ¹Ç·Î glm::inverse »ç¿ë)
+					// GLMì„ ì´ìš©í•´ ì—­í–‰ë ¬ ê³„ì‚° (ë‚´ë¶€ ë°ì´í„°ê°€ glmì´ë¯€ë¡œ glm::inverse ì‚¬ìš©)
 					Matrix4x4 parentInverse;
 					parentInverse = parentWorldMat.Inversed();
 
-					// Çà·Ä °ö¼À (Row-Major ±âÁØ: World * Inverse)
-					// ¾Õ¼­ ±¸ÇöÇÑ operator*°¡ ÀÖ´Ù¸é: newLocalMat = currentWorldMat * parentInverse;
-					// ¸¸¾à operator°¡ Çò°¥¸®¸é ¾ÈÀüÇÏ°Ô GLMÀ¸·Î Á÷Á¢ °è»ê:
-					newLocalMat = currentWorldMat * parentInverse; // GLMÀº ¼ø¼­°¡ ¹İ´ë (Inv * World)
+					// í–‰ë ¬ ê³±ì…ˆ (Row-Major ê¸°ì¤€: World * Inverse)
+					// ì•ì„œ êµ¬í˜„í•œ operator*ê°€ ìˆë‹¤ë©´: newLocalMat = currentWorldMat * parentInverse;
+					// ë§Œì•½ operatorê°€ í—·ê°ˆë¦¬ë©´ ì•ˆì „í•˜ê²Œ GLMìœ¼ë¡œ ì§ì ‘ ê³„ì‚°:
+					newLocalMat = currentWorldMat * parentInverse; // GLMì€ ìˆœì„œê°€ ë°˜ëŒ€ (Inv * World)
 				}
 				else
 				{
-					// ºÎ¸ğ°¡ ¾øÀ¸¸é ¿ùµå Çà·ÄÀÌ °ğ ·ÎÄÃ Çà·Ä
+					// ë¶€ëª¨ê°€ ì—†ìœ¼ë©´ ì›”ë“œ í–‰ë ¬ì´ ê³§ ë¡œì»¬ í–‰ë ¬
 					newLocalMat = currentWorldMat;
 				}
 
-				// [¼öÁ¤ 4] º¸Á¤µÈ Local Matrix¸¦ ºĞÇØÇÏ¿© ÀúÀå
+				// [ìˆ˜ì • 4] ë³´ì •ëœ Local Matrixë¥¼ ë¶„í•´í•˜ì—¬ ì €ì¥
 				Vector3 translation, rotationVec, scale;
 				Quaternion rotationQuat;
 
 				// Matrix4x4::Decompose(newLocalMat, translation, rotationQuat, scale); 
 
-				// ÀÛ¼ºÇÏ½Å Decompose ÇÔ¼ö ½Ã±×´ÏÃ³¿¡ ¸ÂÃç »ç¿ëÇÏ¼¼¿ä.
-				// (¸¸¾à Vector3 ¿ÀÀÏ·¯ °¢µµ¸¦ ¾´´Ù¸é º¯È¯ ÇÊ¿ä)
+				// ì‘ì„±í•˜ì‹  Decompose í•¨ìˆ˜ ì‹œê·¸ë‹ˆì²˜ì— ë§ì¶° ì‚¬ìš©í•˜ì„¸ìš”.
+				// (ë§Œì•½ Vector3 ì˜¤ì¼ëŸ¬ ê°ë„ë¥¼ ì“´ë‹¤ë©´ ë³€í™˜ í•„ìš”)
 				Transform::Decompose(newLocalMat, translation, rotationVec, scale);
 
 				transform->SetTransform(translation, rotationVec, scale);
@@ -442,7 +442,7 @@ namespace Daydream
 
 		ImGui::ShowDemoWindow();
 
-		// ¿¹½Ã: ¸ŞÀÎ ¸Ş´º ¹Ù
+		// ì˜ˆì‹œ: ë©”ì¸ ë©”ë‰´ ë°”
 		if (ImGui::BeginMainMenuBar())
 		{
 			if (ImGui::BeginMenu("File"))
@@ -451,19 +451,19 @@ namespace Daydream
 				{
 					CreateProject();
 				}
-				if (ImGui::MenuItem("Open Project...", "Ctrl+O")) { /* ¾À ¿­±â ·ÎÁ÷ */ }
-				if (ImGui::MenuItem("Save Scene", "Ctrl+S")) { /* ¾À ÀúÀå ·ÎÁ÷ */ }
-				if (ImGui::MenuItem("Save Scene As...", "Ctrl+Shift+S")) { /* ¾À ´Ù¸¥ ÀÌ¸§À¸·Î ÀúÀå ·ÎÁ÷ */ }
+				if (ImGui::MenuItem("Open Project...", "Ctrl+O")) { /* ì”¬ ì—´ê¸° ë¡œì§ */ }
+				if (ImGui::MenuItem("Save Scene", "Ctrl+S")) { /* ì”¬ ì €ì¥ ë¡œì§ */ }
+				if (ImGui::MenuItem("Save Scene As...", "Ctrl+Shift+S")) { /* ì”¬ ë‹¤ë¥¸ ì´ë¦„ìœ¼ë¡œ ì €ì¥ ë¡œì§ */ }
 				ImGui::Separator();
 				if (ImGui::MenuItem("Exit")) {
-					//Daydream::Application::GetInstance(); // ¾ÖÇÃ¸®ÄÉÀÌ¼Ç Á¾·á ¿äÃ»
+					//Daydream::Application::GetInstance(); // ì• í”Œë¦¬ì¼€ì´ì…˜ ì¢…ë£Œ ìš”ì²­
 				}
 				ImGui::EndMenu();
 			}
 			if (ImGui::BeginMenu("Edit"))
 			{
 				if (ImGui::MenuItem("Undo", "Ctrl+Z")) {}
-				if (ImGui::MenuItem("Redo", "Ctrl+Y", false, false)) {} // ºñÈ°¼ºÈ­ ¿¹½Ã
+				if (ImGui::MenuItem("Redo", "Ctrl+Y", false, false)) {} // ë¹„í™œì„±í™” ì˜ˆì‹œ
 				ImGui::EndMenu();
 			}
 			if (ImGui::BeginMenu("View"))
@@ -472,17 +472,17 @@ namespace Daydream
 				ImGui::EndMenu();
 			}
 
-			// ´Ù¸¥ ¸Ş´ºµé (View, Tools, Help µî)
+			// ë‹¤ë¥¸ ë©”ë‰´ë“¤ (View, Tools, Help ë“±)
 			ImGui::EndMainMenuBar();
 		}
 
 
 
-		// ¿¹½Ã: ÄÜ¼Ö/·Î±× ÆĞ³Î
+		// ì˜ˆì‹œ: ì½˜ì†”/ë¡œê·¸ íŒ¨ë„
 		ImGui::Begin("Console");
 		ImGui::Text("Engine Logs and Messages");
 		ImGui::DragInt("test", &info.thickness);
-		// ¿£ÁøÀÇ ·Î±× ¸Ş½ÃÁö¸¦ Ãâ·Â
+		// ì—”ì§„ì˜ ë¡œê·¸ ë©”ì‹œì§€ë¥¼ ì¶œë ¥
 		ImGui::End();
 		propertyPanel->SetSelectedEntity(selectedEntity);
 		for (UIPanel* panel : editorPanels)
@@ -504,27 +504,27 @@ namespace Daydream
 			auto viewportOffset = ImGui::GetWindowPos(); // Includes tab bar(height 21)
 			viewportBounds[0] = { viewportMinRegion.x + viewportOffset.x, viewportMinRegion.y + viewportOffset.y };
 			viewportBounds[1] = { viewportMaxRegion.x + viewportOffset.x, viewportMaxRegion.y + viewportOffset.y };
-			if (currentActive) return; // È°¼ºÈ­ »óÅÂ¸é(Å©±â¸¦ ¾ÆÁ÷ µå·¡±×ÇÏ°í ÀÖÀ¸¸é) Å©±âÁ¶Àı X
-			//if (isViewportResized) // À©µµ¿ì Å©±â°¡ ÀúÀåµÈ °ª°ú ´Ù¸£°Å³ª Imgui À©µµ¿ì Å©±â°¡ framebufferÅ©±â¿Í ´Ù¸£¸é ¸®»çÀÌÁî µÈ°ÅÀÓ
+			if (currentActive) return; // í™œì„±í™” ìƒíƒœë©´(í¬ê¸°ë¥¼ ì•„ì§ ë“œë˜ê·¸í•˜ê³  ìˆìœ¼ë©´) í¬ê¸°ì¡°ì ˆ X
+			//if (isViewportResized) // ìœˆë„ìš° í¬ê¸°ê°€ ì €ì¥ëœ ê°’ê³¼ ë‹¤ë¥´ê±°ë‚˜ Imgui ìœˆë„ìš° í¬ê¸°ê°€ framebufferí¬ê¸°ì™€ ë‹¤ë¥´ë©´ ë¦¬ì‚¬ì´ì¦ˆ ëœê±°ì„
 			{
-				// ÃÖÁ¾ Å©±â·Î Ä«¸Ş¶ó ¹× ÇÁ·¹ÀÓ¹öÆÛ ¾÷µ¥ÀÌÆ®
-				// ÀÌ ½ÃÁ¡¿¡´Â ÀÌ¹Ì currentContentRegionSize°¡ ÃÖÁ¾ Å©±â
+				// ìµœì¢… í¬ê¸°ë¡œ ì¹´ë©”ë¼ ë° í”„ë ˆì„ë²„í¼ ì—…ë°ì´íŠ¸
+				// ì´ ì‹œì ì—ëŠ” ì´ë¯¸ currentContentRegionSizeê°€ ìµœì¢… í¬ê¸°
 				if (ImGuiViewportSize.x > 1.0f && ImGuiViewportSize.y > 1.0f)
 				{
 
 					//Renderer::EndSwapchainRenderPass(Renderer::GetCurrentWindow());
-					//// D3D12Framebuffer ¸®»çÀÌÁî (GPU µ¿±âÈ­ ·ÎÁ÷ Æ÷ÇÔ)
+					//// D3D12Framebuffer ë¦¬ì‚¬ì´ì¦ˆ (GPU ë™ê¸°í™” ë¡œì§ í¬í•¨)
 					//viewportFramebuffer->Resize(static_cast<UInt32>(ImGuiViewportSize.x), static_cast<UInt32>(ImGuiViewportSize.y));
 					//Renderer::BeginSwapchainRenderPass(Renderer::GetCurrentWindow());
 
-					//Å©±â°¡ ´Ş¶óÁ³À¸¸é ·»´õ·¯¿¡ ÇÁ·¹ÀÓ¹öÆÛ Å©±â¸¦ º¯°æÇØ´Ş¶ó°í ¿äÃ»ÇÔ
+					//í¬ê¸°ê°€ ë‹¬ë¼ì¡Œìœ¼ë©´ ë Œë”ëŸ¬ì— í”„ë ˆì„ë²„í¼ í¬ê¸°ë¥¼ ë³€ê²½í•´ë‹¬ë¼ê³  ìš”ì²­í•¨
 					//Renderer::RequestResizeFramebuffer(viewportFramebuffer, static_cast<UInt32>(ImGuiViewportSize.x), static_cast<UInt32>(ImGuiViewportSize.y));
 					//Renderer::RequestResizeFramebuffer(gBufferFramebuffer, static_cast<UInt32>(ImGuiViewportSize.x), static_cast<UInt32>(ImGuiViewportSize.y));
 					//Renderer::RequestResizeFramebuffer(maskFramebuffer, static_cast<UInt32>(ImGuiViewportSize.x), static_cast<UInt32>(ImGuiViewportSize.y));
-					// Ä«¸Ş¶óÀÇ ºäÆ÷Æ® Å©±â ¾÷µ¥ÀÌÆ®
+					// ì¹´ë©”ë¼ì˜ ë·°í¬íŠ¸ í¬ê¸° ì—…ë°ì´íŠ¸
 					// camera->SetViewportSize(currentContentRegionSize.x, currentContentRegionSize.y);
 
-					// ´ÙÀ½ ÇÁ·¹ÀÓ ºñ±³¸¦ À§ÇØ ÃÖÁ¾ Å©±â ÀúÀå
+					// ë‹¤ìŒ í”„ë ˆì„ ë¹„êµë¥¼ ìœ„í•´ ìµœì¢… í¬ê¸° ì €ì¥
 					viewportSize.x = ImGuiViewportSize.x;
 					viewportSize.y = ImGuiViewportSize.y;
 					mainWindowSize.x = ImGui::GetMainViewport()->Size.x;

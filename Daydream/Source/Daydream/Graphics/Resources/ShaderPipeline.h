@@ -36,7 +36,7 @@ namespace Daydream
 		BlendStateDesc blendState{};
 
 		UInt32 sampleCount = 1;
-		//GraphicsFormat depthStencilFormat = GraphicsFormat::Unknown; // DSV ∆˜∏À
+		//GraphicsFormat depthStencilFormat = GraphicsFormat::Unknown; // DSV Ìè¨Îß∑
 		PrimitiveTopologyType topologyType = PrimitiveTopologyType::TriangleList;
 	};
 

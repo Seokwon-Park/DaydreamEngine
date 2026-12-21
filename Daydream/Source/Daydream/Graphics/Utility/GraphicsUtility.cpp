@@ -303,25 +303,25 @@ namespace Daydream
 		//	case RenderFormat::BC7_UNORM:						return VK_FORMAT_BC7_UNORM_BLOCK;
 		//	case RenderFormat::BC7_UNORM_SRGB:					return VK_FORMAT_BC7_SRGB_BLOCK;
 		//	case RenderFormat::AYUV:							return VK_FORMAT_G8_B8_R8_3PLANE_420_UNORM;
-		//	case RenderFormat::Y410:							return VK_FORMAT_UNDEFINED; // HDR YUV Æ÷¸Ë, Vulkan ¹ÌÁö¿ø
-		//	case RenderFormat::Y416:							return VK_FORMAT_UNDEFINED; // HDR YUV Æ÷¸Ë, Vulkan ¹ÌÁö¿ø
+		//	case RenderFormat::Y410:							return VK_FORMAT_UNDEFINED; // HDR YUV í¬ë§·, Vulkan ë¯¸ì§€ì›
+		//	case RenderFormat::Y416:							return VK_FORMAT_UNDEFINED; // HDR YUV í¬ë§·, Vulkan ë¯¸ì§€ì›
 		//	case RenderFormat::NV12:							return VK_FORMAT_G8_B8R8_2PLANE_420_UNORM;
 		//	case RenderFormat::P010:							return VK_FORMAT_G10X6_B10X6R10X6_2PLANE_420_UNORM_3PACK16;
 		//	case RenderFormat::P016:							return VK_FORMAT_G16_B16R16_2PLANE_420_UNORM;
 		//	case RenderFormat::YUY2:							return VK_FORMAT_G8B8G8R8_422_UNORM;
-		//	case RenderFormat::Y210:							return VK_FORMAT_UNDEFINED; // 10-bit YUV 4:2:2 Æ÷¸Ë, Vulkan ¹ÌÁö¿ø
-		//	case RenderFormat::Y216:							return VK_FORMAT_UNDEFINED; // 16-bit YUV 4:2:2 Æ÷¸Ë, Vulkan ¹ÌÁö¿ø
-		//	case RenderFormat::NV11:							return VK_FORMAT_UNDEFINED; // 4:1:1 Æ÷¸Ë, Vulkan ¹ÌÁö¿ø
-		//	case RenderFormat::AI44:							return VK_FORMAT_UNDEFINED; // Legacy format, Vulkan ¹ÌÁö¿ø
-		//	case RenderFormat::IA44:							return VK_FORMAT_UNDEFINED; // Legacy format, Vulkan ¹ÌÁö¿ø
-		//	case RenderFormat::P8:								return VK_FORMAT_UNDEFINED; // 8-bit palette, Vulkan ¹ÌÁö¿ø
-		//	case RenderFormat::A8P8:							return VK_FORMAT_UNDEFINED; // Legacy format, Vulkan ¹ÌÁö¿ø
+		//	case RenderFormat::Y210:							return VK_FORMAT_UNDEFINED; // 10-bit YUV 4:2:2 í¬ë§·, Vulkan ë¯¸ì§€ì›
+		//	case RenderFormat::Y216:							return VK_FORMAT_UNDEFINED; // 16-bit YUV 4:2:2 í¬ë§·, Vulkan ë¯¸ì§€ì›
+		//	case RenderFormat::NV11:							return VK_FORMAT_UNDEFINED; // 4:1:1 í¬ë§·, Vulkan ë¯¸ì§€ì›
+		//	case RenderFormat::AI44:							return VK_FORMAT_UNDEFINED; // Legacy format, Vulkan ë¯¸ì§€ì›
+		//	case RenderFormat::IA44:							return VK_FORMAT_UNDEFINED; // Legacy format, Vulkan ë¯¸ì§€ì›
+		//	case RenderFormat::P8:								return VK_FORMAT_UNDEFINED; // 8-bit palette, Vulkan ë¯¸ì§€ì›
+		//	case RenderFormat::A8P8:							return VK_FORMAT_UNDEFINED; // Legacy format, Vulkan ë¯¸ì§€ì›
 		//	case RenderFormat::B4G4R4A4_UNORM:					return VK_FORMAT_A4R4G4B4_UNORM_PACK16_EXT;
-		//	case RenderFormat::P208:							return VK_FORMAT_UNDEFINED; // Planar 4:2:2, Vulkan ¹ÌÁö¿ø
-		//	case RenderFormat::V208:							return VK_FORMAT_UNDEFINED; // Vendor-specific, Vulkan ¹ÌÁö¿ø
-		//	case RenderFormat::V408:							return VK_FORMAT_UNDEFINED; // Vendor-specific, Vulkan ¹ÌÁö¿ø
+		//	case RenderFormat::P208:							return VK_FORMAT_UNDEFINED; // Planar 4:2:2, Vulkan ë¯¸ì§€ì›
+		//	case RenderFormat::V208:							return VK_FORMAT_UNDEFINED; // Vendor-specific, Vulkan ë¯¸ì§€ì›
+		//	case RenderFormat::V408:							return VK_FORMAT_UNDEFINED; // Vendor-specific, Vulkan ë¯¸ì§€ì›
 		//	case RenderFormat::SAMPLER_FEEDBACK_MIN_MIP_OPAQUE: return VK_FORMAT_UNDEFINED;
-		//	case RenderFormat::SAMPLER_FEEDBACK_MIP_REGION_USED_OPAQUE: return VK_FORMAT_UNDEFINED; // Vulkan¿¡¼± Sampler Feedback Á÷Á¢ÀûÀ¸·Î ¾øÀ½
+		//	case RenderFormat::SAMPLER_FEEDBACK_MIP_REGION_USED_OPAQUE: return VK_FORMAT_UNDEFINED; // Vulkanì—ì„  Sampler Feedback ì§ì ‘ì ìœ¼ë¡œ ì—†ìŒ
 		//	default: return VK_FORMAT_UNDEFINED;
 		//	}
 		//}

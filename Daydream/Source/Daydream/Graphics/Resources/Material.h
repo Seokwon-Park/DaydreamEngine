@@ -19,19 +19,19 @@ namespace Daydream
 	{
 		String name;
 
-		// ÅØ½ºÃ³ ÆÄÀÏ °æ·Îµé
+		// í…ìŠ¤ì²˜ íŒŒì¼ ê²½ë¡œë“¤
 		String albedoMapPath = "";
 		//String specularTexturePath;
 		String normalMapPath = "";
-		// ... PBR ÅØ½ºÃ³ °æ·Îµé (metallic, roughness, ao ...)
+		// ... PBR í…ìŠ¤ì²˜ ê²½ë¡œë“¤ (metallic, roughness, ao ...)
 		String metallicMapPath = "";
 		String roughnessMapPath = "";
 		String AOMapPath = "";
 
-		// ÅØ½ºÃ³°¡ ¾Æ´Ñ »ó¼ö °ªµé
+		// í…ìŠ¤ì²˜ê°€ ì•„ë‹Œ ìƒìˆ˜ ê°’ë“¤
 		Vector3 diffuseColor = { 0.8f, 0.8f, 0.8f };
 		float shininess = 32.0f;
-		// ... PBR »ó¼ö °ªµé (metallicFactor, roughnessFactor ...)
+		// ... PBR ìƒìˆ˜ ê°’ë“¤ (metallicFactor, roughnessFactor ...)
 	};
 
 	struct MaterialConstantBufferData

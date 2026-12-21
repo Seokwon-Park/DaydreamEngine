@@ -86,13 +86,13 @@ namespace Daydream
 		}
 
 		GraphicsCacheRegistry::Init();
-		//¿¡¼Â ¸Å´ÏÀú ÃÊ±âÈ­
+		//ì—ì…‹ ë§¤ë‹ˆì € ì´ˆê¸°í™”
 		AssetManager::Init();
 		AssetManager::LoadAssetMetadataFromDirectory("Asset");
 		AssetManager::LoadAssetMetadataFromDirectory("Resource");
 
 		AssetManager::CreateBuiltinAssets();
-		AssetManager::LoadAssets(LoadPhase::Early);// ¼ÎÀÌ´õ ¶§¹®¿¡ rendererÃÊ±âÈ­ ÀÌÈÄ·Î ¹Ì·ë
+		AssetManager::LoadAssets(LoadPhase::Early);// ì…°ì´ë” ë•Œë¬¸ì— rendererì´ˆê¸°í™” ì´í›„ë¡œ ë¯¸ë£¸
 
 
 		imGuiLayer = new ImGuiLayer();
@@ -191,7 +191,7 @@ namespace Daydream
 		mainWindow->SetEventCallback(BIND_EVENT_FN(OnEvent));
 		mainWindow->SetVSync(true);
 
-		//·»´õ·¯°¡ »ç¿ëÇÒ À©µµ¿ì ¼³Á¤
+		//ë Œë”ëŸ¬ê°€ ì‚¬ìš©í•  ìœˆë„ìš° ì„¤ì •
 		//Renderer::RegisterWindow("TestWindow", testWindow.get());
 
 		WindowManager::RegisterWindow(prop.title, &GetMainWindow());
@@ -200,9 +200,9 @@ namespace Daydream
 
 	bool Application::InitRenderer()
 	{
-		//·»´õ·¯ ÃÊ±âÈ­
+		//ë Œë”ëŸ¬ ì´ˆê¸°í™”
 		Renderer::Init(appSpec.rendererAPI);
-		//·»´õ·¯¿¡¼­ À©µµ¿ì¿¡ ´ëÇÑ ½º¿ÒÃ¼ÀÎ »ı¼º
+		//ë Œë”ëŸ¬ì—ì„œ ìœˆë„ìš°ì— ëŒ€í•œ ìŠ¤ì™‘ì²´ì¸ ìƒì„±
 		if (!Renderer::CreateSwapchain(*mainWindow))
 		{
 			return false;
@@ -213,7 +213,7 @@ namespace Daydream
 	void Application::OnEvent(Event& _event)
 	{
 		EventDispatcher dispatcher(_event);
-		//_eventÀÇ Å¸ÀÔÀÌ WindowCloseEvent¿¡ ÇØ´çÇÏ¸é OnWindowClose¸¦ ½ÇÇà½ÃÅ²´Ù.
+		//_eventì˜ íƒ€ì…ì´ WindowCloseEventì— í•´ë‹¹í•˜ë©´ OnWindowCloseë¥¼ ì‹¤í–‰ì‹œí‚¨ë‹¤.
 		dispatcher.Dispatch<WindowFocusEvent>(BIND_EVENT_FN(OnWindowFocused));
 		dispatcher.Dispatch<WindowCloseEvent>(BIND_EVENT_FN(OnWindowClosed));
 		dispatcher.Dispatch<WindowResizeEvent>(BIND_EVENT_FN(OnWindowResized));

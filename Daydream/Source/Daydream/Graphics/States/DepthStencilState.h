@@ -14,42 +14,42 @@ namespace Daydream
         Always
     };
 
-    // ½ºÅÙ½Ç Å×½ºÆ® °á°ú¿¡ µû¸¥ ¹öÆÛ °»½Å µ¿ÀÛ
+    // ìŠ¤í…ì‹¤ í…ŒìŠ¤íŠ¸ ê²°ê³¼ì— ë”°ë¥¸ ë²„í¼ ê°±ì‹  ë™ì‘
     enum class StencilOperation
     {
-        Keep,               // ±âÁ¸ °ª À¯Áö
-        Zero,               // 0À¸·Î ÃÊ±âÈ­
-        Replace,            // ÂüÁ¶°ª(Reference Value)À¸·Î µ¤¾î¾²±â
-        IncrementSaturate,  // 1 Áõ°¡ (ÃÖ´ëÄ¡¿¡¼­ ¸ØÃã)
-        DecrementSaturate,  // 1 °¨¼Ò (0¿¡¼­ ¸ØÃã)
-        Invert,             // ºñÆ® ¹İÀü
-        IncrementWrap,      // 1 Áõ°¡ (ÃÖ´ëÄ¡ ³ÑÀ¸¸é 0À¸·Î ¼øÈ¯)
-        DecrementWrap       // 1 °¨¼Ò (0º¸´Ù ÀÛ¾ÆÁö¸é ÃÖ´ëÄ¡·Î ¼øÈ¯)
+        Keep,               // ê¸°ì¡´ ê°’ ìœ ì§€
+        Zero,               // 0ìœ¼ë¡œ ì´ˆê¸°í™”
+        Replace,            // ì°¸ì¡°ê°’(Reference Value)ìœ¼ë¡œ ë®ì–´ì“°ê¸°
+        IncrementSaturate,  // 1 ì¦ê°€ (ìµœëŒ€ì¹˜ì—ì„œ ë©ˆì¶¤)
+        DecrementSaturate,  // 1 ê°ì†Œ (0ì—ì„œ ë©ˆì¶¤)
+        Invert,             // ë¹„íŠ¸ ë°˜ì „
+        IncrementWrap,      // 1 ì¦ê°€ (ìµœëŒ€ì¹˜ ë„˜ìœ¼ë©´ 0ìœ¼ë¡œ ìˆœí™˜)
+        DecrementWrap       // 1 ê°ì†Œ (0ë³´ë‹¤ ì‘ì•„ì§€ë©´ ìµœëŒ€ì¹˜ë¡œ ìˆœí™˜)
     };
 
-    // ½ºÅÙ½Ç ¸é(Face) ´ÜÀ§ ¼¼ºÎ µ¿ÀÛ
+    // ìŠ¤í…ì‹¤ ë©´(Face) ë‹¨ìœ„ ì„¸ë¶€ ë™ì‘
     struct StencilOperationDesc
     {
-        StencilOperation failOp = StencilOperation::Keep;       // ½ºÅÙ½Ç Å×½ºÆ® ½ÇÆĞ ½Ã
-        StencilOperation depthFailOp = StencilOperation::Keep;  // ½ºÅÙ½ÇÀº Åë°ú, ±íÀÌ Å×½ºÆ® ½ÇÆĞ ½Ã
-        StencilOperation passOp = StencilOperation::Keep;       // µÑ ´Ù Åë°ú ½Ã
-        CompareFunction compareFunc = CompareFunction::Always;  // ½ºÅÙ½Ç ÆÇÁ¤ Á¶°Ç
+        StencilOperation failOp = StencilOperation::Keep;       // ìŠ¤í…ì‹¤ í…ŒìŠ¤íŠ¸ ì‹¤íŒ¨ ì‹œ
+        StencilOperation depthFailOp = StencilOperation::Keep;  // ìŠ¤í…ì‹¤ì€ í†µê³¼, ê¹Šì´ í…ŒìŠ¤íŠ¸ ì‹¤íŒ¨ ì‹œ
+        StencilOperation passOp = StencilOperation::Keep;       // ë‘˜ ë‹¤ í†µê³¼ ì‹œ
+        CompareFunction compareFunc = CompareFunction::Always;  // ìŠ¤í…ì‹¤ íŒì • ì¡°ê±´
     };
 
-    // ÅëÇÕµÈ ±íÀÌ-½ºÅÙ½Ç »óÅÂ ±¸Á¶Ã¼
+    // í†µí•©ëœ ê¹Šì´-ìŠ¤í…ì‹¤ ìƒíƒœ êµ¬ì¡°ì²´
     struct DepthStencilStateDesc
     {
-        // ±íÀÌ (Depth) ¼³Á¤ ¿µ¿ª
+        // ê¹Šì´ (Depth) ì„¤ì • ì˜ì—­
         Bool depthEnable = true;
         Bool depthWriteEnable = true;
         CompareFunction depthFunc = CompareFunction::Less;
 
-        // ½ºÅÙ½Ç (Stencil) ¹ü¿ë ¼³Á¤ ¿µ¿ª
+        // ìŠ¤í…ì‹¤ (Stencil) ë²”ìš© ì„¤ì • ì˜ì—­
         Bool stencilEnable = false;
         UInt8 stencilReadMask = 0xFF;
         UInt8 stencilWriteMask = 0xFF;
 
-        // ½ºÅÙ½Ç ¸é(Face) ´ÜÀ§ µ¿ÀÛ ¿µ¿ª
+        // ìŠ¤í…ì‹¤ ë©´(Face) ë‹¨ìœ„ ë™ì‘ ì˜ì—­
         StencilOperationDesc frontFace;
         StencilOperationDesc backFace;
     };

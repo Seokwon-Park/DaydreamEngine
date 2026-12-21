@@ -48,7 +48,7 @@ namespace Daydream
 	//	registry["LinearRepeat"] = Sampler::Create(samplerDesc);
 	//	internalLinearRepeat = registry["LinearRepeat"].get();
 
-	//	// ¼±Çü »ùÇÃ·¯ (Å¬·¥ÇÁ)
+	//	// ì„ í˜• ìƒ˜í”ŒëŸ¬ (í´ë¨í”„)
 	//	samplerDesc.minFilter = FilterMode::Linear;
 	//	samplerDesc.magFilter = FilterMode::Linear;
 	//	samplerDesc.mipFilter = FilterMode::Linear;
@@ -58,7 +58,7 @@ namespace Daydream
 	//	registry["LinearClampToEdge"] = Sampler::Create(samplerDesc);
 	//	internalLinearClampToEdge = registry["LinearRepeat"].get();
 
-	//	// °¡Àå °¡±î¿î »ùÇÃ·¯ (¹İº¹)
+	//	// ê°€ì¥ ê°€ê¹Œìš´ ìƒ˜í”ŒëŸ¬ (ë°˜ë³µ)
 	//	samplerDesc.minFilter = FilterMode::Nearest;
 	//	samplerDesc.magFilter = FilterMode::Nearest;
 	//	samplerDesc.mipFilter = FilterMode::Nearest;
@@ -68,7 +68,7 @@ namespace Daydream
 	//	registry["NearestRepeat"] = Sampler::Create(samplerDesc);
 	//	internalNearestRepeat = registry["NearestRepeat"].get();
 	//	
-	//	// °¡Àå °¡±î¿î »ùÇÃ·¯ (Å¬·¥ÇÁ)
+	//	// ê°€ì¥ ê°€ê¹Œìš´ ìƒ˜í”ŒëŸ¬ (í´ë¨í”„)
 	//	samplerDesc.minFilter = FilterMode::Nearest;
 	//	samplerDesc.magFilter = FilterMode::Nearest;
 	//	samplerDesc.mipFilter = FilterMode::Nearest;

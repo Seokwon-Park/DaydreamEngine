@@ -18,18 +18,18 @@ namespace Daydream
 	{
 		//if (!FileSystem::exists(_directory) || !FileSystem::is_directory(_directory))
 		//{
-		//	// °æ·Î°¡ ¾ø°Å³ª µğ·ºÅä¸®°¡ ¾Æ´Ï¸é ¸®ÅÏ
+		//	// ê²½ë¡œê°€ ì—†ê±°ë‚˜ ë””ë ‰í† ë¦¬ê°€ ì•„ë‹ˆë©´ ë¦¬í„´
 		//	return;
 		//}
 
 		//const Array<String> supportedExtensions = { ".png", ".jpg", ".tga", ".hdr", "exr" };
 
-		//// µğ·ºÅä¸® ¼øÈ¸
+		//// ë””ë ‰í† ë¦¬ ìˆœíšŒ
 		//for (FileSystem::directory_entry entry : FileSystem::directory_iterator(_directory))
 		//{
 		//	if (entry.is_regular_file())
 		//	{
-		//		// Áö¿øÇÏ´Â È®ÀåÀÚÀÎÁö È®ÀÎ
+		//		// ì§€ì›í•˜ëŠ” í™•ì¥ìì¸ì§€ í™•ì¸
 		//		Path entryPath = entry.path();
 		//		String pathString = entryPath.make_preferred().string();
 		//		String extension = entry.path().extension().string();
@@ -45,7 +45,7 @@ namespace Daydream
 		//					pathString.find("metal") != std::string::npos ||
 		//					pathString.find("rough") != std::string::npos)
 		//				{
-		//					isSRGB = false; // ³ë¸Ö¸ÊÀÌ¹Ç·Î ¼±Çü(Linear)À¸·Î Ã³¸®
+		//					isSRGB = false; // ë…¸ë©€ë§µì´ë¯€ë¡œ ì„ í˜•(Linear)ìœ¼ë¡œ ì²˜ë¦¬
 		//				}
 
 		//				if (pathString.find("metal") != std::string::npos ||
@@ -53,7 +53,7 @@ namespace Daydream
 		//				{
 		//					isSRGB = false;
 		//				}
-		//				//// ·¯ÇÁ´Ï½º, ¸ŞÅ»¸¯ µî ´Ù¸¥ µ¥ÀÌÅÍ ÅØ½ºÃ³¿¡ ´ëÇÑ ±ÔÄ¢µµ Ãß°¡...
+		//				//// ëŸ¬í”„ë‹ˆìŠ¤, ë©”íƒˆë¦­ ë“± ë‹¤ë¥¸ ë°ì´í„° í…ìŠ¤ì²˜ì— ëŒ€í•œ ê·œì¹™ë„ ì¶”ê°€...
 		//				//else if (pathString.find("_r.") != std::string::npos)
 		//				//{
 		//				//	isSRGB = false;
@@ -70,10 +70,10 @@ namespace Daydream
 		//			}
 		//		}
 		//	}
-		//	// Àç±Í ¿É¼ÇÀÌ trueÀÌ°í, ÇöÀç Ç×¸ñÀÌ ÇÏÀ§ µğ·ºÅä¸®¶ó¸é
+		//	// ì¬ê·€ ì˜µì…˜ì´ trueì´ê³ , í˜„ì¬ í•­ëª©ì´ í•˜ìœ„ ë””ë ‰í† ë¦¬ë¼ë©´
 		//	else if (_isRecursive && entry.is_directory())
 		//	{
-		//		// ÀÚ±â ÀÚ½ÅÀ» ´Ù½Ã È£ÃâÇÏ¿© ÇÏÀ§ Æú´õ Å½»ö
+		//		// ìê¸° ìì‹ ì„ ë‹¤ì‹œ í˜¸ì¶œí•˜ì—¬ í•˜ìœ„ í´ë” íƒìƒ‰
 		//		LoadTexturesFromDirectory(entry.path(), true);
 		//	}
 		//}

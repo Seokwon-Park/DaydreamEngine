@@ -169,7 +169,7 @@ namespace Daydream
 			glGetActiveUniform(shaderProgramID, i, sizeof(name), &length, &size, &type, name);
 			location = glGetUniformLocation(shaderProgramID, name);
 
-			// »ùÇÃ·¯ Å¸ÀÔ¸¸ Ã³¸®
+			// ìƒ˜í”ŒëŸ¬ íƒ€ìž…ë§Œ ì²˜ë¦¬
 			if (type == GL_SAMPLER_2D) {
 				ShaderReflectionData desc{};
 				desc.name = name;
@@ -208,7 +208,7 @@ namespace Daydream
 			desc.size = size;
 
 			reflection.push_back(desc);
-			//// Block ³» uniformµé ¸®ÇÃ·º¼Ç
+			//// Block ë‚´ uniformë“¤ ë¦¬í”Œë ‰ì…˜
 			//GLint activeUniforms;
 			//glGetActiveUniformBlockiv(shaderProgramID, i, GL_UNIFORM_BLOCK_ACTIVE_UNIFORMS, &activeUniforms);
 

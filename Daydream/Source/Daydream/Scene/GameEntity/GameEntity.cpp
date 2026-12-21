@@ -39,7 +39,7 @@ namespace Daydream
 		GameEntity* current = _target;
 		while (current)
 		{
-			if (current == this) // Æ÷ÀÎÅÍ Á÷Á¢ ºñ±³
+			if (current == this) // í¬ì¸í„° ì§ì ‘ ë¹„êµ
 			{
 				DAYDREAM_CORE_ERROR("[Scene] Cannot set descendant as parent - circular reference!");
 				return true;
@@ -48,11 +48,11 @@ namespace Daydream
 			EntityHandle nextParentHandle = current->GetParentHandle();
 			if (!nextParentHandle.IsValid())
 			{
-				break; // ·çÆ® µµ´Ş
+				break; // ë£¨íŠ¸ ë„ë‹¬
 			}
 
 			current = scene->GetEntity(nextParentHandle);
-			if (!current) // nullptr Ã¼Å©
+			if (!current) // nullptr ì²´í¬
 			{
 				DAYDREAM_CORE_WARN("Parent chain broken - entity not found");
 				return true;
@@ -69,28 +69,28 @@ namespace Daydream
 			return;
 		}
 
-		if (handle == _parentHandle) // ºÎ¸ğ°¡ ÀÚ±â ÀÚ½ÅÀÌ µÉ ¼ö ¾øÀ½
+		if (handle == _parentHandle) // ë¶€ëª¨ê°€ ìê¸° ìì‹ ì´ ë  ìˆ˜ ì—†ìŒ
 		{
 			DAYDREAM_CORE_ERROR("[Scene] Cannot set self as parent!");
 			return;
 		}
 
-		if (parentHandle == _parentHandle) // »õ·Î¿î ºÎ¸ğ°¡ ¿ø·¡ ºÎ¸ğ¿Í °°´Ù¸é ¹Ù²ÜÇÊ¿ä°¡ ¾øÀ½
+		if (parentHandle == _parentHandle) // ìƒˆë¡œìš´ ë¶€ëª¨ê°€ ì›ë˜ ë¶€ëª¨ì™€ ê°™ë‹¤ë©´ ë°”ê¿€í•„ìš”ê°€ ì—†ìŒ
 		{
 			return;
 		}
 
 		GameEntity* newParent = nullptr;
-		if (_parentHandle.IsValid()) // »õ·Î¿î ºÎ¸ğÀÇ ÇÚµéÀÌ À¯È¿ÇÑÁö È®ÀÎ
+		if (_parentHandle.IsValid()) // ìƒˆë¡œìš´ ë¶€ëª¨ì˜ í•¸ë“¤ì´ ìœ íš¨í•œì§€ í™•ì¸
 		{
 			newParent = scene->GetEntity(_parentHandle);
-			if (!newParent) // »õ·Î¿î ºÎ¸ğÀÇ ÇÚµé·Î °¡Á®¿Â Æ÷ÀÎÅÍ°¡ À¯È¿ÇÑÁö È®ÀÎ
+			if (!newParent) // ìƒˆë¡œìš´ ë¶€ëª¨ì˜ í•¸ë“¤ë¡œ ê°€ì ¸ì˜¨ í¬ì¸í„°ê°€ ìœ íš¨í•œì§€ í™•ì¸
 			{
 				DAYDREAM_CORE_ERROR("[Scene] Invalid parent handle - entity not found!");
-				return; // ½ÇÆĞÇÏ¸é ¾Æ¹«°Íµµ º¯°æÇÏÁö ¾ÊÀ½
+				return; // ì‹¤íŒ¨í•˜ë©´ ì•„ë¬´ê²ƒë„ ë³€ê²½í•˜ì§€ ì•ŠìŒ
 			}
 
-			// ¼øÈ¯ ÂüÁ¶ Ã¼Å© (thisÀÇ »õ ºÎ¸ğ ¿£Æ¼Æ¼ÀÇ ºÎ¸ğ¶óÀÎÀ» Âß µû¶ó°¬À» ¶§ this¸¦ ºÎ¸ğ·Î µÎ°í ÀÖÀ¸¸é ¸·À½)
+			// ìˆœí™˜ ì°¸ì¡° ì²´í¬ (thisì˜ ìƒˆ ë¶€ëª¨ ì—”í‹°í‹°ì˜ ë¶€ëª¨ë¼ì¸ì„ ì­‰ ë”°ë¼ê°”ì„ ë•Œ thisë¥¼ ë¶€ëª¨ë¡œ ë‘ê³  ìˆìœ¼ë©´ ë§‰ìŒ)
 			GameEntity* checkParent = newParent;
 			if (IsDescendant(checkParent))
 			{
@@ -98,31 +98,31 @@ namespace Daydream
 			}
 		}
 
-		//À¯È¿ÇÏÁö ¾ÊÀº °æ¿ì newParent´Â nullptrÀÌ µé¾î¿È -> ´Ù½Ã¸»ÇÏ¸é ºÎ¸ğ ³ëµå¸¦ »èÁ¦ÇÏ°í½Í´Ù(RemoveParent)
+		//ìœ íš¨í•˜ì§€ ì•Šì€ ê²½ìš° newParentëŠ” nullptrì´ ë“¤ì–´ì˜´ -> ë‹¤ì‹œë§í•˜ë©´ ë¶€ëª¨ ë…¸ë“œë¥¼ ì‚­ì œí•˜ê³ ì‹¶ë‹¤(RemoveParent)
 
-		//¸¸¾à ±âÁ¸ ºÎ¸ğ³ëµå°¡ ÀÖ´Â°æ¿ì ºÎ¸ğ³ëµå·ÎºÎÅÍ ÀÚ½ÅÀ» Á¦°ÅÇØÁà¾ßÇÑ´Ù.
+		//ë§Œì•½ ê¸°ì¡´ ë¶€ëª¨ë…¸ë“œê°€ ìˆëŠ”ê²½ìš° ë¶€ëª¨ë…¸ë“œë¡œë¶€í„° ìì‹ ì„ ì œê±°í•´ì¤˜ì•¼í•œë‹¤.
 		if (HasParent())
 		{
 			GameEntity* oldParent = scene->GetEntity(parentHandle);
 			if (oldParent)
 			{
-				oldParent->DetachChildInternal(handle); // oldParentÀÇ ÀÚ½Ä ¸ñ·Ï¿¡¼­ 'this' Á¦°Å
+				oldParent->DetachChildInternal(handle); // oldParentì˜ ìì‹ ëª©ë¡ì—ì„œ 'this' ì œê±°
 			}
 		}
 		else
 		{
-			// ±âÁ¸ ºÎ¸ğ°¡ ¾ø¾ú´Ù¸é, ¾ÀÀÇ ·çÆ® ¿£Æ¼Æ¼¿´À½
-			scene->RemoveFromRootEntity(handle); // ¾ÀÀÇ ·çÆ® ¸ñ·Ï¿¡¼­ 'this' Á¦°Å
+			// ê¸°ì¡´ ë¶€ëª¨ê°€ ì—†ì—ˆë‹¤ë©´, ì”¬ì˜ ë£¨íŠ¸ ì—”í‹°í‹°ì˜€ìŒ
+			scene->RemoveFromRootEntity(handle); // ì”¬ì˜ ë£¨íŠ¸ ëª©ë¡ì—ì„œ 'this' ì œê±°
 		}
 
-		// thisÀÇ ºÎ¸ğ ÇÚµéÀ» »õ ÇÚµé·Î °»½Å
+		// thisì˜ ë¶€ëª¨ í•¸ë“¤ì„ ìƒˆ í•¸ë“¤ë¡œ ê°±ì‹ 
 		parentHandle = _parentHandle;
 
 		auto transformComponent = GetComponent<TransformComponent>();
-		// »õ ºÎ¸ğ¿¡ this¸¦ ÀÚ½ÄÀ¸·Î Ãß°¡
-		if (newParent) // »õ·Î¿î ºÎ¸ğ°¡ ÀÖ´Â°æ¿ì
+		// ìƒˆ ë¶€ëª¨ì— thisë¥¼ ìì‹ìœ¼ë¡œ ì¶”ê°€
+		if (newParent) // ìƒˆë¡œìš´ ë¶€ëª¨ê°€ ìˆëŠ”ê²½ìš°
 		{
-			newParent->AddChildInternal(handle); // newParentÀÇ ÀÚ½Ä ¸ñ·Ï¿¡ 'this' Ãß°¡
+			newParent->AddChildInternal(handle); // newParentì˜ ìì‹ ëª©ë¡ì— 'this' ì¶”ê°€
 
 			if (transformComponent)
 			{
@@ -132,16 +132,16 @@ namespace Daydream
 				}
 				else
 				{
-					// ³í¸®Àû ºÎ¸ğ´Â »ı°åÁö¸¸ °ø°£Àû(Transform) ºÎ¸ğ°¡ ¾ø´Â °æ¿ì, 
-					// ±âÁ¸ Æ®·£½ºÆû ºÎ¸ğ¿ÍÀÇ ¿¬°áÀº ²÷À½
+					// ë…¼ë¦¬ì  ë¶€ëª¨ëŠ” ìƒê²¼ì§€ë§Œ ê³µê°„ì (Transform) ë¶€ëª¨ê°€ ì—†ëŠ” ê²½ìš°, 
+					// ê¸°ì¡´ íŠ¸ëœìŠ¤í¼ ë¶€ëª¨ì™€ì˜ ì—°ê²°ì€ ëŠìŒ
 					transformComponent->SetParent(nullptr);
 				}
 			}
 		}
-		else //¾ø´Â°æ¿ì
+		else //ì—†ëŠ”ê²½ìš°
 		{
-			// _parentHandleÀÌ À¯È¿ÇÏÁö ¾ÊÀº °æ¿ì(nullptr), 'this'´Â ·çÆ® ¿£Æ¼Æ¼°¡ µÊ
-			scene->AddRootEntity(handle); // ¾ÀÀÇ ·çÆ® ¸ñ·Ï¿¡ 'this' Ãß°¡
+			// _parentHandleì´ ìœ íš¨í•˜ì§€ ì•Šì€ ê²½ìš°(nullptr), 'this'ëŠ” ë£¨íŠ¸ ì—”í‹°í‹°ê°€ ë¨
+			scene->AddRootEntity(handle); // ì”¬ì˜ ë£¨íŠ¸ ëª©ë¡ì— 'this' ì¶”ê°€
 			if (transformComponent)
 			{
 				transformComponent->SetParent(nullptr);
@@ -193,10 +193,10 @@ namespace Daydream
 
 		GameEntity* newChild = scene->GetEntity(_childHandle);
 
-		// ÀÚ½Ä ¿£Æ¼Æ¼ Æ÷ÀÎÅÍ°¡ À¯È¿ÇÑÁö È®ÀÎ
+		// ìì‹ ì—”í‹°í‹° í¬ì¸í„°ê°€ ìœ íš¨í•œì§€ í™•ì¸
 		if (!newChild)
 		{
-			// ÇÚµéÀº À¯È¿(IsValid)ÇßÁö¸¸ Scene¿¡¼­ ¿£Æ¼Æ¼¸¦ Ã£Áö ¸øÇÔ (¿¹: ÀÌ¹Ì ÆÄ±«µÊ)
+			// í•¸ë“¤ì€ ìœ íš¨(IsValid)í–ˆì§€ë§Œ Sceneì—ì„œ ì—”í‹°í‹°ë¥¼ ì°¾ì§€ ëª»í•¨ (ì˜ˆ: ì´ë¯¸ íŒŒê´´ë¨)
 			DAYDREAM_CORE_ERROR("Child entity not found in scene!");
 			return;
 		}
@@ -206,9 +206,9 @@ namespace Daydream
 
 	void GameEntity::DetachChildInternal(EntityHandle _childHandle)
 	{
-		// C++ Ç¥ÁØ ¶óÀÌºê·¯¸®ÀÇ 'erase-remove idiom' 
-		// _childHandleÀÌ ¾Æ´Ñ °ªµéÀ» ¾ÕÂÊÀ¸·Î shift »èÁ¦ÇÒ °ªÀÌ ½ÃÀÛµÇ´Â À§Ä¡¸¦ return 
-		// ¸ğ¿© ÀÖ´Â »èÁ¦µÉ °ªµéÀ» ÇÑ¹ø¿¡ »èÁ¦
+		// C++ í‘œì¤€ ë¼ì´ë¸ŒëŸ¬ë¦¬ì˜ 'erase-remove idiom' 
+		// _childHandleì´ ì•„ë‹Œ ê°’ë“¤ì„ ì•ìª½ìœ¼ë¡œ shift ì‚­ì œí•  ê°’ì´ ì‹œì‘ë˜ëŠ” ìœ„ì¹˜ë¥¼ return 
+		// ëª¨ì—¬ ìˆëŠ” ì‚­ì œë  ê°’ë“¤ì„ í•œë²ˆì— ì‚­ì œ
 
 		childrenHandles.erase(
 			std::remove(childrenHandles.begin(), childrenHandles.end(), _childHandle),
@@ -224,12 +224,12 @@ namespace Daydream
 			return;
 		}
 
-		// ÀÚ½Ä ¸ñ·Ï¿¡¼­ childHandleÀ» Ã£À½
+		// ìì‹ ëª©ë¡ì—ì„œ childHandleì„ ì°¾ìŒ
 		auto it = std::find(childrenHandles.begin(), childrenHandles.end(), _childHandle);
 
 		if (it == childrenHandles.end())
 		{
-			// ÀÚ½ÄÀÌ ¾Æ´Ï¸é Ãß°¡ ÈÄ ¼ø¼­ Á¶Á¤
+			// ìì‹ì´ ì•„ë‹ˆë©´ ì¶”ê°€ í›„ ìˆœì„œ ì¡°ì •
 			GameEntity* child = scene->GetEntity(_childHandle);
 			if (child)
 			{
@@ -238,26 +238,26 @@ namespace Daydream
 			return;
 		}
 
-		// ÇöÀç ÀÎµ¦½º °è»ê
+		// í˜„ì¬ ì¸ë±ìŠ¤ ê³„ì‚°
 		UInt64 currentIndex = std::distance(childrenHandles.begin(), it);
 
-		// °°Àº À§Ä¡¸é ¾Æ¹«°Íµµ ¾È ÇÔ
+		// ê°™ì€ ìœ„ì¹˜ë©´ ì•„ë¬´ê²ƒë„ ì•ˆ í•¨
 		if (currentIndex == _newIndex)
 		{
 			return;
 		}
 
-		// ÀÎµ¦½º ¹üÀ§ Ã¼Å©
+		// ì¸ë±ìŠ¤ ë²”ìœ„ ì²´í¬
 		if (_newIndex > childrenHandles.size())
 		{
 			_newIndex = childrenHandles.size();
 		}
 
-		// ¿ä¼Ò¸¦ Á¦°ÅÇÏ°í »õ À§Ä¡¿¡ »ğÀÔ
+		// ìš”ì†Œë¥¼ ì œê±°í•˜ê³  ìƒˆ ìœ„ì¹˜ì— ì‚½ì…
 		EntityHandle movedHandle = *it;
 		childrenHandles.erase(it);
 
-		// erase ÈÄ »ğÀÔ À§Ä¡ Á¶Á¤
+		// erase í›„ ì‚½ì… ìœ„ì¹˜ ì¡°ì •
 		if (_newIndex > currentIndex)
 		{
 			_newIndex--;

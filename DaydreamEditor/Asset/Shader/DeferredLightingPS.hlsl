@@ -10,7 +10,7 @@ struct PSOutput
 };
 
 //================================================================================
-// ±¤¿ø ±¸Á¶Ã¼
+// ê´‘ì› êµ¬ì¡°ì²´
 //================================================================================
 struct DirectionalLight
 {
@@ -55,7 +55,7 @@ cbuffer Lights : register(b2)
 //cbuffer EditorData : register(b3)
 //{
 //    uint2 padding;
-//    uint selectedID; // ÇöÀç ¼±ÅÃµÈ Entity ID (0 = ¾Æ¹«°Íµµ ¼±ÅÃ ¾ÈµÊ)
+//    uint selectedID; // í˜„ì¬ ì„ íƒëœ Entity ID (0 = ì•„ë¬´ê²ƒë„ ì„ íƒ ì•ˆë¨)
 //    int outlineThickness;
 //};
 
@@ -74,7 +74,7 @@ cbuffer LightViewProjection : register(b4)
 //Texture2D t_AlbedoBuffer : register(t10);
 //Texture2D t_MaterialBuffer : register(t11);
 
-//// G-Buffer »ùÇÃ¸µÀ» À§ÇÑ »ùÇÃ·¯ (Point Sampler ±ÇÀå)
+//// G-Buffer ìƒ˜í”Œë§ì„ ìœ„í•œ ìƒ˜í”ŒëŸ¬ (Point Sampler ê¶Œì¥)
 //SamplerState g_PointSampler : register(s8);
 
 [[vk::combinedImageSampler]][[vk::binding(5, 0)]]
@@ -128,7 +128,7 @@ Texture2D DepthTexture : register(t9);
 SamplerState DepthTextureSampler : register(s9);
 
 //================================================================================
-// PBR ÇÔ¼öµé (PBR ¼ÎÀÌ´õ¿¡¼­ °¡Á®¿È)
+// PBR í•¨ìˆ˜ë“¤ (PBR ì…°ì´ë”ì—ì„œ ê°€ì ¸ì˜´)
 //================================================================================
 static const float PI = 3.14159265359;
 
@@ -141,7 +141,7 @@ float DistributionGGX(float3 N, float3 H, float roughness)
     float nom = a2;
     float denom = (NdotH2 * (a2 - 1.0) + 1.0);
     denom = PI * denom * denom;
-    return nom / max(denom, 0.0001); // ºĞ¸ğ 0 ¹æÁö
+    return nom / max(denom, 0.0001); // ë¶„ëª¨ 0 ë°©ì§€
 }
 
 float GeometrySchlickGGX(float NdotV, float roughness)
@@ -150,7 +150,7 @@ float GeometrySchlickGGX(float NdotV, float roughness)
     float k = (r * r) / 8.0;
     float nom = NdotV;
     float denom = NdotV * (1.0 - k) + k;
-    return nom / max(denom, 0.0001); // ºĞ¸ğ 0 ¹æÁö
+    return nom / max(denom, 0.0001); // ë¶„ëª¨ 0 ë°©ì§€
 }
 
 float GeometrySmith(float3 N, float3 V, float3 L, float roughness)
@@ -173,7 +173,7 @@ float3 FresnelSchlickRoughness(float cosTheta, float3 F0, float roughness)
 }
 
 //================================================================================
-// PBR ±â¹İ ±¤¿ø °è»ê ÇÔ¼ö
+// PBR ê¸°ë°˜ ê´‘ì› ê³„ì‚° í•¨ìˆ˜
 //================================================================================
 float3 CalculatePBR(float3 L, float3 V, float3 N, float3 F0, float3 albedo, float metallic, float roughness, float3 radiance)
 {
@@ -229,50 +229,50 @@ float3 ComputePBRSpotLight(SpotLight light, float3 worldPos, float3 V, float3 N,
 }
 
 
-// --- ¶óÀÌÆÃ ÆĞ½º ÇÈ¼¿ ¼ÎÀÌ´õ ---
+// --- ë¼ì´íŒ… íŒ¨ìŠ¤ í”½ì…€ ì…°ì´ë” ---
 PSOutput PSMain(PSInput input)
 {
     PSOutput output = (PSOutput) 0;
     
-    // --- 1. G-Buffer¿¡¼­ µ¥ÀÌÅÍ »ùÇÃ¸µ ---
+    // --- 1. G-Bufferì—ì„œ ë°ì´í„° ìƒ˜í”Œë§ ---
     float2 uv = input.uv;
 
     //int3 pixelCoord = int3(input.position.xy, 0);
     
-    //// R32 ÅØ½ºÃ³¿¡¼­ °ª ÀĞ±â
+    //// R32 í…ìŠ¤ì²˜ì—ì„œ ê°’ ì½ê¸°
     //uint value = OutlineTexture.Load(pixelCoord).r;
     
-    //// selected id°¡ ¾Æ´Ñ ÇÈ¼¿¿¡ ´ëÇØ¼­ °Ë»ç
+    //// selected idê°€ ì•„ë‹Œ í”½ì…€ì— ëŒ€í•´ì„œ ê²€ì‚¬
     //if (value != 1 && selectedID != 0)
     //{
     //    for (int y = -outlineThickness; y <= outlineThickness; ++y)
     //    {
     //        for (int x = -outlineThickness; x <= outlineThickness; ++x)
     //        {
-    //            // ÀÚ±â ÀÚ½ÅÀº °Ë»ç ÆĞ½º
+    //            // ìê¸° ìì‹ ì€ ê²€ì‚¬ íŒ¨ìŠ¤
     //            if (x == 0 && y == 0)
     //                continue;
 
-    //            // ÁÖº¯ ÇÈ¼¿ ÁÂÇ¥ °è»ê
+    //            // ì£¼ë³€ í”½ì…€ ì¢Œí‘œ ê³„ì‚°
     //            int3 neighborPos = pixelCoord + int3(x, y, 0);
             
     //            uint neighborValue = OutlineTexture.Load(neighborPos).r;
 
-    //            //³»°¡ ÀÌ¿ô ÇÈ¼¿ÀÇ ¿Ü°û¼± ÇÈ¼¿ÀÌ µÇ¾î¾ß ÇÏ´Â °æ¿ì
+    //            //ë‚´ê°€ ì´ì›ƒ í”½ì…€ì˜ ì™¸ê³½ì„  í”½ì…€ì´ ë˜ì–´ì•¼ í•˜ëŠ” ê²½ìš°
     //            if (neighborValue == 1)
     //            {
-    //                // ÀÌ¿ô ÇÈ¼¿ÀÇ ½ÇÁ¦ °ª
+    //                // ì´ì›ƒ í”½ì…€ì˜ ì‹¤ì œ ê°’
     //                uint realVisibleID = EntityIDTexture.Load(neighborPos).r;
                 
     //                if (realVisibleID == selectedID)
     //                {
-    //                    // ÀÌ ÇÈ¼¿ÀÌ ½ÇÁ¦·Îµµ ±× ¹°Ã¼ ±ÙÃ³¶ó¸é (°¡·ÁÁöÁö ¾ÊÀ½)
-    //                    output.color = float4(1.0f, 0.5f, 0.0f, 1.0f); // ¹àÀº ÁÖÈ²
+    //                    // ì´ í”½ì…€ì´ ì‹¤ì œë¡œë„ ê·¸ ë¬¼ì²´ ê·¼ì²˜ë¼ë©´ (ê°€ë ¤ì§€ì§€ ì•ŠìŒ)
+    //                    output.color = float4(1.0f, 0.5f, 0.0f, 1.0f); // ë°ì€ ì£¼í™©
     //                }
     //                else
     //                {
-    //                    // ¸¶½ºÅ©»óÀ¸·Î´Â ¿Ü°û¼±ÀÎµ¥, ½ÇÁ¦·Î´Â ´Ù¸¥ °Ô º¸ÀÓ (°¡·ÁÁø °æ¿ì)
-    //                    output.color = float4(0.8f, 0.3f, 0.0f, 1.0f); // ¾îµÎ¿î ÁÖÈ²
+    //                    // ë§ˆìŠ¤í¬ìƒìœ¼ë¡œëŠ” ì™¸ê³½ì„ ì¸ë°, ì‹¤ì œë¡œëŠ” ë‹¤ë¥¸ ê²Œ ë³´ì„ (ê°€ë ¤ì§„ ê²½ìš°)
+    //                    output.color = float4(0.8f, 0.3f, 0.0f, 1.0f); // ì–´ë‘ìš´ ì£¼í™©
     //                }
                 
     //                return output;
@@ -284,11 +284,11 @@ PSOutput PSMain(PSInput input)
     float4 posData = PositionTexture.Sample(PositionTextureSampler, uv);
     float3 worldPosition = posData.xyz;
     
-    // G-Buffer°¡ ºñ¾îÀÖ´Â ÇÈ¼¿(¹è°æ)Àº ½ºÅµ
-    // (G-Buffer ¼ÎÀÌ´õ¿¡¼­ position.w = 1.0À¸·Î ½èÀ¸¹Ç·Î, 0.0ÀÌ¸é ºñ¾îÀÖ´Â °Í)
+    // G-Bufferê°€ ë¹„ì–´ìˆëŠ” í”½ì…€(ë°°ê²½)ì€ ìŠ¤í‚µ
+    // (G-Buffer ì…°ì´ë”ì—ì„œ position.w = 1.0ìœ¼ë¡œ ì¼ìœ¼ë¯€ë¡œ, 0.0ì´ë©´ ë¹„ì–´ìˆëŠ” ê²ƒ)
     if (posData.w == 0.0)
     {
-        discard; // ¶Ç´Â ¹è°æ»ö(½ºÄ«ÀÌ¹Ú½º) Ãâ·Â
+        discard; // ë˜ëŠ” ë°°ê²½ìƒ‰(ìŠ¤ì¹´ì´ë°•ìŠ¤) ì¶œë ¥
     }
 
     float3 N = NormalTexture.Sample(NormalTextureSampler, uv).xyz;
@@ -298,16 +298,16 @@ PSOutput PSMain(PSInput input)
     float roughness = matData.g;
     float ao = matData.r;
 
-    // --- (G-Buffer ¼ÎÀÌ´õÀÇ 1, 2¹ø ´Ü°è°¡ À§ ÄÚµå·Î ´ëÃ¼µÊ) ---
+    // --- (G-Buffer ì…°ì´ë”ì˜ 1, 2ë²ˆ ë‹¨ê³„ê°€ ìœ„ ì½”ë“œë¡œ ëŒ€ì²´ë¨) ---
     
-    // --- 3. ±âº» º¤ÅÍ ¹× F0 °è»ê (Forward ¼ÎÀÌ´õ¿Í µ¿ÀÏ) ---
-    // (eyePositionÀº cbuffer Lights(b2)¿¡¼­ °¡Á®¿È)
+    // --- 3. ê¸°ë³¸ ë²¡í„° ë° F0 ê³„ì‚° (Forward ì…°ì´ë”ì™€ ë™ì¼) ---
+    // (eyePositionì€ cbuffer Lights(b2)ì—ì„œ ê°€ì ¸ì˜´)
     float3 V = normalize(eyePosition - worldPosition);
     float3 R = reflect(-V, N);
 
     float3 F0 = lerp(float3(0.04, 0.04, 0.04), albedo, metallic);
 
-    // --- 4. Á÷Á¢ Á¶¸í(Direct Lighting) °è»ê (Forward ¼ÎÀÌ´õ¿Í *¿ÏÀüÈ÷ µ¿ÀÏ*) ---
+    // --- 4. ì§ì ‘ ì¡°ëª…(Direct Lighting) ê³„ì‚° (Forward ì…°ì´ë”ì™€ *ì™„ì „íˆ ë™ì¼*) ---
     float3 Lo = float3(0.0, 0.0, 0.0);
     uint i;
     for (i = 0; i < dirLightCount; ++i)
@@ -321,9 +321,9 @@ PSOutput PSMain(PSInput input)
             float4 lightScreen = mul(float4(worldPosition, 1.0f), lightViewProjection);
             lightScreen.xyz /= lightScreen.w;
         
-        // 2. Ä«¸Ş¶ó(±¤¿ø)¿¡¼­ º¼ ¶§ÀÇ ÅØ½ºÃç ÁÂÇ¥ °è»ê
+        // 2. ì¹´ë©”ë¼(ê´‘ì›)ì—ì„œ ë³¼ ë•Œì˜ í…ìŠ¤ì¶° ì¢Œí‘œ ê³„ì‚°
         // [-1, 1]x[-1, 1] -> [0, 1]x[0, 1]
-        // ÁÖÀÇ: ÅØ½ºÃç ÁÂÇ¥¿Í NDC´Â y°¡ ¹İ´ë
+        // ì£¼ì˜: í…ìŠ¤ì¶° ì¢Œí‘œì™€ NDCëŠ” yê°€ ë°˜ëŒ€
             float2 lightTexcoord = float2(lightScreen.x, -lightScreen.y);
             lightTexcoord += 1.0f;
             lightTexcoord *= 0.5;
@@ -334,39 +334,39 @@ PSOutput PSMain(PSInput input)
 
             float currentDepth = lightScreen.z;
         
-        // Bias ¼³Á¤ (»ó¼ö 0.001 ´ë½Å °¢µµ¿¡ µû¸¥ Bias ÃßÃµÇÏÁö¸¸, ÀÏ´Ü ±âÁ¸ °ª À¯Áö)
+        // Bias ì„¤ì • (ìƒìˆ˜ 0.001 ëŒ€ì‹  ê°ë„ì— ë”°ë¥¸ Bias ì¶”ì²œí•˜ì§€ë§Œ, ì¼ë‹¨ ê¸°ì¡´ ê°’ ìœ ì§€)
             float bias = 0.00001;
         
             float shadowSum = 0.0;
 
-        // 4. PCF ·çÇÁ (3x3 »ùÇÃ¸µ)
+        // 4. PCF ë£¨í”„ (3x3 ìƒ˜í”Œë§)
             for (int x = -1; x <= 1; ++x)
             {
                 for (int y = -1; y <= 1; ++y)
                 {
-                // ÁÖº¯ ÅØ¼¿ ÁÂÇ¥ °è»ê
+                // ì£¼ë³€ í…ì…€ ì¢Œí‘œ ê³„ì‚°
                     float2 pcfUV = lightTexcoord + float2(x, y) * texelSize;
                 
-                // µª½º »ùÇÃ¸µ
+                // ëìŠ¤ ìƒ˜í”Œë§
                     float pcfDepth = DepthTexture.Sample(DepthTextureSampler, pcfUV).r;
                 
-                // ºñ±³ ·ÎÁ÷:
-                // ³» ±íÀÌ(current - bias)°¡ ¸Ê¿¡ ±â·ÏµÈ ±íÀÌ(pcfDepth)º¸´Ù Å©¸é(µÚ¿¡ ÀÖÀ¸¸é) ±×¸²ÀÚ
-                // ±×¸²ÀÚ¸é 0.0, ºûÀÌ¸é 1.0À» ´õÇÔ (shadowFactor°¡ 1.0ÀÌ¾î¾ß ¹àÀ¸´Ï±î)
+                // ë¹„êµ ë¡œì§:
+                // ë‚´ ê¹Šì´(current - bias)ê°€ ë§µì— ê¸°ë¡ëœ ê¹Šì´(pcfDepth)ë³´ë‹¤ í¬ë©´(ë’¤ì— ìˆìœ¼ë©´) ê·¸ë¦¼ì
+                // ê·¸ë¦¼ìë©´ 0.0, ë¹›ì´ë©´ 1.0ì„ ë”í•¨ (shadowFactorê°€ 1.0ì´ì–´ì•¼ ë°ìœ¼ë‹ˆê¹Œ)
                     if (currentDepth - bias > pcfDepth)
                     {
-                        shadowSum += 0.0f; // °¡·ÁÁü (±×¸²ÀÚ)
+                        shadowSum += 0.0f; // ê°€ë ¤ì§ (ê·¸ë¦¼ì)
                     }
                     else
                     {
-                        shadowSum += 1.0f; // ¾È °¡·ÁÁü (ºû)
+                        shadowSum += 1.0f; // ì•ˆ ê°€ë ¤ì§ (ë¹›)
                     }
                 }
             }
 
         shadowFactor = shadowSum / 9.0;
 
-        // ¹üÀ§ ¹Û Ã³¸®: ¼¨µµ¿ì ¸Ê ¹ÛÀº Ç×»ó ºûÀ» ¹Şµµ·Ï
+        // ë²”ìœ„ ë°– ì²˜ë¦¬: ì„€ë„ìš° ë§µ ë°–ì€ í•­ìƒ ë¹›ì„ ë°›ë„ë¡
             if (lightScreen.z > 1.0 || lightScreen.z < 0.0 ||
             lightTexcoord.x > 1.0 || lightTexcoord.x < 0.0 ||
             lightTexcoord.y > 1.0 || lightTexcoord.y < 0.0)
@@ -386,7 +386,7 @@ PSOutput PSMain(PSInput input)
         Lo += ComputePBRSpotLight(spotLights[i], worldPosition, V, N, F0, albedo, metallic, roughness);
     }
 
-    // --- 5. °£Á¢ Á¶¸í(IBL) °è»ê ---
+    // --- 5. ê°„ì ‘ ì¡°ëª…(IBL) ê³„ì‚° ---
     float3 F_ibl = FresnelSchlickRoughness(max(dot(N, V), 0.0), F0, roughness);
     float3 kS_ibl = F_ibl;
     float3 kD_ibl = 1.0 - kS_ibl;
@@ -405,11 +405,11 @@ PSOutput PSMain(PSInput input)
     
     float3 ambient = (kD_ibl * diffuseIBL + specularIBL) * ao;
     
-    // --- 6. ÃÖÁ¾ »ö»ó Á¶ÇÕ (Forward ¼ÎÀÌ´õ¿Í µ¿ÀÏ) ---
+    // --- 6. ìµœì¢… ìƒ‰ìƒ ì¡°í•© (Forward ì…°ì´ë”ì™€ ë™ì¼) ---
     float3 color = Lo + ambient;
 
-    // --- 7. ÈÄÃ³¸®: Åæ ¸ÅÇÎ ¹× °¨¸¶ º¸Á¤ (Forward ¼ÎÀÌ´õ¿Í µ¿ÀÏ) ---
-    // (exposure, gamma´Â cbuffer Material(b3)¿¡¼­ °¡Á®¿È)
+    // --- 7. í›„ì²˜ë¦¬: í†¤ ë§¤í•‘ ë° ê°ë§ˆ ë³´ì • (Forward ì…°ì´ë”ì™€ ë™ì¼) ---
+    // (exposure, gammaëŠ” cbuffer Material(b3)ì—ì„œ ê°€ì ¸ì˜´)
     float gamma = 2.2f;
     color = color / (color + float3(1.0, 1.0, 1.0)); // Reinhard Tonemapping
     color = color * 1.0f;

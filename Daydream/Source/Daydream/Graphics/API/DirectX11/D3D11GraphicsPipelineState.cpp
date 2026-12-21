@@ -12,7 +12,7 @@ namespace Daydream
 	{
 		device = _device;
 
-		// ÀÔ·Â ÆÄ¶ó¹ÌÅÍ Á¤º¸¸¦ ÀúÀåÇÒ º¤ÅÍ
+		// ì…ë ¥ íŒŒë¼ë¯¸í„° ì •ë³´ë¥¼ ì €ì¥í•  ë²¡í„°
 		Array<D3D11_INPUT_ELEMENT_DESC> inputLayoutDesc;
 
 		for (const auto& info : shaderPipeline->GetInputLayoutData())
@@ -38,7 +38,7 @@ namespace Daydream
 				D3D11VertexShader* vs = Cast<D3D11VertexShader*>(shaderPipeline->GetShader(ShaderType::Vertex));
 				DAYDREAM_CORE_ASSERT(vs, "Vertex Shader is nullptr!");
 
-				// ÀÔ·Â ·¹ÀÌ¾Æ¿ô »ı¼º
+				// ì…ë ¥ ë ˆì´ì•„ì›ƒ ìƒì„±
 				HRESULT hr = device->GetDevice()->CreateInputLayout(
 					inputLayoutDesc.data(),
 					(UINT)inputLayoutDesc.size(),

@@ -38,10 +38,10 @@ namespace Daydream
 
 	//	DAYDREAM_CORE_ASSERT(internalFormat & dataFormat, "Format not supported!");
 
-	//	// ÅØ½ºÃ³ ÀúÀå°ø°£ ÇÒ´ç (µ¥ÀÌÅÍ´Â nullptr)
+	//	// í…ìŠ¤ì²˜ ì €ì¥ê³µê°„ í• ë‹¹ (ë°ì´í„°ëŠ” nullptr)
 	//	glTextureStorage2D(textureID, 1, internalFormat, desc.width, desc.height);
 
-	//	//// ÇÊÅÍ¸µ ¼³Á¤
+	//	//// í•„í„°ë§ ì„¤ì •
 	//	//glTextureParameteri(textureID, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
 	//	//glTextureParameteri(textureID, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
 

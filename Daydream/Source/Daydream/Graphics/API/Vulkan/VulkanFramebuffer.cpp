@@ -25,7 +25,7 @@ namespace Daydream
 
 	//		vma::AllocationCreateInfo allocInfo{};
 	//		allocInfo.usage = vma::MemoryUsage::eAuto;
-	//		// [Áß¿ä] CPU¿¡¼­ MapÇÏ¿© ÀĞÀ» °ÍÀÌ¹Ç·Î Host Access ÇÃ·¡±× ÇÊ¼ö
+	//		// [ì¤‘ìš”] CPUì—ì„œ Mapí•˜ì—¬ ì½ì„ ê²ƒì´ë¯€ë¡œ Host Access í”Œë˜ê·¸ í•„ìˆ˜
 	//		allocInfo.flags = vma::AllocationCreateFlagBits::eMapped | vma::AllocationCreateFlagBits::eHostAccessRandom;
 
 	//		std::tie(stagingBuffer, stagingBufferAllocation) = device->CreateBuffer(bufferInfo, allocInfo);
@@ -89,12 +89,12 @@ namespace Daydream
 	//	{
 	//		DAYDREAM_CORE_WARN("This Framebuffer has no EntityTexture!");
 	//	}
-	//	vk::Image srcImage = entityTexture->GetVkImage(); // Entity ID°¡ ´ã±ä ¼Ò½º ÀÌ¹ÌÁö
+	//	vk::Image srcImage = entityTexture->GetVkImage(); // Entity IDê°€ ë‹´ê¸´ ì†ŒìŠ¤ ì´ë¯¸ì§€
 
 	//	vk::CommandBuffer cmd = device->BeginSingleTimeCommands();
 
 	//	vk::ImageMemoryBarrier barrierToTransfer{};
-	//	barrierToTransfer.oldLayout = vk::ImageLayout::eShaderReadOnlyOptimal; // È¤Àº ÃßÀûµÈ ÇöÀç ·¹ÀÌ¾Æ¿ô
+	//	barrierToTransfer.oldLayout = vk::ImageLayout::eShaderReadOnlyOptimal; // í˜¹ì€ ì¶”ì ëœ í˜„ì¬ ë ˆì´ì•„ì›ƒ
 	//	barrierToTransfer.newLayout = vk::ImageLayout::eTransferSrcOptimal;
 	//	barrierToTransfer.srcAccessMask = vk::AccessFlagBits::eColorAttachmentWrite;
 	//	barrierToTransfer.dstAccessMask = vk::AccessFlagBits::eTransferRead;

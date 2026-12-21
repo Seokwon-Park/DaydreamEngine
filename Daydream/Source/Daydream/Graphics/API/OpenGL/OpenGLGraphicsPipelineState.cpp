@@ -96,17 +96,17 @@ namespace Daydream
 		}
 
 		// Winding Order (Front Counter Clockwise)
-		// true: CCW (¹İ½Ã°è), false: CW (½Ã°è)
+		// true: CCW (ë°˜ì‹œê³„), false: CW (ì‹œê³„)
 		glFrontFace(rsDesc.frontCounterClockwise ? GL_CCW : GL_CW);
 
 		// Depth Clip Enable
 		if (rsDesc.depthClipEnable)
 		{
-			glDisable(GL_DEPTH_CLAMP); // Clipping È°¼ºÈ­ (±âº» µ¿ÀÛ)
+			glDisable(GL_DEPTH_CLAMP); // Clipping í™œì„±í™” (ê¸°ë³¸ ë™ì‘)
 		}
 		else
 		{
-			glEnable(GL_DEPTH_CLAMP);  // Clipping ºñÈ°¼ºÈ­ (Clamping)
+			glEnable(GL_DEPTH_CLAMP);  // Clipping ë¹„í™œì„±í™” (Clamping)
 		}
 
 		///////////////////////////////// Depth Stencil State //////////////////////////////////////////////////
@@ -123,7 +123,7 @@ namespace Daydream
 			glDisable(GL_DEPTH_TEST);
 		}
 
-		// 2. ½ºÅÙ½Ç (Stencil) ¼³Á¤
+		// 2. ìŠ¤í…ì‹¤ (Stencil) ì„¤ì •
 		if (dssDesc.stencilEnable)
 		{
 			glEnable(GL_STENCIL_TEST);
@@ -177,7 +177,7 @@ namespace Daydream
 		//// Depth Bias (Polygon Offset)
 		//if (rsDesc.depthBias != 0 || rsDesc.slopeScaledDepthBias != 0.0f)
 		//{
-		//	glEnable(GL_POLYGON_OFFSET_FILL); // WireframeÀÏ °æ¿ì GL_POLYGON_OFFSET_LINE °í·Á ÇÊ¿ä
+		//	glEnable(GL_POLYGON_OFFSET_FILL); // Wireframeì¼ ê²½ìš° GL_POLYGON_OFFSET_LINE ê³ ë ¤ í•„ìš”
 		//	glPolygonOffset(rsDesc.slopeScaledDepthBias, static_cast<float>(rsDesc.depthBias));
 		//}
 		//else

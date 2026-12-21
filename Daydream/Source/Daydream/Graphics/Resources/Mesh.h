@@ -53,7 +53,7 @@ namespace Daydream
 		MaterialData materialData;
 		Path basePath;
 		String name;
-		// TODO : �ʿ��Ѱ͵�
+		// TODO : 필요한것들
 	};
 
 	class Mesh : public Asset

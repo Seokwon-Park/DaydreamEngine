@@ -111,7 +111,7 @@ namespace Daydream
 		//material3d->SetConstantBuffer("Camera", viewProjMat);
 
 		//material = Daydream::Material::Create(pso);
-		////material = pso->CreateMaterial(); // ÀÌ°Íµµ °¡´É
+		////material = pso->CreateMaterial(); // ì´ê²ƒë„ ê°€ëŠ¥
 
 		//material->SetTexture2D("Texture", texture);
 		//material->SetConstantBuffer("Camera", viewProjMat);

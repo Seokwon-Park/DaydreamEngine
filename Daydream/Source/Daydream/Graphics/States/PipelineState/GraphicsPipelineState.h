@@ -20,8 +20,8 @@ namespace Daydream
 		DepthStencilStateDesc depthStencilState{};
 		BlendStateDesc blendState{};
 
-		Array<RenderFormat> renderTargetFormats; // RTV Æ÷¸Ëµé
-		RenderFormat depthStencilFormat = RenderFormat::UNKNOWN; // DSV Æ÷¸Ë
+		Array<RenderFormat> renderTargetFormats; // RTV í¬ë§·ë“¤
+		RenderFormat depthStencilFormat = RenderFormat::UNKNOWN; // DSV í¬ë§·
 		UInt32 sampleCount = 1;
 
 		void InitWithShaderPipeline(ShaderPipeline* _shaderPipeline)

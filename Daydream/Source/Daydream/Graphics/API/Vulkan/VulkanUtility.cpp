@@ -129,7 +129,7 @@ namespace Daydream::GraphicsUtility::Vulkan
 		bufferInfo.size = _desc.size;
 		bufferInfo.sharingMode = vk::SharingMode::eExclusive;
 
-		// ºñÆ® ÇÃ·¡±× ¸ÅÇÎ (Bitwise Mapping)
+		// ë¹„íŠ¸ í”Œë˜ê·¸ ë§¤í•‘ (Bitwise Mapping)
 		vk::BufferUsageFlags flags;
 
 		if (HasFlag(_desc.bufferUsage, BufferUsage::Vertex)) flags |= vk::BufferUsageFlagBits::eVertexBuffer;
@@ -167,17 +167,17 @@ namespace Daydream::GraphicsUtility::Vulkan
 		switch (_desc.memoryUsage)
 		{
 		case MemoryUsage::Static:
-			// GPU Àü¿ë (°¡Àå ºü¸§)
+			// GPU ì „ìš© (ê°€ì¥ ë¹ ë¦„)
 			allocInfo.usage = vma::MemoryUsage::eGpuOnly;
 			break;
 
 		case MemoryUsage::Dynamic:
-			// ¸Å ÇÁ·¹ÀÓ CPU°¡ ¾²´Â ¿ëµµ
+			// ë§¤ í”„ë ˆì„ CPUê°€ ì“°ëŠ” ìš©ë„
 			allocInfo.usage = vma::MemoryUsage::eCpuToGpu;
 			allocInfo.flags = vma::AllocationCreateFlagBits::eMapped | vma::AllocationCreateFlagBits::eHostAccessSequentialWrite;
 			break;
 		case MemoryUsage::Readback:
-			// CPU°¡ GPU °á°ú°ªÀ» ÀĞ¾î¿À´Â ¿ëµµ (¿£Æ¼Æ¼ ÇÇÅ· µî)
+			// CPUê°€ GPU ê²°ê³¼ê°’ì„ ì½ì–´ì˜¤ëŠ” ìš©ë„ (ì—”í‹°í‹° í”¼í‚¹ ë“±)
 			allocInfo.usage = vma::MemoryUsage::eGpuToCpu;
 			allocInfo.flags = vma::AllocationCreateFlagBits::eMapped | vma::AllocationCreateFlagBits::eHostAccessSequentialWrite;
 			break;

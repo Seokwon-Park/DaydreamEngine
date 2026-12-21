@@ -36,12 +36,12 @@ namespace Daydream
 			ImageData imageData;
 			T* pixels = nullptr;
 			String pathString = _path.ToString();
-			if constexpr (std::is_same_v<T, stbi_uc>) { // T∞° unsigned char∂Û∏È
-				pixels = stbi_load(pathString.c_str(), &imageData.width, &imageData.height, nullptr, 4); // 4√§≥Œ∑Œ ∞≠¡¶
+			if constexpr (std::is_same_v<T, stbi_uc>) { // TÍ∞Ä unsigned charÎùºÎ©¥
+				pixels = stbi_load(pathString.c_str(), &imageData.width, &imageData.height, nullptr, 4); // 4Ï±ÑÎÑêÎ°ú Í∞ïÏ†ú
 			}
 			else
-			{ // T∞° float∂Û∏È
-				pixels = stbi_loadf(pathString.c_str(), &imageData.width, &imageData.height, nullptr, 4); // 4√§≥Œ∑Œ ∞≠¡¶
+			{ // TÍ∞Ä floatÎùºÎ©¥
+				pixels = stbi_loadf(pathString.c_str(), &imageData.width, &imageData.height, nullptr, 4); // 4Ï±ÑÎÑêÎ°ú Í∞ïÏ†ú
 			}
 
 			DAYDREAM_CORE_ASSERT(pixels, "Failed to load image!");

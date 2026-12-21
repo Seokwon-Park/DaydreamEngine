@@ -19,7 +19,7 @@ namespace Daydream
 		skybox = Renderer::GetSkybox();
 
 		entityPool.push_back(nullptr);
-		generations.push_back(0); // 0¹ø ÀÎµ¦½ºÀÇ generationÀº 0
+		generations.push_back(0); // 0ë²ˆ ì¸ë±ìŠ¤ì˜ generationì€ 0
 	}
 
 	Scene::~Scene()
@@ -31,7 +31,7 @@ namespace Daydream
 	{
 		UInt32 index = 0;
 
-		if (!freeIndices.empty()) // ³²Àº indices°¡ ÀÖÀ¸¸é
+		if (!freeIndices.empty()) // ë‚¨ì€ indicesê°€ ìˆìœ¼ë©´
 		{
 			index = freeIndices.front();
 			freeIndices.pop();
@@ -79,7 +79,7 @@ namespace Daydream
 	{
 		if (!IsHandleValid(_handle))
 		{
-			return; // ÀÌ¹Ì ÆÄ±«µÇ¾ú°Å³ª À¯È¿ÇÏÁö ¾ÊÀº ÇÚµé
+			return; // ì´ë¯¸ íŒŒê´´ë˜ì—ˆê±°ë‚˜ ìœ íš¨í•˜ì§€ ì•Šì€ í•¸ë“¤
 		}
 
 		GameEntity* entity = GetEntity(_handle);
@@ -88,38 +88,38 @@ namespace Daydream
 			return;
 		}
 
-		// Àç±Í È£Ãâ·Î ÀÚ½ÄµéÀ» ¸ÕÀú ÆÄ±«
+		// ì¬ê·€ í˜¸ì¶œë¡œ ìì‹ë“¤ì„ ë¨¼ì € íŒŒê´´
 		Array<EntityHandle> childrenCopy = entity->GetChildrenHandles();
 		for (EntityHandle childHandle : childrenCopy)
 		{
 			DestroyEntity(childHandle); 
 		}
 
-		// ¸¸¾à ºÎ¸ğ°¡ ÀÖÀ¸¸é ÀÌ°ü°èµµ Ã³¸®
+		// ë§Œì•½ ë¶€ëª¨ê°€ ìˆìœ¼ë©´ ì´ê´€ê³„ë„ ì²˜ë¦¬
 		if (!entity->HasParent())
 		{
-			// ºÎ¸ğ°¡ ¾ø¾ú´Ù¸é ÃÖ»óÀ§ °´Ã¼¿´À¸¹Ç·Î ·çÆ® ¸ñ·Ï¿¡¼­ Á¦°Å
+			// ë¶€ëª¨ê°€ ì—†ì—ˆë‹¤ë©´ ìµœìƒìœ„ ê°ì²´ì˜€ìœ¼ë¯€ë¡œ ë£¨íŠ¸ ëª©ë¡ì—ì„œ ì œê±°
 			RemoveFromRootEntity(_handle);
 		}
 
 		UInt32 index = _handle.GetIndex();
 
-		// 1. ¿£Æ¼Æ¼ µ¥ÀÌÅÍ ¸®¼Â 
+		// 1. ì—”í‹°í‹° ë°ì´í„° ë¦¬ì…‹ 
 		entityPool[index]->ResetSelf();
 
-		// 2. Ç®¿¡¼­ ¿£Æ¼Æ¼ ÆÄ±« (UniquePtrÀÌ nullptrÀÌ µÊ)
+		// 2. í’€ì—ì„œ ì—”í‹°í‹° íŒŒê´´ (UniquePtrì´ nullptrì´ ë¨)
 		entityPool[index] = nullptr;
 
-		// 3. Generation Áõ°¡ (ÀÌÀü ÇÚµéÀ» ¸ğµÎ ¹«È¿È­)
+		// 3. Generation ì¦ê°€ (ì´ì „ í•¸ë“¤ì„ ëª¨ë‘ ë¬´íš¨í™”)
 		generations[index]++;
 
-		// 4. ÀÎµ¦½º¸¦ Àç»ç¿ë Å¥¿¡ ¹İÈ¯
+		// 4. ì¸ë±ìŠ¤ë¥¼ ì¬ì‚¬ìš© íì— ë°˜í™˜
 		freeIndices.push(index);
 
-		// 5. ¸ğµç Æ¯¼ö ¸ñ·Ï¿¡¼­ Á¦°Å
+		// 5. ëª¨ë“  íŠ¹ìˆ˜ ëª©ë¡ì—ì„œ ì œê±°
 		//removeHandleFromAllLists(_handle);
 
-		// 6. È°¼º ¸ñ·Ï¿¡¼­ Á¦°Å O(N)
+		// 6. í™œì„± ëª©ë¡ì—ì„œ ì œê±° O(N)
 		activeEntities.erase(
 			std::remove(activeEntities.begin(), activeEntities.end(), _handle),
 			activeEntities.end()
@@ -146,18 +146,18 @@ namespace Daydream
 
 	bool Scene::IsHandleValid(EntityHandle _handle) const
 	{
-		if (!_handle.IsValid()) // ID°¡ 0ÀÎÁö Ã¼Å©
+		if (!_handle.IsValid()) // IDê°€ 0ì¸ì§€ ì²´í¬
 		{
 			return false;
 		}
 
 		UInt32 index = _handle.GetIndex();
-		if (index >= generations.size()) // ÀÎµ¦½º ¹üÀ§ Ã¼Å©
+		if (index >= generations.size()) // ì¸ë±ìŠ¤ ë²”ìœ„ ì²´í¬
 		{
 			return false;
 		}
 
-		// ÇÚµéÀÇ generation°ú ½½·ÔÀÇ generationÀÌ ÀÏÄ¡ÇÏ´ÂÁö È®ÀÎ
+		// í•¸ë“¤ì˜ generationê³¼ ìŠ¬ë¡¯ì˜ generationì´ ì¼ì¹˜í•˜ëŠ”ì§€ í™•ì¸
 		return generations[index] == _handle.GetGeneration();
 	}
 
@@ -192,10 +192,10 @@ namespace Daydream
 
 	void Scene::ReorderRootEntity(EntityHandle _entityHandle, UInt64 _newIndex)
 	{
-		// ·çÆ® ¸ñ·Ï¿¡¼­ entityHandleÀ» Ã£À½
+		// ë£¨íŠ¸ ëª©ë¡ì—ì„œ entityHandleì„ ì°¾ìŒ
 		auto it = std::find(rootEntities.begin(), rootEntities.end(), _entityHandle);
 
-		// ¸¸¾à ·çÆ®·Î ¿Å±â·Á´Â entity°¡ root°¡ ¾Æ´Ñ °æ¿ì ÀÏ´Ü ºÎ¸ğ³ëµå¸¦ Á¦°Å
+		// ë§Œì•½ ë£¨íŠ¸ë¡œ ì˜®ê¸°ë ¤ëŠ” entityê°€ rootê°€ ì•„ë‹Œ ê²½ìš° ì¼ë‹¨ ë¶€ëª¨ë…¸ë“œë¥¼ ì œê±°
 		if (it == rootEntities.end())
 		{
 			GameEntity* entity = GetEntity(_entityHandle);
@@ -206,26 +206,26 @@ namespace Daydream
 			return;
 		}
 
-		// ÇöÀç ÀÎµ¦½º °è»ê
+		// í˜„ì¬ ì¸ë±ìŠ¤ ê³„ì‚°
 		UInt64 currentIndex = std::distance(rootEntities.begin(), it);
 
-		// °°Àº À§Ä¡¸é ¾Æ¹«°Íµµ ¾È ÇÔ
+		// ê°™ì€ ìœ„ì¹˜ë©´ ì•„ë¬´ê²ƒë„ ì•ˆ í•¨
 		if (currentIndex == _newIndex)
 		{
 			return;
 		}
 
-		// ÀÎµ¦½º ¹üÀ§ Ã¼Å©
+		// ì¸ë±ìŠ¤ ë²”ìœ„ ì²´í¬
 		if (_newIndex > rootEntities.size())
 		{
 			_newIndex = rootEntities.size();
 		}
 
-		// ¿ä¼Ò¸¦ Á¦°ÅÇÏ°í »õ À§Ä¡¿¡ »ğÀÔ
+		// ìš”ì†Œë¥¼ ì œê±°í•˜ê³  ìƒˆ ìœ„ì¹˜ì— ì‚½ì…
 		EntityHandle movedHandle = *it;
 		rootEntities.erase(it);
 
-		// erase ÈÄ »ğÀÔ À§Ä¡ Á¶Á¤
+		// erase í›„ ì‚½ì… ìœ„ì¹˜ ì¡°ì •
 		if (_newIndex > currentIndex)
 		{
 			_newIndex--;
@@ -243,11 +243,11 @@ namespace Daydream
 		GameEntity* nodeEntity = GetEntity(entityHandle);
 		//nodeEntity->GetComponent<TransformComponent>()->SetTransform(_curNode.transform);
 
-		// Æ®·£½ºÆû ÄÄÆ÷³ÍÆ® °¡Á®¿Í¼­ ¼³Á¤ (Matrix Decompose µî)
+		// íŠ¸ëœìŠ¤í¼ ì»´í¬ë„ŒíŠ¸ ê°€ì ¸ì™€ì„œ ì„¤ì • (Matrix Decompose ë“±)
 		TransformComponent* transform = nodeEntity->GetComponent<TransformComponent>();
 		transform->SetTransform(_curNode.transform);
 
-		// 3. ¸Ş½¬ Ã³¸® ·ÎÁ÷ (1°³ vs N°³)
+		// 3. ë©”ì‰¬ ì²˜ë¦¬ ë¡œì§ (1ê°œ vs Nê°œ)
 		if (_curNode.meshIndex != -1)
 		{
 			UInt32 index = _curNode.meshIndex;
@@ -260,7 +260,7 @@ namespace Daydream
 		}
 		//else if (_curNode.meshIndices.size() > 1)
 		//{
-		//	// [Case B] ¸Ş½¬°¡ ¿©·¯ °³ -> ÀÚ½Ä ¿£Æ¼Æ¼(Sub-mesh)·Î ºĞ¸®
+		//	// [Case B] ë©”ì‰¬ê°€ ì—¬ëŸ¬ ê°œ -> ìì‹ ì—”í‹°í‹°(Sub-mesh)ë¡œ ë¶„ë¦¬
 		//	for (auto meshIndex : _curNode.meshIndices)
 		//	{
 		//		AssetHandle meshHandle = _model->GetMeshes()[meshIndex];
@@ -268,24 +268,24 @@ namespace Daydream
 
 		//		Shared<Mesh> meshAsset = AssetManager::GetAsset<Mesh>(meshHandle);
 
-		//		// ÀÌ¸§ °áÁ¤: "³ëµåÀÌ¸§_¸Ş½¬ÀÌ¸§" È¤Àº ±×³É "¸Ş½¬ÀÌ¸§"
+		//		// ì´ë¦„ ê²°ì •: "ë…¸ë“œì´ë¦„_ë©”ì‰¬ì´ë¦„" í˜¹ì€ ê·¸ëƒ¥ "ë©”ì‰¬ì´ë¦„"
 		//		String subName = meshAsset ? meshAsset->GetAssetName() : "SubMesh";
 
-		//		// ÁÖÀÎ(nodeEntity)ÀÇ ÀÚ½ÄÀ¸·Î »ı¼º
+		//		// ì£¼ì¸(nodeEntity)ì˜ ìì‹ìœ¼ë¡œ ìƒì„±
 		//		GameEntity* subEntity = CreateGameEntity(entityName + "_" + subName);
 		//		subEntity->SetParent(nodeEntity->GetHandle());
 
-		//		// ¼­ºê ¿£Æ¼Æ¼ÀÇ Æ®·£½ºÆûÀº Identity (ºÎ¸ğÀÎ nodeEntity°¡ À§Ä¡¸¦ Àâ°í ÀÖÀ¸¹Ç·Î)
+		//		// ì„œë¸Œ ì—”í‹°í‹°ì˜ íŠ¸ëœìŠ¤í¼ì€ Identity (ë¶€ëª¨ì¸ nodeEntityê°€ ìœ„ì¹˜ë¥¼ ì¡ê³  ìˆìœ¼ë¯€ë¡œ)
 		//		nodeEntity->GetComponent<TransformComponent>()->SetTransform(Transform());
 		//		auto meshRenderer = subEntity->AddComponent<MeshRendererComponent>();
 		//		meshRenderer->SetMesh(meshHandle);
 		//		meshRenderer->SetMaterial(materialHandle);
-		//		// materialHandle ¼³Á¤...
+		//		// materialHandle ì„¤ì •...
 		//	}
 		//}
 
-		// Àç±Í ÀÚ½Ä ³ëµå ¼øÈ¸ 
-		// ¿©±â¼­ ³Ñ°ÜÁÖ´Â ºÎ¸ğ´Â ¹æ±İ ¸¸µç nodeEntity
+		// ì¬ê·€ ìì‹ ë…¸ë“œ ìˆœíšŒ 
+		// ì—¬ê¸°ì„œ ë„˜ê²¨ì£¼ëŠ” ë¶€ëª¨ëŠ” ë°©ê¸ˆ ë§Œë“  nodeEntity
 		for (const auto& childNode : _curNode.children)
 		{
 			EntityHandle childHandle = ProcessModelNode(childNode, _meshHandles, _matHandles);

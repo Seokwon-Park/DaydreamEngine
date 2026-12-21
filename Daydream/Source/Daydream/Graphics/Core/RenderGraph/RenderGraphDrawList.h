@@ -10,7 +10,7 @@ namespace Daydream
 		Mesh* mesh = nullptr;
 		Material* material = nullptr;
 		Matrix4x4 worldMatrix = Matrix4x4();
-		float distanceToCamera = 0.0f; // Ä«¸Ş¶ó·ÎºÎÅÍÀÇ °Å¸®
+		float distanceToCamera = 0.0f; // ì¹´ë©”ë¼ë¡œë¶€í„°ì˜ ê±°ë¦¬
 	};
 
 	class RenderGraphDrawList

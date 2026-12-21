@@ -26,7 +26,7 @@ namespace Daydream
 
 	//void OpenGLFramebuffer::AttachTextures()
 	//{
-	//	// Color attachments ¿¬°á
+	//	// Color attachments ì—°ê²°
 	//	for (UInt32 i = 0; i < colorAttachments.size(); ++i) {
 	//		glNamedFramebufferTexture(framebufferID,
 	//			GL_COLOR_ATTACHMENT0 + i,
@@ -34,7 +34,7 @@ namespace Daydream
 	//			0); // mip level 0
 	//	}
 
-	//	// Depth attachment ¿¬°á
+	//	// Depth attachment ì—°ê²°
 	//	if (depthAttachment) {
 	//		GLenum attachment = GL_DEPTH_STENCIL_ATTACHMENT;
 
@@ -44,7 +44,7 @@ namespace Daydream
 	//			0);
 	//	}
 
-	//	// Draw buffers ¼³Á¤ (multiple render targets¿ë)
+	//	// Draw buffers ì„¤ì • (multiple render targetsìš©)
 	//	std::vector<GLenum> drawBuffers;
 	//	for (UInt32 i = 0; i < colorAttachments.size(); ++i) {
 	//		drawBuffers.push_back(GL_COLOR_ATTACHMENT0 + i);
@@ -88,11 +88,11 @@ namespace Daydream
 	//{
 	//	UInt32 pixel;
 	//	glGetTextureSubImage(
-	//		entityTexture->GetTextureID(),       // ÅØ½ºÃ³ ID
+	//		entityTexture->GetTextureID(),       // í…ìŠ¤ì²˜ ID
 	//		0,                  // Mipmap Level
 	//		_mouseX, _mouseY, 0,            // Offset (x, y, z)
 	//		1, 1, 1,            // Size (width, height, depth)
-	//		GL_RED_INTEGER,		        // Format (ÅØ½ºÃ³ Æ÷¸Ë¿¡ ¸ÂÃç¾ß ÇÔ)
+	//		GL_RED_INTEGER,		        // Format (í…ìŠ¤ì²˜ í¬ë§·ì— ë§ì¶°ì•¼ í•¨)
 	//		GL_UNSIGNED_INT,           // Type
 	//		sizeof(pixel),      // Buffer Size
 	//		&pixel               // Data Pointer

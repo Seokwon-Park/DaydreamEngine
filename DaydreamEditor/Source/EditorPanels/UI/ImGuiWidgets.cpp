@@ -20,19 +20,19 @@ namespace Daydream::UI
 
 		bool isValueChanged = false;
 
-		if (ImGui::BeginTable(_label.c_str(), 2, flags)) // °íÀ¯ ID, ¿­ 2°³, ÇÃ·¡±×
+		if (ImGui::BeginTable(_label.c_str(), 2, flags)) // ê³ ìœ  ID, ì—´ 2ê°œ, í”Œë˜ê·¸
 		{
-			// ImGuiTableColumnFlags_WidthFixed: ÃÊ±â ³Êºñ °íÁ¤
-			// ImGuiTableColumnFlags_WidthStretch: Ã¢ Å©±â¿¡ µû¶ó ³Êºñ Á¶Àı (±âº»°ª)
+			// ImGuiTableColumnFlags_WidthFixed: ì´ˆê¸° ë„ˆë¹„ ê³ ì •
+			// ImGuiTableColumnFlags_WidthStretch: ì°½ í¬ê¸°ì— ë”°ë¼ ë„ˆë¹„ ì¡°ì ˆ (ê¸°ë³¸ê°’)
 			ImGui::TableSetupColumn("Label", ImGuiTableColumnFlags_WidthFixed, _columnWidth);
 			ImGui::TableSetupColumn("Content", ImGuiTableColumnFlags_WidthStretch);
 
 			ImGui::TableNextRow();
 			ImGui::TableSetColumnIndex(0);
-			ImGui::Text(_label.c_str()); // ¿ŞÂÊ ¿­: ·¹ÀÌºí
+			ImGui::Text(_label.c_str()); // ì™¼ìª½ ì—´: ë ˆì´ë¸”
 
 			ImGui::TableSetColumnIndex(1);
-			// [ÄÁÆ®·Ñ·¯ UI ÄÚµå] // ¿À¸¥ÂÊ ¿­: ÄÁÆ®·Ñ·¯
+			// [ì»¨íŠ¸ë¡¤ëŸ¬ UI ì½”ë“œ] // ì˜¤ë¥¸ìª½ ì—´: ì»¨íŠ¸ë¡¤ëŸ¬
 			ImGui::PushStyleVar(ImGuiStyleVar_ItemSpacing, ImVec2{ 2,0 });
 			float lineHeight = GImGui->Font->LegacySize + GImGui->Style.FramePadding.y * 2.0f;
 			Vector2 buttonSize = { lineHeight + 2.0f , lineHeight };
@@ -54,12 +54,12 @@ namespace Daydream::UI
 		float lineHeight = GImGui->Font->LegacySize + GImGui->Style.FramePadding.y * 2.0f;
 		ImVec4 color(_color.x, _color.y, _color.z, _color.w);
 		ImVec2 buttonSize = { lineHeight + 2.0f , lineHeight };
-		// °¢ ¹öÆ°ÀÇ »ö»ó ¼³Á¤
+		// ê° ë²„íŠ¼ì˜ ìƒ‰ìƒ ì„¤ì •
 		ImGui::PushStyleColor(ImGuiCol_Button, color);
 		ImGui::PushStyleColor(ImGuiCol_ButtonHovered, ImVec4{ color.x + 0.1f, color.y + 0.1f, color.z + 0.1f, 1.0f });
 		ImGui::PushStyleColor(ImGuiCol_ButtonActive, ImVec4{ color.x - 0.1f, color.y - 0.1f, color.z - 0.1f, 1.0f });
 
-		// ±½Àº ÆùÆ® Àû¿ë
+		// êµµì€ í°íŠ¸ ì ìš©
 		if (ImGui::Button(_label.c_str(), buttonSize))
 		{
 			_value = _resetValue;
@@ -67,7 +67,7 @@ namespace Daydream::UI
 		}
 		ImGui::PopStyleColor(3);
 
-		// µå·¡±× ½½¶óÀÌ´õ
+		// ë“œë˜ê·¸ ìŠ¬ë¼ì´ë”
 		ImGui::SameLine();
 		std::string dragID = "##" + _label;
 		isValueChanged |= ImGui::DragFloat(dragID.c_str(), &_value, _speed, _minValue, _maxValue, "%.2f");
@@ -86,19 +86,19 @@ namespace Daydream::UI
 		bool isVectorChanged = false;
 
 		ImGui::PushID(_label.c_str());
-		if (ImGui::BeginTable(_label.c_str(), 2, flags)) // °íÀ¯ ID, ¿­ 2°³, ÇÃ·¡±×
+		if (ImGui::BeginTable(_label.c_str(), 2, flags)) // ê³ ìœ  ID, ì—´ 2ê°œ, í”Œë˜ê·¸
 		{
-			// ImGuiTableColumnFlags_WidthFixed: ÃÊ±â ³Êºñ °íÁ¤
-			// ImGuiTableColumnFlags_WidthStretch: Ã¢ Å©±â¿¡ µû¶ó ³Êºñ Á¶Àı (±âº»°ª)
+			// ImGuiTableColumnFlags_WidthFixed: ì´ˆê¸° ë„ˆë¹„ ê³ ì •
+			// ImGuiTableColumnFlags_WidthStretch: ì°½ í¬ê¸°ì— ë”°ë¼ ë„ˆë¹„ ì¡°ì ˆ (ê¸°ë³¸ê°’)
 			ImGui::TableSetupColumn("Label", ImGuiTableColumnFlags_WidthFixed, _columnWidth);
 			ImGui::TableSetupColumn("Content", ImGuiTableColumnFlags_WidthStretch);
 
 			ImGui::TableNextRow();
 			ImGui::TableSetColumnIndex(0);
-			ImGui::Text(_label.c_str()); // ¿ŞÂÊ ¿­: ·¹ÀÌºí
+			ImGui::Text(_label.c_str()); // ì™¼ìª½ ì—´: ë ˆì´ë¸”
 
 			ImGui::TableSetColumnIndex(1);
-			// [ÄÁÆ®·Ñ·¯ UI ÄÚµå] // ¿À¸¥ÂÊ ¿­: ÄÁÆ®·Ñ·¯
+			// [ì»¨íŠ¸ë¡¤ëŸ¬ UI ì½”ë“œ] // ì˜¤ë¥¸ìª½ ì—´: ì»¨íŠ¸ë¡¤ëŸ¬
 			ImGui::PushMultiItemsWidths(3, ImGui::CalcItemWidth());
 			ImGui::PushStyleVar(ImGuiStyleVar_ItemSpacing, ImVec2{ 2,0 });
 			ImGui::PushFont(boldFont);
@@ -213,14 +213,14 @@ namespace Daydream::UI
 		//	{
 		//		modelRef = nullptr;
 		//	}
-		//	// ... (³ª¸ÓÁö ·ÎÁ÷Àº °ÅÀÇ µ¿ÀÏ) ...
+		//	// ... (ë‚˜ë¨¸ì§€ ë¡œì§ì€ ê±°ì˜ ë™ì¼) ...
 
 		//	for (const auto& modelName : modelNames)
 		//	{
 		//		bool isSelected = (modelRef && modelRef->GetName() == modelName);
 		//		if (ImGui::Selectable(modelName.c_str(), isSelected))
 		//		{
-		//			// ResourceManager¿¡¼­ ¹Ù·Î Shared<Model>À» ¹Ş¾Æ ÇÒ´ç
+		//			// ResourceManagerì—ì„œ ë°”ë¡œ Shared<Model>ì„ ë°›ì•„ í• ë‹¹
 		//			modelRef = ResourceManager::GetResource<Model>(modelName);
 		//		}
 		//		// ...
@@ -243,25 +243,25 @@ namespace Daydream::UI
 		AssetMetadata metadata = AssetManager::GetAssetMetadata(*_meshHandle);
 		const char* previewValue = metadata.name.empty() ? "None" : metadata.name.c_str();
 
-		// 3. ÄŞº¸ ¹Ú½º ½ÃÀÛ
-		// Ã¹ ¹øÂ° ÀÎÀÚ: ¶óº§(ID), µÎ ¹øÂ° ÀÎÀÚ: ´İÇôÀÖÀ» ¶§ º¸ÀÌ´Â ÅØ½ºÆ®
+		// 3. ì½¤ë³´ ë°•ìŠ¤ ì‹œì‘
+		// ì²« ë²ˆì§¸ ì¸ì: ë¼ë²¨(ID), ë‘ ë²ˆì§¸ ì¸ì: ë‹«í˜€ìˆì„ ë•Œ ë³´ì´ëŠ” í…ìŠ¤íŠ¸
 		if (ImGui::BeginCombo(_label.c_str(), previewValue))
 		{
-			// 4. ¸ñ·Ï ¼øÈ¸
+			// 4. ëª©ë¡ ìˆœíšŒ
 			for (auto& metadata : AssetManager::GetAssetsByType(AssetType::Mesh))
 			{
-				// ÀÌ ¾ÆÀÌÅÛÀÌ ¼±ÅÃµÈ »óÅÂÀÎÁö È®ÀÎ
-				// (Æ÷ÀÎÅÍ ÁÖ¼Ò ºñ±³ È¤Àº UUID ºñ±³)
+				// ì´ ì•„ì´í…œì´ ì„ íƒëœ ìƒíƒœì¸ì§€ í™•ì¸
+				// (í¬ì¸í„° ì£¼ì†Œ ë¹„êµ í˜¹ì€ UUID ë¹„êµ)
 				const bool isSelected = (*_meshHandle == metadata.handle);
 
-				// 5. ¼±ÅÃ °¡´ÉÇÑ Ç×¸ñ ±×¸®±â (Selectable)
-				// Å¬¸¯ ½Ã true ¹İÈ¯ -> ¼±ÅÃµÈ °ÍÀ¸·Î Ã³¸®
+				// 5. ì„ íƒ ê°€ëŠ¥í•œ í•­ëª© ê·¸ë¦¬ê¸° (Selectable)
+				// í´ë¦­ ì‹œ true ë°˜í™˜ -> ì„ íƒëœ ê²ƒìœ¼ë¡œ ì²˜ë¦¬
 				if (ImGui::Selectable(metadata.name.c_str(), isSelected))
 				{
 					*_meshHandle = metadata.handle;
 				}
 
-				// 6. ÃÊ±â Æ÷Ä¿½º ¼³Á¤ (¼±ÅÃµÈ ¾ÆÀÌÅÛÀ¸·Î ¹Ù·Î ½ºÅ©·Ñ ÀÌµ¿)
+				// 6. ì´ˆê¸° í¬ì»¤ìŠ¤ ì„¤ì • (ì„ íƒëœ ì•„ì´í…œìœ¼ë¡œ ë°”ë¡œ ìŠ¤í¬ë¡¤ ì´ë™)
 				if (isSelected)
 				{
 					ImGui::SetItemDefaultFocus();
@@ -278,26 +278,26 @@ namespace Daydream::UI
 		AssetMetadata metadata = AssetManager::GetAssetMetadata(*_materialHandle);
 		const char* previewValue = metadata.name.empty() ? "None" : metadata.name.c_str();
 
-		// 3. ÄŞº¸ ¹Ú½º ½ÃÀÛ
-		// Ã¹ ¹øÂ° ÀÎÀÚ: ¶óº§(ID), µÎ ¹øÂ° ÀÎÀÚ: ´İÇôÀÖÀ» ¶§ º¸ÀÌ´Â ÅØ½ºÆ®
+		// 3. ì½¤ë³´ ë°•ìŠ¤ ì‹œì‘
+		// ì²« ë²ˆì§¸ ì¸ì: ë¼ë²¨(ID), ë‘ ë²ˆì§¸ ì¸ì: ë‹«í˜€ìˆì„ ë•Œ ë³´ì´ëŠ” í…ìŠ¤íŠ¸
 		if (ImGui::BeginCombo(_label.c_str(), previewValue))
 		{
-			// 4. ¸ñ·Ï ¼øÈ¸
+			// 4. ëª©ë¡ ìˆœíšŒ
 			for (auto& metadata : AssetManager::GetAssetsByType(AssetType::Material))
 			{
-				// ÀÌ ¾ÆÀÌÅÛÀÌ ¼±ÅÃµÈ »óÅÂÀÎÁö È®ÀÎ
-				// (Æ÷ÀÎÅÍ ÁÖ¼Ò ºñ±³ È¤Àº UUID ºñ±³)
+				// ì´ ì•„ì´í…œì´ ì„ íƒëœ ìƒíƒœì¸ì§€ í™•ì¸
+				// (í¬ì¸í„° ì£¼ì†Œ ë¹„êµ í˜¹ì€ UUID ë¹„êµ)
 				const bool isSelected = (*_materialHandle == metadata.handle);
 
-				// 5. ¼±ÅÃ °¡´ÉÇÑ Ç×¸ñ ±×¸®±â (Selectable)
-				// Å¬¸¯ ½Ã true ¹İÈ¯ -> ¼±ÅÃµÈ °ÍÀ¸·Î Ã³¸®
+				// 5. ì„ íƒ ê°€ëŠ¥í•œ í•­ëª© ê·¸ë¦¬ê¸° (Selectable)
+				// í´ë¦­ ì‹œ true ë°˜í™˜ -> ì„ íƒëœ ê²ƒìœ¼ë¡œ ì²˜ë¦¬
 				//Shared<Material> material = AssetManager::GetAsset<Material>(metadata.handle);
 				if (ImGui::Selectable(metadata.name.c_str(), isSelected))
 				{
 					*_materialHandle = metadata.handle;
 				}
 
-				// 6. ÃÊ±â Æ÷Ä¿½º ¼³Á¤ (¼±ÅÃµÈ ¾ÆÀÌÅÛÀ¸·Î ¹Ù·Î ½ºÅ©·Ñ ÀÌµ¿)
+				// 6. ì´ˆê¸° í¬ì»¤ìŠ¤ ì„¤ì • (ì„ íƒëœ ì•„ì´í…œìœ¼ë¡œ ë°”ë¡œ ìŠ¤í¬ë¡¤ ì´ë™)
 				if (isSelected)
 				{
 					ImGui::SetItemDefaultFocus();
@@ -309,10 +309,10 @@ namespace Daydream::UI
 
 	bool CheckboxU32(const char* label, UInt32* v)
 	{
-		bool b = (*v != 0); // uint¸¦ bool·Î º¯È¯
+		bool b = (*v != 0); // uintë¥¼ boolë¡œ ë³€í™˜
 		if (ImGui::Checkbox(label, &b))
 		{
-			*v = b ? 1 : 0; // º¯°æµÈ boolÀ» ´Ù½Ã uint·Î º¯È¯
+			*v = b ? 1 : 0; // ë³€ê²½ëœ boolì„ ë‹¤ì‹œ uintë¡œ ë³€í™˜
 			return true;
 		}
 		return false;
@@ -379,7 +379,7 @@ namespace Daydream::UI
 			ImGui::PopItemWidth();
 			ImGui::SameLine();
 
-			// 1. ÀÓ½Ã º¯¼ö ¼±¾ğ ¹× µ¥ÀÌÅÍ º¯È¯ (0~255  ->  0~1)
+			// 1. ì„ì‹œ ë³€ìˆ˜ ì„ ì–¸ ë° ë°ì´í„° ë³€í™˜ (0~255  ->  0~1)
 			ImGui::ColorEdit3("##Color", &_color.x, colorEditFlags);
 
 			ImGui::PopFont();
@@ -408,10 +408,10 @@ namespace Daydream::UI
 
 			ImGui::TableSetColumnIndex(1);
 
-			// [Ãß°¡] ¹öÆ° »çÀÌÀÇ °¡·Î °£°İÀ» 0À¸·Î ¼³Á¤
+			// [ì¶”ê°€] ë²„íŠ¼ ì‚¬ì´ì˜ ê°€ë¡œ ê°„ê²©ì„ 0ìœ¼ë¡œ ì„¤ì •
 			ImGui::PushStyleVar(ImGuiStyleVar_ItemSpacing, ImVec2(0, 0));
 
-			// ½ºÅ¸ÀÏ ¼³Á¤ (ÀÌÀü°ú µ¿ÀÏ)
+			// ìŠ¤íƒ€ì¼ ì„¤ì • (ì´ì „ê³¼ ë™ì¼)
 			ImVec4 selectedColor = ImVec4(0.98f, 0.7f, 0.02f, 1.0f);
 			ImVec4 unselectedColor = ImVec4(0.25f, 0.25f, 0.25f, 1.0f);
 			ImVec4 textColor = ImVec4(0.0f, 0.0f, 0.0f, 1.0f);
@@ -419,8 +419,8 @@ namespace Daydream::UI
 			ImGui::PushStyleVar(ImGuiStyleVar_FrameBorderSize, 0.0f);
 			ImGui::PushStyleColor(ImGuiCol_Text, textColor);
 
-			// [Ãß°¡] ³²Àº °¡·Î °ø°£À» ¹öÆ° °³¼ö¸¸Å­ ±ÕµîÇÏ°Ô °è»ê
-			// options.size()°¡ 0ÀÎ °æ¿ì¸¦ ´ëºñÇØ max(1, ...) Ã³¸®
+			// [ì¶”ê°€] ë‚¨ì€ ê°€ë¡œ ê³µê°„ì„ ë²„íŠ¼ ê°œìˆ˜ë§Œí¼ ê· ë“±í•˜ê²Œ ê³„ì‚°
+			// options.size()ê°€ 0ì¸ ê²½ìš°ë¥¼ ëŒ€ë¹„í•´ max(1, ...) ì²˜ë¦¬
 			float buttonWidth = ImGui::GetContentRegionAvail().x / std::max(1, (Int32)_options.size());
 
 			for (int i = 0; i < _options.size(); ++i)
@@ -438,7 +438,7 @@ namespace Daydream::UI
 					ImGui::PushStyleColor(ImGuiCol_Button, unselectedColor);
 				}
 
-				// [¼öÁ¤] ImGui::ButtonÀÇ µÎ ¹øÂ° ÀÎÀÚ·Î °è»êµÈ ³Êºñ¸¦ Àü´Ş (³ôÀÌ´Â 0À¸·Î µÎ¾î ÀÚµ¿À¸·Î ¼³Á¤)
+				// [ìˆ˜ì •] ImGui::Buttonì˜ ë‘ ë²ˆì§¸ ì¸ìë¡œ ê³„ì‚°ëœ ë„ˆë¹„ë¥¼ ì „ë‹¬ (ë†’ì´ëŠ” 0ìœ¼ë¡œ ë‘ì–´ ìë™ìœ¼ë¡œ ì„¤ì •)
 				if (ImGui::Button(_options[i].c_str(), ImVec2(buttonWidth, 0)))
 				{
 					*_selectedIndex = i;
@@ -449,7 +449,7 @@ namespace Daydream::UI
 			}
 
 			ImGui::PopStyleColor(1);
-			ImGui::PopStyleVar(2); // ItemSpacing°ú FrameBorderSize ÃÑ 2°³¸¦ Pop
+			ImGui::PopStyleVar(2); // ItemSpacingê³¼ FrameBorderSize ì´ 2ê°œë¥¼ Pop
 
 			ImGui::EndTable();
 

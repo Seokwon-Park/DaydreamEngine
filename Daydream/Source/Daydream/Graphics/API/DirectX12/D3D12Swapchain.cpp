@@ -19,8 +19,8 @@ namespace Daydream
 		bufferCount = _desc.imageCount;
 		format = GraphicsUtility::DirectX::ConvertToDXGIFormat(_desc.format);;
 		DXGI_SAMPLE_DESC sampleDesc = {};
-		sampleDesc.Count = 1;    // »ùÇÃ ¼ö (1ÀÌ¸é MSAA ºñÈ°¼ºÈ­)
-		sampleDesc.Quality = 0;  // Ç°Áú ·¹º§ (0ÀÌ¸é ±âº»°ª)
+		sampleDesc.Count = 1;    // ìƒ˜í”Œ ìˆ˜ (1ì´ë©´ MSAA ë¹„í™œì„±í™”)
+		sampleDesc.Quality = 0;  // í’ˆì§ˆ ë ˆë²¨ (0ì´ë©´ ê¸°ë³¸ê°’)
 
 		DXGI_SWAP_CHAIN_DESC1 swapchainDesc;
 		ZeroMemory(&swapchainDesc, sizeof(swapchainDesc));
@@ -56,7 +56,7 @@ namespace Daydream
 			commandLists[i] = MakeShared<D3D12RenderCommandList>(device);
 		}
 
-		// ¿©±â¼­ºÎÅÍ ½º¿ÒÃ¼ÀÎÀÌ »ç¿ëÇÒ ¹é¹öÆÛ·Î ·»´õÅ¸°Ù ºä »ı¼º
+		// ì—¬ê¸°ì„œë¶€í„° ìŠ¤ì™‘ì²´ì¸ì´ ì‚¬ìš©í•  ë°±ë²„í¼ë¡œ ë Œë”íƒ€ê²Ÿ ë·° ìƒì„±
 		CreateBackBufferView();
 
 		//RenderPassAttachmentDesc colorDesc;
@@ -79,7 +79,7 @@ namespace Daydream
 		frameIndex = swapchain->GetCurrentBackBufferIndex();
 
 		fenceValues.resize(_desc.imageCount);
-		//fence°¡ 0±îÁö´Â ¿Ï·áµÈ »óÅÂ·Î »ı¼º
+		//fenceê°€ 0ê¹Œì§€ëŠ” ì™„ë£Œëœ ìƒíƒœë¡œ ìƒì„±
 		hr = device->GetDevice()->CreateFence(fenceValues[frameIndex], D3D12_FENCE_FLAG_NONE, IID_PPV_ARGS(fence.GetAddressOf()));
 		//fenceValues[frameIndex]++;
 		//fenceEvent = CreateEvent(nullptr, FALSE, FALSE, nullptr);
@@ -115,7 +115,7 @@ namespace Daydream
 		{
 			WaitForGPU();
 
-			//ÀÌÀü ¹é¹öÆÛ¸¦ ºÙÀâ°í ÀÖ´ø ·»´õÅ¸°Ùºä, ÅØ½ºÃÄ¹è¿­À» ³õ¾ÆÁà¾ß ¸®»çÀÌÁî ÇÒ ¼ö ÀÖÀ½
+			//ì´ì „ ë°±ë²„í¼ë¥¼ ë¶™ì¡ê³  ìˆë˜ ë Œë”íƒ€ê²Ÿë·°, í…ìŠ¤ì³ë°°ì—´ì„ ë†“ì•„ì¤˜ì•¼ ë¦¬ì‚¬ì´ì¦ˆ í•  ìˆ˜ ìˆìŒ
 			backBufferRTVs.clear();
 			backBufferTextures.clear();
 
@@ -132,7 +132,7 @@ namespace Daydream
 			isSwapchainResized = false;
 		}
 
-		// frameIndexÀÇ ÀÛ¾÷ÀÌ ³¡³­»óÅÂÀÎÁö È®ÀÎ
+		// frameIndexì˜ ì‘ì—…ì´ ëë‚œìƒíƒœì¸ì§€ í™•ì¸
 		if (fence->GetCompletedValue() < fenceValues[frameIndex])
 		{
 			fence->SetEventOnCompletion(fenceValues[frameIndex], fenceEvent.Get());
@@ -171,50 +171,50 @@ namespace Daydream
 		commandLists[frameIndex]->End();
 
 		Array<ID3D12CommandList*> execCommandLists = { currentCommandList };
-		//ÀÌÁ¦ 0¹ø ÀÌ¹ÌÁö¿¡ ±×·Á
+		//ì´ì œ 0ë²ˆ ì´ë¯¸ì§€ì— ê·¸ë ¤
 		device->GetCommandQueue()->ExecuteCommandLists((UInt32)execCommandLists.size(), execCommandLists.data());
 
-		//¿©±â¼­ FenceValue = 0 -> 1
+		//ì—¬ê¸°ì„œ FenceValue = 0 -> 1
 		currentFenceValue++;
-		//´Ù±×¸®¸é Fence¿¡ 1 Àü´ŞÇØ
+		//ë‹¤ê·¸ë¦¬ë©´ Fenceì— 1 ì „ë‹¬í•´
 		device->GetCommandQueue()->Signal(fence.Get(), currentFenceValue);
 
-		//FenceValue[0] = 1; // ÀÌÁ¦ 0¹ø ÀÌ¹ÌÁö ´Ù½Ã ¾²·Á¸é Fence°¡ 1º¸´Ù Ä¿¾ßµÈ´Ù
+		//FenceValue[0] = 1; // ì´ì œ 0ë²ˆ ì´ë¯¸ì§€ ë‹¤ì‹œ ì“°ë ¤ë©´ Fenceê°€ 1ë³´ë‹¤ ì»¤ì•¼ëœë‹¤
 		fenceValues[frameIndex] = currentFenceValue;
 	}
 
-	//¸ğµç GPUÀÛ¾÷ÀÌ ³¡³¯¶§±îÁö ´ë±â
+	//ëª¨ë“  GPUì‘ì—…ì´ ëë‚ ë•Œê¹Œì§€ ëŒ€ê¸°
 	void D3D12Swapchain::WaitForGPU()
 	{
 		currentFenceValue++;
-		//ÇöÀç gpu¿¡ ÀÖ´Â ÀÛ¾÷µé ³¡³ª¸é currentFenceValue·Î fence°ª ¼³Á¤ÇØ
+		//í˜„ì¬ gpuì— ìˆëŠ” ì‘ì—…ë“¤ ëë‚˜ë©´ currentFenceValueë¡œ fenceê°’ ì„¤ì •í•´
 		device->GetCommandQueue()->Signal(fence.Get(), currentFenceValue);
 
-		//currentFenceValue°ª ¹ŞÀ»¶§±îÁö ±â´Ù·Á
+		//currentFenceValueê°’ ë°›ì„ë•Œê¹Œì§€ ê¸°ë‹¤ë ¤
 		fence->SetEventOnCompletion(currentFenceValue, fenceEvent.Get());
 		WaitForSingleObjectEx(fenceEvent.Get(), INFINITE, FALSE);
 	}
 
-	// GPU°¡ ÀÌÀü ÇÁ·¹ÀÓ ÀÛ¾÷À» ³¡³¾ ¶§±îÁö ±â´Ù¸²
+	// GPUê°€ ì´ì „ í”„ë ˆì„ ì‘ì—…ì„ ëë‚¼ ë•Œê¹Œì§€ ê¸°ë‹¤ë¦¼
 	void D3D12Swapchain::MoveToNextFrame()
 	{
-		// ÇöÀç ÇÁ·¹ÀÓÀÇ Ä¿¸Çµå Á¦ÃâÀÌ ¿Ï·áµÇ¸é fenceValues[frameIndex]¸¦ Ææ½º¿¡ signal ÇØ¶ó
-		const UINT64 currentFenceValue = fenceValues[frameIndex]; // ÇöÀç ÇÁ·¹ÀÓÀÇ °íÀ¯ Ææ½º °ª
+		// í˜„ì¬ í”„ë ˆì„ì˜ ì»¤ë§¨ë“œ ì œì¶œì´ ì™„ë£Œë˜ë©´ fenceValues[frameIndex]ë¥¼ íœìŠ¤ì— signal í•´ë¼
+		const UINT64 currentFenceValue = fenceValues[frameIndex]; // í˜„ì¬ í”„ë ˆì„ì˜ ê³ ìœ  íœìŠ¤ ê°’
 		HRESULT hr = device->GetCommandQueue()->Signal(fence.Get(), currentFenceValue);
 		DAYDREAM_CORE_ASSERT(SUCCEEDED(hr), "Failed to signal!");
 
-		// ´ÙÀ½ ¹é ¹öÆÛ ÀÎµ¦½º È¹µæ (GPU°¡ ·»´õ¸µÀ» ¸¶Ä£ ¹öÆÛ) PresentÀÌÈÄ È£ÃâÀÌ¹Ç·Î ¹Ù²ñ
+		// ë‹¤ìŒ ë°± ë²„í¼ ì¸ë±ìŠ¤ íšë“ (GPUê°€ ë Œë”ë§ì„ ë§ˆì¹œ ë²„í¼) Presentì´í›„ í˜¸ì¶œì´ë¯€ë¡œ ë°”ë€œ
 		frameIndex = swapchain->GetCurrentBackBufferIndex();
 
-		// ´ÙÀ½ ÇÁ·¹ÀÓ¿¡ »ç¿ëµÉ ¹é ¹öÆÛÀÇ Ææ½º °ª È®ÀÎ ¹× ´ë±â
-		// »õ ÇÁ·¹ÀÓÀÇ fenceValueº¸´Ù ¿Ï·áµÈ value°¡ ³ôÀ¸¸é ³Ñ¾î°¨
+		// ë‹¤ìŒ í”„ë ˆì„ì— ì‚¬ìš©ë  ë°± ë²„í¼ì˜ íœìŠ¤ ê°’ í™•ì¸ ë° ëŒ€ê¸°
+		// ìƒˆ í”„ë ˆì„ì˜ fenceValueë³´ë‹¤ ì™„ë£Œëœ valueê°€ ë†’ìœ¼ë©´ ë„˜ì–´ê°
 		if (fence->GetCompletedValue() < fenceValues[frameIndex])
 		{
-			// ¿Ï·áµÇÁö ¾Ê¾Ò´Ù¸é, ÇØ´ç Ææ½º °ªÀÌ ½Ã±×³ÎµÉ ¶§±îÁö CPU ´ë±â
+			// ì™„ë£Œë˜ì§€ ì•Šì•˜ë‹¤ë©´, í•´ë‹¹ íœìŠ¤ ê°’ì´ ì‹œê·¸ë„ë  ë•Œê¹Œì§€ CPU ëŒ€ê¸°
 			fence->SetEventOnCompletion(fenceValues[frameIndex], fenceEvent.Get());
 			WaitForSingleObjectEx(fenceEvent.Get(), INFINITE, FALSE);
 		}
-		// ÇöÀç ÇÁ·¹ÀÓÀÌ ´ÙÀ½¿¡ signal ÇÒ °ª = ÀÌÀü ÇÁ·¹ÀÓÀÇ Ææ½º°ª + 1
+		// í˜„ì¬ í”„ë ˆì„ì´ ë‹¤ìŒì— signal í•  ê°’ = ì´ì „ í”„ë ˆì„ì˜ íœìŠ¤ê°’ + 1
 		fenceValues[frameIndex] = currentFenceValue + 1;
 	}
 

@@ -7,8 +7,8 @@
 template<typename T>
 using DxcComPtr = Microsoft::WRL::ComPtr<T>;
 #else
-// Έ®΄ª½Ί/ΈΖ Ίτµε ½ΓΏ΅΄Β DXC°΅ Θδ³» ³»Ό­ Α¦°ψΗΟ΄Β Θ£Θ―Ώλ ½ΊΈ¶Ζ® ΖχΐΞΕΝ »ηΏλ
-#include <dxc/Support/WinAdapter.h> // (¶Η΄Β microcom.h µξ DXC Α¦°ψ Ημ΄υ)
+// λ¦¬λ…μ¤/λ§¥ λΉλ“ μ‹μ—λ” DXCκ°€ ν‰λ‚΄ λ‚΄μ„ μ κ³µν•λ” νΈν™μ© μ¤λ§νΈ ν¬μΈν„° μ‚¬μ©
+#include <dxc/Support/WinAdapter.h> // (λλ” microcom.h λ“± DXC μ κ³µ ν—¤λ”)
 template<typename T>
 using DxcComPtr = CComPtr<T>;
 #endif

@@ -22,12 +22,12 @@ namespace Daydream
 		//ShaderCompileHelper::CompileToDXIL(path, _type, shaderBlob);
 		//ShaderCompileHelper::GetDX12Reflection(shaderBlob, reflection);
 
-		//// ¼ÎÀÌ´õ ÀÔ·Â ½Ã±×´ÏÃ³ Á¤º¸ ¾ò±â
+		//// ì…°ì´ë” ì…ë ¥ ì‹œê·¸ë‹ˆì²˜ ì •ë³´ ì–»ê¸°
 		//D3D12_SHADER_DESC shaderDesc;
 		//hr = reflection->GetDesc(&shaderDesc);
 		//DAYDREAM_CORE_ASSERT(SUCCEEDED(hr), "Failed to get shader description")
 
-		//// °¢ ÀÔ·Â ÆÄ¶ó¹ÌÅÍ¿¡ ´ëÇØ ¼øÈ¸
+		//// ê° ì…ë ¥ íŒŒë¼ë¯¸í„°ì— ëŒ€í•´ ìˆœíšŒ
 		//if (shaderType == ShaderType::Vertex)
 		//{
 		//	for (UInt32 i = 0; i < shaderDesc.InputParameters; i++)
@@ -48,7 +48,7 @@ namespace Daydream
 		//	}
 		//}
 
-		//// cbufferÀÇ ¹ÙÀÎµù Á¤º¸ Ã£±â
+		//// cbufferì˜ ë°”ì¸ë”© ì •ë³´ ì°¾ê¸°
 		//D3D12_SHADER_INPUT_BIND_DESC bindDesc;
 		//for (UInt32 i = 0; i < shaderDesc.BoundResources; i++)
 		//{

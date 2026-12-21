@@ -91,7 +91,7 @@ namespace Daydream
 			//extendedInfo.pBindingFlags = bindingFlags.data();
 
 			vk::DescriptorSetLayoutCreateInfo layoutCreateInfo{};
-			//layoutCreateInfo.pNext = &extendedInfo; // È®Àå Á¤º¸ ¿¬°á!
+			//layoutCreateInfo.pNext = &extendedInfo; // í™•ìž¥ ì •ë³´ ì—°ê²°!
 			layoutCreateInfo.bindingCount = Cast<UInt32>(bindings.size());
 			layoutCreateInfo.pBindings = bindings.data();
 			layoutCreateInfo.flags = /*vk::DescriptorSetLayoutCreateFlagBits::eUpdateAfterBindPool |*/

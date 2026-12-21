@@ -59,16 +59,16 @@ PSOutput PSMain(PSInput input)
     }
 
     //float3 tangentNormal = input.tangent;
-    // [0, 1] ¹üÀ§¸¦ [-1, 1] ¹üÀ§·Î º¯È¯
+    // [0, 1] ë²”ìœ„ë¥¼ [-1, 1] ë²”ìœ„ë¡œ ë³€í™˜
     //tangentNormal = (tangentNormal * 2.0f) - 1.0f;
 
-    // MRAO ¸Ê (Metallic / Roughness / AO)
-    float ao = mat_AOMap.Sample(mat_AOMapSampler, input.uv).r; // AO´Â ÅØ½ºÃ³ °ª ±×´ë·Î »ç¿ë
+    // MRAO ë§µ (Metallic / Roughness / AO)
+    float ao = mat_AOMap.Sample(mat_AOMapSampler, input.uv).r; // AOëŠ” í…ìŠ¤ì²˜ ê°’ ê·¸ëŒ€ë¡œ ì‚¬ìš©
     float roughness = mat_RoughnessMap.Sample(mat_RoughnessMapSampler, input.uv).g;
     float metallic = mat_MetallicMap.Sample(mat_MetallicMapSampler, input.uv).b;
     float3 MRAO = float3(ao, roughness, metallic);
 
-    //--- 2. View Space ³ë¸Ö °è»ê (³ë¸Ö ¸ÅÇÎ) ---
+    //--- 2. View Space ë…¸ë©€ ê³„ì‚° (ë…¸ë©€ ë§¤í•‘) ---
     float3 N = normalize(input.normal);
     float3 T = normalize(input.tangent - dot(input.tangent, N) * N);
     float3 B = cross(N, T);

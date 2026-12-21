@@ -33,7 +33,7 @@ namespace Daydream
 		DAYDREAM_CORE_ASSERT(status, "Failed to initialize Glad!");
 
 		glEnable(GL_DEBUG_OUTPUT);
-		glEnable(GL_DEBUG_OUTPUT_SYNCHRONOUS); // ¿¡·¯ ¹ß»ı Áï½Ã Äİ¹é 
+		glEnable(GL_DEBUG_OUTPUT_SYNCHRONOUS); // ì—ëŸ¬ ë°œìƒ ì¦‰ì‹œ ì½œë°± 
 
 		glDebugMessageCallback([](GLenum source, GLenum type, GLuint id,
 			GLenum severity, GLsizei length, const GLchar* message, const void* userParam)
@@ -201,17 +201,17 @@ namespace Daydream
 	//	OpenGLTexture2D* src = static_cast<OpenGLTexture2D*>(_src.get());
 	//	OpenGLTexture2D* dst = static_cast<OpenGLTexture2D*>(_dst.get());
 	//	glCopyImageSubData(
-	//		src->GetTextureID(),          // ¿øº» ÅØ½ºÃ³ ÀÌ¸§
-	//		GL_TEXTURE_2D,       // ¿øº» ÅØ½ºÃ³ Å¸ÀÔ
-	//		0,                   // ¿øº» ¹Ó¸Ê ·¹º§
-	//		0, 0, 0,             // ¿øº» ¿ÀÇÁ¼Â (x, y, z)
-	//		dst->GetTextureID(),          // ´ë»ó ÅØ½ºÃ³ ÀÌ¸§
-	//		GL_TEXTURE_2D,       // ´ë»ó ÅØ½ºÃ³ Å¸ÀÔ
-	//		0,                   // ´ë»ó ¹Ó¸Ê ·¹º§
-	//		0, 0, 0,             // ´ë»ó ¿ÀÇÁ¼Â (x, y, z)
-	//		_src->GetWidth(),               // º¹»çÇÒ ³Êºñ
-	//		_src->GetHeight(),              // º¹»çÇÒ ³ôÀÌ
-	//		1                    // º¹»çÇÒ ±íÀÌ (2D ÅØ½ºÃ³´Â 1)
+	//		src->GetTextureID(),          // ì›ë³¸ í…ìŠ¤ì²˜ ì´ë¦„
+	//		GL_TEXTURE_2D,       // ì›ë³¸ í…ìŠ¤ì²˜ íƒ€ì…
+	//		0,                   // ì›ë³¸ ë°‰ë§µ ë ˆë²¨
+	//		0, 0, 0,             // ì›ë³¸ ì˜¤í”„ì…‹ (x, y, z)
+	//		dst->GetTextureID(),          // ëŒ€ìƒ í…ìŠ¤ì²˜ ì´ë¦„
+	//		GL_TEXTURE_2D,       // ëŒ€ìƒ í…ìŠ¤ì²˜ íƒ€ì…
+	//		0,                   // ëŒ€ìƒ ë°‰ë§µ ë ˆë²¨
+	//		0, 0, 0,             // ëŒ€ìƒ ì˜¤í”„ì…‹ (x, y, z)
+	//		_src->GetWidth(),               // ë³µì‚¬í•  ë„ˆë¹„
+	//		_src->GetHeight(),              // ë³µì‚¬í•  ë†’ì´
+	//		1                    // ë³µì‚¬í•  ê¹Šì´ (2D í…ìŠ¤ì²˜ëŠ” 1)
 	//	);
 	//}
 
@@ -220,15 +220,15 @@ namespace Daydream
 	//	OpenGLTexture2D* src = static_cast<OpenGLTexture2D*>(_srcTexture2D);
 	//	OpenGLTextureCube* dst = static_cast<OpenGLTextureCube*>(_dstCubemap);
 	//	glCopyImageSubData(
-	//		src->GetTextureID(),      // ¿øº» ÅØ½ºÃ³ ÇÚµé
-	//		GL_TEXTURE_2D,        // ¿øº» Å¸°Ù Å¸ÀÔ
-	//		0,                    // ¿øº» ¹Ó ·¹º§
-	//		0, 0, 0,              // ¿øº» ÁÂÇ¥ (x, y, z)
-	//		dst->GetTextureID(),         // ´ë»ó ÅØ½ºÃ³ ÇÚµé
-	//		GL_TEXTURE_CUBE_MAP,  // ´ë»ó Å¸°Ù Å¸ÀÔ
-	//		_mipLevel,             // ´ë»ó ¹Ó ·¹º§
-	//		0, 0, _faceIndex,      // ´ë»ó ÁÂÇ¥ (x, y, layer) - faceIndex°¡ ·¹ÀÌ¾î¸¦ ÁöÁ¤!
-	//		src->GetWidth(), src->GetHeight(), 1      // º¹»çÇÒ Å©±â
+	//		src->GetTextureID(),      // ì›ë³¸ í…ìŠ¤ì²˜ í•¸ë“¤
+	//		GL_TEXTURE_2D,        // ì›ë³¸ íƒ€ê²Ÿ íƒ€ì…
+	//		0,                    // ì›ë³¸ ë°‰ ë ˆë²¨
+	//		0, 0, 0,              // ì›ë³¸ ì¢Œí‘œ (x, y, z)
+	//		dst->GetTextureID(),         // ëŒ€ìƒ í…ìŠ¤ì²˜ í•¸ë“¤
+	//		GL_TEXTURE_CUBE_MAP,  // ëŒ€ìƒ íƒ€ê²Ÿ íƒ€ì…
+	//		_mipLevel,             // ëŒ€ìƒ ë°‰ ë ˆë²¨
+	//		0, 0, _faceIndex,      // ëŒ€ìƒ ì¢Œí‘œ (x, y, layer) - faceIndexê°€ ë ˆì´ì–´ë¥¼ ì§€ì •!
+	//		src->GetWidth(), src->GetHeight(), 1      // ë³µì‚¬í•  í¬ê¸°
 	//	);
 	//}
 }

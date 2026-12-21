@@ -17,7 +17,7 @@ namespace Daydream
 	{
 		RenderFormat ConvertToRenderFormat(const D3D12_SIGNATURE_PARAMETER_DESC& paramDesc)
 		{
-			int componentCount = Math::BitCount(paramDesc.Mask); // ºñÆ® ¼ö ¼¼´Â ÇÔ¼ö
+			int componentCount = Math::BitCount(paramDesc.Mask); // ë¹„íŠ¸ ìˆ˜ ì„¸ëŠ” í•¨ìˆ˜
 
 			switch (componentCount)
 			{
@@ -64,7 +64,7 @@ namespace Daydream
 
 		RenderFormat ConvertToRenderFormat(const D3D11_SIGNATURE_PARAMETER_DESC& paramDesc)
 		{
-			int componentCount = Math::BitCount(paramDesc.Mask); // ºñÆ® ¼ö ¼¼´Â ÇÔ¼ö
+			int componentCount = Math::BitCount(paramDesc.Mask); // ë¹„íŠ¸ ìˆ˜ ì„¸ëŠ” í•¨ìˆ˜
 
 			switch (componentCount)
 			{
@@ -129,17 +129,17 @@ namespace Daydream
 		HRESULT hr = utils->LoadFile(_filePath.ToWString().c_str(), nullptr, sourceBlob.GetAddressOf());
 		DAYDREAM_CORE_ASSERT(SUCCEEDED(hr), "Failed to load File! {0}", _filePath.ToString());
 
-		// 2. DxcBuffer ¼³Á¤
+		// 2. DxcBuffer ì„¤ì •
 		DxcBuffer sourceBuffer{};
 		sourceBuffer.Ptr = sourceBlob->GetBufferPointer();
 		sourceBuffer.Size = sourceBlob->GetBufferSize();
-		// 3. ÄÄÆÄÀÏ ÀÎÀÚ ±¸¼º
+		// 3. ì»´íŒŒì¼ ì¸ì êµ¬ì„±
 		std::vector<LPCWSTR> args;
 
 		WideString target = GraphicsUtility::GetShaderTargetNameW(_type, L"6_0");
 		WideString entryPoint = GraphicsUtility::GetShaderEntryPointNameW(_type);
 
-		// ±âº» ¿É¼Ç
+		// ê¸°ë³¸ ì˜µì…˜
 		args.push_back(L"-T");
 		args.push_back(target.c_str());
 		args.push_back(L"-E");
@@ -151,12 +151,12 @@ namespace Daydream
 		hr = compiler->Compile(&sourceBuffer,
 			args.data(),
 			static_cast<UINT32>(args.size()),
-			nullptr,  // ÀÎÅ¬·çµå ÇÚµé·¯ ¾øÀ½
+			nullptr,  // ì¸í´ë£¨ë“œ í•¸ë“¤ëŸ¬ ì—†ìŒ
 			IID_PPV_ARGS(&result));
 
 		DAYDREAM_CORE_ASSERT(SUCCEEDED(hr), "Failed to compile shader!");
 
-		// ¿¡·¯ È®ÀÎ
+		// ì—ëŸ¬ í™•ì¸
 		ComPtr<IDxcBlobUtf8> errors;
 		result->GetOutput(DXC_OUT_ERRORS, IID_PPV_ARGS(&errors), nullptr);
 		if (errors && errors->GetStringLength() > 0)
@@ -170,7 +170,7 @@ namespace Daydream
 			if (FAILED(status)) return;
 		}
 
-		// SPIR-V °á°ú
+		// SPIR-V ê²°ê³¼
 		hr = result->GetOutput(DXC_OUT_OBJECT, IID_PPV_ARGS(_shaderBlob.GetAddressOf()), nullptr);
 		DAYDREAM_CORE_ASSERT(SUCCEEDED(hr), "Failed to compile shader!");
 	}
@@ -183,31 +183,31 @@ namespace Daydream
 		HRESULT hr = utils->LoadFile(_filePath.ToWString().c_str(), nullptr, sourceBlob.GetAddressOf());
 		DAYDREAM_CORE_ASSERT(SUCCEEDED(hr), "Failed to load File! {0}", _filePath.ToString());
 
-		// 2. DxcBuffer ¼³Á¤
+		// 2. DxcBuffer ì„¤ì •
 		DxcBuffer sourceBuffer;
 		sourceBuffer.Ptr = sourceBlob->GetBufferPointer();
 		sourceBuffer.Size = sourceBlob->GetBufferSize();
-		sourceBuffer.Encoding = DXC_CP_ACP; // LoadFileÀÌ ÀÚµ¿À¸·Î ÀÎÄÚµù °¨Áö
+		sourceBuffer.Encoding = DXC_CP_ACP; // LoadFileì´ ìë™ìœ¼ë¡œ ì¸ì½”ë”© ê°ì§€
 
-		// 3. ÄÄÆÄÀÏ ÀÎÀÚ ±¸¼º
+		// 3. ì»´íŒŒì¼ ì¸ì êµ¬ì„±
 		Array<const wchar_t*> args;
 
 		WideString target = GraphicsUtility::GetShaderTargetNameW(_type, L"6_0");
 		WideString entryPoint = GraphicsUtility::GetShaderEntryPointNameW(_type);
 
-		// ±âº» ¿É¼Ç
+		// ê¸°ë³¸ ì˜µì…˜
 		args.push_back(L"-T");
 		args.push_back(target.c_str());
 		args.push_back(L"-E");
 		args.push_back(entryPoint.c_str());
 		args.push_back(L"-spirv");
 		args.push_back(L"-fspv-reflect");
-		// vulkanÀÌ¶û ºäÆ÷Æ® yÃà ¹İ´ë¶ó¼­ µÚÁı±â
+		// vulkanì´ë‘ ë·°í¬íŠ¸ yì¶• ë°˜ëŒ€ë¼ì„œ ë’¤ì§‘ê¸°
 		if (_type == ShaderType::Vertex)
 		{
 			args.push_back(L"-fvk-invert-y");
 		}
-		// dx layout »ç¿ë
+		// dx layout ì‚¬ìš©
 		args.push_back(L"-fvk-use-dx-layout");
 		args.push_back(L"-O0");
 
@@ -215,12 +215,12 @@ namespace Daydream
 		hr = compiler->Compile(&sourceBuffer,
 			args.data(),
 			static_cast<UINT32>(args.size()),
-			nullptr,  // ÀÎÅ¬·çµå ÇÚµé·¯ ¾øÀ½
+			nullptr,  // ì¸í´ë£¨ë“œ í•¸ë“¤ëŸ¬ ì—†ìŒ
 			IID_PPV_ARGS(&result));
 
 		if (FAILED(hr)) return output;
 
-		// ¿¡·¯ È®ÀÎ
+		// ì—ëŸ¬ í™•ì¸
 		DxcComPtr<IDxcBlobUtf8> errors;
 		result->GetOutput(DXC_OUT_ERRORS, IID_PPV_ARGS(&errors), nullptr);
 		if (errors && errors->GetStringLength() > 0)
@@ -234,7 +234,7 @@ namespace Daydream
 			if (FAILED(status)) return output;
 		}
 
-		// SPIR-V °á°ú
+		// SPIR-V ê²°ê³¼
 		DxcComPtr<IDxcBlob> spirvBlob;
 		result->GetOutput(DXC_OUT_OBJECT, IID_PPV_ARGS(&spirvBlob), nullptr);
 		if (!spirvBlob)
@@ -286,14 +286,14 @@ namespace Daydream
 		{
 			spirv_cross::CompilerGLSL compilerGLSL(_spirvData);
 
-			// GLSL ÄÄÆÄÀÏ ¿É¼Ç ¼³Á¤
+			// GLSL ì»´íŒŒì¼ ì˜µì…˜ ì„¤ì •
 			spirv_cross::CompilerGLSL::Options options{};
 			options.version = 450;
 			options.separate_shader_objects = true;
 			options.vertex.flip_vert_y = true;
 
 			compilerGLSL.set_common_options(options);
-			// GLSL ÄÚµå »ı¼º
+			// GLSL ì½”ë“œ ìƒì„±
 			glslSource = compilerGLSL.compile();
 		}
 		catch (const spirv_cross::CompilerError& e)
@@ -306,7 +306,7 @@ namespace Daydream
 	ShaderCompileResult ShaderCompileHelper::CompileAndReflect(const Path& _filePath, const ShaderType& _type)
 	{
 		ShaderCompileResult result{};
-		// °øÅë HLSL -> SPIR-V·Î º¯È¯
+		// ê³µí†µ HLSL -> SPIR-Vë¡œ ë³€í™˜
 		Array<UInt32> spirvData = CompileHLSLToSPIRV(_filePath, _type);
 		DAYDREAM_CORE_ASSERT(!spirvData.empty(), "Failed To Compile Shader! : {0}", _filePath.ToString());
 		spirv_cross::Compiler compiler(spirvData);
@@ -318,7 +318,7 @@ namespace Daydream
 		{
 			String glsl = ConvertSPIRVtoGLSL(spirvData, _type);
 
-			// ¹®ÀÚ¿­ nullptr Æ÷ÇÔ
+			// ë¬¸ìì—´ nullptr í¬í•¨
 			result.bytecode.resize(glsl.length() + 1);
 			std::memcpy(result.bytecode.data(), glsl.c_str(), result.bytecode.size());
 
@@ -382,7 +382,7 @@ namespace Daydream
 			hr = reflection->GetDesc(&shaderDesc);
 			DAYDREAM_CORE_ASSERT(SUCCEEDED(hr), "Failed to get shader description");
 
-			// °¢ ÀÔ·Â ÆÄ¶ó¹ÌÅÍ¿¡ ´ëÇØ ¼øÈ¸
+			// ê° ì…ë ¥ íŒŒë¼ë¯¸í„°ì— ëŒ€í•´ ìˆœíšŒ
 			for (UInt32 i = 0; i < shaderDesc.InputParameters; i++)
 			{
 				D3D12_SIGNATURE_PARAMETER_DESC paramDesc;
@@ -476,7 +476,7 @@ namespace Daydream
 			hr = D3DReflect(shaderBlob->GetBufferPointer(), shaderBlob->GetBufferSize(), IID_PPV_ARGS(reflection.GetAddressOf()));
 			DAYDREAM_CORE_ASSERT(SUCCEEDED(hr), "Failed to reflection");
 
-			// ¼ÎÀÌ´õ ÀÔ·Â ½Ã±×´ÏÃ³ Á¤º¸ ¾ò±â
+			// ì…°ì´ë” ì…ë ¥ ì‹œê·¸ë‹ˆì²˜ ì •ë³´ ì–»ê¸°
 			D3D11_SHADER_DESC shaderDesc;
 			reflection->GetDesc(&shaderDesc);
 

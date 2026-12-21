@@ -9,11 +9,11 @@ namespace Daydream
 		:D3D11Shader(_device, ShaderType::Vertex)
 	{
 
-		//// ╪нюл╢У ют╥б ╫ц╠в╢оцЁ а╓╨╦ ╬Р╠Б
+		//// Л┘╟Л²╢К█■ Л·┘К═╔ Л▀°Й╥╦К▀┬Л╡≤ Л═∙КЁ╢ Л√╩Й╦╟
 		//D3D11_SHADER_DESC shaderDesc;
 		//reflection->GetDesc(&shaderDesc);
 
-		//// ╟╒ ют╥б фд╤С╧лем©║ ╢Кгь ╪Ьх╦
+		//// Й╟│ Л·┘К═╔ М▄▄К²╪К╞╦М└╟Л≈░ К▄─М∙╢ Л┬°М ▄
 		//for (UINT i = 0; i < shaderDesc.InputParameters; i++)
 		//{
 		//	D3D11_SIGNATURE_PARAMETER_DESC paramDesc;

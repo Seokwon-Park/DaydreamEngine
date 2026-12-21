@@ -20,7 +20,7 @@ namespace Daydream::DDSLoader
         bool isCube = (hdr.caps2 & DDSCAPS2_CUBEMAP) != 0;
         img.arraySize = isCube ? 6 : 1;
 
-        // ∆˜∏À ∆«∫∞
+        // Ìè¨Îß∑ ÌåêÎ≥Ñ
         if (hdr.pixelFormat.flags & 0x4)
         { // DDPF_FOURCC
             switch (hdr.pixelFormat.fourCC) 
@@ -36,7 +36,7 @@ namespace Daydream::DDSLoader
             img.format = DDSFormat::RGBA8;
         }
 
-        // face/mip µ•¿Ã≈Õ ¿–±‚
+        // face/mip Îç∞Ïù¥ÌÑ∞ ÏùΩÍ∏∞
         img.faces.resize(img.arraySize);
         UInt32 width = img.width, height = img.height;
         for (uint32_t face = 0; face < img.arraySize; ++face) {

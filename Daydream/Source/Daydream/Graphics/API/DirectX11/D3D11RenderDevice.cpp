@@ -270,9 +270,9 @@ namespace Daydream
 	//	for (int i = 0; i < _textures.size(); ++i)
 	//	{
 	//		CopyTextureToCubemapFace(
-	//			textureCube.get(),   // ´ë»ó: Å¥ºê¸Ê ¸®¼Ò½º
-	//			i,                             // ´ë»ó ¸é ÀÎµ¦½º
-	//			_textures[i].get()// ¿øº»: Texture2D ¸®¼Ò½º
+	//			textureCube.get(),   // ëŒ€ìƒ: íë¸Œë§µ ë¦¬ì†ŒìŠ¤
+	//			i,                             // ëŒ€ìƒ ë©´ ì¸ë±ìŠ¤
+	//			_textures[i].get()// ì›ë³¸: Texture2D ë¦¬ì†ŒìŠ¤
 	//		);
 	//	}
 	//	return textureCube;

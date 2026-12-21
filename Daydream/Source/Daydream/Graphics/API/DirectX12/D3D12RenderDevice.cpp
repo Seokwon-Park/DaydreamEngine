@@ -40,14 +40,14 @@ namespace Daydream
 			dxgiFactoryFlags |= DXGI_CREATE_FACTORY_DEBUG;
 		}
 #endif
-		// DXGI ÆÑÅä¸® »ı¼º
+		// DXGI íŒ©í† ë¦¬ ìƒì„±
 		HRESULT hr = CreateDXGIFactory2(dxgiFactoryFlags, IID_PPV_ARGS(dxgiFactory.GetAddressOf()));
 		if (FAILED(hr))
 		{
 			DAYDREAM_CORE_ERROR("Failed to create dxgiFactory!");
 		}
 
-		// µğ¹ÙÀÌ½º »ı¼º
+		// ë””ë°”ì´ìŠ¤ ìƒì„±
 		int adapterIndex = 0; // we'll start looking for directx 12  compatible graphics devices starting at index 0
 		bool isAdapterFound = false; // set this to true when a good one was found
 		for (UINT adapterIndex = 0;
@@ -66,11 +66,11 @@ namespace Daydream
 				continue;
 			}
 
-			//ÀÌ ¾î´ğÅÍ·Î Device¸¦ ¸¸µé ¼ö ÀÖ´ÂÁö Å×½ºÆ®ÇÑ´Ù.
+			//ì´ ì–´ëŒ‘í„°ë¡œ Deviceë¥¼ ë§Œë“¤ ìˆ˜ ìˆëŠ”ì§€ í…ŒìŠ¤íŠ¸í•œë‹¤.
 			hr = D3D12CreateDevice(dxgiAdapter.Get(), D3D_FEATURE_LEVEL_11_0, _uuidof(ID3D12Device), nullptr);
 			if (SUCCEEDED(hr))
 			{
-				//¼º°øÇÏ¸é ºüÁ®³ª¿Â´Ù.
+				//ì„±ê³µí•˜ë©´ ë¹ ì ¸ë‚˜ì˜¨ë‹¤.
 				isAdapterFound = true;
 				break;
 			}
@@ -111,7 +111,7 @@ namespace Daydream
 		}
 #endif
 
-		// Ä¿¸Çµå Å¥ »ı¼º
+		// ì»¤ë§¨ë“œ í ìƒì„±
 		{
 			D3D12_COMMAND_QUEUE_DESC desc;
 			ZeroMemory(&desc, sizeof(desc));
@@ -220,7 +220,7 @@ namespace Daydream
 		info.version = version;
 
 		//device->CreateDescriptorHeap()
-		//// ½º¿Ò Ã¼ÀÎ »ı¼º
+		//// ìŠ¤ì™‘ ì²´ì¸ ìƒì„±
 		//DXGI_SWAP_CHAIN_DESC swapDesc = {};
 		//swapDesc.BufferCount = 2;
 		//swapDesc.BufferDesc.Width = 800;
@@ -241,9 +241,9 @@ namespace Daydream
 	{
 		deviceFenceValue++;
 
-		// ¸ŞÀÎ Ä¿¸Çµå Å¥¿¡ "¿©±â±îÁö ¿Ï·áÇÏ¸é ½ÅÈ£ Áà!" ÇÏ°í ±ê¹ß(Fence) ²È±â
+		// ë©”ì¸ ì»¤ë§¨ë“œ íì— "ì—¬ê¸°ê¹Œì§€ ì™„ë£Œí•˜ë©´ ì‹ í˜¸ ì¤˜!" í•˜ê³  ê¹ƒë°œ(Fence) ê½‚ê¸°
 		commandQueue->Signal(deviceFence.Get(), deviceFenceValue);
-		// Å¥°¡ ³» ±ê¹ßÀ» Ã³¸®ÇÒ ¶§±îÁö ÇöÀç ½º·¹µå °­Á¦ Á¤Áö(Block)
+		// íê°€ ë‚´ ê¹ƒë°œì„ ì²˜ë¦¬í•  ë•Œê¹Œì§€ í˜„ì¬ ìŠ¤ë ˆë“œ ê°•ì œ ì •ì§€(Block)
 		if (deviceFence->GetCompletedValue() < deviceFenceValue)
 		{
 			deviceFence->SetEventOnCompletion(deviceFenceValue, deviceFenceEvent);
@@ -405,18 +405,18 @@ namespace Daydream
 	//		D3D12_RANGE range = { 0, totalBytes };
 	//		uploadBuffer->Map(0, &range, &pixelData);
 	//		BYTE* pDest = static_cast<BYTE*>(pixelData);
-	//		BYTE* pSrc = const_cast<BYTE*>(static_cast<const BYTE*>(_imageData)); // ¿øº» ÀÌ¹ÌÁö µ¥ÀÌÅÍ
+	//		BYTE* pSrc = const_cast<BYTE*>(static_cast<const BYTE*>(_imageData)); // ì›ë³¸ ì´ë¯¸ì§€ ë°ì´í„°
 	//		UInt32 rowCount = dstDesc.Height;
-	//		UInt32 rowSizeInBytes = (UInt32)dstDesc.Width * GraphicsUtility::GetRenderFormatSize(_desc.format); // ÇÈ¼¿´ç 4¹ÙÀÌÆ® °¡Á¤
+	//		UInt32 rowSizeInBytes = (UInt32)dstDesc.Width * GraphicsUtility::GetRenderFormatSize(_desc.format); // í”½ì…€ë‹¹ 4ë°”ì´íŠ¸ ê°€ì •
 
 	//		for (UINT y = 0; y < rowCount; ++y)
 	//		{
-	//			// ÇÑ ÁÙ(RowSizeInBytes) ¸¸Å­¸¸ º¹»ç
+	//			// í•œ ì¤„(RowSizeInBytes) ë§Œí¼ë§Œ ë³µì‚¬
 	//			memcpy(pDest, pSrc, rowSizeInBytes);
 
-	//			// ´ÙÀ½ ÁÙ·Î Æ÷ÀÎÅÍ ÀÌµ¿
-	//			pDest += placedFootprint.Footprint.RowPitch; // ¸ñÀûÁö´Â RowPitch¸¸Å­ ÀÌµ¿
-	//			pSrc += rowSizeInBytes;            // ¼Ò½º´Â ½ÇÁ¦ µ¥ÀÌÅÍ Å©±â¸¸Å­ ÀÌµ¿
+	//			// ë‹¤ìŒ ì¤„ë¡œ í¬ì¸í„° ì´ë™
+	//			pDest += placedFootprint.Footprint.RowPitch; // ëª©ì ì§€ëŠ” RowPitchë§Œí¼ ì´ë™
+	//			pSrc += rowSizeInBytes;            // ì†ŒìŠ¤ëŠ” ì‹¤ì œ ë°ì´í„° í¬ê¸°ë§Œí¼ ì´ë™
 	//		}
 
 	//		uploadBuffer->Unmap(0, &range);
@@ -470,16 +470,16 @@ namespace Daydream
 	//	uploadBuffer->Map(0, nullptr, reinterpret_cast<void**>(&pixelData));
 	//	for (int i = 0; i < 6; ++i)
 	//	{
-	//		const void* srcPixels = _imagePixels[i]; // i¹øÂ° ÀÌ¹ÌÁö µ¥ÀÌÅÍ Æ÷ÀÎÅÍ
+	//		const void* srcPixels = _imagePixels[i]; // ië²ˆì§¸ ì´ë¯¸ì§€ ë°ì´í„° í¬ì¸í„°
 	//		const auto& destLayout = layouts[i];
-	//		UINT rowPitch = _desc.width * 4; // ÇÈ¼¿´ç 4¹ÙÀÌÆ®(R8G8B8A8)¶ó°í °¡Á¤
+	//		UINT rowPitch = _desc.width * 4; // í”½ì…€ë‹¹ 4ë°”ì´íŠ¸(R8G8B8A8)ë¼ê³  ê°€ì •
 
-	//		// ¸Ş¸ğ¸® ·¹ÀÌ¾Æ¿ô(row pitch)À» °í·ÁÇÏ¿© ÇÑ ÁÙ¾¿ º¹»ç
+	//		// ë©”ëª¨ë¦¬ ë ˆì´ì•„ì›ƒ(row pitch)ì„ ê³ ë ¤í•˜ì—¬ í•œ ì¤„ì”© ë³µì‚¬
 	//		for (UINT y = 0; y < _desc.height; ++y)
 	//		{
-	//			// ¸ñÀûÁö ÁÖ¼Ò = ¹öÆÛ ½ÃÀÛ ÁÖ¼Ò + ÇöÀç ¸éÀÇ ¿ÀÇÁ¼Â + ÇöÀç y À§Ä¡ ¿ÀÇÁ¼Â
+	//			// ëª©ì ì§€ ì£¼ì†Œ = ë²„í¼ ì‹œì‘ ì£¼ì†Œ + í˜„ì¬ ë©´ì˜ ì˜¤í”„ì…‹ + í˜„ì¬ y ìœ„ì¹˜ ì˜¤í”„ì…‹
 	//			UInt8* dest = pixelData + destLayout.Offset + y * destLayout.Footprint.RowPitch;
-	//			// ¼Ò½º ÁÖ¼Ò = i¹øÂ° ÀÌ¹ÌÁö µ¥ÀÌÅÍ ½ÃÀÛ ÁÖ¼Ò + ÇöÀç y À§Ä¡ ¿ÀÇÁ¼Â
+	//			// ì†ŒìŠ¤ ì£¼ì†Œ = ië²ˆì§¸ ì´ë¯¸ì§€ ë°ì´í„° ì‹œì‘ ì£¼ì†Œ + í˜„ì¬ y ìœ„ì¹˜ ì˜¤í”„ì…‹
 	//			const UINT8* src = static_cast<const UINT8*>(srcPixels) + y * rowPitch;
 
 	//			memcpy(dest, src, rowPitch);

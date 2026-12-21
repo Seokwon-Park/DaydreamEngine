@@ -33,19 +33,19 @@ namespace Daydream
 	//	texture = device->CreateTexture(textureDesc, D3D12_RESOURCE_STATE_COPY_DEST);
 
 	//	//D3D12_SAMPLER_DESC samplerDesc = {};
-	//	//samplerDesc.Filter = D3D12_FILTER_MIN_MAG_MIP_LINEAR; // ¼±Çü ÇÊÅÍ¸µ
-	//	//samplerDesc.AddressU = D3D12_TEXTURE_ADDRESS_MODE_WRAP; // ÅØ½ºÃ³ ÁÖ¼Ò ¸ğµå (¹İº¹)
+	//	//samplerDesc.Filter = D3D12_FILTER_MIN_MAG_MIP_LINEAR; // ì„ í˜• í•„í„°ë§
+	//	//samplerDesc.AddressU = D3D12_TEXTURE_ADDRESS_MODE_WRAP; // í…ìŠ¤ì²˜ ì£¼ì†Œ ëª¨ë“œ (ë°˜ë³µ)
 	//	//samplerDesc.AddressV = D3D12_TEXTURE_ADDRESS_MODE_WRAP;
 	//	//samplerDesc.AddressW = D3D12_TEXTURE_ADDRESS_MODE_WRAP;
 	//	//samplerDesc.MipLODBias = 0.0f;
-	//	//samplerDesc.MaxAnisotropy = 1; // ºñµî¹æ¼º ÇÊÅÍ¸µ »ç¿ë ¾È ÇÔ
-	//	//samplerDesc.ComparisonFunc = D3D12_COMPARISON_FUNC_NEVER; // ºñ±³ ÇÔ¼ö (±×¸²ÀÚ ¸Ê µî¿¡¼­ »ç¿ë)
-	//	//samplerDesc.BorderColor[0] = 0.0f; // °æ°è »ö»ó
+	//	//samplerDesc.MaxAnisotropy = 1; // ë¹„ë“±ë°©ì„± í•„í„°ë§ ì‚¬ìš© ì•ˆ í•¨
+	//	//samplerDesc.ComparisonFunc = D3D12_COMPARISON_FUNC_NEVER; // ë¹„êµ í•¨ìˆ˜ (ê·¸ë¦¼ì ë§µ ë“±ì—ì„œ ì‚¬ìš©)
+	//	//samplerDesc.BorderColor[0] = 0.0f; // ê²½ê³„ ìƒ‰ìƒ
 	//	//samplerDesc.BorderColor[1] = 0.0f;
 	//	//samplerDesc.BorderColor[2] = 0.0f;
 	//	//samplerDesc.BorderColor[3] = 0.0f;
 	//	//samplerDesc.MinLOD = 0.0f;
-	//	//samplerDesc.MaxLOD = D3D12_FLOAT32_MAX; // ¸ğµç ¹Ó¸Ê ·¹º§ »ç¿ë
+	//	//samplerDesc.MaxLOD = D3D12_FLOAT32_MAX; // ëª¨ë“  ë°‰ë§µ ë ˆë²¨ ì‚¬ìš©
 
 	//	//device->GetSamplerHeapAlloc().Alloc(&samplerCpuHandle, &samplerGpuHandle);
 
@@ -86,14 +86,14 @@ namespace Daydream
 	//				srvDesc.Format = format;
 	//				srvDesc.Shader4ComponentMapping = D3D12_DEFAULT_SHADER_4_COMPONENT_MAPPING;
 	//				
-	//				// [ÇÙ½É 1] ºä Â÷¿øÀ» 2D°¡ ¾Æ´Ñ 2D_ARRAY·Î ÁöÁ¤
+	//				// [í•µì‹¬ 1] ë·° ì°¨ì›ì„ 2Dê°€ ì•„ë‹Œ 2D_ARRAYë¡œ ì§€ì •
 	//				srvDesc.ViewDimension = D3D12_SRV_DIMENSION_TEXTURE2DARRAY;
 
-	//				// [ÇÙ½É 2] ¼­ºê¸®¼Ò½º¸¦ 1°³ÀÇ ¹Ó, 1°³ÀÇ ¸éÀ¸·Î ÇÑÁ¤
-	//				srvDesc.Texture2DArray.MostDetailedMip = mip; // ¿øÇÏ´Â ¹Ó ·¹º§
-	//				srvDesc.Texture2DArray.MipLevels = 1;        // 1°³¸¸
-	//				srvDesc.Texture2DArray.FirstArraySlice = face; // ¿øÇÏ´Â Å¥ºê ¸é
-	//				srvDesc.Texture2DArray.ArraySize = 1;        // 1°³¸¸
+	//				// [í•µì‹¬ 2] ì„œë¸Œë¦¬ì†ŒìŠ¤ë¥¼ 1ê°œì˜ ë°‰, 1ê°œì˜ ë©´ìœ¼ë¡œ í•œì •
+	//				srvDesc.Texture2DArray.MostDetailedMip = mip; // ì›í•˜ëŠ” ë°‰ ë ˆë²¨
+	//				srvDesc.Texture2DArray.MipLevels = 1;        // 1ê°œë§Œ
+	//				srvDesc.Texture2DArray.FirstArraySlice = face; // ì›í•˜ëŠ” íë¸Œ ë©´
+	//				srvDesc.Texture2DArray.ArraySize = 1;        // 1ê°œë§Œ
 	//				srvDesc.Texture2DArray.PlaneSlice = 0;
 	//				srvDesc.Texture2DArray.ResourceMinLODClamp = 0.0f;
 

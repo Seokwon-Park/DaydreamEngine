@@ -11,10 +11,10 @@ namespace Daydream
 	{
 		DaydreamWindow& window = Application::GetInstance().GetMainWindow();
 		int state = window.GetKeyState(_key);
-		//_key°¡ ´­·Á ÀÖÁö ¾ÊÀ¸¸é
+		//_keyê°€ ëˆŒë ¤ ìˆì§€ ì•Šìœ¼ë©´
 		if (state == DAYDREAM_PRESS && window.GetIsKeyDown(_key) == false)
 		{
-			//_key¸¦ ´©¸¥ °ÍÀ¸·Î ¼³Á¤ÇÑ´Ù. -> ´ÙÀ½ Æ½¿¡¼­µµ ´©¸£°í ÀÖÀ¸¸é false ¸®ÅÏ
+			//_keyë¥¼ ëˆ„ë¥¸ ê²ƒìœ¼ë¡œ ì„¤ì •í•œë‹¤. -> ë‹¤ìŒ í‹±ì—ì„œë„ ëˆ„ë¥´ê³  ìˆìœ¼ë©´ false ë¦¬í„´
 			window.SetKeyDown(_key);
 			return true;
 		}
@@ -41,10 +41,10 @@ namespace Daydream
 	{
 		DaydreamWindow& window = Application::GetInstance().GetMainWindow();
 		int state = window.GetMouseState(_button);
-		//_key°¡ ´­·Á ÀÖÁö ¾ÊÀ¸¸é
+		//_keyê°€ ëˆŒë ¤ ìˆì§€ ì•Šìœ¼ë©´
 		if (state == DAYDREAM_PRESS && window.GetIsMouseDown(_button) == false)
 		{
-			//_key¸¦ ´©¸¥ °ÍÀ¸·Î ¼³Á¤ÇÑ´Ù. -> ´ÙÀ½ Æ½¿¡¼­µµ ´©¸£°í ÀÖÀ¸¸é false ¸®ÅÏ
+			//_keyë¥¼ ëˆ„ë¥¸ ê²ƒìœ¼ë¡œ ì„¤ì •í•œë‹¤. -> ë‹¤ìŒ í‹±ì—ì„œë„ ëˆ„ë¥´ê³  ìˆìœ¼ë©´ false ë¦¬í„´
 			window.SetMouseDown(_button);
 			return true;
 		}

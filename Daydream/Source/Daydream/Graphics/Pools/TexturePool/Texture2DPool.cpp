@@ -33,7 +33,7 @@ namespace Daydream
 
 		Texture2DAllocation resource;
 
-		//·»´õÅ¸°Ù Ç®¿¡¼­ key¿¡ ÇØ´çÇÏ´Â ·»´õÅ¸°Ù Å¥¿¡ ÇÒ´çÇÒ ·»´õÅ¸°ÙÀÌ ÀÖÀ¸¸é ÇÒ´ç, ¾øÀ¸¸é »ı¼ºÇØ¼­ ¸®ÅÏ
+		//ë Œë”íƒ€ê²Ÿ í’€ì—ì„œ keyì— í•´ë‹¹í•˜ëŠ” ë Œë”íƒ€ê²Ÿ íì— í• ë‹¹í•  ë Œë”íƒ€ê²Ÿì´ ìˆìœ¼ë©´ í• ë‹¹, ì—†ìœ¼ë©´ ìƒì„±í•´ì„œ ë¦¬í„´
 		if (!freeQueue[key].empty())
 		{
 			resource = std::move(freeQueue[key].front().payload); // PoolItem.Payload
@@ -68,7 +68,7 @@ namespace Daydream
 				//srvDesc.layerCount = 1;
 				//resource.shaderResourceView = TextureView::Create(resource.texture, srvDesc);
 			}
-			else // depth Æ÷¸äÀÎ °æ¿ì
+			else // depth í¬ë©§ì¸ ê²½ìš°
 			{
 				textureDesc.textureUsage = TextureUsage::ShaderResource | TextureUsage::DepthStencil;
 				resource.texture = Texture2D::Create(textureDesc);

@@ -37,7 +37,7 @@ namespace Daydream
 			}
 			else
 			{
-				// ÃÖ»óÀ§ ·çÆ® ¿ÀºêÁ§Æ®ÀÎ °æ¿ì
+				// ìµœìƒìœ„ ë£¨íŠ¸ ì˜¤ë¸Œì íŠ¸ì¸ ê²½ìš°
 				worldMatrix = localMat;
 			}
 

@@ -7,7 +7,7 @@ namespace Daydream
 	{
 		Matrix4x4 ConvertAssimpMatrix(const aiMatrix4x4& _mat)
 		{
-			// ¿£ÁøÀÇ Çà·Ä ¸Ş¸ğ¸® ·¹ÀÌ¾Æ¿ô(Row/Column Major)¿¡ ¸ÂÃç º¯È¯
+			// ì—”ì§„ì˜ í–‰ë ¬ ë©”ëª¨ë¦¬ ë ˆì´ì•„ì›ƒ(Row/Column Major)ì— ë§ì¶° ë³€í™˜
 			Matrix4x4 ret(&_mat.a1);
 
 			return ret;
@@ -15,10 +15,10 @@ namespace Daydream
 
 		bool CheckIsSkeletal(const aiScene* _scene)
 		{
-			// 1. ¾Ö´Ï¸ŞÀÌ¼ÇÀÌ ÀÖÀ¸¸é ¹«Á¶°Ç ½ºÄÌ·¹Å»·Î °£ÁÖ
+			// 1. ì• ë‹ˆë©”ì´ì…˜ì´ ìˆìœ¼ë©´ ë¬´ì¡°ê±´ ìŠ¤ì¼ˆë ˆíƒˆë¡œ ê°„ì£¼
 			if (_scene->mNumAnimations > 0) return true;
 
-			// 2. ¸Ş½¬µéÀ» µÚÁ®¼­ »À°¡ ÀÖ´ÂÁö È®ÀÎ
+			// 2. ë©”ì‰¬ë“¤ì„ ë’¤ì ¸ì„œ ë¼ˆê°€ ìˆëŠ”ì§€ í™•ì¸
 			for (unsigned int i = 0; i < _scene->mNumMeshes; i++)
 			{
 				aiMesh* mesh = _scene->mMeshes[i];
@@ -39,17 +39,17 @@ namespace Daydream
 		Path baseDirectory;
 		baseDirectory = _filePath.GetParentPath();
 
-		UInt32 flags = aiProcess_Triangulate |   // ¸ğµç ¸éÀ» »ï°¢ÇüÀ¸·Î º¯È¯
+		UInt32 flags = aiProcess_Triangulate |   // ëª¨ë“  ë©´ì„ ì‚¼ê°í˜•ìœ¼ë¡œ ë³€í™˜
 			//aiProcess_PreTransformVertices |
-			aiProcess_ConvertToLeftHanded; // | // ¿Ş¼Õ ÁÂÇ¥°è »ç¿ë
+			aiProcess_ConvertToLeftHanded; // | // ì™¼ì† ì¢Œí‘œê³„ ì‚¬ìš©
 
 		//aiProcess_OptimizeGraph;// |
-		//aiProcess_FlipUVs |				// UV ÁÂÇ¥ µÚÁı±â (OpenGL¿ë)
-		//aiProcess_GenNormals |			// ³ë¸» º¤ÅÍ »ı¼º
-	//	aiProcess_CalcTangentSpace;			// | //ÅºÁ¨Æ®/¹ÙÀÌÅºÁ¨Æ® °è»ê
-	//aiProcess_JoinIdenticalVertices | // Áßº¹ Á¤Á¡ Á¦°Å
-	//aiProcess_OptimizeMeshes |		// ¸Ş½Ã ÃÖÀûÈ­
-	//aiProcess_ValidateDataStructure;  // µ¥ÀÌÅÍ À¯È¿¼º °Ë»ç
+		//aiProcess_FlipUVs |				// UV ì¢Œí‘œ ë’¤ì§‘ê¸° (OpenGLìš©)
+		//aiProcess_GenNormals |			// ë…¸ë§ ë²¡í„° ìƒì„±
+	//	aiProcess_CalcTangentSpace;			// | //íƒ„ì  íŠ¸/ë°”ì´íƒ„ì  íŠ¸ ê³„ì‚°
+	//aiProcess_JoinIdenticalVertices | // ì¤‘ë³µ ì •ì  ì œê±°
+	//aiProcess_OptimizeMeshes |		// ë©”ì‹œ ìµœì í™”
+	//aiProcess_ValidateDataStructure;  // ë°ì´í„° ìœ íš¨ì„± ê²€ì‚¬
 
 		DAYDREAM_INFO("Load File {}", _filePath.ToGenericString());
 
@@ -120,12 +120,12 @@ namespace Daydream
 	}
 	void ModelLoader::ProcessNode(aiNode* _curNode, const aiScene* _scene, const Array<MeshData>& _meshDatas, NodeData& _curNodeData)
 	{
-		// ÇöÀç ³ëµåÀÇ TransformÀÇ worldMatrix¸¦ °¡Á®¿Â´Ù.
+		// í˜„ì¬ ë…¸ë“œì˜ Transformì˜ worldMatrixë¥¼ ê°€ì ¸ì˜¨ë‹¤.
 		Matrix4x4 localTransformMatrix = ConvertAssimpMatrix(_curNode->mTransformation);
 
 		bool hasMesh = (_curNode->mNumMeshes > 0);
 
-		// ¸¸¾à ¸Ş½¬µµ ¾ø°í matrixµµ identityÀÌ°í ÀÚ½Ä³ëµåµµ 1°³¶ó¸é ÀÌ ³ëµå´Â ±»ÀÌ ÇÊ¿ä°¡ ¾ø´Ù.
+		// ë§Œì•½ ë©”ì‰¬ë„ ì—†ê³  matrixë„ identityì´ê³  ìì‹ë…¸ë“œë„ 1ê°œë¼ë©´ ì´ ë…¸ë“œëŠ” êµ³ì´ í•„ìš”ê°€ ì—†ë‹¤.
 		if (!hasMesh && localTransformMatrix.IsIdentity() && _curNode->mNumChildren == 1)
 		{
 			ProcessNode(_curNode->mChildren[0], _scene, _meshDatas, _curNodeData);
@@ -136,7 +136,7 @@ namespace Daydream
 		_curNodeData.transform = Transform::Decompose(localTransformMatrix);
 
 		UInt32 meshSize = _scene->mNumMeshes;
-		//ÀÌ ³ëµå¿¡ ¸Ş½¬°¡ ÇÏ³ªÀÎ °æ¿ì ÀÌ ³ëµå°¡ ¸Ş½¬¸¦ °¡Áø´Ù.
+		//ì´ ë…¸ë“œì— ë©”ì‰¬ê°€ í•˜ë‚˜ì¸ ê²½ìš° ì´ ë…¸ë“œê°€ ë©”ì‰¬ë¥¼ ê°€ì§„ë‹¤.
 		if (_curNode->mNumMeshes == 1)
 		{
 			UInt32 meshIndex = _curNode->mMeshes[0];
@@ -150,27 +150,27 @@ namespace Daydream
 			}
 			//translation += rotation * (centerOffset * scale);
 		}
-		//¸Ş½¬°¡ ¿©·¯°³ÀÎ °æ¿ì ÀÚ½ÄÀ» ¸Ş½¬ ¼ö¸¸Å­ ¸¸µé¾îÁØ´Ù.
+		//ë©”ì‰¬ê°€ ì—¬ëŸ¬ê°œì¸ ê²½ìš° ìì‹ì„ ë©”ì‰¬ ìˆ˜ë§Œí¼ ë§Œë“¤ì–´ì¤€ë‹¤.
 		else if (_curNode->mNumMeshes > 1)
 		{
 			for (UInt32 i = 0; i < _curNode->mNumMeshes; i++)
 			{
 				UInt32 meshIndex = _curNode->mMeshes[i];
 
-				// ¼­ºê ³ëµå »ı¼º
+				// ì„œë¸Œ ë…¸ë“œ ìƒì„±
 				NodeData subNodeData{};
 				subNodeData.name = _curNodeData.name + "_Mesh_" + std::to_string(i);
 				subNodeData.meshIndex = meshIndex;
 				subNodeData.materialIndex = _scene->mMeshes[meshIndex]->mMaterialIndex;
 				
-				//SubNodeÀÇ °æ¿ì curNodeDataÀÇ TransformÀ» ±âÁØÀ¸·Î 0,0,0ÀÌ µÇ¹Ç·Î transformÀ» ¼³Á¤ÇÒ ÇÊ¿ä°¡ ¾øÀ½
+				//SubNodeì˜ ê²½ìš° curNodeDataì˜ Transformì„ ê¸°ì¤€ìœ¼ë¡œ 0,0,0ì´ ë˜ë¯€ë¡œ transformì„ ì„¤ì •í•  í•„ìš”ê°€ ì—†ìŒ
 
-				// ÀÚ½ÄÀ¸·Î µî·Ï
+				// ìì‹ìœ¼ë¡œ ë“±ë¡
 				_curNodeData.children.push_back(subNodeData);
 			}
 		}
 
-		// ÀÚ½Ä ³ëµå ¼øÈ¸(À§¿¡¼­ »ı¼ºÇÑ ÀÚ½Ä ¸Ş½¬ ³ëµåµéÀº NodeData, ¿©±â´Â aiNode*ÀÇ child)
+		// ìì‹ ë…¸ë“œ ìˆœíšŒ(ìœ„ì—ì„œ ìƒì„±í•œ ìì‹ ë©”ì‰¬ ë…¸ë“œë“¤ì€ NodeData, ì—¬ê¸°ëŠ” aiNode*ì˜ child)
 		for (UInt32 i = 0; i < _curNode->mNumChildren; i++)
 		{
 			NodeData childNode;
@@ -184,7 +184,7 @@ namespace Daydream
 		MeshData meshData;
 		meshData.name = _mesh->mName.C_Str();
 
-		// AABB °è»êÀ» À§ÇÑ º¯¼ö ÃÊ±âÈ­
+		// AABB ê³„ì‚°ì„ ìœ„í•œ ë³€ìˆ˜ ì´ˆê¸°í™”
 		Vector3 minBound(FLT_MAX, FLT_MAX, FLT_MAX);
 		Vector3 maxBound(-FLT_MAX, -FLT_MAX, -FLT_MAX);
 
@@ -230,10 +230,10 @@ namespace Daydream
 		//DAYDREAM_CORE_TRACE("{},{},{}", maxBound.x, maxBound.y, maxBound.z);
 		//Vector3 center = (minBound + maxBound) * 0.5f;
 		//meshData.centerOffset = center;
-		////ÀÌ ¸Ş½¬ÀÇ Áß½ÉÀÌ 0,0,0¿¡¼­ ¾ó¸¶³ª ¶³¾îÁ® ÀÖ³ª?
+		////ì´ ë©”ì‰¬ì˜ ì¤‘ì‹¬ì´ 0,0,0ì—ì„œ ì–¼ë§ˆë‚˜ ë–¨ì–´ì ¸ ìˆë‚˜?
 
-		////// 3. Á¤Á¡ Àç¹èÄ¡ (recentering)
-		////// ¸ğµç Á¤Á¡¿¡¼­ Áß½ÉÁ¡À» »©¼­, ¸Ş½¬ÀÇ ·ÎÄÃ ¿øÁ¡À» (0,0,0)ÀÎ Áß½ÉÀ¸·Î ÀÌµ¿½ÃÅ´
+		////// 3. ì •ì  ì¬ë°°ì¹˜ (recentering)
+		////// ëª¨ë“  ì •ì ì—ì„œ ì¤‘ì‹¬ì ì„ ë¹¼ì„œ, ë©”ì‰¬ì˜ ë¡œì»¬ ì›ì ì„ (0,0,0)ì¸ ì¤‘ì‹¬ìœ¼ë¡œ ì´ë™ì‹œí‚´
 		//for (auto& v : meshData.vertices)
 		//{
 		//	v.position = v.position - center;
@@ -292,7 +292,7 @@ namespace Daydream
 
 	String ModelLoader::StringGetTexturePath(aiMaterial* _mat, aiTextureType _type, const Path& _baseDirectory)
 	{
-		// ÇØ´ç Å¸ÀÔÀÇ ÅØ½ºÃ³°¡ 1°³ ÀÌ»ó ÀÖ´ÂÁö È®ÀÎÇÏ°í, Ã¹ ¹øÂ° ÅØ½ºÃ³ °æ·Î¸¦ °¡Á®¿È
+		// í•´ë‹¹ íƒ€ì…ì˜ í…ìŠ¤ì²˜ê°€ 1ê°œ ì´ìƒ ìˆëŠ”ì§€ í™•ì¸í•˜ê³ , ì²« ë²ˆì§¸ í…ìŠ¤ì²˜ ê²½ë¡œë¥¼ ê°€ì ¸ì˜´
 		if (_mat->GetTextureCount(_type) > 0)
 		{
 			aiString str;

@@ -30,7 +30,7 @@ namespace Daydream
 	{
 		UInt32 mipLevel = 0;
 		UInt32 baseLayer = 0;
-		UInt32 layerCount = 1; // 2D¸é 1, Å¥ºê¸Ê ÀüÃ¼¸é 6
+		UInt32 layerCount = 1; // 2Dë©´ 1, íë¸Œë§µ ì „ì²´ë©´ 6
 	};
 
 	struct TextureCopyRegion
@@ -38,11 +38,11 @@ namespace Daydream
 		TextureSubresourceLayers srcSubresource;
 		TextureSubresourceLayers dstSubresource;
 
-		// º¹»çÇÒ ½ÃÀÛ À§Ä¡ (º¸Åë 0, 0, 0)
+		// ë³µì‚¬í•  ì‹œì‘ ìœ„ì¹˜ (ë³´í†µ 0, 0, 0)
 		UInt32 srcOffset[3] = { 0, 0, 0 };
 		UInt32 dstOffset[3] = { 0, 0, 0 };
 
-		// º¹»çÇÒ Å©±â (3D¸é depth°¡ 1 ÀÌ»ó, 2D/Cube´Â depth°¡ 1)
+		// ë³µì‚¬í•  í¬ê¸° (3Dë©´ depthê°€ 1 ì´ìƒ, 2D/CubeëŠ” depthê°€ 1)
 		UInt32 extent[3] = { 1, 1, 1 };
 	};
 

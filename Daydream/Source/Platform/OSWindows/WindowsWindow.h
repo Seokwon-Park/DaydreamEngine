@@ -40,7 +40,7 @@ namespace Daydream
 		void* GetNativeWindow() const override { return glfwWindow; }
 
 		inline void SetKeyState(int _key, int _state)override { windowData.keyStates[_key] = _state; }
-		//// ÀÌ ÇÔ¼ö´Â window¿¡¼­ releas
+		//// ì´ í•¨ìˆ˜ëŠ” windowì—ì„œ releas
 		inline bool GetIsKeyDown(int _key) const override { return windowData.keyDownChecker[_key]; }
 		inline void SetKeyDown(int _key) override { windowData.keyDownChecker[_key] = true; }
 

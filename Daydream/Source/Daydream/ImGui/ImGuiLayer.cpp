@@ -125,7 +125,7 @@ namespace Daydream
 	{
 		ImGui::UpdatePlatformWindows();
 		{
-			// [¸ŞÀÎ ½º·¹µå] ·»´õ ½º·¹µå°¡ ¸ŞÀÎ ºäÆ÷Æ®¸¦ ´Ù ±×¸± ¶§±îÁö ¿©±â¼­ Àá±ñ ´ë±â!
+			// [ë©”ì¸ ìŠ¤ë ˆë“œ] ë Œë” ìŠ¤ë ˆë“œê°€ ë©”ì¸ ë·°í¬íŠ¸ë¥¼ ë‹¤ ê·¸ë¦´ ë•Œê¹Œì§€ ì—¬ê¸°ì„œ ì ê¹ ëŒ€ê¸°!
 			std::lock_guard<std::mutex> lock(imguiRenderMutex);
 			ImGui::RenderPlatformWindowsDefault();
 		}

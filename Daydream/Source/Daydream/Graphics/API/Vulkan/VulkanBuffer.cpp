@@ -9,7 +9,7 @@ namespace Daydream
 	{
 		device = _device;
 
-		// 1. À¯Æ¿¸®Æ¼¸¦ ÅëÇØ ±¸Á¶Ã¼ º¯È¯
+		// 1. ìœ í‹¸ë¦¬í‹°ë¥¼ í†µí•´ êµ¬ì¡°ì²´ ë³€í™˜
 		vk::BufferCreateInfo bufferInfo = GraphicsUtility::Vulkan::ConvertToVkImageCreateInfo(_desc);
 		vma::AllocationCreateInfo allocInfo = GraphicsUtility::Vulkan::ConvertToVMAAllocationInfo(_desc);
 

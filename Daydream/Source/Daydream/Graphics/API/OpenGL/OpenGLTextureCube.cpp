@@ -22,15 +22,15 @@ namespace Daydream
  //           for (unsigned int i = 0; i < _initialData.size(); i++)
  //           {
  //               glTextureSubImage3D(
- //                   textureID,          // ÅØ½ºÃ³ °´Ã¼ ID
- //                   0,                  // ¹Ó¸Ê ·¹º§
- //                   0, 0, i,            // xoffset, yoffset, zoffset (i°¡ ¸éÀÇ ÀÎµ¦½º)
- //                   desc.width,        // ³Êºñ
- //                   desc.height,       // ³ôÀÌ
- //                   1,                  // ±íÀÌ (ÇÑ ¸éÀÌ¹Ç·Î 1)
- //                   dataFormat,         // ÇÈ¼¿ µ¥ÀÌÅÍ Æ÷¸Ë
- //                   GraphicsUtility::OpenGL::ConvertRenderFormatToGLDataType(desc.format),   // ÇÈ¼¿ µ¥ÀÌÅÍ Å¸ÀÔ
- //                   _initialData[i] // ½ÇÁ¦ ÇÈ¼¿ µ¥ÀÌÅÍ
+ //                   textureID,          // í…ìŠ¤ì²˜ ê°ì²´ ID
+ //                   0,                  // ë°‰ë§µ ë ˆë²¨
+ //                   0, 0, i,            // xoffset, yoffset, zoffset (iê°€ ë©´ì˜ ì¸ë±ìŠ¤)
+ //                   desc.width,        // ë„ˆë¹„
+ //                   desc.height,       // ë†’ì´
+ //                   1,                  // ê¹Šì´ (í•œ ë©´ì´ë¯€ë¡œ 1)
+ //                   dataFormat,         // í”½ì…€ ë°ì´í„° í¬ë§·
+ //                   GraphicsUtility::OpenGL::ConvertRenderFormatToGLDataType(desc.format),   // í”½ì…€ ë°ì´í„° íƒ€ìž…
+ //                   _initialData[i] // ì‹¤ì œ í”½ì…€ ë°ì´í„°
  //               );
  //           }
  //       }

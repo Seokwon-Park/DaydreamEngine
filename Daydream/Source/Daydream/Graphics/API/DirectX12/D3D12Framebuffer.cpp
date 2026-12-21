@@ -16,12 +16,12 @@ namespace Daydream
 
 	//	if (entityTexture)
 	//	{
-	//		ID3D12Resource* srcResource = entityTexture->GetID3D12Resource(); // ∏Æº“Ω∫ ∞°¡Æø¿±‚
+	//		ID3D12Resource* srcResource = entityTexture->GetID3D12Resource(); // Î¶¨ÏÜåÏä§ Í∞ÄÏ†∏Ïò§Í∏∞
 
-	//		// 3. Readback Buffer ª˝º∫ (1«»ºø µ•¿Ã≈Õ∏∏ ¥„¿ª ¿€¿∫ πˆ∆€)
+	//		// 3. Readback Buffer ÏÉùÏÑ± (1ÌîΩÏÖÄ Îç∞Ïù¥ÌÑ∞Îßå Îã¥ÏùÑ ÏûëÏùÄ Î≤ÑÌçº)
 
 	//		D3D12_RESOURCE_DESC srcDesc = srcResource->GetDesc();
-	//		// 1x1 øµø™ø° ¥Î«— ∑π¿Ãæ∆øÙ ∞ËªÍ
+	//		// 1x1 ÏòÅÏó≠Ïóê ÎåÄÌïú Î†àÏù¥ÏïÑÏõÉ Í≥ÑÏÇ∞
 	//		device->GetDevice()->GetCopyableFootprints(&srcDesc, 0, 1, 0, &footprint, nullptr, nullptr, &bufferSize);
 
 	//		D3D12_HEAP_PROPERTIES heapProps = {};
@@ -33,7 +33,7 @@ namespace Daydream
 
 	//		D3D12_RESOURCE_DESC bufDesc = {};
 	//		bufDesc.Dimension = D3D12_RESOURCE_DIMENSION_BUFFER;
-	//		bufDesc.Width = bufferSize; // ¡§∑ƒµ» ≈©±‚
+	//		bufDesc.Width = bufferSize; // Ï†ïÎ†¨Îêú ÌÅ¨Í∏∞
 	//		bufDesc.Height = 1;
 	//		bufDesc.DepthOrArraySize = 1;
 	//		bufDesc.MipLevels = 1;
@@ -113,7 +113,7 @@ namespace Daydream
 
 	//UInt32 D3D12Framebuffer::ReadEntityHandleFromPixel(Int32 _mouseX, Int32 _mouseY)
 	//{
-	//	// 2. Entity ID∞° ¿˙¿Âµ» ≈ÿΩ∫√≥ √£±‚
+	//	// 2. Entity IDÍ∞Ä Ï†ÄÏû•Îêú ÌÖçÏä§Ï≤ò Ï∞æÍ∏∞
 	//	Shared<D3D12Texture2D> targetTexture = entityTexture;
 	//	if (!targetTexture) return 0;
 
@@ -127,7 +127,7 @@ namespace Daydream
 	//			barrier.Transition.Subresource = D3D12_RESOURCE_BARRIER_ALL_SUBRESOURCES;
 	//			_commandList->ResourceBarrier(1, &barrier);
 
-	//			// 6. ≈ÿΩ∫√≥¿« ∆Ø¡§ «»ºø(1x1)¿ª πˆ∆€∑Œ ∫πªÁ
+	//			// 6. ÌÖçÏä§Ï≤òÏùò ÌäπÏ†ï ÌîΩÏÖÄ(1x1)ÏùÑ Î≤ÑÌçºÎ°ú Î≥µÏÇ¨
 	//			D3D12_TEXTURE_COPY_LOCATION dst = {};
 	//			dst.pResource = readTexture.Get();
 	//			dst.Type = D3D12_TEXTURE_COPY_TYPE_PLACED_FOOTPRINT;
@@ -148,21 +148,21 @@ namespace Daydream
 
 	//			_commandList->CopyTextureRegion(&dst, 0, 0, 0, &src, &srcBox);
 
-	//			// 7. Resource Barrier ∫π±∏ (CopySource -> RenderTarget)
+	//			// 7. Resource Barrier Î≥µÍµ¨ (CopySource -> RenderTarget)
 	//			barrier.Transition.StateBefore = D3D12_RESOURCE_STATE_COPY_SOURCE;
-	//			barrier.Transition.StateAfter = D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE; // ø¯∑° ªÛ≈¬∑Œ ∫π±∏
+	//			barrier.Transition.StateAfter = D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE; // ÏõêÎûò ÏÉÅÌÉúÎ°ú Î≥µÍµ¨
 	//			_commandList->ResourceBarrier(1, &barrier);
 	//		});
 
-	//	// 9. µ•¿Ã≈Õ ¿–±‚ (Map)
+	//	// 9. Îç∞Ïù¥ÌÑ∞ ÏùΩÍ∏∞ (Map)
 	//	UInt32 pixelValue = 0;
 	//	void* mappedData = nullptr;
-	//	D3D12_RANGE readRange = { 0, bufferSize }; // ¿–¿ª π¸¿ß
+	//	D3D12_RANGE readRange = { 0, bufferSize }; // ÏùΩÏùÑ Î≤îÏúÑ
 
 	//	readTexture->Map(0, &readRange, &mappedData);
 	//	pixelValue = *((UInt32*)mappedData);
 
-	//	D3D12_RANGE writeRange = { 0, 0 }; // æµ µ•¿Ã≈Õ æ¯¿Ω
+	//	D3D12_RANGE writeRange = { 0, 0 }; // Ïì∏ Îç∞Ïù¥ÌÑ∞ ÏóÜÏùå
 	//	readTexture->Unmap(0, &writeRange);
 
 	//	return pixelValue;

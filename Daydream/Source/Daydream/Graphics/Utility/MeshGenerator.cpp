@@ -120,7 +120,7 @@ namespace Daydream
 
 		for (UInt32 i = 0; i < _numStacks; i++)
 		{
-			const int offset = (_numSlices + 1) * i; // 1ÁÙ¿¡ numSlicesº¸´Ù 1°³ ´õÀÖÀ½ ¿Ö³ÄÇÏ¸é ¿ø·¡ ÀÖ´ø Á¡À» ³Ö¾î¾ß µÇ±â ¶§¹®¿¡
+			const int offset = (_numSlices + 1) * i; // 1ì¤„ì— numSlicesë³´ë‹¤ 1ê°œ ë”ìžˆìŒ ì™œëƒí•˜ë©´ ì›ëž˜ ìžˆë˜ ì ì„ ë„£ì–´ì•¼ ë˜ê¸° ë•Œë¬¸ì—
 			for (UInt32 j = 0; j < _numSlices; j++)
 			{
 				sphereMeshData.indices.push_back(offset + j);

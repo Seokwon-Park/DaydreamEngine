@@ -32,7 +32,7 @@ namespace Daydream
 			HRESULT hr = _device->GetDevice()->CreateTexture1D(&textureDesc, nullptr, texture1D.GetAddressOf());
 			DAYDREAM_CORE_ASSERT(SUCCEEDED(hr), "Failed to create Texture1D!");
 
-			texture = texture1D; // ComPtr ¾÷Ä³½ºÆÃ
+			texture = texture1D; // ComPtr ì—…ìºìŠ¤íŒ…
 			break;
 		}
 		case TextureType::Texture2D:
@@ -55,13 +55,13 @@ namespace Daydream
 			else if (_desc.type == TextureType::Texture2DArray)
 				textureDesc.ArraySize = _desc.layerCount;
 			else
-				textureDesc.ArraySize = 1; // ÀÏ¹İ 2D ¶Ç´Â 2DMultisample
+				textureDesc.ArraySize = 1; // ì¼ë°˜ 2D ë˜ëŠ” 2DMultisample
 
-			// MSAA ¼ÂÆÃ
+			// MSAA ì…‹íŒ…
 			if (_desc.type == TextureType::Texture2DMultisample)
 			{
 				textureDesc.SampleDesc.Count = _desc.sampleCount;
-				textureDesc.SampleDesc.Quality = 0; // ÀÏ¹İÀûÀÎ ±âº»°ª
+				textureDesc.SampleDesc.Quality = 0; // ì¼ë°˜ì ì¸ ê¸°ë³¸ê°’
 			}
 			else
 			{
@@ -74,7 +74,7 @@ namespace Daydream
 
 			if (_desc.mipLevels != 1)
 			{
-				// GenerateMips¸¦ ¾²±â À§ÇØ ÇÊ¿äÇÑ ÇÃ·¡±×
+				// GenerateMipsë¥¼ ì“°ê¸° ìœ„í•´ í•„ìš”í•œ í”Œë˜ê·¸
 				textureDesc.BindFlags |= D3D11_BIND_RENDER_TARGET | D3D11_BIND_SHADER_RESOURCE;
 				textureDesc.MiscFlags |= D3D11_RESOURCE_MISC_GENERATE_MIPS;
 			}

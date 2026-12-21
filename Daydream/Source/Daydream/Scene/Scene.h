@@ -49,8 +49,8 @@ namespace Daydream
 
 		Array<Unique<GameEntity>> entityPool;
 
-		Array<UInt32> generations; //indexÀÇ generation
-		Queue<UInt32> freeIndices; //»ç¿ë°¡´ÉÇÑ ÀÎµ¦½º
+		Array<UInt32> generations; //indexì˜ generation
+		Queue<UInt32> freeIndices; //ì‚¬ìš©ê°€ëŠ¥í•œ ì¸ë±ìŠ¤
 
 		Array<EntityHandle> activeEntities;
 		Array<EntityHandle> rootEntities;

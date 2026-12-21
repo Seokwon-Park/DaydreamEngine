@@ -70,7 +70,7 @@ namespace Daydream
 
 	//void ModelRendererComponent::RenderMeshOnly()
 	//{
-	//	// 1. Transform ¾÷µ¥ÀÌÆ® (±âÁ¸ ·ÎÁ÷ À¯Áö)
+	//	// 1. Transform ì—…ë°ì´íŠ¸ (ê¸°ì¡´ ë¡œì§ ìœ ì§€)
 	//	Transform transform = GetOwner()->GetComponent<TransformComponent>()->GetTransform();
 	//	TransformConstantBufferData data;
 	//	data.world = transform.GetLocalMatrix().GetTranspose();
@@ -79,17 +79,17 @@ namespace Daydream
 	//	data.invTranspose.Transpose();
 	//	worldMatrix->Update(&data, sizeof(data));
 
-	//	// 2. Mesh ¼øÈ¸ (Material Bind´Â ½ºÅµ!)
+	//	// 2. Mesh ìˆœíšŒ (Material BindëŠ” ìŠ¤í‚µ!)
 	//	//auto meshes = model->GetMeshes();
 	//	maskMaterial->SetConstantBuffer("World", worldMatrix);
 	//	maskMaterial->SetConstantBuffer("Camera", GetOwner()->GetScene()->GetCurrentCamera()->GetViewProjectionConstantBuffer());
 	//	//for (int i = 0; i < meshes.size(); i++)
 	//	//{
-	//	//	// 2-1. Mesh(VBO, IBO) ¹ÙÀÎµù
+	//	//	// 2-1. Mesh(VBO, IBO) ë°”ì¸ë”©
 	//	//	meshes[i]->Bind();
 	//	//	maskMaterial->Bind();
 
-	//	//	// 3. ±×¸®±â ¿äÃ»
+	//	//	// 3. ê·¸ë¦¬ê¸° ìš”ì²­
 	//	//	Renderer::Submit(meshes[i]->GetIndexCount());
 	//	//}
 	//}

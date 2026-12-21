@@ -50,7 +50,7 @@ namespace Daydream
 	//	vk::UniqueImageView srv;
 	//	vk::UniqueImageView dsv;
 
-	//	//ImGui Image¿ë
+	//	//ImGui Imageìš©
 	//	VkDescriptorSet ImGuiDescriptorSet = VK_NULL_HANDLE;
 	//};
 }

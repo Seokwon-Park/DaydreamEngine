@@ -19,57 +19,57 @@ namespace Daydream
 		{
 			switch (type)
 			{
-				// [Early] ÀÇÁ¸¼ºÀÌ ¾ø´Â ¿ø½Ã µ¥ÀÌÅÍ
+				// [Early] ì˜ì¡´ì„±ì´ ì—†ëŠ” ì›ì‹œ ë°ì´í„°
 			case AssetType::Texture2D:
 			case AssetType::Shader:
 				//case AssetType::Mesh:
 				//case AssetType::Audio:
 				return LoadPhase::Early;
 
-				// [Normal] ¿ø½Ã µ¥ÀÌÅÍ¸¦ ÂüÁ¶ÇÏ´Â µ¥ÀÌÅÍ
+				// [Normal] ì›ì‹œ ë°ì´í„°ë¥¼ ì°¸ì¡°í•˜ëŠ” ë°ì´í„°
 			case AssetType::Model:
-			case AssetType::Material: // Texture, Shader ÂüÁ¶
+			case AssetType::Material: // Texture, Shader ì°¸ì¡°
 				//case AssetType::Animation:
 				//case AssetType::PhysicsMaterial:
 				return LoadPhase::Normal;
 
-				// [Late] ¸ğµç °ÍÀÌ ÁØºñµÈ ÈÄ ·ÎµåÇØ¾ß ÇÏ´Â µ¥ÀÌÅÍ
-			//case AssetType::Prefab:   // Mesh, Material µî ¸ğµç°É ÂüÁ¶
+				// [Late] ëª¨ë“  ê²ƒì´ ì¤€ë¹„ëœ í›„ ë¡œë“œí•´ì•¼ í•˜ëŠ” ë°ì´í„°
+			//case AssetType::Prefab:   // Mesh, Material ë“± ëª¨ë“ ê±¸ ì°¸ì¡°
 			case AssetType::Scene:
 				return LoadPhase::Late;
 			}
 
-			return LoadPhase::MAX; // ±âº»°ª
+			return LoadPhase::MAX; // ê¸°ë³¸ê°’
 		}
 	}
 
 	const SortedMap<String, AssetType> AssetManager::assetExtensionMap = {
-		// ÅØ½ºÃ³
+		// í…ìŠ¤ì²˜
 		{".png", AssetType::Texture2D},
 		{".jpg", AssetType::Texture2D},
 		{".jpeg", AssetType::Texture2D},
 		{".tga", AssetType::Texture2D},
 		{".hdr", AssetType::Texture2D},
 
-		// ¾À
-		{".ddscene", AssetType::Scene}, // ¿¹½Ã
+		// ì”¬
+		{".ddscene", AssetType::Scene}, // ì˜ˆì‹œ
 
 		{".ddps", AssetType::ShaderPipeline},
 
-		// ¼ÎÀÌ´õ
+		// ì…°ì´ë”
 		{".hlsl", AssetType::Shader},
 
-		// ¸Ş½¬
+		// ë©”ì‰¬
 		{".fbx", AssetType::Model},
 		{".FBX", AssetType::Model},
 		{".gltf", AssetType::Model},
 		{".obj", AssetType::Model},
 
-		//¸ÓÆ¼¸®¾ó
+		//ë¨¸í‹°ë¦¬ì–¼
 		{".ddmat", AssetType::Material},
 
 
-		// ½ºÅ©¸³Æ®
+		// ìŠ¤í¬ë¦½íŠ¸
 	};
 
 	const SortedMap<String, AssetType> AssetManager::assetTypeMap =
@@ -239,7 +239,7 @@ namespace Daydream
 		YAML::Node metaNode = YAML::LoadFile(_metafilePath.ToString());
 		if (!metaNode["Handle"])
 		{
-			return AssetMetadata(); // À¯È¿ÇÏÁö ¾ÊÀ½
+			return AssetMetadata(); // ìœ íš¨í•˜ì§€ ì•ŠìŒ
 		}
 
 		AssetMetadata metadata;
@@ -277,14 +277,14 @@ namespace Daydream
 			break;
 		default:
 			break;
-			// ·ÎµåÇÒ ¼ö ¾ø´Â Å¸ÀÔ
+			// ë¡œë“œí•  ìˆ˜ ì—†ëŠ” íƒ€ì…
 		}
 		return metadata;
 	}
 
 	Shared<Asset> AssetManager::LoadAssetCache(AssetHandle _uuid)
 	{
-		// 1. ¸ŞÅ¸µ¥ÀÌÅÍ ·¹Áö½ºÆ®¸®¿¡¼­ ¾Ö¼Â Á¤º¸ Ã£±â
+		// 1. ë©”íƒ€ë°ì´í„° ë ˆì§€ìŠ¤íŠ¸ë¦¬ì—ì„œ ì• ì…‹ ì •ë³´ ì°¾ê¸°
 		auto itr = assetRegistry.find(_uuid);
 		if (itr == assetRegistry.end())
 		{
@@ -297,7 +297,7 @@ namespace Daydream
 		DAYDREAM_CORE_INFO(metadata.filePath.ToString());
 		DAYDREAM_CORE_INFO(metadata.handle.ToString());
 
-		// 2. ¸ŞÅ¸µ¥ÀÌÅÍÀÇ 'Type'¿¡ µû¶ó ÀûÀıÇÑ ÀÓÆ÷ÅÍ È£Ãâ
+		// 2. ë©”íƒ€ë°ì´í„°ì˜ 'Type'ì— ë”°ë¼ ì ì ˆí•œ ì„í¬í„° í˜¸ì¶œ
 		Shared<Asset> loadedAsset = nullptr;
 		switch (metadata.type)
 		{
@@ -310,7 +310,7 @@ namespace Daydream
 		case AssetType::Model:
 			loadedAsset = AssetImporter::LoadModel(metadata);
 			break;
-			// ... ±âÅ¸ ¾Ö¼Â Å¸ÀÔ
+			// ... ê¸°íƒ€ ì• ì…‹ íƒ€ì…
 		case AssetType::Material:
 			loadedAsset = AssetImporter::LoadMaterial(metadata);
 			break;
@@ -318,21 +318,21 @@ namespace Daydream
 			loadedAsset = AssetImporter::LoadShader(metadata);
 			break;
 		default:
-			// ·ÎµåÇÒ ¼ö ¾ø´Â Å¸ÀÔ
+			// ë¡œë“œí•  ìˆ˜ ì—†ëŠ” íƒ€ì…
 			return nullptr;
 		}
 
 		if (loadedAsset == nullptr)
 		{
-			// ÆÄÀÏÀÌ ¾ø°Å³ª, ÀÓÆ÷Æ® Áß ¼Õ»óµÊ
+			// íŒŒì¼ì´ ì—†ê±°ë‚˜, ì„í¬íŠ¸ ì¤‘ ì†ìƒë¨
 			return nullptr;
 		}
 
-		// 3. ·Îµå ¼º°ø -> Ä³½Ã¿¡ ÀúÀå
+		// 3. ë¡œë“œ ì„±ê³µ -> ìºì‹œì— ì €ì¥
 		loadedAssetCache[_uuid] = loadedAsset;
 		loadedAsset->SetAssetName(metadata.name);
 
-		// 4. ·ÎµåµÈ ¾Ö¼Â(Shared<Asset>) ¹İÈ¯
+		// 4. ë¡œë“œëœ ì• ì…‹(Shared<Asset>) ë°˜í™˜
 		return loadedAsset;
 	}
 
@@ -436,12 +436,12 @@ namespace Daydream
 
 		DepthStencilStateDesc defaultDssDesc{};
 
-		// 2D / Æ÷½ºÆ® ÇÁ·Î¼¼½º¿ë (±íÀÌ ºñÈ°¼ºÈ­)
+		// 2D / í¬ìŠ¤íŠ¸ í”„ë¡œì„¸ìŠ¤ìš© (ê¹Šì´ ë¹„í™œì„±í™”)
 		DepthStencilStateDesc depthDisableDesc{};
 		depthDisableDesc.depthEnable = false;
 		depthDisableDesc.depthWriteEnable = false;
 
-		// ½ºÄ«ÀÌ¹Ú½º Àü¿ë
+		// ìŠ¤ì¹´ì´ë°•ìŠ¤ ì „ìš©
 		DepthStencilStateDesc skyboxDssDesc{};
 		skyboxDssDesc.depthEnable = true;
 		skyboxDssDesc.depthWriteEnable = false;
@@ -449,9 +449,9 @@ namespace Daydream
 
 		ShaderPipelineDesc desc{};
 		auto ResetDesc = [&]() {
-			desc = ShaderPipelineDesc();            // ±¸Á¶Ã¼ ¿ÏÀü ÃÊ±âÈ­
-			desc.rasterizerState = defaultRastDesc; // ±âº»°ª Ã¤¿ì±â
-			desc.depthStencilState = defaultDssDesc;// ±âº»°ª Ã¤¿ì±â
+			desc = ShaderPipelineDesc();            // êµ¬ì¡°ì²´ ì™„ì „ ì´ˆê¸°í™”
+			desc.rasterizerState = defaultRastDesc; // ê¸°ë³¸ê°’ ì±„ìš°ê¸°
+			desc.depthStencilState = defaultDssDesc;// ê¸°ë³¸ê°’ ì±„ìš°ê¸°
 			};
 
 
@@ -544,7 +544,7 @@ namespace Daydream
 		assetPathMap["PrefilterPipeline"] = AssetDefaults::PrefilterPipelineHandle;
 		loadedAssetCache[AssetDefaults::PrefilterPipelineHandle] = ShaderPipeline::Create(desc);
 
-		// [12] Depth (Shadow Àü¿ë - Pixel Shader°¡ ¾øÀ½¿¡ À¯ÀÇ)
+		// [12] Depth (Shadow ì „ìš© - Pixel Shaderê°€ ì—†ìŒì— ìœ ì˜)
 		ResetDesc();
 		desc.vertexShader = GetAssetByPath<Shader>(defaultShaderPath / "DepthVS.hlsl");
 		desc.rasterizerState = shadowRastDesc;
@@ -587,27 +587,27 @@ namespace Daydream
 		if (!FileSystem::IsExist(metafilePath))
 		{
 			metadata.handle = AssetHandle::Generate();
-			metadata.filePath = _filePath.ToString(); // TODO: »ó´ë °æ·Î·Î º¯È¯ÇØ¾ß ÇÔ
+			metadata.filePath = _filePath.ToString(); // TODO: ìƒëŒ€ ê²½ë¡œë¡œ ë³€í™˜í•´ì•¼ í•¨
 			metadata.type = _assetType;
 			metadata.name = _filePath.GetFileNameWithoutExt();
 			//Create metafile
 			CreateMetaDataFileInternal(metadata);
 		}
 
-		//metaFileÀÌ Á¸ÀçÇÑ´Ù´Â »ç½ÇÀÌ ¹«Á¶°Ç º¸Àå
+		//metaFileì´ ì¡´ì¬í•œë‹¤ëŠ” ì‚¬ì‹¤ì´ ë¬´ì¡°ê±´ ë³´ì¥
 		metadata = LoadMetadata(metafilePath);
 		RegisterAsset(metadata);
 
 		if (!metadata.IsValid())
 		{
-			// ¸ŞÅ¸ÆÄÀÏÀÌ ¼Õ»óµÇ¾ú°Å³ª À¯È¿ÇÏÁö ¾ÊÀ½
+			// ë©”íƒ€íŒŒì¼ì´ ì†ìƒë˜ì—ˆê±°ë‚˜ ìœ íš¨í•˜ì§€ ì•ŠìŒ
 			return;
 		}
 	}
 
 	void AssetManager::RegisterAsset(const AssetMetadata& _metadata)
 	{
-		// ·¹Áö½ºÆ®¸®¿¡ µî·Ï
+		// ë ˆì§€ìŠ¤íŠ¸ë¦¬ì— ë“±ë¡
 		if (assetRegistry.find(_metadata.handle) == assetRegistry.end())
 		{
 			assetRegistry[_metadata.handle] = _metadata;
@@ -629,10 +629,10 @@ namespace Daydream
 
 		YAML::Emitter out;
 		out << YAML::BeginMap;
-		// out << YAML::Key << "Handle" << YAML::Value << _metadata.Handle; (UUID¸¦ ¹®ÀÚ¿­·Î)
+		// out << YAML::Key << "Handle" << YAML::Value << _metadata.Handle; (UUIDë¥¼ ë¬¸ìì—´ë¡œ)
 		out << YAML::Key << "Handle" << YAML::Value << _metadata.handle.ToString();
 		out << YAML::Key << "Path" << YAML::Value << _metadata.filePath.ToString();
-		// AssetTypeÀ» ¹®ÀÚ¿­·Î º¯È¯ÇÏ´Â ÇÔ¼ö°¡ ÇÊ¿äÇÔ
+		// AssetTypeì„ ë¬¸ìì—´ë¡œ ë³€í™˜í•˜ëŠ” í•¨ìˆ˜ê°€ í•„ìš”í•¨
 		out << YAML::Key << "Type" << YAML::Value << AssetTypeToString(_metadata.type);
 		out << YAML::Key << "Name" << YAML::Value << _metadata.name;
 		out << YAML::EndMap;

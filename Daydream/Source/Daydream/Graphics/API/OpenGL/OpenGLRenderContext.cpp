@@ -55,7 +55,7 @@ namespace Daydream
 			drawBuffers.push_back(GL_COLOR_ATTACHMENT0 + i);
 		}
 
-		// Depth attachment ¿¬°á
+		// Depth attachment ì—°ê²°
 		if (_renderingInfo.depthAttachment.view != nullptr)
 		{
 			OpenGLTextureView* openGLTextureView = Cast<OpenGLTextureView*>(_renderingInfo.depthAttachment.view);
@@ -66,7 +66,7 @@ namespace Daydream
 				0);
 		}
 
-		// Draw buffers ¼³Á¤ (multiple render targets¿ë)
+		// Draw buffers ì„¤ì • (multiple render targetsìš©)
 		glNamedFramebufferDrawBuffers(framebufferID,
 			(UInt32)drawBuffers.size(),
 			drawBuffers.data());
@@ -175,7 +175,7 @@ namespace Daydream
 	{
 		const OpenGLGPUBuffer* indexBuffer = Cast<const OpenGLGPUBuffer*>(_indexBuffer);
 
-		GLint currentVAO = 0; // °á°ú¸¦ ÀúÀåÇÒ º¯¼ö
+		GLint currentVAO = 0; // ê²°ê³¼ë¥¼ ì €ì¥í•  ë³€ìˆ˜
 		glGetIntegerv(GL_VERTEX_ARRAY_BINDING, &currentVAO);
 		glVertexArrayElementBuffer(currentVAO, indexBuffer->GetBufferID());
 	}
@@ -224,7 +224,7 @@ namespace Daydream
 		const OpenGLGPUBuffer* src = Cast<const OpenGLGPUBuffer*>(_src);
 		const OpenGLGPUBuffer* dst = Cast<const OpenGLGPUBuffer*>(_dst);
 
-		// ¼Ò½º ¹öÆÛID, ¸ñÀûÁö ¹öÆÛID, ¼Ò½º ¿ÀÇÁ¼Â, ¸ñÀûÁö ¿ÀÇÁ¼Â, º¹»çÇÒ Å©±â
+		// ì†ŒìŠ¤ ë²„í¼ID, ëª©ì ì§€ ë²„í¼ID, ì†ŒìŠ¤ ì˜¤í”„ì…‹, ëª©ì ì§€ ì˜¤í”„ì…‹, ë³µì‚¬í•  í¬ê¸°
 		glCopyNamedBufferSubData(
 			src->GetBufferID(),
 			dst->GetBufferID(),
@@ -249,14 +249,14 @@ namespace Daydream
 
 		glTextureSubImage2D(
 			textureID,
-			0,           // ¹Ó¸Ê ·¹º§
-			0,           // X ¿ÀÇÁ¼Â
-			0,           // Y ¿ÀÇÁ¼Â
-			_dst->GetWidth(),      // º¹»çÇÒ ³Êºñ
-			_dst->GetHeight(),     // º¹»çÇÒ ³ôÀÌ
-			pixelFormat, // ÇÈ¼¿ Æ÷¸Ë
-			pixelType,   // µ¥ÀÌÅÍ Å¸ÀÔ
-			nullptr      // PBO ¿ÀÇÁ¼Â
+			0,           // ë°‰ë§µ ë ˆë²¨
+			0,           // X ì˜¤í”„ì…‹
+			0,           // Y ì˜¤í”„ì…‹
+			_dst->GetWidth(),      // ë³µì‚¬í•  ë„ˆë¹„
+			_dst->GetHeight(),     // ë³µì‚¬í•  ë†’ì´
+			pixelFormat, // í”½ì…€ í¬ë§·
+			pixelType,   // ë°ì´í„° íƒ€ì…
+			nullptr      // PBO ì˜¤í”„ì…‹
 		);
 
 		glBindBuffer(GL_PIXEL_UNPACK_BUFFER, 0);
@@ -273,17 +273,17 @@ namespace Daydream
 		UInt32 depthExtent = std::max(_region.extent[2], _region.srcSubresource.layerCount);
 
 		glCopyImageSubData(
-			src->GetTextureID(),								// ¿øº» ÅØ½ºÃ³ ÀÌ¸§
-			GL_TEXTURE_2D,										// ¿øº» ÅØ½ºÃ³ Å¸ÀÔ
-			_region.srcSubresource.mipLevel,					// ¿øº» ¹Ó¸Ê ·¹º§
-			_region.srcOffset[0], _region.srcOffset[1], srcZ,	// ¿øº» ¿ÀÇÁ¼Â (x, y, z)
-			dst->GetTextureID(),						        // ´ë»ó ÅØ½ºÃ³ ÀÌ¸§
-			GL_TEXTURE_2D,										// ´ë»ó ÅØ½ºÃ³ Å¸ÀÔ
-			_region.dstSubresource.mipLevel,					// ´ë»ó ¹Ó¸Ê ·¹º§
-			_region.dstOffset[0], _region.dstOffset[1], dstZ,	// ´ë»ó ¿ÀÇÁ¼Â (x, y, z)
-			_region.extent[0],									// º¹»çÇÒ ³Êºñ
-			_region.extent[1],									// º¹»çÇÒ ³ôÀÌ
-			depthExtent											// º¹»çÇÒ ±íÀÌ (2D ÅØ½ºÃ³´Â 1)
+			src->GetTextureID(),								// ì›ë³¸ í…ìŠ¤ì²˜ ì´ë¦„
+			GL_TEXTURE_2D,										// ì›ë³¸ í…ìŠ¤ì²˜ íƒ€ì…
+			_region.srcSubresource.mipLevel,					// ì›ë³¸ ë°‰ë§µ ë ˆë²¨
+			_region.srcOffset[0], _region.srcOffset[1], srcZ,	// ì›ë³¸ ì˜¤í”„ì…‹ (x, y, z)
+			dst->GetTextureID(),						        // ëŒ€ìƒ í…ìŠ¤ì²˜ ì´ë¦„
+			GL_TEXTURE_2D,										// ëŒ€ìƒ í…ìŠ¤ì²˜ íƒ€ì…
+			_region.dstSubresource.mipLevel,					// ëŒ€ìƒ ë°‰ë§µ ë ˆë²¨
+			_region.dstOffset[0], _region.dstOffset[1], dstZ,	// ëŒ€ìƒ ì˜¤í”„ì…‹ (x, y, z)
+			_region.extent[0],									// ë³µì‚¬í•  ë„ˆë¹„
+			_region.extent[1],									// ë³µì‚¬í•  ë†’ì´
+			depthExtent											// ë³µì‚¬í•  ê¹Šì´ (2D í…ìŠ¤ì²˜ëŠ” 1)
 		);
 	}
 

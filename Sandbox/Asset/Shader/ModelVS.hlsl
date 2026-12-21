@@ -20,7 +20,7 @@ struct VSOutput
 VSOutput VSMain(VSInput input)
 {
     VSOutput output = (VSOutput) 0;
-    output.position = mul(float4(input.position, 1.0), viewProjection); // ¿ùµå º¯È¯ »ı·«
+    output.position = mul(float4(input.position, 1.0), viewProjection); // ì›”ë“œ ë³€í™˜ ìƒëµ
     output.normal = input.normal;
     output.uv = input.uv;
     return output;

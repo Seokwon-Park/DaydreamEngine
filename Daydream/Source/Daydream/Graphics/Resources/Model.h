@@ -11,9 +11,9 @@ namespace Daydream
 	{
 		String name;
 		Transform transform = Transform();
-		Int32 meshIndex = -1; // ÀÌ ³ëµå°¡ ¸Ş½¬¸¦ º¸À¯ÇÏ°í ÀÖ´ÂÁö?(modelData.meshesÀÇ ÀÎµ¦½º)
-		Int32 materialIndex = -1; // ÀÌ ³ëµå°¡ ¸Ş½¬¸¦ º¸À¯ÇÏ°í ÀÖ´ÂÁö?(modelData.meshesÀÇ ÀÎµ¦½º)
-		Array<NodeData> children; // ÀÚ½Ä ³ëµåµé
+		Int32 meshIndex = -1; // ì´ ë…¸ë“œê°€ ë©”ì‰¬ë¥¼ ë³´ìœ í•˜ê³  ìˆëŠ”ì§€?(modelData.meshesì˜ ì¸ë±ìŠ¤)
+		Int32 materialIndex = -1; // ì´ ë…¸ë“œê°€ ë©”ì‰¬ë¥¼ ë³´ìœ í•˜ê³  ìˆëŠ”ì§€?(modelData.meshesì˜ ì¸ë±ìŠ¤)
+		Array<NodeData> children; // ìì‹ ë…¸ë“œë“¤
 	};
 
 	struct ModelData

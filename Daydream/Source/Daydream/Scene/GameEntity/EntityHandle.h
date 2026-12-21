@@ -8,7 +8,7 @@ namespace Daydream
 	{
 		UInt32 id;
 
-		// ºñÆ® ¸¶½ºÅ© ¹× ½ÃÇÁÆ® »ó¼öÈ­
+		// ë¹„íŠ¸ ë§ˆìŠ¤í¬ ë° ì‹œí”„íŠ¸ ìƒìˆ˜í™”
 		static const UInt32 indexBits = 22;
 		static const UInt32 generationBits = 10;
 		static const UInt32 indexMask = (1 << indexBits) - 1;
@@ -16,10 +16,10 @@ namespace Daydream
 
 		static const UInt32 invalidId = 0;
 
-		// ±âº» »ı¼ºÀÚ´Â À¯È¿ÇÏÁö ¾ÊÀº ID·Î ÃÊ±âÈ­
+		// ê¸°ë³¸ ìƒì„±ìëŠ” ìœ íš¨í•˜ì§€ ì•Šì€ IDë¡œ ì´ˆê¸°í™”
 		EntityHandle() : id(invalidId) {}
 
-		// ¸í½ÃÀû ID »ı¼º
+		// ëª…ì‹œì  ID ìƒì„±
 		explicit EntityHandle(UInt32 _id) : id(_id) {}
 
 		UInt32 GetIndex() const { return id & indexMask; }
@@ -33,12 +33,12 @@ namespace Daydream
 			DAYDREAM_CORE_ASSERT((_generation & ~generationMask) == 0, "Invalid Generation");
 
 			UInt32 newId = ((_generation & generationMask) << indexBits) | (_index & indexMask);
-			// 0Àº Invalid ID·Î »ç¿ëÇÏ¹Ç·Î, ¸¸¾à Á¶ÇÕµÈ ID°¡ 0ÀÌ¸é 
-			// (º¸Åë index 0, generation 0ÀÏ ¶§) À¯È¿ÇÏÁö ¾ÊÀº ÇÚµéÀ» ¹İÈ¯
+			// 0ì€ Invalid IDë¡œ ì‚¬ìš©í•˜ë¯€ë¡œ, ë§Œì•½ ì¡°í•©ëœ IDê°€ 0ì´ë©´ 
+			// (ë³´í†µ index 0, generation 0ì¼ ë•Œ) ìœ íš¨í•˜ì§€ ì•Šì€ í•¸ë“¤ì„ ë°˜í™˜
 			return newId == invalidId ? EntityHandle() : EntityHandle(newId);
 		}
 
-		// ºñ±³ ¿¬»êÀÚ
+		// ë¹„êµ ì—°ì‚°ì
 		bool operator==(const EntityHandle& _other) const { return id == _other.id; }
 		bool operator!=(const EntityHandle& _other) const { return id != _other.id; }
 	};

@@ -21,7 +21,7 @@ namespace Daydream
 
 	struct AttachmentDesc
 	{
-		TextureView* view; // ¿©±â¿¡ Æ÷¸ËÀÌ ÀÌ¹Ì ³»ÀåµÇ¾î ÀÖÀ½
+		TextureView* view; // ì—¬ê¸°ì— í¬ë§·ì´ ì´ë¯¸ ë‚´ì¥ë˜ì–´ ìˆìŒ
 		AttachmentLoadOp  loadOp = AttachmentLoadOp::Clear;
 		AttachmentStoreOp storeOp = AttachmentStoreOp::Store;
 		ClearValue clearValue = ClearValue();

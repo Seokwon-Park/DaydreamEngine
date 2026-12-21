@@ -52,7 +52,7 @@ namespace Daydream
 	{
 		std::ofstream fout(_filePath.ToString());
 
-		// ÆÄÀÏÀÌ Á¦´ë·Î ¿­·È´ÂÁö °Ë»ç (µğ·ºÅä¸®°¡ ¾ø°Å³ª ±ÇÇÑÀÌ ¾øÀ¸¸é ½ÇÆĞÇÔ)
+		// íŒŒì¼ì´ ì œëŒ€ë¡œ ì—´ë ¸ëŠ”ì§€ ê²€ì‚¬ (ë””ë ‰í† ë¦¬ê°€ ì—†ê±°ë‚˜ ê¶Œí•œì´ ì—†ìœ¼ë©´ ì‹¤íŒ¨í•¨)
 		if (!fout.is_open())
 		{
 			DAYDREAM_CORE_ERROR("Failed to write text file: {0}", _filePath.ToString());

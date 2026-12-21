@@ -8,13 +8,13 @@ namespace Daydream::DDSLoader
         UInt32 width;
         UInt32 height;
         UInt32 mipMapCount;
-        UInt32 arraySize; // Å¥ºê¸ÊÀÌ¸é 6
+        UInt32 arraySize; // íë¸Œë§µì´ë©´ 6
         DDSFormat format;
         // faces[face][mip]
         Array<Array<Array<UInt8>>> faces;
     };
 
-    // DDS Çì´õ ±¸Á¶Ã¼ (°£·«È­)
+    // DDS í—¤ë” êµ¬ì¡°ì²´ (ê°„ëµí™”)
 #pragma pack(push,1)
     struct DDSHeader {
         UInt32 magic;

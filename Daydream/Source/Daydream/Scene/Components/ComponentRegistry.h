@@ -19,12 +19,12 @@ namespace Daydream
         ComponentHasFunc hasFunc;
     };
 
-    // ÄÄÆ÷³ÍÆ® ÀÌ¸§À¸·Î ÄÄÆ÷³ÍÆ®¸¦ »ı¼º
+    // ì»´í¬ë„ŒíŠ¸ ì´ë¦„ìœ¼ë¡œ ì»´í¬ë„ŒíŠ¸ë¥¼ ìƒì„±
 
     class ComponentRegistry
     {
     public:
-        // ½Ì±ÛÅæ ÀÎ½ºÅÏ½º¸¦ °¡Á®¿À´Â ÇÔ¼ö
+        // ì‹±ê¸€í†¤ ì¸ìŠ¤í„´ìŠ¤ë¥¼ ê°€ì ¸ì˜¤ëŠ” í•¨ìˆ˜
         static ComponentRegistry& GetInstance()
         {
             return *instance;

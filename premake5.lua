@@ -172,7 +172,7 @@ project "Daydream"
 			"spirv-cross-msld.lib",
 			"spirv-cross-reflectd.lib",
 			"spirv-cross-utild.lib",
-            "assimp-vc143-mtd.lib" -- Assimp Debug ¹öÀü ¶óÀÌºê·¯¸® ÀÌ¸§ (ÇÊ¿ä ½Ã ÁÖ¼® ÇØÁ¦)
+            "assimp-vc143-mtd.lib" -- Assimp Debug ë²„ì „ ë¼ì´ë¸ŒëŸ¬ë¦¬ ì´ë¦„ (í•„ìš” ì‹œ ì£¼ì„ í•´ì œ)
         }
 	filter "configurations:Release"
 		defines "DAYDREAM_RELEASE"
@@ -188,7 +188,7 @@ project "Daydream"
 			"spirv-cross-msl.lib",
 			"spirv-cross-reflect.lib",
 			"spirv-cross-util.lib",
-            "assimp-vc143-mt.lib" -- Assimp Release ¹öÀü ¶óÀÌºê·¯¸® ÀÌ¸§ (ÇÊ¿ä ½Ã ÁÖ¼® ÇØÁ¦)
+            "assimp-vc143-mt.lib" -- Assimp Release ë²„ì „ ë¼ì´ë¸ŒëŸ¬ë¦¬ ì´ë¦„ (í•„ìš” ì‹œ ì£¼ì„ í•´ì œ)
         }
 	
 project "Sandbox"

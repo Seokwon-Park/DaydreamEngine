@@ -147,14 +147,14 @@ namespace Daydream
 
 
 	enum class AttachmentLoadOp {
-		Load,      // ÀÌÀü ³»¿ëÀ» ±×´ë·Î ·Îµå
-		Clear,     // Æ¯Á¤ °ªÀ¸·Î ÃÊ±âÈ­
-		DontCare   // ÀÌÀü ³»¿ë ¹«½Ã (¼º´É ÃÖÀûÈ­¿¡ À¯¸®)
+		Load,      // ì´ì „ ë‚´ìš©ì„ ê·¸ëŒ€ë¡œ ë¡œë“œ
+		Clear,     // íŠ¹ì • ê°’ìœ¼ë¡œ ì´ˆê¸°í™”
+		DontCare   // ì´ì „ ë‚´ìš© ë¬´ì‹œ (ì„±ëŠ¥ ìµœì í™”ì— ìœ ë¦¬)
 	};
 
 	enum class AttachmentStoreOp {
-		Store,     // ·»´õ¸µ °á°ú¸¦ ÀúÀå
-		DontCare   // ·»´õ¸µ °á°ú¸¦ ¹ö¸² (ÀÓ½Ã µ¥ÀÌÅÍ¿¡ À¯¿ë)
+		Store,     // ë Œë”ë§ ê²°ê³¼ë¥¼ ì €ì¥
+		DontCare   // ë Œë”ë§ ê²°ê³¼ë¥¼ ë²„ë¦¼ (ì„ì‹œ ë°ì´í„°ì— ìœ ìš©)
 	};
 
 
@@ -328,20 +328,20 @@ namespace Daydream
 
 	enum class FilterMode
 	{
-		Nearest,        // ÃÖ±ÙÁ¢ ÇÊÅÍ¸µ
-		Linear,         // ¼±Çü ÇÊÅÍ¸µ
-		NearestMipmapNearest, // ¹Ó¸Ê »ç¿ë, ÃÖ±ÙÁ¢ ÇÊÅÍ¸µ
-		LinearMipmapNearest,  // ¹Ó¸Ê »ç¿ë, ¼±Çü ÇÊÅÍ¸µ
-		NearestMipmapLinear,  // ¹Ó¸Ê »ç¿ë, ¼±Çü ÇÊÅÍ¸µ
-		LinearMipmapLinear    // ¹Ó¸Ê »ç¿ë, ¼±Çü ÇÊÅÍ¸µ
+		Nearest,        // ìµœê·¼ì ‘ í•„í„°ë§
+		Linear,         // ì„ í˜• í•„í„°ë§
+		NearestMipmapNearest, // ë°‰ë§µ ì‚¬ìš©, ìµœê·¼ì ‘ í•„í„°ë§
+		LinearMipmapNearest,  // ë°‰ë§µ ì‚¬ìš©, ì„ í˜• í•„í„°ë§
+		NearestMipmapLinear,  // ë°‰ë§µ ì‚¬ìš©, ì„ í˜• í•„í„°ë§
+		LinearMipmapLinear    // ë°‰ë§µ ì‚¬ìš©, ì„ í˜• í•„í„°ë§
 	};
 
 	enum class WrapMode
 	{
-		Repeat,         // ¹İº¹
-		ClampToEdge,    // °æ°è¿¡ °íÁ¤
-		ClampToBorder,  // °æ°è»öÀ¸·Î °íÁ¤
-		MirrorRepeat    // °Å¿ïÃ³·³ ¹İº¹
+		Repeat,         // ë°˜ë³µ
+		ClampToEdge,    // ê²½ê³„ì— ê³ ì •
+		ClampToBorder,  // ê²½ê³„ìƒ‰ìœ¼ë¡œ ê³ ì •
+		MirrorRepeat    // ê±°ìš¸ì²˜ëŸ¼ ë°˜ë³µ
 	};
 
 	enum class ComparisonFunc

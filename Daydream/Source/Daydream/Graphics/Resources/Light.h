@@ -47,8 +47,8 @@ namespace Daydream
         UInt32 type = LightType::Directional;
         Float32 intensity = 100.0f;
         Vector3 color = Vector3(1.0f, 1.0f, 1.0f);
-        Float32 range = 10.0f;   // Point, Spot Å¸ÀÔÀÌ »ç¿ë
-        Float32 spotInnerAngle = 20.0f;  // Spot Å¸ÀÔ¸¸ »ç¿ë
-        Float32 spotOuterAngle = 30.0f;  // Spot Å¸ÀÔ¸¸ »ç¿ë
+        Float32 range = 10.0f;   // Point, Spot íƒ€ì…ì´ ì‚¬ìš©
+        Float32 spotInnerAngle = 20.0f;  // Spot íƒ€ì…ë§Œ ì‚¬ìš©
+        Float32 spotOuterAngle = 30.0f;  // Spot íƒ€ì…ë§Œ ì‚¬ìš©
 	};
 }

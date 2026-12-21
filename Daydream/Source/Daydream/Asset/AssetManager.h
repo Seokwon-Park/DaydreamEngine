@@ -6,16 +6,16 @@
 namespace Daydream
 {
 	enum class LoadPhase {
-		Early,		// 0: ÅØ½ºÃ³, ½¦ÀÌ´õ µî (°¡Àå ¸ÕÀú)
-		Normal,     // 1: ¸ŞÅ×¸®¾ó, ½ºÅ©¸³Æ®
-		Late,		// 2: ·¹º§, Ä³¸¯ÅÍ (¸¶Áö¸·)
+		Early,		// 0: í…ìŠ¤ì²˜, ì‰ì´ë” ë“± (ê°€ì¥ ë¨¼ì €)
+		Normal,     // 1: ë©”í…Œë¦¬ì–¼, ìŠ¤í¬ë¦½íŠ¸
+		Late,		// 2: ë ˆë²¨, ìºë¦­í„° (ë§ˆì§€ë§‰)
 		MAX
 	};
 
 	struct AssetMetadata
 	{
-		AssetHandle handle; // ÀÌ ¿¡¼ÂÀÇ °íÀ¯ ID
-		Path filePath; // µğ½ºÅ© »óÀÇ ½ÇÁ¦ °æ·Î (¿¹: "Assets/Textures/Player.png")
+		AssetHandle handle; // ì´ ì—ì…‹ì˜ ê³ ìœ  ID
+		Path filePath; // ë””ìŠ¤í¬ ìƒì˜ ì‹¤ì œ ê²½ë¡œ (ì˜ˆ: "Assets/Textures/Player.png")
 		AssetType type = AssetType::None; // (enum: Texture, Mesh, Scene, Material...)
 		String name;
 

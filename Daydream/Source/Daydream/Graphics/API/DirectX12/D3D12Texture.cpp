@@ -26,7 +26,7 @@ namespace Daydream
 		else if (_desc.type == TextureType::Texture2DArray)
 			textureDesc.DepthOrArraySize = _desc.layerCount;
 		else
-			textureDesc.DepthOrArraySize = 1; // ÀÏ¹Ý 2D ¶Ç´Â 2DMultisample
+			textureDesc.DepthOrArraySize = 1; // ì¼ë°˜ 2D ë˜ëŠ” 2DMultisample
 		textureDesc.MipLevels = _desc.mipLevels;
 		textureDesc.Format = format;
 		textureDesc.SampleDesc.Count = 1;
@@ -79,7 +79,7 @@ namespace Daydream
 	//	textureDesc.MipLevels = desc.mipLevels;
 	//	textureDesc.Format = textureFormat;
 	//	textureDesc.SampleDesc.Count = 1;
-	//	textureDesc.Layout = D3D12_TEXTURE_LAYOUT_UNKNOWN; // vk::ImageTiling::eOptimal¿¡ ÇØ´ç
+	//	textureDesc.Layout = D3D12_TEXTURE_LAYOUT_UNKNOWN; // vk::ImageTiling::eOptimalì— í•´ë‹¹
 	//	textureDesc.Flags = GraphicsUtility::DirectX12::ConvertToD3D12BindFlags(desc.bindFlags);
 
 	//	texture = device->CreateTexture(textureDesc, D3D12_RESOURCE_STATE_COPY_DEST);

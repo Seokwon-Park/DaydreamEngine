@@ -6,11 +6,11 @@ namespace Daydream
 {
     struct AssetDefaults
     {
-        static const AssetHandle AlbedoHandle;   // Èò»ö 1x1
+        static const AssetHandle AlbedoHandle;   // í°ìƒ‰ 1x1
         static const AssetHandle NormalHandle;    // (0.5, 0.5, 1.0)
-        static const AssetHandle RoughnessHandle; // º¸Åë Èò»ö or È¸»ö
-        static const AssetHandle MetallicHandle;  // º¸Åë °ËÀº»ö
-        static const AssetHandle AOHandle;        // º¸Åë Èò»ö
+        static const AssetHandle RoughnessHandle; // ë³´í†µ í°ìƒ‰ or íšŒìƒ‰
+        static const AssetHandle MetallicHandle;  // ë³´í†µ ê²€ì€ìƒ‰
+        static const AssetHandle AOHandle;        // ë³´í†µ í°ìƒ‰
 
         static const AssetHandle MaterialHandle;  
 

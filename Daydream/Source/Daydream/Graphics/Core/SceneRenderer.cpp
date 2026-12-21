@@ -218,9 +218,9 @@ namespace Daydream
 
 		ViewProjectionData skyboxViewProjection = _sceneData.cameraData.viewProj;
 
-		skyboxViewProjection.viewMatrix[3][0] = 0.0f; // X ÀÌµ¿ Á¦°Å
-		skyboxViewProjection.viewMatrix[3][1] = 0.0f; // Y ÀÌµ¿ Á¦°Å
-		skyboxViewProjection.viewMatrix[3][2] = 0.0f; // Z ÀÌµ¿ Á¦°Å
+		skyboxViewProjection.viewMatrix[3][0] = 0.0f; // X ì´ë™ ì œê±°
+		skyboxViewProjection.viewMatrix[3][1] = 0.0f; // Y ì´ë™ ì œê±°
+		skyboxViewProjection.viewMatrix[3][2] = 0.0f; // Z ì´ë™ ì œê±°
 
 		skyboxViewProjection.viewProjectionMatrix = skyboxViewProjection.viewMatrix * skyboxViewProjection.projectionMatrix;
 
@@ -350,14 +350,14 @@ namespace Daydream
 
 	void SceneRenderer::ValidateResultTexture(UInt32 width, UInt32 height)
 	{
-		//¸¸¾à ¿ä±¸ÇÏ´Â Å©±â¿Í ÇöÀç ¾À·»´õ·¯ÀÇ Å©±â°¡ ´Ù¸£¸é
+		//ë§Œì•½ ìš”êµ¬í•˜ëŠ” í¬ê¸°ì™€ í˜„ì¬ ì”¬ë Œë”ëŸ¬ì˜ í¬ê¸°ê°€ ë‹¤ë¥´ë©´
 		if (result.texture->GetWidth() != width || result.texture->GetHeight() != height)
 		{
-			//ÇöÀçÀÇ ÅØ½ºÃÄ´Â Ç®¿¡ ´øÁø´Ù(¾îÂ÷ÇÇ »ç¿ë¾ÈµÇ¸é ¾ø¾îÁü)
+			//í˜„ì¬ì˜ í…ìŠ¤ì³ëŠ” í’€ì— ë˜ì§„ë‹¤(ì–´ì°¨í”¼ ì‚¬ìš©ì•ˆë˜ë©´ ì—†ì–´ì§)
 			//Renderer::TransitionTextureState(result.texture, ResourceState::Undefined);
 			Renderer::GetTexturePool()->ReturnAllocation(result);
 
-			//Å©±â¿¡ ¸ÂÃç¼­ »õ·Î¿î ÅØ½ºÃÄ¸¦ »ı¼ºÇÑ´Ù.
+			//í¬ê¸°ì— ë§ì¶°ì„œ ìƒˆë¡œìš´ í…ìŠ¤ì³ë¥¼ ìƒì„±í•œë‹¤.
 			Texture2DDesc desc;
 			desc.width = width;
 			desc.height = height;

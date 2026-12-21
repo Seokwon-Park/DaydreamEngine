@@ -13,7 +13,7 @@ struct PSOutput
 };
 
 //================================================================================
-// ±¤¿ø ±¸Á¶Ã¼
+// ê´‘ì› êµ¬ì¡°ì²´
 //================================================================================
 struct DirectionalLight
 {
@@ -44,7 +44,7 @@ struct SpotLight
 };
 
 //================================================================================
-// »ó¼ö ¹öÆÛ (Constant Buffers)
+// ìƒìˆ˜ ë²„í¼ (Constant Buffers)
 //================================================================================
 cbuffer Lights : register(b2)
 {
@@ -113,7 +113,7 @@ Texture2D BRDFLUT : register(t7);
 SamplerState BRDFLUTSampler : register(s7);
 
 //================================================================================
-// PBR ÇÔ¼öµé (PBR ¼ÎÀÌ´õ¿¡¼­ °¡Á®¿È)
+// PBR í•¨ìˆ˜ë“¤ (PBR ì…°ì´ë”ì—ì„œ ê°€ì ¸ì˜´)
 //================================================================================
 static const float PI = 3.14159265359;
 
@@ -126,7 +126,7 @@ float DistributionGGX(float3 N, float3 H, float roughness)
     float nom = a2;
     float denom = (NdotH2 * (a2 - 1.0) + 1.0);
     denom = PI * denom * denom;
-    return nom / max(denom, 0.0001); // ºĞ¸ğ 0 ¹æÁö
+    return nom / max(denom, 0.0001); // ë¶„ëª¨ 0 ë°©ì§€
 }
 
 float GeometrySchlickGGX(float NdotV, float roughness)
@@ -135,7 +135,7 @@ float GeometrySchlickGGX(float NdotV, float roughness)
     float k = (r * r) / 8.0;
     float nom = NdotV;
     float denom = NdotV * (1.0 - k) + k;
-    return nom / max(denom, 0.0001); // ºĞ¸ğ 0 ¹æÁö
+    return nom / max(denom, 0.0001); // ë¶„ëª¨ 0 ë°©ì§€
 }
 
 float GeometrySmith(float3 N, float3 V, float3 L, float roughness)
@@ -158,7 +158,7 @@ float3 FresnelSchlickRoughness(float cosTheta, float3 F0, float roughness)
 }
 
 //================================================================================
-// PBR ±â¹İ ±¤¿ø °è»ê ÇÔ¼ö
+// PBR ê¸°ë°˜ ê´‘ì› ê³„ì‚° í•¨ìˆ˜
 //================================================================================
 float3 CalculatePBR(float3 L, float3 V, float3 N, float3 F0, float3 albedo, float metallic, float roughness, float3 radiance)
 {
@@ -217,7 +217,7 @@ PSOutput PSMain(PSInput input)
 {
     PSOutput output = (PSOutput) 0;
     
- // --- 1. ÀçÁú(Material) ¼Ó¼º Á¤ÀÇ (ÅØ½ºÃ³¿¡¼­ ÀĞ¾î¿Àµµ·Ï ¼öÁ¤) ---
+ // --- 1. ì¬ì§ˆ(Material) ì†ì„± ì •ì˜ (í…ìŠ¤ì²˜ì—ì„œ ì½ì–´ì˜¤ë„ë¡ ìˆ˜ì •) ---
     float3 albedo = albedoMat;
     float3 normal = input.normal;
     float metallic = metallicMat;
@@ -254,7 +254,7 @@ PSOutput PSMain(PSInput input)
         clip(-1);
     }
     
-    // --- 2. ¹ı¼±(Normal) °è»ê (³ë¸Ö ¸ÊÇÎ) ---
+    // --- 2. ë²•ì„ (Normal) ê³„ì‚° (ë…¸ë©€ ë§µí•‘) ---
     float3 N = normalize(input.normal);
     float3 T = normalize(input.tangent - dot(input.tangent, N) * N);
     float3 B = cross(N, T);
@@ -262,13 +262,13 @@ PSOutput PSMain(PSInput input)
     
     N = normalize(mul(normal, TBN));
 
-    // --- 3. ±âº» º¤ÅÍ ¹× F0 °è»ê ---
+    // --- 3. ê¸°ë³¸ ë²¡í„° ë° F0 ê³„ì‚° ---
     float3 V = normalize(eyePosition - input.worldPosition); // View direction
     float3 R = reflect(-V, N); // Reflection vector for IBL
 
     float3 F0 = lerp(float3(0.04, 0.04, 0.04), albedo, metallic);
 
-    // --- 4. Á÷Á¢ Á¶¸í(Direct Lighting) °è»ê ---
+    // --- 4. ì§ì ‘ ì¡°ëª…(Direct Lighting) ê³„ì‚° ---
     float3 Lo = float3(0.0, 0.0, 0.0); // Outgoing Radiance
     uint i;
     for (i = 0; i < dirLightCount; ++i)
@@ -284,7 +284,7 @@ PSOutput PSMain(PSInput input)
         Lo += ComputePBRSpotLight(spotLights[i], input.worldPosition, V, N, F0, albedo, metallic, roughness);
     }
 
-    // --- 5. °£Á¢ Á¶¸í(Indirect/Ambient Lighting) - IBL °è»ê ---
+    // --- 5. ê°„ì ‘ ì¡°ëª…(Indirect/Ambient Lighting) - IBL ê³„ì‚° ---
     float3 F_ibl = FresnelSchlickRoughness(max(dot(N, V), 0.0), F0, roughness);
     float3 kS_ibl = F_ibl;
     float3 kD_ibl = 1.0 - kS_ibl;
@@ -306,11 +306,11 @@ PSOutput PSMain(PSInput input)
     
     float3 ambient = (kD_ibl * diffuseIBL + specularIBL) * ao;
     
-    // --- 6. ÃÖÁ¾ »ö»ó Á¶ÇÕ ---
+    // --- 6. ìµœì¢… ìƒ‰ìƒ ì¡°í•© ---
     float3 color = Lo + ambient;
     //color = diffuseIBL * albedo;
 
-    // --- 7. ÈÄÃ³¸®: HDR Åæ ¸ÅÇÎ ¹× °¨¸¶ º¸Á¤ ---
+    // --- 7. í›„ì²˜ë¦¬: HDR í†¤ ë§¤í•‘ ë° ê°ë§ˆ ë³´ì • ---
     color = color / (color + float3(1.0, 1.0, 1.0)); // Reinhard Tonemapping
     color = color * exposure;
     color = pow(color, float3(1.0 / gamma, 1.0 / gamma, 1.0 / gamma)); // Gamma Correction

@@ -90,15 +90,15 @@ namespace Daydream
 		}
 
 		D3D12_ROOT_DESCRIPTOR rootDescriptor;
-		rootDescriptor.ShaderRegister = 0;    // HLSLÀÇ b0 ·¹Áö½ºÅÍ
-		rootDescriptor.RegisterSpace = 0;     // ±âº» ·¹Áö½ºÅÍ °ø°£
+		rootDescriptor.ShaderRegister = 0;    // HLSLì˜ b0 ë ˆì§€ìŠ¤í„°
+		rootDescriptor.RegisterSpace = 0;     // ê¸°ë³¸ ë ˆì§€ìŠ¤í„° ê³µê°„
 
 
-		//// 2. ·çÆ® ÆÄ¶ó¹ÌÅÍ(Root Parameter) Á¤ÀÇ
+		//// 2. ë£¨íŠ¸ íŒŒë¼ë¯¸í„°(Root Parameter) ì •ì˜
 		//D3D12_ROOT_PARAMETER rootParameters[2];
-		//rootParameters[0].ParameterType = D3D12_ROOT_PARAMETER_TYPE_CBV; // ·çÆ® CBV Å¸ÀÔ
+		//rootParameters[0].ParameterType = D3D12_ROOT_PARAMETER_TYPE_CBV; // ë£¨íŠ¸ CBV íƒ€ì…
 		//rootParameters[0].Descriptor = rootDescriptor;
-		//rootParameters[0].ShaderVisibility = D3D12_SHADER_VISIBILITY_VERTEX; // ¿¹: Á¤Á¡ ¼ÎÀÌ´õ¿¡¼­¸¸ »ç¿ë
+		//rootParameters[0].ShaderVisibility = D3D12_SHADER_VISIBILITY_VERTEX; // ì˜ˆ: ì •ì  ì…°ì´ë”ì—ì„œë§Œ ì‚¬ìš©
 		//		
 		//rootParameters[1].ParameterType = D3D12_ROOT_PARAMETER_TYPE_DESCRIPTOR_TABLE;
 		//rootParameters[1].DescriptorTable.NumDescriptorRanges = 1;
@@ -162,12 +162,12 @@ namespace Daydream
 		Shader* pixelShader = shaderPipeline->GetShader(ShaderType::Pixel);
 		if (pixelShader)
 		{
-			// PS°¡ ÀÖÀ¸¸é ¹ÙÀÌÆ®ÄÚµå ¼³Á¤
+			// PSê°€ ìˆìœ¼ë©´ ë°”ì´íŠ¸ì½”ë“œ ì„¤ì •
 			pipelineStateDesc.PS = Cast<D3D12Shader*>(pixelShader)->GetShaderBytecode();
 		}
 		else
 		{
-			// PS°¡ ¾øÀ¸¸é (Depth Only µî) { nullptr, 0 } À¸·Î ¼³Á¤
+			// PSê°€ ì—†ìœ¼ë©´ (Depth Only ë“±) { nullptr, 0 } ìœ¼ë¡œ ì„¤ì •
 			pipelineStateDesc.PS = { nullptr, 0 };
 		}
 		//desc.PS = static_cast<D3D12Shader*>(shaderGroup->GetShader(ShaderType::Pixel).get())->GetShaderBytecode();
@@ -201,7 +201,7 @@ namespace Daydream
 		hr = device->GetDevice()->CreateGraphicsPipelineState(&pipelineStateDesc, IID_PPV_ARGS(pipeline.GetAddressOf()));
 		if (FAILED(hr))
 		{
-			// ¿¡·¯ ÄÚµå Ãâ·Â
+			// ì—ëŸ¬ ì½”ë“œ ì¶œë ¥
 			DAYDREAM_CORE_ERROR("PSO creation failed with HRESULT: 0x{:x}", hr);
 		}
 		DAYDREAM_CORE_ASSERT(SUCCEEDED(hr), "Failed to create pipeline!");

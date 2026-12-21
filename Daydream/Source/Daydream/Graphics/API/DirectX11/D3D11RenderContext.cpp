@@ -291,12 +291,12 @@ namespace Daydream
 		D3D11_BOX srcBox;
 		srcBox.left = _srcOffset;
 		srcBox.right = _srcOffset + _copySize;
-		srcBox.top = 0; srcBox.bottom = 1; // 1D ¹öÆÛÀÌ¹Ç·Î Y, Z´Â 1·Î °íÁ¤
+		srcBox.top = 0; srcBox.bottom = 1; // 1D ë²„í¼ì´ë¯€ë¡œ Y, ZëŠ” 1ë¡œ ê³ ì •
 		srcBox.front = 0; srcBox.back = 1;
 
 		device->GetContext()->CopySubresourceRegion(
 			dst->GetID3D11Buffer(), 0,
-			_dstOffset, 0, 0, // ´ë»ó À§Ä¡ (X, Y, Z)
+			_dstOffset, 0, 0, // ëŒ€ìƒ ìœ„ì¹˜ (X, Y, Z)
 			src->GetID3D11Buffer(), 0, &srcBox
 		);
 	}

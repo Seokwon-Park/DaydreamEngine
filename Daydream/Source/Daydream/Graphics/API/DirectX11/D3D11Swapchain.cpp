@@ -19,15 +19,15 @@ namespace Daydream
 		DAYDREAM_CORE_ASSERT(device, "Device is nullptr");
 
 		DXGI_SAMPLE_DESC sampleDesc = {};
-		sampleDesc.Count = 1;    // »ùÇÃ ¼ö (1ÀÌ¸é MSAA ºñÈ°¼ºÈ­)
-		sampleDesc.Quality = 0;  // Ç°Áú ·¹º§ (0ÀÌ¸é ±âº»°ª)
+		sampleDesc.Count = 1;    // ìƒ˜í”Œ ìˆ˜ (1ì´ë©´ MSAA ë¹„í™œì„±í™”)
+		sampleDesc.Quality = 0;  // í’ˆì§ˆ ë ˆë²¨ (0ì´ë©´ ê¸°ë³¸ê°’)
 
 		DXGI_MODE_DESC bufferDesc;
 		bufferDesc.Width = _desc.width;
 		bufferDesc.Height = _desc.height;
 		//bufferDesc.RefreshRate 
 		//bufferDesc.Scaling = DXGI_MODE_SCALING_STRETCHED;
-		//bufferDesc.ScanlineOrdering = DXGI_MODE_SCANLINE_ORDER_UNSPECIFIED; // ÇÁ·Î±×·¹½Ãºê·Î ¼³Á¤
+		//bufferDesc.ScanlineOrdering = DXGI_MODE_SCANLINE_ORDER_UNSPECIFIED; // í”„ë¡œê·¸ë ˆì‹œë¸Œë¡œ ì„¤ì •
 		bufferDesc.Format = GraphicsUtility::DirectX::ConvertToDXGIFormat(_desc.format);
 
 		DXGI_SWAP_CHAIN_DESC swapchainDesc;
@@ -70,7 +70,7 @@ namespace Daydream
 	{
 		if (isSwapchainResized)
 		{
-			//ÀÌÀü ¹é¹öÆÛ¸¦ ºÙÀâ°í ÀÖ´ø ·»´õÅ¸°Ùºä, ÅØ½ºÃÄ¹è¿­À» ³õ¾ÆÁà¾ß ¸®»çÀÌÁî ÇÒ ¼ö ÀÖÀ½
+			//ì´ì „ ë°±ë²„í¼ë¥¼ ë¶™ì¡ê³  ìˆë˜ ë Œë”íƒ€ê²Ÿë·°, í…ìŠ¤ì³ë°°ì—´ì„ ë†“ì•„ì¤˜ì•¼ ë¦¬ì‚¬ì´ì¦ˆ í•  ìˆ˜ ìˆìŒ
 			backBufferRTV = nullptr;
 			backBufferTexture = nullptr;
 

@@ -25,7 +25,7 @@ namespace Daydream
     {
         DirectionalLight dirLights[2] = {};
         PointLight pointLights[4] = {};
-        SpotLight spotLights[4] = {}; // √÷¥Î 32∞≥ ∂Û¿Ã∆Æ
+        SpotLight spotLights[4] = {}; // ÏµúÎåÄ 32Í∞ú ÎùºÏù¥Ìä∏
         Vector3 eyePos; 
         UInt32 dirLightCount = 0;
         Vector2 padding1;

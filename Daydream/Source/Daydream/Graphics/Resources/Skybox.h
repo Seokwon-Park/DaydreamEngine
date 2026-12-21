@@ -117,9 +117,9 @@ namespace Daydream
 
 		Shared<Material> skyboxMaterial;
 
-		Texture2D* equirectangularTexture; // 2D->Cube ¿øº» ÅØ½ºÃÄ
+		Texture2D* equirectangularTexture; // 2D->Cube ì›ë³¸ í…ìŠ¤ì³
 		Texture2D* equirectangularDropTarget; // dummy(No Texture)
-		Shared<TextureView> equirectangularSRV; // 2D->Cube ¿øº» ÅØ½ºÃÄºä
+		Shared<TextureView> equirectangularSRV; // 2D->Cube ì›ë³¸ í…ìŠ¤ì³ë·°
 
 		Array<Shared<Texture2D>> equirectangularResultTextures;
 		Array<Shared<Texture2D>> irradianceResultTextures;

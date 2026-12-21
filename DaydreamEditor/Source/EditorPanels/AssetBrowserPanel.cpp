@@ -16,7 +16,7 @@ namespace Daydream
 
 	void AssetBrowserPanel::OnImGuiRender()
 	{
-		//// ¿¹½Ã: ÀÚ»ê ºê¶ó¿ìÀú ÆĞ³Î
+		//// ì˜ˆì‹œ: ìì‚° ë¸Œë¼ìš°ì € íŒ¨ë„
 		ImGui::Begin("Asset Browser");
 		//if (currentPath != rootPath)
 		//{
@@ -29,7 +29,7 @@ namespace Daydream
 		float treeViewWidth = 200.0f;
 		ImGui::BeginChild("FolderTreeView", ImVec2(treeViewWidth, 0));
 		{
-			// ·çÆ® ³ëµå
+			// ë£¨íŠ¸ ë…¸ë“œ
 			if (ImGui::TreeNodeEx(rootPath.ToString().c_str(), ImGuiTreeNodeFlags_DefaultOpen | ImGuiTreeNodeFlags_SpanAvailWidth |
 				(rootPath == currentPath ? ImGuiTreeNodeFlags_Selected : 0) | ImGuiTreeNodeFlags_DrawLinesToNodes))
 			{
@@ -47,7 +47,7 @@ namespace Daydream
 
 		ImGui::BeginChild("AssetGridView");
 		{
-			// ±×¸®µå ·¹ÀÌ¾Æ¿ô °è»ê
+			// ê·¸ë¦¬ë“œ ë ˆì´ì•„ì›ƒ ê³„ì‚°
 			float padding = 16.0f;
 			float thumbnailSize = 80.0f;
 			float cellSize = thumbnailSize + padding;
@@ -55,7 +55,7 @@ namespace Daydream
 			int columnCount = static_cast<int>(panelWidth / cellSize);
 			if (columnCount < 1) columnCount = 1;
 
-			// Å×ÀÌºí ±â¹İ ±×¸®µå ½ÃÀÛ
+			// í…Œì´ë¸” ê¸°ë°˜ ê·¸ë¦¬ë“œ ì‹œì‘
 			if (ImGui::BeginTable("AssetGridTable", columnCount))
 			{
 				for (const Path& path : FileSystem::GetDirectoryEntries(currentPath))
@@ -65,17 +65,17 @@ namespace Daydream
 					std::string pathString = path.ToString();
 					std::string filenameString = path.GetFileName();
 
-					ImGui::PushID(pathString.c_str()); // °¢ À§Á¬¿¡ °íÀ¯ ID ºÎ¿©
+					ImGui::PushID(pathString.c_str()); // ê° ìœ„ì ¯ì— ê³ ìœ  ID ë¶€ì—¬
 
 					Texture2D* thumbnail;
 
-					// Æú´õ ¶Ç´Â ÆÄÀÏ ¾ÆÀÌÄÜ Ç¥½Ã
+					// í´ë” ë˜ëŠ” íŒŒì¼ ì•„ì´ì½˜ í‘œì‹œ
 					if (FileSystem::IsDirectory(path))
 					{
 						thumbnail = AssetManager::GetAssetByPath<Texture2D>("Resource/DirectoryIcon.png");
 						ImGui::ImageButton(pathString.c_str(), (ImTextureID)thumbnail->GetDefaultSRV()->GetUIHandle(), {thumbnailSize, thumbnailSize});
 					}
-					else // ÆÄÀÏÀÎ °æ¿ì
+					else // íŒŒì¼ì¸ ê²½ìš°
 					{
 						AssetType type = AssetManager::GetAssetTypeFromPath(path);
 						String typeString = AssetManager::AssetTypeToString(type);
@@ -101,10 +101,10 @@ namespace Daydream
 							if (ImGui::BeginDragDropSource())
 							{
 								AssetHandle assetHandle = asset->GetAssetHandle();
-								// °æ·Î µ¥ÀÌÅÍ¸¦ ÆäÀÌ·Îµå·Î ¼³Á¤
+								// ê²½ë¡œ ë°ì´í„°ë¥¼ í˜ì´ë¡œë“œë¡œ ì„¤ì •
 								ImGui::SetDragDropPayload(typeString.c_str(), &assetHandle, sizeof(AssetHandle));
 
-								// µå·¡±× Áß ¹Ì¸®º¸±â
+								// ë“œë˜ê·¸ ì¤‘ ë¯¸ë¦¬ë³´ê¸°
 								ImGui::Text("%s", filenameString.c_str());
 								ImGui::Image((ImTextureID)thumbnail->GetDefaultSRV()->GetUIHandle(), ImVec2(50, 50));
 
@@ -126,10 +126,10 @@ namespace Daydream
 							if (ImGui::BeginDragDropSource())
 							{
 								AssetHandle assetHandle = asset->GetAssetHandle();
-								// °æ·Î µ¥ÀÌÅÍ¸¦ ÆäÀÌ·Îµå·Î ¼³Á¤
+								// ê²½ë¡œ ë°ì´í„°ë¥¼ í˜ì´ë¡œë“œë¡œ ì„¤ì •
 								ImGui::SetDragDropPayload(typeString.c_str(), &assetHandle, sizeof(AssetHandle));
 
-								// µå·¡±× Áß ¹Ì¸®º¸±â
+								// ë“œë˜ê·¸ ì¤‘ ë¯¸ë¦¬ë³´ê¸°
 								ImGui::Text("%s", filenameString.c_str());
 								ImGui::Image((ImTextureID)thumbnail->GetDefaultSRV()->GetUIHandle(), ImVec2(50, 50));
 
@@ -148,16 +148,16 @@ namespace Daydream
 						}
 					}
 
-					// ´õºí Å¬¸¯ ÀÌº¥Æ® Ã³¸®
+					// ë”ë¸” í´ë¦­ ì´ë²¤íŠ¸ ì²˜ë¦¬
 					if (ImGui::IsItemHovered() && ImGui::IsMouseDoubleClicked(ImGuiMouseButton_Left))
 					{
 						if (FileSystem::IsDirectory(path))
 						{
-							currentPath /= path.GetFileName(); // ÇÏÀ§ Æú´õ·Î ÀÌµ¿
+							currentPath /= path.GetFileName(); // í•˜ìœ„ í´ë”ë¡œ ì´ë™
 						}
 					}
 
-					// ÆÄÀÏ ÀÌ¸§ Ç¥½Ã
+					// íŒŒì¼ ì´ë¦„ í‘œì‹œ
 					ImGui::TextWrapped("%s", filenameString.c_str());
 
 					ImGui::PopID();
@@ -190,7 +190,7 @@ namespace Daydream
 				}
 
 				if (isOpen) {
-					RenderFolderTree(entryPath, selectedPath); // Àç±Í È£Ãâ
+					RenderFolderTree(entryPath, selectedPath); // ì¬ê·€ í˜¸ì¶œ
 					ImGui::TreePop();
 				}
 			}

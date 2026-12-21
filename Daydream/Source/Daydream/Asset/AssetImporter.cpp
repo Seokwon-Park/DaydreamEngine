@@ -21,7 +21,7 @@ namespace Daydream
 				_path.find("_N.") != std::string::npos ||
 				_path.find("_normal.") != std::string::npos ||
 				_path.find("_Normal.") != std::string::npos ||
-				_path.find("metal") != std::string::npos ||    // metallic, metalness µî
+				_path.find("metal") != std::string::npos ||    // metallic, metalness ë“±
 				_path.find("rough") != std::string::npos ||    // roughness
 				_path.find("ao.") != std::string::npos ||      // ambient occlusion
 				_path.find("height.") != std::string::npos)    // height map
@@ -51,7 +51,7 @@ namespace Daydream
 		}
 		else
 		{
-			// 8ºñÆ® ÅØ½ºÃ³ (sRGB ¶Ç´Â Linear)
+			// 8ë¹„íŠ¸ í…ìŠ¤ì²˜ (sRGB ë˜ëŠ” Linear)
 			desc.format = isSRGB ? RenderFormat::R8G8B8A8_UNORM_SRGB : RenderFormat::R8G8B8A8_UNORM;
 		}
 		Shared<Texture2D> newTexture = Texture2D::Create(desc, data.GetRawDataPtr());
@@ -93,7 +93,7 @@ namespace Daydream
 		//		vmax.z = std::max(vmax.z, v.position.z);
 		//	}
 		//}
-		bool isMetaDirty = false; // ¸ŞÅ¸µ¥ÀÌÅÍ ÀúÀå ÇÊ¿ä ¿©ºÎ
+		bool isMetaDirty = false; // ë©”íƒ€ë°ì´í„° ì €ì¥ í•„ìš” ì—¬ë¶€
 
 		for (UInt32 i = 0; i < modelData->meshes.size(); i++)
 		{
@@ -106,27 +106,27 @@ namespace Daydream
 
 
 			AssetHandle meshHandle;
-			//meshÀÌ¸§°ú °ü·ÃµÈ µ¥ÀÌÅÍ°¡ ÀÖÀ¸¸é ¸Ş½¬ÇÚµé¸¸ °¡Á®¿È
+			//meshì´ë¦„ê³¼ ê´€ë ¨ëœ ë°ì´í„°ê°€ ìˆìœ¼ë©´ ë©”ì‰¬í•¸ë“¤ë§Œ ê°€ì ¸ì˜´
 			if (metaNode["SubAssets"][meshName])
 			{
 				String handleStr = metaNode["SubAssets"][meshName]["Handle"].as<String>();
-				meshHandle = AssetHandle(handleStr); // ±âÁ¸ ÇÚµé »ç¿ë
+				meshHandle = AssetHandle(handleStr); // ê¸°ì¡´ í•¸ë“¤ ì‚¬ìš©
 			}
-			else //¾øÀ¸¸é 
+			else //ì—†ìœ¼ë©´ 
 			{
-				String pathMapKey = pathString + '#' + meshName; // ÆÄÀÏ¸íÀÌ Áßº¹µÉ ¼ö ÀÖÀ¸¹Ç·Î
+				String pathMapKey = pathString + '#' + meshName; // íŒŒì¼ëª…ì´ ì¤‘ë³µë  ìˆ˜ ìˆìœ¼ë¯€ë¡œ
 
 				//Create Subasset Mesh Metadata
-				meshHandle = AssetHandle::Generate(); // ·£´ı UUID »ı¼º
+				meshHandle = AssetHandle::Generate(); // ëœë¤ UUID ìƒì„±
 
-				//»õ·Î¿î ¸Ş½¬Á¤º¸¸¦ µî·Ï
+				//ìƒˆë¡œìš´ ë©”ì‰¬ì •ë³´ë¥¼ ë“±ë¡
 				AssetMetadata metadata = AssetMetadata();
 				metadata.handle = meshHandle;
 				metadata.filePath = pathMapKey;
 				metadata.type = AssetType::Mesh;
 				AssetManager::Register(metadata);
 
-				// »õ·Î¿î ³ëµå °´Ã¼ »ı¼º
+				// ìƒˆë¡œìš´ ë…¸ë“œ ê°ì²´ ìƒì„±
 				YAML::Node newEntry;
 				newEntry["Handle"] = meshHandle.ToString();
 				newEntry["Path"] = pathMapKey;
@@ -231,7 +231,7 @@ namespace Daydream
 				matMetadata.type = AssetType::Material;
 				matMetadata.name = materialName;
 				AssetManager::CreateMetaDataFile(matMetadata);
-				AssetManager::Register(matMetadata); // ¿©±â¼­ .ddmat.ddmeta ÆÄÀÏÀÌ »ı¼º
+				AssetManager::Register(matMetadata); // ì—¬ê¸°ì„œ .ddmat.ddmeta íŒŒì¼ì´ ìƒì„±
 				AssetManager::AddLoadedAsset(materialHandle, newMaterial);
 
 				YAML::Emitter out;
@@ -240,14 +240,14 @@ namespace Daydream
 				out << YAML::BeginMap;
 				out << YAML::Key << "ShaderPipeline" << YAML::Value << "GBufferPipeline";
 
-				//// ÆÄ¶ó¹ÌÅÍ ÀúÀå
+				//// íŒŒë¼ë¯¸í„° ì €ì¥
 				//out << YAML::Key << "Parameters";
 				//out << YAML::BeginMap;
 				//out << YAML::Key << "Roughness" << material->GetRoughness();
-				//out << YAML::Key << "AlbedoColor" << material->GetAlbedoColor(); // Vector´Â ¿À¹ö·Îµù ÇÊ¿ä
+				//out << YAML::Key << "AlbedoColor" << material->GetAlbedoColor(); // VectorëŠ” ì˜¤ë²„ë¡œë”© í•„ìš”
 				//out << YAML::EndMap;
 
-				// ÅØ½ºÃ³ ÀúÀå
+				// í…ìŠ¤ì²˜ ì €ì¥
 				out << YAML::Key << "Textures";
 				out << YAML::BeginMap;
 				for (const auto& [name, textureBinding] : newMaterial->GetTextureBindings())
@@ -272,7 +272,7 @@ namespace Daydream
 
 	Shared<Shader> AssetImporter::LoadShader(const AssetMetadata& _metaData)
 	{
-		// Áö¿øÇÏ´Â È®ÀåÀÚÀÎÁö È®ÀÎ
+		// ì§€ì›í•˜ëŠ” í™•ì¥ìì¸ì§€ í™•ì¸
 		Path shaderPath = _metaData.filePath;
 		String pathString = shaderPath.ToString();
 		String shaderName = shaderPath.GetFileNameWithoutExt();
@@ -390,13 +390,13 @@ namespace Daydream
 		YAML::Node textureNode = matNode["Textures"];
 		if (textureNode)
 		{
-			// YAML::const_iterator¸¦ »ç¿ëÇÏ¿© Key(½½·ÔÀÌ¸§)¿Í Value(UUID)¸¦ ½ÖÀ¸·Î °¡Á®¿À±â
+			// YAML::const_iteratorë¥¼ ì‚¬ìš©í•˜ì—¬ Key(ìŠ¬ë¡¯ì´ë¦„)ì™€ Value(UUID)ë¥¼ ìŒìœ¼ë¡œ ê°€ì ¸ì˜¤ê¸°
 			for (auto it = textureNode.begin(); it != textureNode.end(); ++it)
 			{
-				String slotName = it->first.as<String>();      // ¿¹) "AlbedoTexture"
-				String handleStr = it->second.as<String>();    // ¿¹) "de27a743-..."
+				String slotName = it->first.as<String>();      // ì˜ˆ) "AlbedoTexture"
+				String handleStr = it->second.as<String>();    // ì˜ˆ) "de27a743-..."
 
-				// ¹®ÀÚ¿­ UUID¸¦ AssetHandle·Î º¯È¯
+				// ë¬¸ìì—´ UUIDë¥¼ AssetHandleë¡œ ë³€í™˜
 				AssetHandle handle(handleStr);
 
 				if (handle.IsValid())

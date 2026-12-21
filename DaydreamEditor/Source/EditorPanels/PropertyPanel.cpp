@@ -20,19 +20,19 @@ namespace Daydream
 
             ImGuiTableFlags flags = ImGuiTableFlags_BordersInnerV | ImGuiTableFlags_Resizable;
 
-            if (ImGui::BeginTable("##EntityNameTable", 2, flags)) // °íÀ¯ ID, ¿­ 2°³, ÇÃ·¡±×
+            if (ImGui::BeginTable("##EntityNameTable", 2, flags)) // ê³ ìœ  ID, ì—´ 2ê°œ, í”Œë˜ê·¸
             {
-                // ImGuiTableColumnFlags_WidthFixed: ÃÊ±â ³Êºñ °íÁ¤
-                // ImGuiTableColumnFlags_WidthStretch: Ã¢ Å©±â¿¡ µû¶ó ³Êºñ Á¶Àı (±âº»°ª)
+                // ImGuiTableColumnFlags_WidthFixed: ì´ˆê¸° ë„ˆë¹„ ê³ ì •
+                // ImGuiTableColumnFlags_WidthStretch: ì°½ í¬ê¸°ì— ë”°ë¼ ë„ˆë¹„ ì¡°ì ˆ (ê¸°ë³¸ê°’)
                 ImGui::TableSetupColumn("Label", ImGuiTableColumnFlags_WidthFixed, 100.0f);
                 ImGui::TableSetupColumn("Content", ImGuiTableColumnFlags_WidthStretch);
 
                 ImGui::TableNextRow();
                 ImGui::TableSetColumnIndex(0);
-                ImGui::Text("Name"); // ¿ŞÂÊ ¿­: ·¹ÀÌºí
+                ImGui::Text("Name"); // ì™¼ìª½ ì—´: ë ˆì´ë¸”
 
                 ImGui::TableSetColumnIndex(1);
-                // [ÄÁÆ®·Ñ·¯ UI ÄÚµå] // ¿À¸¥ÂÊ ¿­: ÄÁÆ®·Ñ·¯
+                // [ì»¨íŠ¸ë¡¤ëŸ¬ UI ì½”ë“œ] // ì˜¤ë¥¸ìª½ ì—´: ì»¨íŠ¸ë¡¤ëŸ¬
                 ImGui::PushStyleVar(ImGuiStyleVar_ItemSpacing, ImVec2{ 2,0 });
 
                 ImGui::SameLine();
@@ -44,7 +44,7 @@ namespace Daydream
                 ImGui::PopStyleVar();
                 ImGui::EndTable();
             }
-            ImGui::Separator(); // ÀÌ¸§ ÀÔ·ÂÃ¢ ¾Æ·¡¿¡ ±¸ºĞ¼±À» Ãß°¡
+            ImGui::Separator(); // ì´ë¦„ ì…ë ¥ì°½ ì•„ë˜ì— êµ¬ë¶„ì„ ì„ ì¶”ê°€
             
             const ImGuiTreeNodeFlags treeNodeFlags = ImGuiTreeNodeFlags_DefaultOpen
                 | ImGuiTreeNodeFlags_Framed
@@ -92,8 +92,8 @@ namespace Daydream
                 }
             }
             
-            ImGui::Spacing(); // ¹öÆ° À§¿¡ ¾à°£ÀÇ °ø°£ Ãß°¡
-            ImGui::Separator(); // ±¸ºĞ¼±
+            ImGui::Spacing(); // ë²„íŠ¼ ìœ„ì— ì•½ê°„ì˜ ê³µê°„ ì¶”ê°€
+            ImGui::Separator(); // êµ¬ë¶„ì„ 
 
             const char* buttonLabel = "Add Component";
             float buttonWidth = ImGui::CalcTextSize(buttonLabel).x + ImGui::GetStyle().FramePadding.x * 2.0f;
@@ -111,10 +111,10 @@ namespace Daydream
 
             if (ImGui::BeginPopup("AddComponentPopup"))
             {
-                // µî·ÏµÈ ¸ğµç ÄÄÆ÷³ÍÆ® ¸ñ·ÏÀ» °¡Á®¿È
+                // ë“±ë¡ëœ ëª¨ë“  ì»´í¬ë„ŒíŠ¸ ëª©ë¡ì„ ê°€ì ¸ì˜´
                 const auto& componentFactoryMap = ComponentRegistry::GetComponentMap();
 
-                // °Ë»ö ±â´É (¼±ÅÃ »çÇ×ÀÌÁö¸¸ ¸Å¿ì À¯¿ë)
+                // ê²€ìƒ‰ ê¸°ëŠ¥ (ì„ íƒ ì‚¬í•­ì´ì§€ë§Œ ë§¤ìš° ìœ ìš©)
                 static char searchQuery[256] = "";
                 ImGui::InputTextWithHint("##Search", "Search Component...", searchQuery, sizeof(searchQuery));
                 ImGui::Separator();
@@ -124,14 +124,14 @@ namespace Daydream
                     String searchQueryLower = searchQuery;
                     std::transform(searchQueryLower.begin(), searchQueryLower.end(), searchQueryLower.begin(), tolower);
 
-                    // 2. ºñ±³ ´ë»óÀÎ ÄÄÆ÷³ÍÆ® ÀÌ¸§(name)µµ ¼Ò¹®ÀÚ·Î º¯È¯
+                    // 2. ë¹„êµ ëŒ€ìƒì¸ ì»´í¬ë„ŒíŠ¸ ì´ë¦„(name)ë„ ì†Œë¬¸ìë¡œ ë³€í™˜
                     String nameLower = name;
                     std::transform(nameLower.begin(), nameLower.end(), nameLower.begin(), tolower);
 
-                    // °Ë»ö¾î ÇÊÅÍ¸µ
+                    // ê²€ìƒ‰ì–´ í•„í„°ë§
                     if (searchQuery[0] != '\0' && nameLower.find(searchQueryLower) == std::string::npos)
                     {
-                        continue; // °Ë»ö¾î¿Í ÀÏÄ¡ÇÏÁö ¾ÊÀ¸¸é °Ç³Ê¶Ü
+                        continue; // ê²€ìƒ‰ì–´ì™€ ì¼ì¹˜í•˜ì§€ ì•Šìœ¼ë©´ ê±´ë„ˆëœ€
                     }
 
                     if (componentFunctions.hasFunc(selectedEntity))
@@ -139,7 +139,7 @@ namespace Daydream
                         continue;
                     }
 
-                    // ¸ñ·Ï¿¡¼­ ÄÄÆ÷³ÍÆ® ÀÌ¸§À» Å¬¸¯ÇÏ¸é
+                    // ëª©ë¡ì—ì„œ ì»´í¬ë„ŒíŠ¸ ì´ë¦„ì„ í´ë¦­í•˜ë©´
                     if (ImGui::Selectable(name.c_str()))
                     {
                         componentFunctions.createFunc(selectedEntity);

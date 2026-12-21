@@ -28,12 +28,12 @@ namespace Daydream
 		{
 			if (useRenderThread)
 			{
-				// ¸ÖÆ¼½º·¹µå
+				// ë©€í‹°ìŠ¤ë ˆë“œ
 				commandQueues[recordingQueueIndex]->AddRenderCommand(std::forward<RenderFunction>(_command));
 			}
 			else
 			{
-				// ½Ì±Û½º·¹µå(µğ¹ö±ë)¿ë ¸ğµå
+				// ì‹±ê¸€ìŠ¤ë ˆë“œ(ë””ë²„ê¹…)ìš© ëª¨ë“œ
 				_command();
 			}
 		}
@@ -80,7 +80,7 @@ namespace Daydream
 
 			EnqueueCommand([_buffer, data = std::move(dataCopy)]()
 				{
-					// ·»´õ ½º·¹µå¿¡¼­ ¾ÈÀüÇÏ°Ô º¹»çµÈ µ¥ÀÌÅÍ¸¦ »ç¿ë
+					// ë Œë” ìŠ¤ë ˆë“œì—ì„œ ì•ˆì „í•˜ê²Œ ë³µì‚¬ëœ ë°ì´í„°ë¥¼ ì‚¬ìš©
 					_buffer->UpdateData(data.data(), data.size());
 				});
 		}
@@ -176,9 +176,9 @@ namespace Daydream
 
 		inline static Queue<RenderCommand> singleTimeCommandQueue;
 		inline static Array<Unique<RenderCommandQueue>> commandQueues;
-		//ÀÌ Å¥°¡ ÇöÀç ·»´õ ½º·¹µå¿¡¼­ »ç¿ëÁßÀÎÁö
+		//ì´ íê°€ í˜„ì¬ ë Œë” ìŠ¤ë ˆë“œì—ì„œ ì‚¬ìš©ì¤‘ì¸ì§€
 		inline static std::array<std::atomic<bool>, MaxCommandListsInFlight> commandQueueBusyFlags;
-		// ·»´õ½º·¹µå¿Í Ãæµ¹ ¹æÁö
+		// ë Œë”ìŠ¤ë ˆë“œì™€ ì¶©ëŒ ë°©ì§€
 		inline static std::mutex commandQueueStateMutex;
 		inline static std::condition_variable commandQueueStateCV;
 

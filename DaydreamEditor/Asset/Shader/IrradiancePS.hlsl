@@ -33,18 +33,18 @@ float2 hammersley(uint i, uint N)
 
 float3 importanceSampleGGX(float2 Xi, float3 N)
 {
-    float a = 1.0; // Roughness, È®»ê±¤¿¡¼­´Â 1.0 (°¡Àå °ÅÄ£ »óÅÂ)
+    float a = 1.0; // Roughness, í™•ì‚°ê´‘ì—ì„œëŠ” 1.0 (ê°€ì¥ ê±°ì¹œ ìƒíƒœ)
     float phi = 2.0 * PI * Xi.x;
     float cosTheta = sqrt((1.0 - Xi.y) / (1.0 + (a * a - 1.0) * Xi.y));
     float sinTheta = sqrt(1.0 - cosTheta * cosTheta);
 
-    // ±¸¸é ÁÂÇ¥°è¿¡¼­ µ¥Ä«¸£Æ® ÁÂÇ¥°è·Î º¯È¯
+    // êµ¬ë©´ ì¢Œí‘œê³„ì—ì„œ ë°ì¹´ë¥´íŠ¸ ì¢Œí‘œê³„ë¡œ ë³€í™˜
     float3 H;
     H.x = cos(phi) * sinTheta;
     H.y = sin(phi) * sinTheta;
     H.z = cosTheta;
 
-    // ÅºÁ¨Æ® °ø°£ º¤ÅÍ¸¦ ¿ùµå °ø°£À¸·Î º¯È¯
+    // íƒ„ì  íŠ¸ ê³µê°„ ë²¡í„°ë¥¼ ì›”ë“œ ê³µê°„ìœ¼ë¡œ ë³€í™˜
     float3 up = abs(N.z) < 0.999 ? float3(0.0, 0.0, 1.0) : float3(1.0, 0.0, 0.0);
     float3 tangent = normalize(cross(up, N));
     float3 bitangent = cross(N, tangent);
@@ -73,31 +73,31 @@ PSOutput PSMain(PSInput input)
         float2 xi = hammersley(i, numSamples);
         float3 h = importanceSampleGGX(xi, N);
         
-        // Á÷Á¢ »ùÇÃ¸µ. L = 2 * dot(N, h) * h - N; ÀÌÁö¸¸,
-        // È®»ê ¹İ»çÀÇ °æ¿ì »ùÇÃ ¹æÇâ ÀÚÃ¼°¡ Á¶¸í ¹æÇâ LÀÌ µÊ
+        // ì§ì ‘ ìƒ˜í”Œë§. L = 2 * dot(N, h) * h - N; ì´ì§€ë§Œ,
+        // í™•ì‚° ë°˜ì‚¬ì˜ ê²½ìš° ìƒ˜í”Œ ë°©í–¥ ìì²´ê°€ ì¡°ëª… ë°©í–¥ Lì´ ë¨
         float3 L = normalize(h);
 
         float ndotl = max(dot(N, L), 0.0);
         if (ndotl > 0.0)
         {
-            // 1. PDF (È®·ü ¹Ğµµ ÇÔ¼ö) °è»ê
-            // importanceSampleGGX(a=1.0)Àº ÄÚ»çÀÎ °¡Áß »ùÇÃ¸µÀÇ ±Ù»çÄ¡ÀÌ¹Ç·Î
-            // ÄÚ»çÀÎ °¡Áß »ùÇÃ¸µÀÇ PDFÀÎ (NdotL / PI)¸¦ »ç¿ëÇÕ´Ï´Ù.
-            float pdf = max(ndotl, 0.0001) / PI; // 0À¸·Î ³ª´©´Â °Í ¹æÁö
+            // 1. PDF (í™•ë¥  ë°€ë„ í•¨ìˆ˜) ê³„ì‚°
+            // importanceSampleGGX(a=1.0)ì€ ì½”ì‚¬ì¸ ê°€ì¤‘ ìƒ˜í”Œë§ì˜ ê·¼ì‚¬ì¹˜ì´ë¯€ë¡œ
+            // ì½”ì‚¬ì¸ ê°€ì¤‘ ìƒ˜í”Œë§ì˜ PDFì¸ (NdotL / PI)ë¥¼ ì‚¬ìš©í•©ë‹ˆë‹¤.
+            float pdf = max(ndotl, 0.0001) / PI; // 0ìœ¼ë¡œ ë‚˜ëˆ„ëŠ” ê²ƒ ë°©ì§€
 
-            // 2. Mip 0 ÅØ¼¿ÀÇ ¼Ö¸®µå ¾Ş±Û °è»ê
+            // 2. Mip 0 í…ì…€ì˜ ì†”ë¦¬ë“œ ì•µê¸€ ê³„ì‚°
             float solidAngleTexel = 4.0 * PI / (6.0 * float(width * width));
 
-            // 3. ÇöÀç »ùÇÃÀÇ ¼Ö¸®µå ¾Ş±Û °è»ê
+            // 3. í˜„ì¬ ìƒ˜í”Œì˜ ì†”ë¦¬ë“œ ì•µê¸€ ê³„ì‚°
             float solidAngleSample = 1.0 / (float(numSamples) * pdf);
 
-            // 4. ÃÖÁ¾ LOD (Mip Level) °è»ê (GPU Gems 3)
-            // »ùÇÃ ¿µ¿ª(solidAngleSample)ÀÌ ÅØ¼¿ ¿µ¿ª(solidAngleTexel)º¸´Ù
-            // ÈÎ¾À Å©¸é (== ÆÄÀÌ¾îÇÃ¶óÀÌ ÈÄº¸) ³ôÀº Mip ·¹º§À» »ç¿ë
+            // 4. ìµœì¢… LOD (Mip Level) ê³„ì‚° (GPU Gems 3)
+            // ìƒ˜í”Œ ì˜ì—­(solidAngleSample)ì´ í…ì…€ ì˜ì—­(solidAngleTexel)ë³´ë‹¤
+            // í›¨ì”¬ í¬ë©´ (== íŒŒì´ì–´í”Œë¼ì´ í›„ë³´) ë†’ì€ Mip ë ˆë²¨ì„ ì‚¬ìš©
             float lod = 0.5 * log2(solidAngleSample / solidAngleTexel);
-            lod = max(0.0, lod); // À½¼ö ¹æÁö
+            lod = max(0.0, lod); // ìŒìˆ˜ ë°©ì§€
 
-            // 5. °è»êµÈ lod¸¦ »ç¿ëÇØ »ùÇÃ¸µ
+            // 5. ê³„ì‚°ëœ lodë¥¼ ì‚¬ìš©í•´ ìƒ˜í”Œë§
             irradiance += TextureCubemap.SampleLevel(TextureCubemapSampler, L, lod).rgb;
         }
     }

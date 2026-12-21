@@ -16,7 +16,7 @@ namespace Daydream
 	{
 		ImGui::Begin("Scene Hierarchy");
 
-		// °Ë»öÃ¢
+		// ê²€ìƒ‰ì°½
 		ImGui::InputText("##Search", searchQuery, sizeof(searchQuery));
 		if (ImGui::IsItemHovered())
 			ImGui::SetTooltip("Search for entities by name.");
@@ -24,7 +24,7 @@ namespace Daydream
 
 		if (scene)
 		{
-			// ·çÆ® ¿£Æ¼Æ¼µé¸¸ ¼øÈ¸ (Àç±Í·Î ÀÚ½Äµé ·»´õ¸µ)
+			// ë£¨íŠ¸ ì—”í‹°í‹°ë“¤ë§Œ ìˆœíšŒ (ìž¬ê·€ë¡œ ìžì‹ë“¤ ë Œë”ë§)
 			auto& rootHandles = scene->GetRootEntities();
 
 			ImGui::PushStyleVar(ImGuiStyleVar_ItemSpacing,
@@ -35,19 +35,19 @@ namespace Daydream
 				GameEntity* rootEntity = scene->GetEntity(rootHandles[i]);
 				if (rootEntity)
 				{
-					// ¿£Æ¼Æ¼ »çÀÌÀÇ µå·Ó ¿µ¿ª (¼ø¼­ º¯°æ¿ë)
+					// ì—”í‹°í‹° ì‚¬ì´ì˜ ë“œë¡­ ì˜ì—­ (ìˆœì„œ ë³€ê²½ìš©)
 					DrawDropTargetBetween(EntityHandle(), i);
 
 					DrawEntityNode(rootEntity);
 				}
 			}
 
-			// ¸¶Áö¸· ¿£Æ¼Æ¼ ¾Æ·¡ÀÇ µå·Ó ¿µ¿ª
+			// ë§ˆì§€ë§‰ ì—”í‹°í‹° ì•„ëž˜ì˜ ë“œë¡­ ì˜ì—­
 			DrawDropTargetBetween(EntityHandle(), rootHandles.size());
 
 			ImGui::PopStyleVar();
 
-			// ºó °ø°£ Å¬¸¯ ½Ã ¼±ÅÃ ÇØÁ¦
+			// ë¹ˆ ê³µê°„ í´ë¦­ ì‹œ ì„ íƒ í•´ì œ
 			if (ImGui::IsMouseClicked(ImGuiMouseButton_Left) &&
 				!ImGui::IsAnyItemHovered() &&
 				ImGui::IsWindowHovered())
@@ -56,7 +56,7 @@ namespace Daydream
 			}
 		}
 
-		// ¿ìÅ¬¸¯ ÄÁÅØ½ºÆ® ¸Þ´º
+		// ìš°í´ë¦­ ì»¨í…ìŠ¤íŠ¸ ë©”ë‰´
 		if (ImGui::BeginPopupContextWindow("SceneHierarchyPopup", ImGuiPopupFlags_MouseButtonRight | ImGuiPopupFlags_NoOpenOverItems))
 		{
 			if (ImGui::MenuItem("Create Empty Entity"))
@@ -88,7 +88,7 @@ namespace Daydream
 	{
 		if (!_entity) return;
 
-		// °Ë»ö ÇÊÅÍ¸µ
+		// ê²€ìƒ‰ í•„í„°ë§
 		String name = _entity->GetName();
 		if (searchQuery[0] != '\0' && name.find(searchQuery) == String::npos)
 		{
@@ -125,7 +125,7 @@ namespace Daydream
 			selectedEntity = _entity;
 		}
 
-		// µå·¡±× ¼Ò½º ¼³Á¤
+		// ë“œëž˜ê·¸ ì†ŒìŠ¤ ì„¤ì •
 		if (ImGui::BeginDragDropSource(ImGuiDragDropFlags_None))
 		{
 			DragDropPayload payload;
@@ -137,7 +137,7 @@ namespace Daydream
 			ImGui::EndDragDropSource();
 		}
 
-		// µå·Ó Å¸°Ù: ÀÌ ¿£Æ¼Æ¼¸¦ ºÎ¸ð·Î ¼³Á¤
+		// ë“œë¡­ íƒ€ê²Ÿ: ì´ ì—”í‹°í‹°ë¥¼ ë¶€ëª¨ë¡œ ì„¤ì •
 		if (ImGui::BeginDragDropTarget())
 		{
 			if (const ImGuiPayload* imguiPayload = ImGui::AcceptDragDropPayload("SCENE_HIERARCHY_ENTITY"))
@@ -154,7 +154,7 @@ namespace Daydream
 			ImGui::EndDragDropTarget();
 		}
 
-		// ¿ìÅ¬¸¯ ÄÁÅØ½ºÆ® ¸Þ´º
+		// ìš°í´ë¦­ ì»¨í…ìŠ¤íŠ¸ ë©”ë‰´
 		if (ImGui::BeginPopupContextItem())
 		{
 			if (ImGui::MenuItem("Create Child Entity"))
@@ -170,7 +170,7 @@ namespace Daydream
 			ImGui::Separator();
 			if (ImGui::MenuItem("Duplicate"))
 			{
-				// TODO: ¿£Æ¼Æ¼ º¹Á¦ ±â´É
+				// TODO: ì—”í‹°í‹° ë³µì œ ê¸°ëŠ¥
 			}
 			if (ImGui::MenuItem("Delete", "Del"))
 			{
@@ -179,12 +179,12 @@ namespace Daydream
 			ImGui::Separator();
 			if (ImGui::MenuItem("Rename", "F2"))
 			{
-				// TODO: ÀÌ¸§ º¯°æ ±â´É
+				// TODO: ì´ë¦„ ë³€ê²½ ê¸°ëŠ¥
 			}
 			ImGui::EndPopup();
 		}
 
-		// ÀÚ½Ä ¿£Æ¼Æ¼µéÀ» Àç±ÍÀûÀ¸·Î ·»´õ¸µ
+		// ìžì‹ ì—”í‹°í‹°ë“¤ì„ ìž¬ê·€ì ìœ¼ë¡œ ë Œë”ë§
 		if (opened)
 		{
 			if (hasChildren)
@@ -193,7 +193,7 @@ namespace Daydream
 				{
 					GameEntity* child = scene->GetEntity(children[i]);
 
-					// ÀÚ½Äµé »çÀÌÀÇ µå·Ó ¿µ¿ª
+					// ìžì‹ë“¤ ì‚¬ì´ì˜ ë“œë¡­ ì˜ì—­
 					DrawDropTargetBetween(_entity->GetHandle(), i);
 
 					if (child)
@@ -202,7 +202,7 @@ namespace Daydream
 					}
 				}
 
-				// ¸¶Áö¸· ÀÚ½Ä ¾Æ·¡ÀÇ µå·Ó ¿µ¿ª
+				// ë§ˆì§€ë§‰ ìžì‹ ì•„ëž˜ì˜ ë“œë¡­ ì˜ì—­
 				DrawDropTargetBetween(_entity->GetHandle(), children.size());
 
 				ImGui::TreePop();
@@ -221,12 +221,12 @@ namespace Daydream
 		ImGui::InvisibleButton(buttonID.c_str(), ImVec2(windowWidth, dropZoneHeight));
 
 		ImVec2 rectMin = ImGui::GetItemRectMin();
-		// ImVec2 rectMax = ImGui::GetItemRectMax(); // ¶óÀÎ¸¸ ±×¸± °Å¸é Max´Â ºÒÇÊ¿ä
+		// ImVec2 rectMax = ImGui::GetItemRectMax(); // ë¼ì¸ë§Œ ê·¸ë¦´ ê±°ë©´ MaxëŠ” ë¶ˆí•„ìš”
 
-		// 4. µå·Ó Å¸°Ù Ã³¸®
+		// 4. ë“œë¡­ íƒ€ê²Ÿ ì²˜ë¦¬
 		if (ImGui::BeginDragDropTarget())
 		{
-			// 5. ImGui ±âº» ³ë¶õ»ö »ç°¢Çü ²ô±â (°¡·ÁÁü ¹®Á¦ ÇØ°á)
+			// 5. ImGui ê¸°ë³¸ ë…¸ëž€ìƒ‰ ì‚¬ê°í˜• ë„ê¸° (ê°€ë ¤ì§ ë¬¸ì œ í•´ê²°)
 			if (const ImGuiPayload* imguiPayload = ImGui::AcceptDragDropPayload("SCENE_HIERARCHY_ENTITY"))
 			{
 				DragDropPayload* payload = (DragDropPayload*)imguiPayload->Data;
@@ -246,7 +246,7 @@ namespace Daydream
 					}
 					else
 					{
-						draggedEntity->SetParent(EntityHandle()); // ·çÆ®·Î ¼³Á¤
+						draggedEntity->SetParent(EntityHandle()); // ë£¨íŠ¸ë¡œ ì„¤ì •
 						// scene->ReorderRootEntity(draggedHandle, _insertIndex);
 					}
 				}
@@ -268,7 +268,7 @@ namespace Daydream
 			entityToDelete = nullptr;
 		}
 
-		// Delete Å° ÀÔ·Â Ã³¸®
+		// Delete í‚¤ ìž…ë ¥ ì²˜ë¦¬
 		if (selectedEntity && ImGui::IsKeyPressed(ImGuiKey_Delete))
 		{
 			entityToDelete = selectedEntity;

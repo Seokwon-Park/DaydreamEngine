@@ -62,7 +62,7 @@ namespace Daydream
 
 		imageCount = desc.imageCount;
 
-		// ¼­ÇÇ½º Á¦ÇÑ È®ÀÎ
+		// ì„œí”¼ìŠ¤ ì œí•œ í™•ì¸
 		if (imageCount < SwapchainSupport.capabilities.minImageCount)
 		{
 			imageCount = SwapchainSupport.capabilities.minImageCount;
@@ -144,7 +144,7 @@ namespace Daydream
 			isSwapchainResized = false;
 		}
 
-		//ÀÌ¹ÌÁö¸¦ GPU¿¡ ¿äÃ». »ç¿ë°¡´ÉÇÑ ÀÌ¹ÌÁöÀÇ ÀÎµ¦½º¸¦ imageIndex·Î Àü´ŞÇÏ°í imageAvailableSemaphore¿¡ ½ÅÈ£¸¦ Àü´ŞÇÏ¶ó´Â ¸í·É
+		//ì´ë¯¸ì§€ë¥¼ GPUì— ìš”ì²­. ì‚¬ìš©ê°€ëŠ¥í•œ ì´ë¯¸ì§€ì˜ ì¸ë±ìŠ¤ë¥¼ imageIndexë¡œ ì „ë‹¬í•˜ê³  imageAvailableSemaphoreì— ì‹ í˜¸ë¥¼ ì „ë‹¬í•˜ë¼ëŠ” ëª…ë ¹
 		vk::Result result = device->GetDevice().acquireNextImageKHR(swapchain.get(), UINT64_MAX, imageAvailableSemaphores[currentFrame].get(), VK_NULL_HANDLE, &imageIndex);
 
 		//if (result == vk::Result::eErrorOutOfDateKHR)
@@ -171,7 +171,7 @@ namespace Daydream
 		barrier.srcAccessMask = vk::AccessFlagBits::eNone;
 		barrier.dstAccessMask = vk::AccessFlagBits::eColorAttachmentWrite;
 
-		// commandBufferÀÇ ¸â¹ö ÇÔ¼ö pipelineBarrier È£Ãâ
+		// commandBufferì˜ ë©¤ë²„ í•¨ìˆ˜ pipelineBarrier í˜¸ì¶œ
 		currentCommandBuffer.pipelineBarrier(
 			vk::PipelineStageFlagBits::eBottomOfPipe,
 			vk::PipelineStageFlagBits::eColorAttachmentOutput,
@@ -199,7 +199,7 @@ namespace Daydream
 		barrier.srcAccessMask = vk::AccessFlagBits::eColorAttachmentWrite;
 		barrier.dstAccessMask = vk::AccessFlagBits::eNone;
 
-		// commandBufferÀÇ ¸â¹ö ÇÔ¼ö pipelineBarrier È£Ãâ
+		// commandBufferì˜ ë©¤ë²„ í•¨ìˆ˜ pipelineBarrier í˜¸ì¶œ
 		currentCommandBuffer.pipelineBarrier(
 			vk::PipelineStageFlagBits::eColorAttachmentOutput,
 			vk::PipelineStageFlagBits::eBottomOfPipe,
@@ -216,14 +216,14 @@ namespace Daydream
 
 		vk::PipelineStageFlags waitStages[] = { vk::PipelineStageFlagBits::eColorAttachmentOutput };
 		submitInfo.waitSemaphoreCount = 1;
-		//ÀÌ ¼¼¸¶Æ÷¾îµé¿¡ ½ÅÈ£°¡ ´Ù ¿Í¾ß SubmitÀ» ÇÑ´Ù.
+		//ì´ ì„¸ë§ˆí¬ì–´ë“¤ì— ì‹ í˜¸ê°€ ë‹¤ ì™€ì•¼ Submitì„ í•œë‹¤.
 		submitInfo.pWaitSemaphores = &imageAvailableSemaphores[currentFrame].get();
 		submitInfo.pWaitDstStageMask = waitStages;
 		submitInfo.commandBufferCount = 1;
 
 		submitInfo.pCommandBuffers = &currentCommandBuffer;
 
-		//·»´õ¸µÀÌ ³¡³ª¸é ¿©±â´Ù°¡ ½ÅÈ£¸¦ º¸³»¶ó.
+		//ë Œë”ë§ì´ ëë‚˜ë©´ ì—¬ê¸°ë‹¤ê°€ ì‹ í˜¸ë¥¼ ë³´ë‚´ë¼.
 		//VkSemaphore signalSemaphores[] = { renderFinishedSemaphore };
 		submitInfo.signalSemaphoreCount = 1;
 		submitInfo.pSignalSemaphores = &renderFinishedSemaphores[currentFrame].get();

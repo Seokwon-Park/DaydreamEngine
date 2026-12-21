@@ -38,7 +38,7 @@ float DistributionGGX(float3 N, float3 H, float roughness)
 
 float2 Hammersley(uint i, uint N)
 {
-    uint bits = reversebits(i); // ³»Àå ÇÔ¼ö »ç¿ë
+    uint bits = reversebits(i); // ë‚´ì¥ í•¨ìˆ˜ ì‚¬ìš©
     return float2(float(i) / float(N), float(bits) * 2.3283064365386963e-10);
 }
 

@@ -34,7 +34,7 @@ namespace Daydream
 
 	//	virtual inline void* GetImGuiHandle() { return reinterpret_cast<void*>(GetSRVGPUHandle().ptr); }
 
-	//	// ºä »ı¼º ¹× Ä³½Ì
+	//	// ë·° ìƒì„± ë° ìºì‹±
 	//	inline ID3D12Resource* GetID3D12Resource() { return texture.Get(); }
 	//	inline D3D12_CPU_DESCRIPTOR_HANDLE GetSRVCPUHandle() const { return srvCpuHandle; }
 	//	inline D3D12_GPU_DESCRIPTOR_HANDLE GetSRVGPUHandle() const { return srvGpuHandle; }

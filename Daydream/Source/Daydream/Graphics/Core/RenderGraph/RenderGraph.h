@@ -9,10 +9,10 @@ namespace Daydream
 {
 	enum class PassDrawType
 	{
-		DrawMesh,       // 3D ¸Ş½¬µéÀ» ±×¸®´Â ÆĞ½º (¿¹: GBuffer)
-		DrawDepthStencil,      // ±íÀÌ¸¸ ±×¸®´Â ÆĞ½º (¿¹: Depth)
-		FullScreenQuad, // È­¸é ÀüÃ¼¸¦ µ¤´Â 2D ÈÄÃ³¸® ÆĞ½º (¿¹: Lighting, Bloom)
-		Compute         // ÄÄÇ»Æ® ¼ÎÀÌ´õ ÆĞ½º
+		DrawMesh,       // 3D ë©”ì‰¬ë“¤ì„ ê·¸ë¦¬ëŠ” íŒ¨ìŠ¤ (ì˜ˆ: GBuffer)
+		DrawDepthStencil,      // ê¹Šì´ë§Œ ê·¸ë¦¬ëŠ” íŒ¨ìŠ¤ (ì˜ˆ: Depth)
+		FullScreenQuad, // í™”ë©´ ì „ì²´ë¥¼ ë®ëŠ” 2D í›„ì²˜ë¦¬ íŒ¨ìŠ¤ (ì˜ˆ: Lighting, Bloom)
+		Compute         // ì»´í“¨íŠ¸ ì…°ì´ë” íŒ¨ìŠ¤
 	};
 
 	struct ExternalConstantBufferData

@@ -89,7 +89,7 @@ namespace Daydream
 
 	//void MeshRendererComponent::RenderMeshOnly()
 	//{
-	//	// 1. Transform ¾÷µ¥ÀÌÆ® (±âÁ¸ ·ÎÁ÷ À¯Áö)
+	//	// 1. Transform ì—…ë°ì´íŠ¸ (ê¸°ì¡´ ë¡œì§ ìœ ì§€)
 	//	//TransformComponent* transform = GetOwner()->GetComponent<TransformComponent>();
 	//	//TransformConstantBufferData data;
 	//	//data.world = transform->GetWorldMatrix().GetTranspose();
@@ -99,7 +99,7 @@ namespace Daydream
 	//	//worldMatrixConstantBuffer->Update(&data, sizeof(data));
 
 	//	Shared<Mesh> mesh;
-	//	// 2. Mesh ¼øÈ¸ (Material Bind´Â ½ºÅµ!)				
+	//	// 2. Mesh ìˆœíšŒ (Material BindëŠ” ìŠ¤í‚µ!)				
 	//	if (meshHandle.IsValid())
 	//		mesh = AssetManager::GetAsset<Mesh>(meshHandle);
 	//	//maskMaterial->SetConstantBuffer("World", worldMatrixConstantBuffer);
@@ -118,17 +118,17 @@ namespace Daydream
 	//	}
 	//	//for (int i = 0; i < meshes.size(); i++)
 	//	//{
-	//	//	// 2-1. Mesh(VBO, IBO) ¹ÙÀÎµù
+	//	//	// 2-1. Mesh(VBO, IBO) ë°”ì¸ë”©
 	//	//	meshes[i]->Bind();
 	//	//	maskMaterial->Bind();
 
-	//	//	// 3. ±×¸®±â ¿äÃ»
+	//	//	// 3. ê·¸ë¦¬ê¸° ìš”ì²­
 	//	//	Renderer::Submit(meshes[i]->GetIndexCount());
 	//	//}
 	//}
 	//void MeshRendererComponent::RenderDepth()
 	//{
-	//	// 1. Transform ¾÷µ¥ÀÌÆ® (±âÁ¸ ·ÎÁ÷ À¯Áö)
+	//	// 1. Transform ì—…ë°ì´íŠ¸ (ê¸°ì¡´ ë¡œì§ ìœ ì§€)
 	//	//TransformComponent* transform = GetOwner()->GetComponent<TransformComponent>();
 	//	//TransformConstantBufferData data;
 	//	//data.world = transform->GetWorldMatrix().GetTranspose();
@@ -138,7 +138,7 @@ namespace Daydream
 	//	//worldMatrixConstantBuffer->Update(&data, sizeof(data));
 
 	//	Shared<Mesh> mesh;
-	//	// 2. Mesh ¼øÈ¸ (Material Bind´Â ½ºÅµ!)				
+	//	// 2. Mesh ìˆœíšŒ (Material BindëŠ” ìŠ¤í‚µ!)				
 	//	if (meshHandle.IsValid())
 	//		mesh = AssetManager::GetAsset<Mesh>(meshHandle);
 

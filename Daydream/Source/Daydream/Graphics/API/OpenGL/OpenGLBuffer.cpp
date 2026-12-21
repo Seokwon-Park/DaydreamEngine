@@ -14,7 +14,7 @@ namespace Daydream
 	{
 		glCreateBuffers(1, &bufferID);
 
-		// 2. MemoryUsage¸¦ OpenGLÀÇ ÈùÆ® ÇÃ·¡±×·Î º¯È¯
+		// 2. MemoryUsageë¥¼ OpenGLì˜ íŒíŠ¸ í”Œë˜ê·¸ë¡œ ë³€í™˜
 		GLenum glUsage = GraphicsUtility::OpenGL::ConvertToOpenGLMemoryUsage(_desc.memoryUsage);
 		glNamedBufferData(bufferID, _desc.size, nullptr, glUsage);
 	}
@@ -86,7 +86,7 @@ namespace Daydream
 //	void OpenGLIndexBuffer::Bind() const
 //	{
 //		//glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, bufferID);
-//		GLint currentVAO = 0; // °á°ú¸¦ ÀúÀåÇÒ º¯¼ö
+//		GLint currentVAO = 0; // ê²°ê³¼ë¥¼ ì €ì¥í•  ë³€ìˆ˜
 //		glGetIntegerv(GL_VERTEX_ARRAY_BINDING, &currentVAO);
 //		glVertexArrayElementBuffer(currentVAO, bufferID);
 //	}

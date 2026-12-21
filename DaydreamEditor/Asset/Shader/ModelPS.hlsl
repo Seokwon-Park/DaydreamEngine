@@ -42,7 +42,7 @@ struct Light
     float3 position;
     float intensity;
     float3 direction;
-    float range; // point/spot¿¡¼­¸¸ »ç¿ë
+    float range; // point/spotì—ì„œë§Œ ì‚¬ìš©
     float3 padding;
     float spotPower; // spot light cone
 };
@@ -50,7 +50,7 @@ struct Light
 cbuffer Lights : register(b2)
 {
     DirectionalLight dirLights[2];
-    PointLight pointLights[4]; // ÃÖ´ë 32°³ ¶óÀÌÆ®
+    PointLight pointLights[4]; // ìµœëŒ€ 32ê°œ ë¼ì´íŠ¸
     SpotLight spotLights[4];
     float3 eyePosition;
     uint dirLightCount;
@@ -95,7 +95,7 @@ float3 ComputeSpotLight(SpotLight light, float3 normal, float3 worldPos)
     float3 lightDir = light.position - worldPos;
     float distance = length(lightDir);
 
-    // ºûÀÇ ÃÖ´ë ¹üÀ§¸¦ ¹ş¾î³ª¸é °è»ê Á¾·á
+    // ë¹›ì˜ ìµœëŒ€ ë²”ìœ„ë¥¼ ë²—ì–´ë‚˜ë©´ ê³„ì‚° ì¢…ë£Œ
     if (distance > light.range)
     {
         return float3(0.0f, 0.0f, 0.0f);
@@ -107,7 +107,7 @@ float3 ComputeSpotLight(SpotLight light, float3 normal, float3 worldPos)
     float diffuseFactor = saturate(dot(normal, lightDir));
     
     float theta = dot(lightDir, -light.direction);
-     // ºÎµå·¯¿î °¡ÀåÀÚ¸® ¿µ¿ªÀÇ Å©±â (ÄÚ»çÀÎ °ø°£)
+     // ë¶€ë“œëŸ¬ìš´ ê°€ì¥ìë¦¬ ì˜ì—­ì˜ í¬ê¸° (ì½”ì‚¬ì¸ ê³µê°„)
     float spotAttenuation = smoothstep(light.outerConeCos, light.innerConeCos, theta);
     
     return light.color * light.intensity * diffuseFactor * attenuation * spotAttenuation;
@@ -159,7 +159,7 @@ PSOutput PSMain(PSInput input)
     float3 normalWorld = input.normal;
      
     float3 normalTex = NormalTexture.Sample(NormalTextureSampler, input.uv).rgb;
-    normalTex = 2.0 * normalTex - 1.0; // ¹üÀ§ Á¶Àı [-1.0, 1.0]
+    normalTex = 2.0 * normalTex - 1.0; // ë²”ìœ„ ì¡°ì ˆ [-1.0, 1.0]
     
     float3 N = normalWorld;
     float3 T = normalize(input.tangent - dot(input.tangent, N) * N);

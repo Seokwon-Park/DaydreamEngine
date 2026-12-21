@@ -17,11 +17,11 @@ namespace Daydream
 	//	textureDesc.Width = desc.width;
 	//	textureDesc.Height = desc.height;
 	//	textureDesc.MipLevels = _desc.mipLevels;
-	//	textureDesc.ArraySize = 6; // Å¥ºê¸ÊÀº 6°³ÀÇ ÅØ½ºÃ³ ¹è¿­
-	//	textureDesc.Format = GraphicsUtility::DirectX::ConvertToDXGIFormat(_desc.format); // DXGI_FORMAT ¿­°ÅÇü °ª
+	//	textureDesc.ArraySize = 6; // íë¸Œë§µì€ 6ê°œì˜ í…ìŠ¤ì²˜ ë°°ì—´
+	//	textureDesc.Format = GraphicsUtility::DirectX::ConvertToDXGIFormat(_desc.format); // DXGI_FORMAT ì—´ê±°í˜• ê°’
 	//	textureDesc.SampleDesc.Count = 1;
 	//	textureDesc.SampleDesc.Quality = 0;
-	//	textureDesc.Usage = D3D11_USAGE_DEFAULT; // ÀÏ¹İÀûÀÎ ÅØ½ºÃ³ »ç¿ë¹ı
+	//	textureDesc.Usage = D3D11_USAGE_DEFAULT; // ì¼ë°˜ì ì¸ í…ìŠ¤ì²˜ ì‚¬ìš©ë²•
 	//	textureDesc.BindFlags = D3D11_BIND_SHADER_RESOURCE | D3D11_BIND_RENDER_TARGET;
 	//	textureDesc.MiscFlags = D3D11_RESOURCE_MISC_TEXTURECUBE | D3D11_RESOURCE_MISC_GENERATE_MIPS;
 

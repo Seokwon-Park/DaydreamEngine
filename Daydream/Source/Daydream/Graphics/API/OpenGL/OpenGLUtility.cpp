@@ -113,7 +113,7 @@ namespace Daydream::GraphicsUtility::OpenGL
 			// 8-bit normalized formats
 		case RenderFormat::R8G8B8A8_UNORM:         return GL_RGBA8;
 		case RenderFormat::R8G8B8A8_UNORM_SRGB:    return GL_SRGB8_ALPHA8;
-		case RenderFormat::B8G8R8A8_UNORM:         return GL_RGBA8; // OpenGLÀº BGRA ³»ºÎ Æ÷¸Ë ¾øÀ½
+		case RenderFormat::B8G8R8A8_UNORM:         return GL_RGBA8; // OpenGLì€ BGRA ë‚´ë¶€ í¬ë§· ì—†ìŒ
 		case RenderFormat::B8G8R8A8_UNORM_SRGB:    return GL_SRGB8_ALPHA8;
 		case RenderFormat::R8G8_UNORM:             return GL_RG8;
 		case RenderFormat::R8_UNORM:               return GL_R8;
@@ -143,14 +143,14 @@ namespace Daydream::GraphicsUtility::OpenGL
 		case RenderFormat::D16_UNORM:              return GL_DEPTH_COMPONENT16;
 		case RenderFormat::D32_FLOAT_S8X24_UINT:   return GL_DEPTH32F_STENCIL8;
 
-			// Compressed formats (ÁÖ¿äÇÑ °Íµé¸¸)
+			// Compressed formats (ì£¼ìš”í•œ ê²ƒë“¤ë§Œ)
 		case RenderFormat::BC7_UNORM:              return GL_COMPRESSED_RGBA_BPTC_UNORM;
 		case RenderFormat::BC7_UNORM_SRGB:         return GL_COMPRESSED_SRGB_ALPHA_BPTC_UNORM;
 
 		case RenderFormat::UNKNOWN:
 		default:
 			DAYDREAM_CORE_ERROR("Unsupported or unknown render format: {0}", static_cast<int>(_format));
-			return GL_RGBA8; // ±âº»°ª
+			return GL_RGBA8; // ê¸°ë³¸ê°’
 		}
 	}
 
@@ -197,7 +197,7 @@ namespace Daydream::GraphicsUtility::OpenGL
 		case RenderFormat::D32_FLOAT_S8X24_UINT:   return GL_DEPTH_STENCIL;
 		case RenderFormat::R24_UNORM_X8_TYPELESS:  return GL_DEPTH_STENCIL;
 
-			// Compressed formats´Â data formatÀÌ ÇÊ¿ä¾øÀ½ (NULL µ¥ÀÌÅÍ¿Í ÇÔ²² »ç¿ë)
+			// Compressed formatsëŠ” data formatì´ í•„ìš”ì—†ìŒ (NULL ë°ì´í„°ì™€ í•¨ê»˜ ì‚¬ìš©)
 		case RenderFormat::BC7_UNORM:              return GL_RGBA;
 		case RenderFormat::BC7_UNORM_SRGB:         return GL_RGBA;
 		case RenderFormat::UNKNOWN:
@@ -286,15 +286,15 @@ namespace Daydream::GraphicsUtility::OpenGL
 			if (_mipFilter == FilterMode::Nearest) return GL_NEAREST_MIPMAP_NEAREST;
 			if (_mipFilter == FilterMode::Linear)  return GL_NEAREST_MIPMAP_LINEAR;
 
-			// ¹Ó¸Ê ÇÊÅÍ°¡ ¾ø°Å³ª »ç¿ëÇÏÁö ¾ÊÀ» ¶§
+			// ë°‰ë§µ í•„í„°ê°€ ì—†ê±°ë‚˜ ì‚¬ìš©í•˜ì§€ ì•Šì„ ë•Œ
 			return GL_NEAREST;
 		}
-		else // _minFilter == FilterMode::Linear ÀÏ ¶§
+		else // _minFilter == FilterMode::Linear ì¼ ë•Œ
 		{
 			if (_mipFilter == FilterMode::Nearest) return GL_LINEAR_MIPMAP_NEAREST;
 			if (_mipFilter == FilterMode::Linear)  return GL_LINEAR_MIPMAP_LINEAR;
 
-			// ¹Ó¸Ê ÇÊÅÍ°¡ ¾ø°Å³ª »ç¿ëÇÏÁö ¾ÊÀ» ¶§
+			// ë°‰ë§µ í•„í„°ê°€ ì—†ê±°ë‚˜ ì‚¬ìš©í•˜ì§€ ì•Šì„ ë•Œ
 			return GL_LINEAR;
 		}
 	}

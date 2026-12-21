@@ -15,15 +15,15 @@ namespace Daydream
 		GameEntity();
 		~GameEntity();
 
-		// ÀÌ¸§
+		// ì´ë¦„
 		inline const String& GetName() const { return name; }
 		inline void SetName(const String& _name) { name = _name; }
 
-		// ¾À
+		// ì”¬
 		inline Scene* GetScene() const { return scene; }
 		inline void SetScene(Scene* _scene) { scene = _scene; }
 
-		// ÀÚ½ÅÀÇ ÇÚµéÀ» ¼³Á¤ÇÏ°í °¡Á®¿À´Â ÇÔ¼ö
+		// ìì‹ ì˜ í•¸ë“¤ì„ ì„¤ì •í•˜ê³  ê°€ì ¸ì˜¤ëŠ” í•¨ìˆ˜
 		inline const EntityHandle& GetHandle() const { return handle; }
 		inline void SetHandle(EntityHandle _handle) { handle = _handle; }
 
@@ -38,7 +38,7 @@ namespace Daydream
 		void SetParent(EntityHandle _parentHandle);
 		void RemoveParent();
 
-		// ÀÚ½Ä ÇÚµé ¸ñ·ÏÀ» ¹İÈ¯
+		// ìì‹ í•¸ë“¤ ëª©ë¡ì„ ë°˜í™˜
 		const Array<EntityHandle>& GetChildrenHandles() const { return childrenHandles; }
 		void ReorderChild(EntityHandle _childHandle, UInt64 _newIndex);
 
@@ -51,7 +51,7 @@ namespace Daydream
 			auto it = componentMap.find(std::type_index(typeid(ComponentType)));
 			if (it == componentMap.end())
 			{
-				return nullptr; // ÇØ´ç Å¸ÀÔÀÇ ÄÄÆ÷³ÍÆ®°¡ ¾øÀ½
+				return nullptr; // í•´ë‹¹ íƒ€ì…ì˜ ì»´í¬ë„ŒíŠ¸ê°€ ì—†ìŒ
 			}
 
 			return static_cast<ComponentType*>(it->second);
@@ -97,14 +97,14 @@ namespace Daydream
 	protected:
 
 	private:
-		// ÀÚ½Ä Ãß°¡/Á¦°Å
+		// ìì‹ ì¶”ê°€/ì œê±°
 		void AddChildInternal(EntityHandle _childHandle);
 		void DetachChildInternal(EntityHandle _childHandle);
 
 		//Target is Descendant of this Entity
 		bool IsDescendant(GameEntity* _target);
 		
-		// °´Ã¼ÀÇ ÀÌ¸§(¿¡µğÅÍ¿¡ Ç¥½ÃµÉ ÀÌ¸§)
+		// ê°ì²´ì˜ ì´ë¦„(ì—ë””í„°ì— í‘œì‹œë  ì´ë¦„)
 		String name;
 
 		Array<Unique<Component>> components;

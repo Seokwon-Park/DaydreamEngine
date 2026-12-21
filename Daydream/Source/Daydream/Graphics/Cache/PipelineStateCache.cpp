@@ -18,7 +18,7 @@ namespace Daydream
 
 		void PrintHash(const GraphicsPipelineStateDesc& _desc)
 		{
-			// °¢ ºÎÇ°º°·Î µ¶¸³ÀûÀÎ ´Ü¹ß¼º ÇØ½Ã °è»ê (XXH64 ÇÔ¼ö »ç¿ë)
+			// ê° ë¶€í’ˆë³„ë¡œ ë…ë¦½ì ì¸ ë‹¨ë°œì„± í•´ì‹œ ê³„ì‚° (XXH64 í•¨ìˆ˜ ì‚¬ìš©)
 			UInt64 hash_shader = XXH64(&_desc.shaderPipeline, sizeof(Daydream::ShaderPipeline*), 0);
 			UInt64 hash_rs = XXH64(&_desc.rasterizerState, sizeof(Daydream::RasterizerStateDesc), 0);
 			UInt64 hash_dss = XXH64(&_desc.depthStencilState, sizeof(Daydream::DepthStencilStateDesc), 0);
@@ -65,7 +65,7 @@ namespace Daydream
 
 	UInt64 GraphicsPipelineStateHash::operator()(const GraphicsPipelineStateDesc& _desc) const
 	{
-		// 1. xxHash »óÅÂ °´Ã¼ »ı¼º ¹× ÃÊ±âÈ­ (½Ãµå°ªÀº ±âº» 0)
+		// 1. xxHash ìƒíƒœ ê°ì²´ ìƒì„± ë° ì´ˆê¸°í™” (ì‹œë“œê°’ì€ ê¸°ë³¸ 0)
 		XXH64_state_t* state = XXH64_createState();
 		XXH64_reset(state, 0);
 		
@@ -82,7 +82,7 @@ namespace Daydream
 				_desc.renderTargetFormats.data(),
 				_desc.renderTargetFormats.size() * sizeof(Daydream::RenderFormat));
 		}
-		// 4. ÃÖÁ¾ ÇØ½Ã°ª ÃßÃâ ¹× ¸Ş¸ğ¸® ¹İÈ¯
+		// 4. ìµœì¢… í•´ì‹œê°’ ì¶”ì¶œ ë° ë©”ëª¨ë¦¬ ë°˜í™˜
 		XXH64_hash_t hashValue = XXH64_digest(state);
 		XXH64_freeState(state);
 		return Cast<UInt64>(hashValue);
@@ -104,12 +104,12 @@ namespace Daydream
 
 	//	DepthStencilStateDesc defaultDssDesc{};
 
-	//	// 2. 2D / Æ÷½ºÆ® ÇÁ·Î¼¼½º¿ë (±íÀÌ ¿ÏÀü ºñÈ°¼ºÈ­)
+	//	// 2. 2D / í¬ìŠ¤íŠ¸ í”„ë¡œì„¸ìŠ¤ìš© (ê¹Šì´ ì™„ì „ ë¹„í™œì„±í™”)
 	//	DepthStencilStateDesc depthDisableDesc{};
 	//	depthDisableDesc.depthEnable = false;
 	//	depthDisableDesc.depthWriteEnable = false;
 
-	//	// 3. ½ºÄ«ÀÌ¹Ú½º Àü¿ë (Z-Test On, Z-Write Off, LessEqual)
+	//	// 3. ìŠ¤ì¹´ì´ë°•ìŠ¤ ì „ìš© (Z-Test On, Z-Write Off, LessEqual)
 	//	DepthStencilStateDesc skyboxDssDesc{};
 	//	skyboxDssDesc.depthEnable = true;
 	//	skyboxDssDesc.depthWriteEnable = false;
@@ -124,7 +124,7 @@ namespace Daydream
 	//		};
 
 	//	// ==========================================
-	//	// ÀÏ¹İ ¸ğµ¨ / G-Buffer ·»´õ¸µ
+	//	// ì¼ë°˜ ëª¨ë¸ / G-Buffer ë Œë”ë§
 	//	// ==========================================
 	//	ResetPSODesc();
 	//	psoDesc.shaderGroup = ResourceManager::GetResource<ShaderGroup>("Model");
@@ -151,7 +151,7 @@ namespace Daydream
 	//	registry["MaskPSO"] = GraphicsPipelineState::Create(psoDesc);
 
 	//	// ==========================================
-	//	// È­¸é Æò¸é Ãâ·Â ¹× ¿¬»ê
+	//	// í™”ë©´ í‰ë©´ ì¶œë ¥ ë° ì—°ì‚°
 	//	// ==========================================
 
 	//	ResetPSODesc();
@@ -186,13 +186,13 @@ namespace Daydream
 	//	internalDeferred = registry["DeferredPSO"].get();
 
 	//	// ==========================================
-	//	// È¯°æ ¸Ê Àü¿ë ·»´õ¸µ (CullMode::Front ¼öµ¿ Àû¿ë)
+	//	// í™˜ê²½ ë§µ ì „ìš© ë Œë”ë§ (CullMode::Front ìˆ˜ë™ ì ìš©)
 	//	// ==========================================
 	//	ResetPSODesc();
 	//	psoDesc.rasterizerState = cubemapRastDesc;
 	//	psoDesc.shaderGroup = ResourceManager::GetResource<ShaderGroup>("Cubemap");
 	//	psoDesc.renderTargetFormats = { RenderFormat::R8G8B8A8_UNORM };
-	//	psoDesc.depthStencilState = skyboxDssDesc; // ½ºÄ«ÀÌ¹Ú½º Àü¿ë DSS µ¤¾î¾²±â
+	//	psoDesc.depthStencilState = skyboxDssDesc; // ìŠ¤ì¹´ì´ë°•ìŠ¤ ì „ìš© DSS ë®ì–´ì“°ê¸°
 	//	psoDesc.depthStencilFormat = RenderFormat::R24G8_TYPELESS;
 	//	registry["CubemapPSO"] = GraphicsPipelineState::Create(psoDesc);
 	//	internalCubemap = registry["CubemapPSO"].get();
@@ -220,7 +220,7 @@ namespace Daydream
 	//	registry["PrefilterPSO"] = GraphicsPipelineState::Create(psoDesc);
 
 	//	// ==========================================
-	//	// ±×¸²ÀÚ Àü¿ë ·»´õ¸µ
+	//	// ê·¸ë¦¼ì ì „ìš© ë Œë”ë§
 	//	// ==========================================
 	//	ResetPSODesc();
 	//	psoDesc.rasterizerState = shadowRastDesc;
@@ -232,7 +232,7 @@ namespace Daydream
 
 
 	//	// ==========================================
-	//	// ¿¡µğÅÍ Àü¿ë ·»´õ¸µ
+	//	// ì—ë””í„° ì „ìš© ë Œë”ë§
 	//	// ==========================================
 	//	//ResetPSODesc();
 	//	//psoDesc.rasterizerState = shadowRastDesc;

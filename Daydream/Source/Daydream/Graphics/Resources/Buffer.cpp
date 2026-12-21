@@ -47,7 +47,7 @@ namespace Daydream
 		Shared<UploadBuffer> uploadBuffer = Renderer::GetUploadBufferPool()->RequestBuffer(_size);
 		uploadBuffer->UpdateData(_initialData, _size);
 
-		//ÂüÁ¶ÀÇ °æ¿ì uploadBuffer°¡ ÀÌ ÇÔ¼ö¸¦ ¹ş¾î³ª¸é¼­ ÆÄ±«µÇ±â ¶§¹®¿¡ mutable
+		//ì°¸ì¡°ì˜ ê²½ìš° uploadBufferê°€ ì´ í•¨ìˆ˜ë¥¼ ë²—ì–´ë‚˜ë©´ì„œ íŒŒê´´ë˜ê¸° ë•Œë¬¸ì— mutable
 		Renderer::EnqueuePreFrameCommand([=]()
 			{
 				Renderer::TransitionBufferState(vertexBuffer, ResourceState::CopyDest);

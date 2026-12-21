@@ -74,7 +74,7 @@ namespace Daydream
 
 	struct DynamicDescriptorHeapAllocator
 	{
-		// ¹İÈ¯°ªÀ» ´ãÀ» °£´ÜÇÑ ±¸Á¶Ã¼
+		// ë°˜í™˜ê°’ì„ ë‹´ì„ ê°„ë‹¨í•œ êµ¬ì¡°ì²´
 		struct Allocation 
 		{
 			D3D12_CPU_DESCRIPTOR_HANDLE cpuHandle;
@@ -117,20 +117,20 @@ namespace Daydream
 
 		Allocation Alloc(UINT _count = 1)
 		{
-			// ³²Àº °ø°£ÀÌ ÃæºĞÇÑÁö È®ÀÎ
+			// ë‚¨ì€ ê³µê°„ì´ ì¶©ë¶„í•œì§€ í™•ì¸
 			DAYDREAM_CORE_ASSERT(currentOffset + _count <= numDescriptors, "Dynamic heap is full!");
 
-			// ÇöÀç À§Ä¡¸¦ ±âÁØÀ¸·Î ÇÚµé °è»ê
+			// í˜„ì¬ ìœ„ì¹˜ë¥¼ ê¸°ì¤€ìœ¼ë¡œ í•¸ë“¤ ê³„ì‚°
 			D3D12_CPU_DESCRIPTOR_HANDLE cpuHandle; 
 			D3D12_GPU_DESCRIPTOR_HANDLE gpuHandle;
 
 			cpuHandle.ptr = heapStartCpu.ptr + currentOffset * heapHandleIncrement;
 			gpuHandle.ptr = heapStartGpu.ptr + currentOffset * heapHandleIncrement;
 
-			// ´ÙÀ½ ÇÒ´çÀ» À§ÇØ ¿ÀÇÁ¼ÂÀ» ÀÌµ¿
+			// ë‹¤ìŒ í• ë‹¹ì„ ìœ„í•´ ì˜¤í”„ì…‹ì„ ì´ë™
 			currentOffset += _count;
 
-			// ÇÒ´çµÈ ºí·ÏÀÇ ½ÃÀÛ ÇÚµéµéÀ» ¹İÈ¯
+			// í• ë‹¹ëœ ë¸”ë¡ì˜ ì‹œì‘ í•¸ë“¤ë“¤ì„ ë°˜í™˜
 			return { cpuHandle, gpuHandle };
 		}
 	};

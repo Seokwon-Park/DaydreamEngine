@@ -30,7 +30,7 @@ namespace Daydream
 		//	DAYDREAM_CORE_ASSERT(file.is_open() == true, "Failed to open file! Check directory");
 
 
-		//	//tellg->ÆÄÀÏÀÇ ÀÔ·ÂÀ§Ä¡ ÁöÁ¤ÀÚ¸¦ ¸®ÅÏ(»ç½Ç»ó size?)
+		//	//tellg->íŒŒì¼ì˜ ì…ë ¥ìœ„ì¹˜ ì§€ì •ìë¥¼ ë¦¬í„´(ì‚¬ì‹¤ìƒ size?)
 		//	//UInt64 fileSize = (UInt64)file.tellg();
 		//	Array<uint32_t> reflect;
 		//	//Array<char> buffer(fileSize);
