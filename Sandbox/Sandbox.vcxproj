@@ -79,7 +79,9 @@
     <ProjectReference>
     </ProjectReference>
     <PostBuildEvent>
-      <Command>copy /B /Y "..\Daydream\Vendor\assimp\bin\Debug" "..\Build\Bin\Debug\$(ProjectName)"</Command>
+      <Command>copy /B /Y "..\Daydream\Vendor\assimp\bin\Debug" "..\Build\Bin\Debug\$(ProjectName)"
+copy /B /Y "..\Daydream\Vendor\dxcompiler\dxcompiler.dll" "..\Build\Bin\Debug\$(ProjectName)"
+copy /B /Y "..\Daydream\Vendor\dxcompiler\dxil.dll" "..\Build\Bin\Debug\$(ProjectName)"</Command>
     </PostBuildEvent>
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
@@ -103,7 +105,9 @@
     <ProjectReference>
     </ProjectReference>
     <PostBuildEvent>
-      <Command>copy /B /Y "..\Daydream\Vendor\assimp\bin\Release" "..\Build\Bin\Release\$(ProjectName)"</Command>
+      <Command>copy /B /Y "..\Daydream\Vendor\assimp\bin\Release" "..\Build\Bin\Release\$(ProjectName)"
+copy /B /Y "..\Daydream\Vendor\dxcompiler\dxcompiler.dll" "..\Build\Bin\Release\$(ProjectName)"
+copy /B /Y "..\Daydream\Vendor\dxcompiler\dxil.dll" "..\Build\Bin\Release\$(ProjectName)"</Command>
     </PostBuildEvent>
   </ItemDefinitionGroup>
   <ItemGroup>

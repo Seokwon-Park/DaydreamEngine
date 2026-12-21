@@ -114,9 +114,9 @@ project "Daydream"
 	}
 	libdirs 
 	{
+		"Daydream/Vendor/dxcompiler",
         "$(VULKAN_SDK)/Lib",
 		"Daydream/Vendor/assimp/bin/%{cfg.buildcfg}",
-		"Daydream/Vendor/dxcompiler",
     }
 	links
 	{
@@ -201,6 +201,8 @@ project "Sandbox"
 	targetdir ("Build/Bin/%{cfg.buildcfg}/%{prj.name}")
 	objdir ("Build/Intermediate/%{cfg.buildcfg}/%{prj.name}")
 	postbuildcommands { "{COPYFILE} %[Daydream/Vendor/assimp/bin/%{cfg.buildcfg}] %[Build/Bin/%{cfg.buildcfg}/%{prj.name}]" }
+	postbuildcommands { "{COPYFILE} %[Daydream/Vendor/dxcompiler/dxcompiler.dll] %[Build/Bin/%{cfg.buildcfg}/%{prj.name}]" }
+	postbuildcommands { "{COPYFILE} %[Daydream/Vendor/dxcompiler/dxil.dll] %[Build/Bin/%{cfg.buildcfg}/%{prj.name}]" }
 	files
 	{
 		"%{prj.name}/Source/**.h",
@@ -248,6 +250,8 @@ project "DaydreamEditor"
 	targetdir ("Build/Bin/%{cfg.buildcfg}/%{prj.name}")
 	objdir ("Build/Intermediate/%{cfg.buildcfg}/%{prj.name}")
 	postbuildcommands { "{COPYFILE} %[Daydream/Vendor/assimp/bin/%{cfg.buildcfg}] %[Build/Bin/%{cfg.buildcfg}/%{prj.name}]" }
+	postbuildcommands { "{COPYFILE} %[Daydream/Vendor/dxcompiler/dxcompiler.dll] %[Build/Bin/%{cfg.buildcfg}/%{prj.name}]" }
+	postbuildcommands { "{COPYFILE} %[Daydream/Vendor/dxcompiler/dxil.dll] %[Build/Bin/%{cfg.buildcfg}/%{prj.name}]" }
 
 	files
 	{
