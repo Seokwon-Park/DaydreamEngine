@@ -1,3 +1,5 @@
+#include "Common/Sampling.hlsli"
+
 struct PSInput
 {
     float4 position : SV_Position;
@@ -13,46 +15,6 @@ struct PSOutput
 TextureCube TextureCubemap : register(t0);
 [[vk::combinedImageSampler]][[vk::binding(1)]]
 SamplerState TextureCubemapSampler : register(s0);
-
-static const float PI = 3.14159265359;
-
-float radicalInverse_VdC(uint bits)
-{
-    bits = (bits << 16u) | (bits >> 16u);
-    bits = ((bits & 0x55555555u) << 1u) | ((bits & 0xAAAAAAAAu) >> 1u);
-    bits = ((bits & 0x33333333u) << 2u) | ((bits & 0xCCCCCCCCu) >> 2u);
-    bits = ((bits & 0x0F0F0F0Fu) << 4u) | ((bits & 0xF0F0F0F0u) >> 4u);
-    bits = ((bits & 0x00FF00FFu) << 8u) | ((bits & 0xFF00FF00u) >> 8u);
-    return float(bits) * 2.3283064365386963e-10; // / 0x100000000
-}
-
-float2 hammersley(uint i, uint N)
-{
-    return float2(float(i) / float(N), radicalInverse_VdC(i));
-}
-
-float3 importanceSampleGGX(float2 Xi, float3 N)
-{
-    float a = 1.0; // Roughness, 확산광에서는 1.0 (가장 거친 상태)
-    float phi = 2.0 * PI * Xi.x;
-    float cosTheta = sqrt((1.0 - Xi.y) / (1.0 + (a * a - 1.0) * Xi.y));
-    float sinTheta = sqrt(1.0 - cosTheta * cosTheta);
-
-    // 구면 좌표계에서 데카르트 좌표계로 변환
-    float3 H;
-    H.x = cos(phi) * sinTheta;
-    H.y = sin(phi) * sinTheta;
-    H.z = cosTheta;
-
-    // 탄젠트 공간 벡터를 월드 공간으로 변환
-    float3 up = abs(N.z) < 0.999 ? float3(0.0, 0.0, 1.0) : float3(1.0, 0.0, 0.0);
-    float3 tangent = normalize(cross(up, N));
-    float3 bitangent = cross(N, tangent);
-
-    float3 samplefloat = tangent * H.x + bitangent * H.y + N * H.z;
-    return normalize(samplefloat);
-}
-
 
 PSOutput PSMain(PSInput input)
 {
@@ -70,8 +32,8 @@ PSOutput PSMain(PSInput input)
        
     for (uint i = 0u; i < numSamples; ++i)
     {
-        float2 xi = hammersley(i, numSamples);
-        float3 h = importanceSampleGGX(xi, N);
+        float2 xi = Hammersley(i, numSamples);
+        float3 h = ImportanceSampleGGX(xi, N, 1.0); // 확산광은 가장 거친 상태로 샘플링
         
         // 직접 샘플링. L = 2 * dot(N, h) * h - N; 이지만,
         // 확산 반사의 경우 샘플 방향 자체가 조명 방향 L이 됨
@@ -81,7 +43,7 @@ PSOutput PSMain(PSInput input)
         if (ndotl > 0.0)
         {
             // 1. PDF (확률 밀도 함수) 계산
-            // importanceSampleGGX(a=1.0)은 코사인 가중 샘플링의 근사치이므로
+            // ImportanceSampleGGX(roughness=1.0)은 코사인 가중 샘플링의 근사치이므로
             // 코사인 가중 샘플링의 PDF인 (NdotL / PI)를 사용합니다.
             float pdf = max(ndotl, 0.0001) / PI; // 0으로 나누는 것 방지
 

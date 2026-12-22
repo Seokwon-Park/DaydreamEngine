@@ -1,3 +1,6 @@
+#include "Common/Camera.hlsli"
+#include "Common/World.hlsli"
+
 struct VSInput
 {
     float3 position : POSITION;
@@ -6,20 +9,6 @@ struct VSInput
     float2 uv : TEXCOORD0;
 };
 
-
-cbuffer Camera : register(b0)
-{
-    matrix view;
-    matrix projection;
-    matrix viewProjection;
-};
-
-
-cbuffer World : register(b1)
-{
-    matrix world;
-    matrix invTranspose;
-};
 
 struct VSOutput
 {

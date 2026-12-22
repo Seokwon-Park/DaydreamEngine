@@ -1,3 +1,5 @@
+#include "Common/World.hlsli"
+
 struct VSInput
 {
     float3 position : POSITION;
@@ -12,13 +14,7 @@ struct VSOutput
     float4 position : SV_Position;
 };
 
-cbuffer World : register(b0)
-{
-    matrix world;
-    matrix invTranspose;
-};
-
-cbuffer LightViewProjection : register(b1)
+cbuffer LightViewProjection : register(b0)
 {
     matrix view;
     matrix projection;

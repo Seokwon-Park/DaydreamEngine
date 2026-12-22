@@ -1,3 +1,5 @@
+#include "Common/Sampling.hlsli"
+
 struct PSInput
 {
     float4 position : SV_Position;
@@ -20,8 +22,7 @@ TextureCube TextureCubemap : register(t0);
 [[vk::combinedImageSampler]][[vk::binding(2)]]
 SamplerState TextureCubemapSampler : register(s0);
 
-static const float PI = 3.14159265359;
-
+// Common/Brdf.hlsli와 달리 분모를 제한하지 않는다 (제한하면 매끄러운 면의 반사가 달라진다)
 float DistributionGGX(float3 N, float3 H, float roughness)
 {
     float a = roughness * roughness;
@@ -34,35 +35,6 @@ float DistributionGGX(float3 N, float3 H, float roughness)
     denom = PI * denom * denom;
 
     return nom / denom;
-}
-
-float2 Hammersley(uint i, uint N)
-{
-    uint bits = reversebits(i); // 내장 함수 사용
-    return float2(float(i) / float(N), float(bits) * 2.3283064365386963e-10);
-}
-
-float3 ImportanceSampleGGX(float2 Xi, float3 N, float roughness)
-{
-    float a = roughness * roughness;
-	
-    float phi = 2.0 * PI * Xi.x;
-    float cosTheta = sqrt((1.0 - Xi.y) / (1.0 + (a * a - 1.0) * Xi.y));
-    float sinTheta = sqrt(1.0 - cosTheta * cosTheta);
-	
-	// from spherical coordinates to cartesian coordinates - halfway floattor
-    float3 H;
-    H.x = cos(phi) * sinTheta;
-    H.y = sin(phi) * sinTheta;
-    H.z = cosTheta;
-	
-	// from tangent-space H floattor to world-space sample floattor
-    float3 up = abs(N.z) < 0.999 ? float3(0.0, 0.0, 1.0) : float3(1.0, 0.0, 0.0);
-    float3 T = normalize(cross(up, N));
-    float3 B = normalize(cross(N, T));
-	
-    float3 samplefloat = T* H.x + B * H.y + N * H.z;
-    return normalize(samplefloat);
 }
 
 PSOutput PSMain(PSInput input)

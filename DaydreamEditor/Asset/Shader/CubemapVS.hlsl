@@ -1,13 +1,8 @@
+#include "Common/Camera.hlsli"
+
 struct VSInput
 {
     float3 position : POSITION;
-};
-
-cbuffer Camera : register(b0)
-{ 
-    matrix view;
-    matrix projection;
-    matrix viewProjection;
 };
 
 struct VSOutput
