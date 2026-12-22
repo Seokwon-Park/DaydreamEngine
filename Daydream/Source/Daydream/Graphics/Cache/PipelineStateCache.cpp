@@ -4,8 +4,7 @@
 #include "Daydream/Graphics/States/PipelineState/GraphicsPipelineState.h"
 #include "Daydream/Graphics/Resources/BuiltinResources.h"
 
-#define XXH_INLINE_ALL
-#include "xxhash.h"
+#include "DescHasher.h"
 
 namespace Daydream
 {
@@ -16,30 +15,34 @@ namespace Daydream
 		const GraphicsPipelineState* internalDeferred = nullptr;
 		const GraphicsPipelineState* internalCubemap = nullptr;
 
-		void PrintHash(const GraphicsPipelineStateDesc& _desc)
+		// Each function lists every member, so adding one to the desc breaks the build here.
+		void AddToHash(DescHasher& _hasher, const RasterizerStateDesc& _desc)
 		{
-			// 각 부품별로 독립적인 단발성 해시 계산 (XXH64 함수 사용)
-			UInt64 hash_shader = XXH64(&_desc.shaderPipeline, sizeof(Daydream::ShaderPipeline*), 0);
-			UInt64 hash_rs = XXH64(&_desc.rasterizerState, sizeof(Daydream::RasterizerStateDesc), 0);
-			UInt64 hash_dss = XXH64(&_desc.depthStencilState, sizeof(Daydream::DepthStencilStateDesc), 0);
-			UInt64 hash_bs = XXH64(&_desc.blendState, sizeof(Daydream::BlendStateDesc), 0);
-			UInt64 hash_dsf = XXH64(&_desc.depthStencilFormat, sizeof(Daydream::RenderFormat), 0);
-			UInt64 hash_sample = XXH64(&_desc.sampleCount, sizeof(UInt32), 0);
+			const auto& [fillMode, cullMode, frontCounterClockwise, depthClipEnable, scissorEnable,
+				multisampleEnable, antialiasedLineEnable, depthBias, depthBiasClamp, slopeScaledDepthBias] = _desc;
+			_hasher.Add(fillMode, cullMode, frontCounterClockwise, depthClipEnable, scissorEnable);
+			_hasher.Add(multisampleEnable, antialiasedLineEnable, depthBias, depthBiasClamp, slopeScaledDepthBias);
+		}
 
-			DAYDREAM_CORE_INFO("=== Data ===");
-			DAYDREAM_CORE_INFO("1. Shader Address: {0}", (void*)_desc.shaderPipeline);
-			DAYDREAM_CORE_INFO("2. DepthStencil Format: {0}", static_cast<int>(_desc.depthStencilFormat));
-			DAYDREAM_CORE_INFO("3. Sample Count: {0}", _desc.sampleCount);
-			DAYDREAM_CORE_INFO("=================================");
+		void AddToHash(DescHasher& _hasher, const StencilOperationDesc& _desc)
+		{
+			const auto& [failOp, depthFailOp, passOp, compareFunc] = _desc;
+			_hasher.Add(failOp, depthFailOp, passOp, compareFunc);
+		}
 
-			DAYDREAM_CORE_INFO("=== Hash Result ===");
-			DAYDREAM_CORE_INFO("1. Shader Ptr: {0}", hash_shader);
-			DAYDREAM_CORE_INFO("2. Rasterizer State: {0}", hash_rs);
-			DAYDREAM_CORE_INFO("3. DepthStencil State: {0}", hash_dss);
-			DAYDREAM_CORE_INFO("4. Blend State: {0}", hash_bs);
-			DAYDREAM_CORE_INFO("5. DepthStencil Format: {0}", hash_dsf);
-			DAYDREAM_CORE_INFO("6. Sample Count: {0}", hash_sample);
-			DAYDREAM_CORE_INFO("=========================================");
+		void AddToHash(DescHasher& _hasher, const DepthStencilStateDesc& _desc)
+		{
+			const auto& [depthEnable, depthWriteEnable, depthFunc, stencilEnable, stencilReadMask,
+				stencilWriteMask, frontFace, backFace] = _desc;
+			_hasher.Add(depthEnable, depthWriteEnable, depthFunc, stencilEnable, stencilReadMask, stencilWriteMask);
+			AddToHash(_hasher, frontFace);
+			AddToHash(_hasher, backFace);
+		}
+
+		void AddToHash(DescHasher& _hasher, const BlendStateDesc& _desc)
+		{
+			const auto& [temp] = _desc;
+			_hasher.Add(temp);
 		}
 	}
 
@@ -65,27 +68,19 @@ namespace Daydream
 
 	UInt64 GraphicsPipelineStateHash::operator()(const GraphicsPipelineStateDesc& _desc) const
 	{
-		// 1. xxHash 상태 객체 생성 및 초기화 (시드값은 기본 0)
-		XXH64_state_t* state = XXH64_createState();
-		XXH64_reset(state, 0);
-		
-		XXH64_update(state, &_desc.shaderPipeline, sizeof(Daydream::ShaderPipeline*));
-		XXH64_update(state, &_desc.rasterizerState, sizeof(Daydream::RasterizerStateDesc));
-		XXH64_update(state, &_desc.depthStencilState, sizeof(Daydream::DepthStencilStateDesc));
-		XXH64_update(state, &_desc.blendState, sizeof(Daydream::BlendStateDesc));
-		XXH64_update(state, &_desc.depthStencilFormat, sizeof(Daydream::RenderFormat));
-		XXH64_update(state, &_desc.sampleCount, sizeof(UInt32));
-		
-		if (!_desc.renderTargetFormats.empty())
+		const auto& [shaderPipeline, rasterizerState, depthStencilState, blendState,
+			renderTargetFormats, depthStencilFormat, sampleCount] = _desc;
+
+		DescHasher hasher;
+		hasher.Add(shaderPipeline, depthStencilFormat, sampleCount);
+		AddToHash(hasher, rasterizerState);
+		AddToHash(hasher, depthStencilState);
+		AddToHash(hasher, blendState);
+		for (RenderFormat format : renderTargetFormats)
 		{
-			XXH64_update(state,
-				_desc.renderTargetFormats.data(),
-				_desc.renderTargetFormats.size() * sizeof(Daydream::RenderFormat));
+			hasher.Add(format);
 		}
-		// 4. 최종 해시값 추출 및 메모리 반환
-		XXH64_hash_t hashValue = XXH64_digest(state);
-		XXH64_freeState(state);
-		return Cast<UInt64>(hashValue);
+		return hasher.GetHash();
 	}
 
 	//void PipelineStateRegistry::CreateBuiltinResources()

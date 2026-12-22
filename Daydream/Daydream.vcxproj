@@ -218,6 +218,7 @@
     <ClInclude Include="Source\Daydream\Graphics\API\Vulkan\VulkanTextureCube.h" />
     <ClInclude Include="Source\Daydream\Graphics\API\Vulkan\VulkanTextureView.h" />
     <ClInclude Include="Source\Daydream\Graphics\API\Vulkan\VulkanUtility.h" />
+    <ClInclude Include="Source\Daydream\Graphics\Cache\DescHasher.h" />
     <ClInclude Include="Source\Daydream\Graphics\Cache\GraphicsCacheRegistry.h" />
     <ClInclude Include="Source\Daydream\Graphics\Cache\GraphicsResourceCache.h" />
     <ClInclude Include="Source\Daydream\Graphics\Cache\PipelineStateCache.h" />

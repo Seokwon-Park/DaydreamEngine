@@ -34,6 +34,8 @@ namespace Daydream
         StencilOperation depthFailOp = StencilOperation::Keep;  // 스텐실은 통과, 깊이 테스트 실패 시
         StencilOperation passOp = StencilOperation::Keep;       // 둘 다 통과 시
         CompareFunction compareFunc = CompareFunction::Always;  // 스텐실 판정 조건
+
+        bool operator==(const StencilOperationDesc&) const = default;
     };
 
     // 통합된 깊이-스텐실 상태 구조체
@@ -52,5 +54,7 @@ namespace Daydream
         // 스텐실 면(Face) 단위 동작 영역
         StencilOperationDesc frontFace;
         StencilOperationDesc backFace;
+
+        bool operator==(const DepthStencilStateDesc&) const = default;
     };
 }
