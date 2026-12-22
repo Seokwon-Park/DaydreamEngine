@@ -61,12 +61,13 @@ namespace Daydream
 			rtHandles.push_back(d3d12View->GetCPUHandle());
 		}
 
+		D3D12_CPU_DESCRIPTOR_HANDLE dsv{};
 		const D3D12_CPU_DESCRIPTOR_HANDLE* dsvPtr = nullptr;
 		if (_renderingInfo.depthAttachment.view != nullptr)
 		{
 			ClearValue dsvClearValue = _renderingInfo.depthAttachment.clearValue;
 			D3D12TextureView* d3d12View = Cast<D3D12TextureView*>(_renderingInfo.depthAttachment.view);
-			D3D12_CPU_DESCRIPTOR_HANDLE dsv = d3d12View->GetCPUHandle();
+			dsv = d3d12View->GetCPUHandle();
 			dsvPtr = (dsv.ptr != 0) ? &dsv : nullptr;
 			if (_renderingInfo.depthAttachment.loadOp == AttachmentLoadOp::Clear)
 			{
@@ -372,11 +373,16 @@ namespace Daydream
 		}
 
 
-		auto resizePSO = GraphicsCacheRegistry::RequestPipelineState({});
+		GraphicsPipelineStateDesc resizeDesc;
+		resizeDesc.InitWithShaderPipeline(AssetManager::GetAsset<ShaderPipeline>(AssetDefaults::ResizePipelineHandle));
+		resizeDesc.renderTargetFormats = { _texture->GetFormat() };
+		auto resizePSO = GraphicsCacheRegistry::RequestPipelineState(resizeDesc);
 		auto quadMesh = AssetManager::GetAsset<Mesh>(AssetDefaults::QuadMeshHandle);
 
 		BindPipelineState(resizePSO);
 		D3D12GraphicsPipelineState* d3d12PipelineState = Cast<D3D12GraphicsPipelineState*>(resizePSO);
+		const D3D12Sampler* sampler = Cast<const D3D12Sampler*>(GraphicsCacheRegistry::RequestSampler({}));
+		GetD3D12ActiveCommandList()->SetGraphicsRootDescriptorTable(d3d12PipelineState->GetDescriptorTableIndex("TextureSampler"), sampler->GetSamplerHandle());
 		BindVertexBuffer(quadMesh->GetVertexBuffer()->GetGPUBuffer(), quadMesh->GetVertexBuffer()->GetStride());
 		BindIndexBuffer(quadMesh->GetIndexBuffer()->GetGPUBuffer());
 		GetD3D12ActiveCommandList()->IASetPrimitiveTopology(D3D_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
@@ -404,7 +410,7 @@ namespace Daydream
 
 			GetD3D12ActiveCommandList()->RSSetViewports(1, &viewport);
 
-			for (UInt32 face = 0; face < 6; face++)
+			for (UInt32 face = 0; face < layerCount; face++)
 			{
 				UInt32 currentIndex = mipLevels * face + mip;
 				UInt32 prevIndex = mipLevels * face + (mip - 1);
@@ -422,6 +428,12 @@ namespace Daydream
 				GetD3D12ActiveCommandList()->SetGraphicsRootDescriptorTable(d3d12PipelineState->GetDescriptorTableIndex("Texture"), srvHandles[prevIndex].second);
 
 				//GetD3D12ActiveCommandList()->ClearRenderTargetView(d3d12Tex->GetRTVCPUHandle(index), color, 0, nullptr);
+
+				// The draw covers the whole mip, so its old content is not needed. A new render target must be discarded or cleared before use.
+				D3D12_DISCARD_REGION discardRegion{};
+				discardRegion.FirstSubresource = currentIndex;
+				discardRegion.NumSubresources = 1;
+				GetD3D12ActiveCommandList()->DiscardResource(d3d12Texture->GetID3D12Resource(), &discardRegion);
 
 				GetD3D12ActiveCommandList()->OMSetRenderTargets(1, &rtvHandles[currentIndex], false, nullptr);
 				GetD3D12ActiveCommandList()->DrawIndexedInstanced(quadMesh->GetIndexCount(), 1, 0, 0, 0);
