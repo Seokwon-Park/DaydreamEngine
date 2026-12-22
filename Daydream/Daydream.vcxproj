@@ -119,6 +119,7 @@
     <ClInclude Include="Source\Base\Container\SortedMap.h" />
     <ClInclude Include="Source\Base\IO\File.h" />
     <ClInclude Include="Source\Base\IO\FileSystem.h" />
+    <ClInclude Include="Source\Base\IO\Json.h" />
     <ClInclude Include="Source\Base\IO\Path.h" />
     <ClInclude Include="Source\Base\Math\Color.h" />
     <ClInclude Include="Source\Base\Math\Transform.h" />
@@ -272,6 +273,7 @@
     <ClInclude Include="Source\Daydream\Graphics\States\PipelineState\GraphicsPipelineState.h" />
     <ClInclude Include="Source\Daydream\Graphics\States\RasterizerState.h" />
     <ClInclude Include="Source\Daydream\Graphics\Utility\DDSLoader.h" />
+    <ClInclude Include="Source\Daydream\Graphics\Utility\GltfLoader.h" />
     <ClInclude Include="Source\Daydream\Graphics\Utility\GraphicsUtility.h" />
     <ClInclude Include="Source\Daydream\Graphics\Utility\ImageLoader.h" />
     <ClInclude Include="Source\Daydream\Graphics\Utility\MeshGenerator.h" />
@@ -750,6 +752,7 @@
   <ItemGroup>
     <ClCompile Include="Source\Base\IO\File.cpp" />
     <ClCompile Include="Source\Base\IO\FileSystem.cpp" />
+    <ClCompile Include="Source\Base\IO\Json.cpp" />
     <ClCompile Include="Source\Base\IO\Path.cpp" />
     <ClCompile Include="Source\Base\Math\Color.cpp" />
     <ClCompile Include="Source\Base\Math\Transform.cpp" />
@@ -876,6 +879,7 @@
     <ClCompile Include="Source\Daydream\Graphics\Resources\Texture\TextureView.cpp" />
     <ClCompile Include="Source\Daydream\Graphics\States\PipelineState\GraphicsPipelineState.cpp" />
     <ClCompile Include="Source\Daydream\Graphics\Utility\DDSLoader.cpp" />
+    <ClCompile Include="Source\Daydream\Graphics\Utility\GltfLoader.cpp" />
     <ClCompile Include="Source\Daydream\Graphics\Utility\GraphicsUtility.cpp" />
     <ClCompile Include="Source\Daydream\Graphics\Utility\ImageLoader.cpp" />
     <ClCompile Include="Source\Daydream\Graphics\Utility\MeshGenerator.cpp" />

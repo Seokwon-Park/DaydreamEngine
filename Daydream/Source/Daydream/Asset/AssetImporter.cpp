@@ -68,6 +68,7 @@ namespace Daydream
 		String metafilePathString = pathString + ".ddmeta";
 
 		Shared<ModelData> modelData = ModelLoader::LoadFromFile(modelPath);
+		if (modelData == nullptr) return nullptr;
 		Shared<Model> newModel = Model::Create(modelData);
 
 		YAML::Node metaNode = YAML::LoadFile(metafilePathString);

@@ -1,6 +1,8 @@
 #include "DaydreamPCH.h"
 #include "ModelLoader.h"
 
+#include "GltfLoader.h"
+
 namespace Daydream
 {
 	namespace
@@ -34,6 +36,8 @@ namespace Daydream
 
 	Shared<ModelData> ModelLoader::LoadFromFile(const Path& _filePath)
 	{
+		if (_filePath.GetExtensionString() == ".gltf") return GltfLoader::LoadFromFile(_filePath);
+
 		Assimp::Importer importer;
 
 		Path baseDirectory;

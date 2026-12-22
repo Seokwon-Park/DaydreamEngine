@@ -198,6 +198,9 @@
     <ClInclude Include="Source\Base\IO\FileSystem.h">
       <Filter>Source\Base\IO</Filter>
     </ClInclude>
+    <ClInclude Include="Source\Base\IO\Json.h">
+      <Filter>Source\Base\IO</Filter>
+    </ClInclude>
     <ClInclude Include="Source\Base\IO\Path.h">
       <Filter>Source\Base\IO</Filter>
     </ClInclude>
@@ -655,6 +658,9 @@
       <Filter>Source\Daydream\Graphics\States</Filter>
     </ClInclude>
     <ClInclude Include="Source\Daydream\Graphics\Utility\DDSLoader.h">
+      <Filter>Source\Daydream\Graphics\Utility</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Daydream\Graphics\Utility\GltfLoader.h">
       <Filter>Source\Daydream\Graphics\Utility</Filter>
     </ClInclude>
     <ClInclude Include="Source\Daydream\Graphics\Utility\GraphicsUtility.h">
@@ -2087,6 +2093,9 @@
     <ClCompile Include="Source\Base\IO\FileSystem.cpp">
       <Filter>Source\Base\IO</Filter>
     </ClCompile>
+    <ClCompile Include="Source\Base\IO\Json.cpp">
+      <Filter>Source\Base\IO</Filter>
+    </ClCompile>
     <ClCompile Include="Source\Base\IO\Path.cpp">
       <Filter>Source\Base\IO</Filter>
     </ClCompile>
@@ -2463,6 +2472,9 @@
       <Filter>Source\Daydream\Graphics\States\PipelineState</Filter>
     </ClCompile>
     <ClCompile Include="Source\Daydream\Graphics\Utility\DDSLoader.cpp">
+      <Filter>Source\Daydream\Graphics\Utility</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Daydream\Graphics\Utility\GltfLoader.cpp">
       <Filter>Source\Daydream\Graphics\Utility</Filter>
     </ClCompile>
     <ClCompile Include="Source\Daydream\Graphics\Utility\GraphicsUtility.cpp">
