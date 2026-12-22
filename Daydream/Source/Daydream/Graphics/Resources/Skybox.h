@@ -23,7 +23,7 @@ namespace Daydream
 		void GenerateIrradianceCubemap();
 		void GeneratePrefilterCubemap();
 		void GenerateBRDF();
-		void UpdateSkyboxFace(UInt32 _faceIndex, Shared<Texture2D> _texture);
+		void UpdateSkyboxFace(UInt32 _faceIndex, Texture2D* _texture);
 
 		inline void SetSkyboxResolution(UInt32 _value) { skyboxResolution = _value; }
 		inline void SetDiffuseResolution(UInt32 _value) { diffuseResolution = _value; }
@@ -88,8 +88,8 @@ namespace Daydream
 		Matrix4x4 cubeFaceProjMatrix;
 		Array<Matrix4x4> captureViewProjections;
 		ViewProjectionData skyboxCaptureViewProjection[6];
-		Array<Shared<ConstantBuffer>> cubeFaceConstantBuffers;
-		Array<Shared<ConstantBuffer>> roughnessConstantBuffers;
+		Array<Unique<ConstantBuffer>> cubeFaceConstantBuffers;
+		Array<Unique<ConstantBuffer>> roughnessConstantBuffers;
 
 		//Shared<Material> equirectangularMaterial;
 		//Array<Shared<Material>> equirectangularMaterials;
@@ -119,30 +119,30 @@ namespace Daydream
 
 		Texture2D* equirectangularTexture; // 2D->Cube 원본 텍스쳐
 		Texture2D* equirectangularDropTarget; // dummy(No Texture)
-		Shared<TextureView> equirectangularSRV; // 2D->Cube 원본 텍스쳐뷰
+		Unique<TextureView> equirectangularSRV; // 2D->Cube 원본 텍스쳐뷰
 
-		Array<Shared<Texture2D>> equirectangularResultTextures;
-		Array<Shared<Texture2D>> irradianceResultTextures;
-		Array<Shared<Texture2D>> prefilterResultTextures;
+		Array<Unique<Texture2D>> equirectangularResultTextures;
+		Array<Unique<Texture2D>> irradianceResultTextures;
+		Array<Unique<Texture2D>> prefilterResultTextures;
 
-		Shared<TextureCube> skyboxTextureCube;
-		Array<Shared<TextureView>> skyboxFaceRTVs;
-		Array<Shared<TextureView>> skyboxFaceSRVs;
+		Unique<TextureCube> skyboxTextureCube;
+		Array<Unique<TextureView>> skyboxFaceRTVs;
+		Array<Unique<TextureView>> skyboxFaceSRVs;
 
-		Shared<TextureCube> irradianceTextureCube;
-		Shared<TextureView> irradianceDSV;
-		Array<Shared<TextureView>> irradianceRTVs;
-		Array<Shared<TextureView>> irradianceSRVs;
+		Unique<TextureCube> irradianceTextureCube;
+		Unique<TextureView> irradianceDSV;
+		Array<Unique<TextureView>> irradianceRTVs;
+		Array<Unique<TextureView>> irradianceSRVs;
 
-		Shared<TextureCube> prefilterTextureCube;
-		Array<Shared<TextureView>> prefilterRTVs;
-		Array<Shared<TextureView>> prefilterSRVs;
+		Unique<TextureCube> prefilterTextureCube;
+		Array<Unique<TextureView>> prefilterRTVs;
+		Array<Unique<TextureView>> prefilterSRVs;
 
-		Shared<Texture2D> BRDFTexture;
-		Shared<TextureView> BRDFRTV;
-		Shared<TextureView> BRDFSRV;
+		Unique<Texture2D> BRDFTexture;
+		Unique<TextureView> BRDFRTV;
+		Unique<TextureView> BRDFSRV;
 
-		Shared<Texture2D> resizeTexture;
-		Shared<TextureView> resizeRTV;
+		Unique<Texture2D> resizeTexture;
+		Unique<TextureView> resizeRTV;
 	};
 }

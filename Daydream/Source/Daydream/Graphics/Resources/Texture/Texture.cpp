@@ -1,6 +1,7 @@
 #include "DaydreamPCH.h"
 #include "Daydream/Graphics/Resources/Texture/Texture.h"
 #include "Daydream/Graphics/Cache/GraphicsCacheRegistry.h"
+#include "Daydream/Graphics/Core/DeletionQueue.h"
 
 #include "TextureView.h"
 
@@ -18,8 +19,8 @@ namespace Daydream
 		}
 
 	}
-	Texture::Texture(Shared<GPUTexture> _texture)
-		: gpuTexture(_texture)
+	Texture::Texture(Unique<GPUTexture> _texture)
+		: gpuTexture(std::move(_texture))
 	{
 		TextureViewDesc srvDesc{};
 		srvDesc.type = TextureViewType::ShaderResource;
@@ -35,6 +36,10 @@ namespace Daydream
 	Texture::~Texture()
 	{
 		defaultSRV = nullptr;
+	}
+	void Texture::DeferredDestroy(Texture* _texture)
+	{
+		DeletionQueue::Enqueue(_texture);
 	}
 	void Texture::SetSampler(const SamplerDesc& _desc)
 	{

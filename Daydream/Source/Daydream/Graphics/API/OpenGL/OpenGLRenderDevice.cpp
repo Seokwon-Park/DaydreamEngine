@@ -75,20 +75,20 @@ namespace Daydream
 		return MakeUnique<RenderCommandList>();
 	}
 
-	Shared<GPUBuffer> OpenGLRenderDevice::CreateGPUBuffer(const BufferDesc& _desc)
+	Unique<GPUBuffer> OpenGLRenderDevice::CreateGPUBuffer(const BufferDesc& _desc)
 	{
-		return MakeShared<OpenGLGPUBuffer>(_desc);
+		return MakeUnique<OpenGLGPUBuffer>(_desc);
 	}
 
-	Shared<GPUTexture> OpenGLRenderDevice::CreateGPUTexture(const TextureDesc& _desc)
+	Unique<GPUTexture> OpenGLRenderDevice::CreateGPUTexture(const TextureDesc& _desc)
 	{
-		return MakeShared<OpenGLGPUTexture>(_desc);
+		return MakeUnique<OpenGLGPUTexture>(_desc);
 	}
 
-	Shared<TextureView> OpenGLRenderDevice::CreateTextureView(Texture* _texture, const TextureViewDesc& _desc)
+	Unique<TextureView> OpenGLRenderDevice::CreateTextureView(Texture* _texture, const TextureViewDesc& _desc)
 	{
 		OpenGLGPUTexture* texture = Cast<OpenGLGPUTexture*>(_texture->GetGPUTexture());
-		return MakeShared<OpenGLTextureView>(texture, _desc);
+		return MakeUnique<OpenGLTextureView>(texture, _desc);
 	}
 
 	//Shared<VertexBuffer> OpenGLRenderDevice::CreateDynamicVertexBuffer(UInt32 _size, UInt32 _stride, UInt32 _initialDataSize, const void* _initialData)
@@ -134,9 +134,9 @@ namespace Daydream
 	//	return _renderPass->CreateFramebuffer(_desc);
 	//}
 
-	Shared<GraphicsPipelineState> OpenGLRenderDevice::CreatePipelineState(const GraphicsPipelineStateDesc& _desc)
+	Unique<GraphicsPipelineState> OpenGLRenderDevice::CreatePipelineState(const GraphicsPipelineStateDesc& _desc)
 	{
-		return MakeShared<OpenGLGraphicsPipelineState>(_desc);
+		return MakeUnique<OpenGLGraphicsPipelineState>(_desc);
 	}
 
 	Shared<Shader> OpenGLRenderDevice::CreateShader(const ShaderType& _type)
@@ -145,9 +145,9 @@ namespace Daydream
 	}
 
 
-	Shared<Swapchain> Daydream::OpenGLRenderDevice::CreateSwapchain(const DaydreamWindow& _window, const SwapchainDesc& _desc)
+	Unique<Swapchain> Daydream::OpenGLRenderDevice::CreateSwapchain(const DaydreamWindow& _window, const SwapchainDesc& _desc)
 	{
-		return MakeShared<OpenGLSwapchain>(_window, _desc);
+		return MakeUnique<OpenGLSwapchain>(_window, _desc);
 	}
 
 	/*Shared<Texture2D> OpenGLRenderDevice::CreateEmptyTexture2D(const TextureDesc& _desc)
@@ -155,17 +155,17 @@ namespace Daydream
 		return MakeShared<OpenGLTexture2D>(_desc);
 	}
 
-	Shared<Texture2D> OpenGLRenderDevice::CreateTexture2D(const void* _imageData, const TextureDesc& _desc)
+	Unique<Texture2D> OpenGLRenderDevice::CreateTexture2D(const void* _imageData, const TextureDesc& _desc)
 	{
 		return MakeShared<OpenGLTexture2D>(_desc, _imageData);
 	}
 
-	Shared<TextureCube> OpenGLRenderDevice::CreateTextureCube(Array<const void*>& _imagePixels, const TextureDesc& _desc)
+	Unique<TextureCube> OpenGLRenderDevice::CreateTextureCube(Array<const void*>& _imagePixels, const TextureDesc& _desc)
 	{
 		return MakeShared<OpenGLTextureCube>(_desc, _imagePixels);
 	}
 
-	Shared<TextureCube> OpenGLRenderDevice::CreateTextureCube(const Array<Shared<Texture2D>>& _textures, const TextureDesc& _desc)
+	Unique<TextureCube> OpenGLRenderDevice::CreateTextureCube(const Array<Unique<Texture2D>>& _textures, const TextureDesc& _desc)
 	{
 		Array<const void*> dummy;
 		Shared<OpenGLTextureCube> textureCube = MakeShared<OpenGLTextureCube>(_desc, dummy);
@@ -178,7 +178,7 @@ namespace Daydream
 		return textureCube;
 	}
 
-	Shared<TextureCube> OpenGLRenderDevice::CreateEmptyTextureCube(const TextureDesc& _desc)
+	Unique<TextureCube> OpenGLRenderDevice::CreateEmptyTextureCube(const TextureDesc& _desc)
 	{
 		Array<const void*> dummy;
 		auto textureCube = MakeShared<OpenGLTextureCube>(_desc, dummy);
@@ -186,7 +186,7 @@ namespace Daydream
 		return textureCube;
 	}*/
 
-	Shared<Sampler> OpenGLRenderDevice::CreateSampler(const SamplerDesc& _desc)
+	Unique<Sampler> OpenGLRenderDevice::CreateSampler(const SamplerDesc& _desc)
 	{
 		return  MakeUnique<OpenGLSampler>(_desc);
 	}

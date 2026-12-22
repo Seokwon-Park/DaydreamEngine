@@ -47,9 +47,9 @@ namespace Daydream
 				const Array<UInt8>& bytes = itr->second;
 				const UInt32 size = static_cast<UInt32>(bytes.size());
 
-				Shared<ConstantBuffer> buffer = Renderer::GetConstantBufferPool()->RequestBuffer(size);
-				Renderer::UpdateConstantBuffer(buffer, bytes.data(), size);
-				Renderer::BindConstantBuffer(name, buffer);
+				Unique<ConstantBuffer> buffer = Renderer::GetConstantBufferPool()->RequestBuffer(size);
+				Renderer::UpdateConstantBuffer(buffer.get(), bytes.data(), size);
+				Renderer::BindConstantBuffer(name, buffer.get());
 				// The pool keeps it until the frames in flight are done.
 				Renderer::GetConstantBufferPool()->ReturnResource(size, std::move(buffer));
 			}

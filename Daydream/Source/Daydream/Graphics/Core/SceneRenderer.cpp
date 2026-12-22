@@ -11,7 +11,7 @@ namespace Daydream
 {
 	SceneRenderer::SceneRenderer()
 	{
-		renderGraph = MakeShared<RenderGraph>();
+		renderGraph = MakeUnique<RenderGraph>();
 		skyboxMesh = AssetManager::GetAsset<Mesh>(AssetDefaults::SkyboxSphereHandle);
 
 		Texture2DDesc desc;
@@ -28,7 +28,7 @@ namespace Daydream
 		rtvDesc.mipLevels = 1;
 		rtvDesc.baseLayer = 0;
 		rtvDesc.layerCount = 1;
-		result.renderTargetView = TextureView::Create(result.texture, rtvDesc);
+		result.renderTargetView = TextureView::Create(result.texture.get(), rtvDesc);
 
 		//TextureViewDesc srvDesc{};
 		//srvDesc.type = TextureViewType::ShaderResource;
@@ -36,7 +36,7 @@ namespace Daydream
 		//srvDesc.mipLevels = 1;
 		//srvDesc.baseLayer = 0;
 		//srvDesc.layerCount = 1;
-		//result.shaderResourceView = TextureView::Create(result.texture, srvDesc);
+		//result.shaderResourceView = TextureView::Create(result.texture.get(), srvDesc);
 
 		desc.width = 2048;
 		desc.height = 2048;
@@ -51,7 +51,7 @@ namespace Daydream
 		dsvDesc.mipLevels = 1;
 		dsvDesc.baseLayer = 0;
 		dsvDesc.layerCount = 1;
-		shadowMap.depthStencilView = TextureView::Create(shadowMap.texture, dsvDesc);
+		shadowMap.depthStencilView = TextureView::Create(shadowMap.texture.get(), dsvDesc);
 
 		//srvDesc.type = TextureViewType::ShaderResource;
 		//srvDesc.format = RenderFormat::R24_UNORM_X8_TYPELESS;
@@ -59,7 +59,7 @@ namespace Daydream
 		//srvDesc.mipLevels = 1;
 		//srvDesc.baseLayer = 0;
 		//srvDesc.layerCount = 1;
-		//shadowMap.shaderResourceView = TextureView::Create(shadowMap.texture, srvDesc);
+		//shadowMap.shaderResourceView = TextureView::Create(shadowMap.texture.get(), srvDesc);
 	}
 
 	SceneRenderer::~SceneRenderer()
@@ -159,8 +159,8 @@ namespace Daydream
 		renderGraph->Execute();
 
 		// The editor shows both as images.
-		Renderer::TransitionTextureState(result.texture, ResourceState::ShaderResource);
-		Renderer::TransitionTextureState(shadowMap.texture, ResourceState::ShaderResource);
+		Renderer::TransitionTextureState(result.texture.get(), ResourceState::ShaderResource);
+		Renderer::TransitionTextureState(shadowMap.texture.get(), ResourceState::ShaderResource);
 	}
 	 
 	RenderGraphDrawList SceneRenderer::CreateDrawListFromScene(Scene* _scene, const CameraData& _cameraData)
@@ -269,7 +269,7 @@ namespace Daydream
 		if (result.texture->GetWidth() != width || result.texture->GetHeight() != height)
 		{
 			//현재의 텍스쳐는 풀에 던진다(어차피 사용안되면 없어짐)
-			//Renderer::TransitionTextureState(result.texture, ResourceState::Undefined);
+			//Renderer::TransitionTextureState(result.texture.get(), ResourceState::Undefined);
 			Renderer::GetTexturePool()->ReturnAllocation(result);
 
 			//크기에 맞춰서 새로운 텍스쳐를 생성한다.
@@ -287,7 +287,7 @@ namespace Daydream
 			rtvDesc.mipLevels = 1;
 			rtvDesc.baseLayer = 0;
 			rtvDesc.layerCount = 1;
-			result.renderTargetView = TextureView::Create(result.texture, rtvDesc);
+			result.renderTargetView = TextureView::Create(result.texture.get(), rtvDesc);
 
 			//TextureViewDesc srvDesc{};
 			//srvDesc.type = TextureViewType::ShaderResource;
@@ -295,16 +295,16 @@ namespace Daydream
 			//srvDesc.mipLevels = 1;
 			//srvDesc.baseLayer = 0;
 			//srvDesc.layerCount = 1;
-			//result.shaderResourceView = TextureView::Create(result.texture, srvDesc);
+			//result.shaderResourceView = TextureView::Create(result.texture.get(), srvDesc);
 
-			Renderer::TransitionTextureState(result.texture, ResourceState::RenderTarget);
+			Renderer::TransitionTextureState(result.texture.get(), ResourceState::RenderTarget);
 		}
 		else
 		{
-			Renderer::TransitionTextureState(result.texture, ResourceState::RenderTarget);
+			Renderer::TransitionTextureState(result.texture.get(), ResourceState::RenderTarget);
 		}
 
-		Renderer::TransitionTextureState(shadowMap.texture, ResourceState::DepthWrite);
+		Renderer::TransitionTextureState(shadowMap.texture.get(), ResourceState::DepthWrite);
 	}
 }
 

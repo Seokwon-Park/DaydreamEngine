@@ -16,7 +16,7 @@ namespace Daydream
 		PipelineStateCache();
 		virtual ~PipelineStateCache();
 
-		virtual Shared<GraphicsPipelineState> CreateResource(const GraphicsPipelineStateDesc& _key) override;
+		virtual Unique<GraphicsPipelineState> CreateResource(const GraphicsPipelineStateDesc& _key) override;
 
 	private:
 

@@ -22,17 +22,18 @@ namespace Daydream
             {
                 return it->second.get();
             }
-            Shared<Value> newValue = CreateResource(_key);
-            cache.insert({ _key, newValue });
+            Unique<Value> newValue = CreateResource(_key);
+            Value* result = newValue.get();
+            cache.insert({ _key, std::move(newValue) });
 
-            return newValue.get();
+            return result;
         }
 
         void Clear() override { cache.clear(); }
     protected:
-        virtual Shared<Value> CreateResource(const Key& _key) = 0;
+        virtual Unique<Value> CreateResource(const Key& _key) = 0;
 
     private:
-        HashMap<Key, Shared<Value>, Hash> cache;
+        HashMap<Key, Unique<Value>, Hash> cache;
     };
 }

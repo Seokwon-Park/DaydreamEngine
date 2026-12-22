@@ -27,9 +27,9 @@ namespace Daydream
 	private:
 		Model* model;
 		MaterialConstantBufferData materialValue;
-		Shared<ConstantBuffer> worldMatrix;
-		Shared<ConstantBuffer> materialCB;
-		Shared<ConstantBuffer> entityHandle;
+		Unique<ConstantBuffer> worldMatrix;
+		Unique<ConstantBuffer> materialCB;
+		Unique<ConstantBuffer> entityHandle;
 
 		Shared<Material> maskMaterial;
 

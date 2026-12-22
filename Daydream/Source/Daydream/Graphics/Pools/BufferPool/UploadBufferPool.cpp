@@ -10,9 +10,9 @@ namespace Daydream
 	UploadBufferPool::~UploadBufferPool()
 	{
 	}
-	Shared<UploadBuffer> UploadBufferPool::RequestBuffer(UInt32 _size)
+	Unique<UploadBuffer> UploadBufferPool::RequestBuffer(UInt32 _size)
 	{
-		Shared<UploadBuffer> buffer;
+		Unique<UploadBuffer> buffer;
 		if (!freeQueue[_size].empty())
 		{
 			buffer = std::move(freeQueue[_size].front().payload);

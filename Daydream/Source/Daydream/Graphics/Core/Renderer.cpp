@@ -1,5 +1,6 @@
 #include "DaydreamPCH.h"
 #include "Daydream/Graphics/Core/Renderer.h"
+#include "Daydream/Graphics/Core/DeletionQueue.h"
 #include "Renderer2D.h"
 
 #include <Daydream/Scene/Components/ModelRendererComponent.h>
@@ -18,6 +19,9 @@ namespace Daydream
 	void Renderer::Init(RendererAPIType _API)
 	{
 		InitRenderDevice(_API);
+
+		// 초기 데이터를 올리는 명령이 다음 프레임에 기록되므로 한 프레임 더 기다린다
+		DeletionQueue::Init(MaxFramesInFlight + 1);
 
 		renderContext = renderDevice->CreateContext();
 
@@ -95,6 +99,15 @@ namespace Daydream
 		constantBufferPool = nullptr;
 
 		skybox = nullptr;
+
+		// 실행되지 못한 명령이 리소스를 붙잡고 있을 수 있으므로 먼저 버린다
+		singleTimeCommandQueue = {};
+		commandQueues.clear();
+
+		// 장치와 컨텍스트가 살아 있는 동안 남은 리소스를 모두 삭제
+		renderDevice->WaitIdle();
+		DeletionQueue::Shutdown();
+
 		imguiRenderer->Shutdown();
 		renderContext.reset();
 		windowSwapchainMap.clear();
@@ -118,7 +131,7 @@ namespace Daydream
 		desc.isFullscreen = false;
 		desc.isVSync = _window.IsVSync();
 
-		Shared<Swapchain> swapchain = renderDevice->CreateSwapchain(_window, desc);
+		Unique<Swapchain> swapchain = renderDevice->CreateSwapchain(_window, desc);
 		if (swapchain == nullptr) return false;
 		windowSwapchainMap.insert({ &_window, std::move(swapchain) });
 		return true;
@@ -152,9 +165,12 @@ namespace Daydream
 	void Renderer::BeginFrame(DaydreamWindow* _window)
 	{
 		Swapchain* swapchain = windowSwapchainMap[_window].get();
-		EnqueueCommand([swapchain]()
+		const UInt32 frame = currentLoop;
+		EnqueueCommand([swapchain, frame]()
 			{
 				swapchain->BeginFrame();
+				// 방금 (frame - MaxFramesInFlight)번 프레임까지 GPU 작업이 끝난 것을 확인했다
+				DeletionQueue::Flush(frame);
 				renderContext->SetActiveCommandList(swapchain->GetCurrentCommandList());
 				//clear CapturedBuffer Safe
 				//renderContext->ReleaseCapturedBuffer();
@@ -246,11 +262,6 @@ namespace Daydream
 
 
 
-	void Renderer::BindShaderResourceView(const String& _name, const Shared<Texture> _texture)
-	{
-		BindShaderResourceView(_name, _texture->GetDefaultSRV(), _texture->GetSampler());
-	}
-
 	void Renderer::BindShaderResourceView(const String& _name, const Texture* _texture)
 	{
 		BindShaderResourceView(_name, _texture->GetDefaultSRV(), _texture->GetSampler());
@@ -284,11 +295,6 @@ namespace Daydream
 			{
 				renderContext->BindConstantBuffer(_name, _buffer->GetGPUBuffer());
 			});
-	}
-
-	void Renderer::BindConstantBuffer(const String& _name, const Shared<ConstantBuffer>& _buffer)
-	{
-		BindConstantBuffer(_name, _buffer.get());
 	}
 
 	void Renderer::BindMesh(const Mesh* _mesh)
@@ -418,11 +424,6 @@ namespace Daydream
 			});
 	}
 
-	void Renderer::TransitionTextureState(const Shared<Texture>& _texture, ResourceState _afterState, UInt32 _baseMip, UInt32 _mipLevels, UInt32 _baseLayer, UInt32 _layerCount)
-	{
-		TransitionTextureState(_texture.get(), _afterState, _baseMip, _mipLevels, _baseLayer, _layerCount);
-	}
-
 
 	void Renderer::TransitionBufferState(Buffer* _buffer, ResourceState _afterState)
 	{
@@ -432,14 +433,6 @@ namespace Daydream
 				{
 					return;
 				}
-				renderContext->TransitionBufferState(_buffer->GetGPUBuffer(), _afterState);
-			});
-	}
-
-	void Renderer::TransitionBufferState(const Shared<Buffer>& _buffer, ResourceState _afterState)
-	{
-		EnqueueCommand([_buffer, _afterState]()
-			{
 				renderContext->TransitionBufferState(_buffer->GetGPUBuffer(), _afterState);
 			});
 	}
@@ -505,6 +498,7 @@ namespace Daydream
 			pool->CleanUp(); // If not used for 100 frames, remove from pool
 		}
 		currentLoop += 1;
+		DeletionQueue::SetRecordingFrame(currentLoop);
 		for (IResourcePool* pool : pools)
 		{
 			pool->UpdatePoolState(currentLoop);

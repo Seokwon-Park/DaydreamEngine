@@ -6,13 +6,13 @@
 
 namespace Daydream
 {
-	class ConstantBufferPool : public ResourcePoolBase<UInt32, Shared<ConstantBuffer>>
+	class ConstantBufferPool : public ResourcePoolBase<UInt32, Unique<ConstantBuffer>>
 	{
 	public:
 		ConstantBufferPool();
 		virtual ~ConstantBufferPool();
 
-		Shared<ConstantBuffer> RequestBuffer(UInt32 _size);
+		Unique<ConstantBuffer> RequestBuffer(UInt32 _size);
 	protected:
 
 	private:

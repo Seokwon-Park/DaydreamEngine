@@ -274,20 +274,20 @@ namespace Daydream
 		return MakeShared<D3D12RenderCommandList>(this);
 	}
 
-	Shared<GPUBuffer> D3D12RenderDevice::CreateGPUBuffer(const BufferDesc& _desc)
+	Unique<GPUBuffer> D3D12RenderDevice::CreateGPUBuffer(const BufferDesc& _desc)
 	{
-		return MakeShared<D3D12GPUBuffer>(this, _desc);
+		return MakeUnique<D3D12GPUBuffer>(this, _desc);
 	}
 
-	Shared<GPUTexture> D3D12RenderDevice::CreateGPUTexture(const TextureDesc& _desc)
+	Unique<GPUTexture> D3D12RenderDevice::CreateGPUTexture(const TextureDesc& _desc)
 	{
-		return MakeShared<D3D12GPUTexture>(this, _desc);
+		return MakeUnique<D3D12GPUTexture>(this, _desc);
 	}
 
-	Shared<TextureView> D3D12RenderDevice::CreateTextureView(Texture* _texture, const TextureViewDesc& _desc)
+	Unique<TextureView> D3D12RenderDevice::CreateTextureView(Texture* _texture, const TextureViewDesc& _desc)
 	{
 		D3D12GPUTexture* texture = Cast<D3D12GPUTexture*>(_texture->GetGPUTexture());
-		return MakeShared<D3D12TextureView>(this, texture, _desc);
+		return MakeUnique<D3D12TextureView>(this, texture, _desc);
 	}
 
 	//Shared<VertexBuffer> D3D12RenderDevice::CreateDynamicVertexBuffer(UInt32 _size, UInt32 _stride, UInt32 _initialDataSize, const void* _initialData)
@@ -382,9 +382,9 @@ namespace Daydream
 	//	return _renderPass->CreateFramebuffer(_desc);
 	//}
 
-	Shared<GraphicsPipelineState> D3D12RenderDevice::CreatePipelineState(const GraphicsPipelineStateDesc& _desc)
+	Unique<GraphicsPipelineState> D3D12RenderDevice::CreatePipelineState(const GraphicsPipelineStateDesc& _desc)
 	{
-		return MakeShared<D3D12GraphicsPipelineState>(this, _desc);
+		return MakeUnique<D3D12GraphicsPipelineState>(this, _desc);
 	}
 
 	Shared<Shader> D3D12RenderDevice::CreateShader(const ShaderType& _type)
@@ -392,9 +392,9 @@ namespace Daydream
 		return MakeShared<D3D12Shader>(this, _type);
 	}
 
-	Shared<Swapchain> Daydream::D3D12RenderDevice::CreateSwapchain(const DaydreamWindow& _window, const SwapchainDesc& _desc)
+	Unique<Swapchain> Daydream::D3D12RenderDevice::CreateSwapchain(const DaydreamWindow& _window, const SwapchainDesc& _desc)
 	{
-		return MakeShared<D3D12Swapchain>(this, _window, _desc);
+		return MakeUnique<D3D12Swapchain>(this, _window, _desc);
 	}
 
 	//Shared<Texture2D> D3D12RenderDevice::CreateTexture2D(const void* _imageData, const TextureDesc& _desc)
@@ -529,9 +529,9 @@ namespace Daydream
 	//	return textureCube;
 	//}
 
-	Shared<Sampler> D3D12RenderDevice::CreateSampler(const SamplerDesc& _desc)
+	Unique<Sampler> D3D12RenderDevice::CreateSampler(const SamplerDesc& _desc)
 	{
-		return MakeShared<D3D12Sampler>(this, _desc);
+		return MakeUnique<D3D12Sampler>(this, _desc);
 	}
 
 	Unique<ImGuiRenderer> D3D12RenderDevice::CreateImGuiRenderer()

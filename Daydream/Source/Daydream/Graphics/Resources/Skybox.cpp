@@ -97,14 +97,14 @@ namespace Daydream
 			rtvDesc.mipLevels = 1;
 			rtvDesc.baseLayer = i;
 			rtvDesc.layerCount = 1;
-			skyboxFaceRTVs[i] = TextureView::Create(skyboxTextureCube, rtvDesc);
+			skyboxFaceRTVs[i] = TextureView::Create(skyboxTextureCube.get(), rtvDesc);
 
 			srvDesc.type = TextureViewType::ShaderResource;
 			srvDesc.baseMip = 0;
 			srvDesc.mipLevels = 1;
 			srvDesc.baseLayer = i;
 			srvDesc.layerCount = 1;
-			skyboxFaceSRVs[i] = TextureView::Create(skyboxTextureCube, srvDesc);
+			skyboxFaceSRVs[i] = TextureView::Create(skyboxTextureCube.get(), srvDesc);
 		}
 
 		//////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -128,14 +128,14 @@ namespace Daydream
 			rtvDesc.baseLayer = i;
 			rtvDesc.layerCount = 1;
 
-			irradianceRTVs[i] = TextureView::Create(irradianceTextureCube, rtvDesc);
+			irradianceRTVs[i] = TextureView::Create(irradianceTextureCube.get(), rtvDesc);
 
 			srvDesc.type = TextureViewType::ShaderResource;
 			srvDesc.baseMip = 0;
 			srvDesc.mipLevels = 1;
 			srvDesc.baseLayer = i;
 			srvDesc.layerCount = 1;
-			irradianceSRVs[i] = TextureView::Create(irradianceTextureCube, srvDesc);
+			irradianceSRVs[i] = TextureView::Create(irradianceTextureCube.get(), srvDesc);
 		}
 
 		//////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -168,14 +168,14 @@ namespace Daydream
 				rtvDesc.baseLayer = face;
 				rtvDesc.layerCount = 1;
 
-				prefilterRTVs[index] = TextureView::Create(prefilterTextureCube, rtvDesc);
+				prefilterRTVs[index] = TextureView::Create(prefilterTextureCube.get(), rtvDesc);
 
 				srvDesc.type = TextureViewType::ShaderResource;
 				srvDesc.baseMip = mip;
 				srvDesc.mipLevels = 1;
 				srvDesc.baseLayer = face;
 				srvDesc.layerCount = 1;
-				prefilterSRVs[index] = TextureView::Create(prefilterTextureCube, srvDesc);
+				prefilterSRVs[index] = TextureView::Create(prefilterTextureCube.get(), srvDesc);
 			}
 		}
 
@@ -202,14 +202,14 @@ namespace Daydream
 		rtvDesc.mipLevels = 1;
 		rtvDesc.baseLayer = 0;
 		rtvDesc.layerCount = 1;
-		BRDFRTV = TextureView::Create(BRDFTexture, rtvDesc);
+		BRDFRTV = TextureView::Create(BRDFTexture.get(), rtvDesc);
 
 		srvDesc.type = TextureViewType::ShaderResource;
 		srvDesc.baseMip = 0;
 		srvDesc.mipLevels = 1;
 		srvDesc.baseLayer = 0;
 		srvDesc.layerCount = 1;
-		BRDFSRV = TextureView::Create(BRDFTexture, srvDesc);
+		BRDFSRV = TextureView::Create(BRDFTexture.get(), srvDesc);
 
 
 		//////////////////////////////////////Create Resize Texture
@@ -227,17 +227,17 @@ namespace Daydream
 		rtvDesc.mipLevels = 1;
 		rtvDesc.baseLayer = 0;
 		rtvDesc.layerCount = 1;
-		resizeRTV = TextureView::Create(resizeTexture, rtvDesc);
+		resizeRTV = TextureView::Create(resizeTexture.get(), rtvDesc);
 
 		equirectangularTexture = AssetManager::GetAssetByPath<Texture2D>("Resource/skybox.hdr");
 	}
 
 	void Skybox::GenerateDefault()
 	{
-		Renderer::TransitionTextureState(skyboxTextureCube, ResourceState::RenderTarget);
-		Renderer::TransitionTextureState(irradianceTextureCube, ResourceState::RenderTarget);
-		Renderer::TransitionTextureState(prefilterTextureCube, ResourceState::RenderTarget);
-		Renderer::TransitionTextureState(BRDFTexture, ResourceState::RenderTarget);
+		Renderer::TransitionTextureState(skyboxTextureCube.get(), ResourceState::RenderTarget);
+		Renderer::TransitionTextureState(irradianceTextureCube.get(), ResourceState::RenderTarget);
+		Renderer::TransitionTextureState(prefilterTextureCube.get(), ResourceState::RenderTarget);
+		Renderer::TransitionTextureState(BRDFTexture.get(), ResourceState::RenderTarget);
 
 		for (int i = 0; i < 6; i++)
 		{
@@ -246,16 +246,16 @@ namespace Daydream
 
 		GenerateHDRCubemap(equirectangularTexture);
 
-		Renderer::TransitionTextureState(skyboxTextureCube, ResourceState::ShaderResource);
+		Renderer::TransitionTextureState(skyboxTextureCube.get(), ResourceState::ShaderResource);
 
 		GenerateBRDF();
 		GenerateIrradianceCubemap();
 		GeneratePrefilterCubemap();
 
 
-		Renderer::TransitionTextureState(irradianceTextureCube, ResourceState::ShaderResource);
-		Renderer::TransitionTextureState(prefilterTextureCube, ResourceState::ShaderResource);
-		Renderer::TransitionTextureState(BRDFTexture, ResourceState::ShaderResource);
+		Renderer::TransitionTextureState(irradianceTextureCube.get(), ResourceState::ShaderResource);
+		Renderer::TransitionTextureState(prefilterTextureCube.get(), ResourceState::ShaderResource);
+		Renderer::TransitionTextureState(BRDFTexture.get(), ResourceState::ShaderResource);
 	}
 
 	void Skybox::Update()
@@ -288,13 +288,13 @@ namespace Daydream
 
 			Renderer::BeginRendering(renderingInfo);
 			Renderer::BindPipelineState(equirectangularPSO);
-			Renderer::BindConstantBuffer("Camera", cubeFaceConstantBuffers[i]);
+			Renderer::BindConstantBuffer("Camera", cubeFaceConstantBuffers[i].get());
 			Renderer::BindShaderResourceView("Texture", equirectangularTexture);
 			Renderer::BindMesh(boxMesh);
 			Renderer::DrawIndexed(boxMesh->GetIndexCount());
 			Renderer::EndRendering(renderingInfo);
 		}
-		Renderer::GenerateMips(skyboxTextureCube);
+		Renderer::GenerateMips(skyboxTextureCube.get());
 	}
 
 	void Skybox::GenerateIrradianceCubemap()
@@ -315,8 +315,8 @@ namespace Daydream
 
 			Renderer::BeginRendering(renderingInfo);
 			Renderer::BindPipelineState(irradiancePSO);
-			Renderer::BindConstantBuffer("Camera", cubeFaceConstantBuffers[i]);
-			Renderer::BindShaderResourceView("TextureCubemap", skyboxTextureCube);
+			Renderer::BindConstantBuffer("Camera", cubeFaceConstantBuffers[i].get());
+			Renderer::BindShaderResourceView("TextureCubemap", skyboxTextureCube.get());
 			Renderer::BindMesh(boxMesh);
 			Renderer::DrawIndexed(boxMesh->GetIndexCount());
 			Renderer::EndRendering(renderingInfo);
@@ -328,7 +328,7 @@ namespace Daydream
 		for (UInt32 mip = 0; mip < prefilterMipLevels; mip++)
 		{
 			roughness = Vector4(0.0f, 0.0f, 0.0f, (float)mip / (prefilterMipLevels - 1));
-			Renderer::UpdateConstantBuffer(roughnessConstantBuffers[mip], roughness);
+			Renderer::UpdateConstantBuffer(roughnessConstantBuffers[mip].get(), roughness);
 
 			RenderArea renderArea;
 			renderArea.x = 0;
@@ -351,9 +351,9 @@ namespace Daydream
 
 				Renderer::BeginRendering(renderingInfo);
 				Renderer::BindPipelineState(prefilterPSO);
-				Renderer::BindConstantBuffer("Camera", cubeFaceConstantBuffers[face]);
-				Renderer::BindConstantBuffer("Roughness", roughnessConstantBuffers[mip]);
-				Renderer::BindShaderResourceView("TextureCubemap", skyboxTextureCube);
+				Renderer::BindConstantBuffer("Camera", cubeFaceConstantBuffers[face].get());
+				Renderer::BindConstantBuffer("Roughness", roughnessConstantBuffers[mip].get());
+				Renderer::BindShaderResourceView("TextureCubemap", skyboxTextureCube.get());
 				Renderer::BindMesh(boxMesh);
 				Renderer::DrawIndexed(boxMesh->GetIndexCount());
 				Renderer::EndRendering(renderingInfo);
@@ -381,7 +381,7 @@ namespace Daydream
 		Renderer::EndRendering(renderingInfo);
 	}
 
-	void Skybox::UpdateSkyboxFace(UInt32 _faceIndex, Shared<Texture2D> _texture)
+	void Skybox::UpdateSkyboxFace(UInt32 _faceIndex, Texture2D* _texture)
 	{
 		//Renderer::BeginRenderPass(resizeRenderPass, resizeFramebuffer);
 		//Renderer::BindPipelineState(resizePSO);

@@ -225,6 +225,7 @@
     <ClInclude Include="Source\Daydream\Graphics\Cache\PipelineStateCache.h" />
     <ClInclude Include="Source\Daydream\Graphics\Cache\SamplerCache.h" />
     <ClInclude Include="Source\Daydream\Graphics\Camera\Camera.h" />
+    <ClInclude Include="Source\Daydream\Graphics\Core\DeletionQueue.h" />
     <ClInclude Include="Source\Daydream\Graphics\Core\RenderCommandList.h" />
     <ClInclude Include="Source\Daydream\Graphics\Core\RenderCommandQueue.h" />
     <ClInclude Include="Source\Daydream\Graphics\Core\RenderContext.h" />
@@ -845,6 +846,7 @@
     <ClCompile Include="Source\Daydream\Graphics\Cache\PipelineStateCache.cpp" />
     <ClCompile Include="Source\Daydream\Graphics\Cache\SamplerCache.cpp" />
     <ClCompile Include="Source\Daydream\Graphics\Camera\Camera.cpp" />
+    <ClCompile Include="Source\Daydream\Graphics\Core\DeletionQueue.cpp" />
     <ClCompile Include="Source\Daydream\Graphics\Core\RenderCommandList.cpp" />
     <ClCompile Include="Source\Daydream\Graphics\Core\RenderCommandQueue.cpp" />
     <ClCompile Include="Source\Daydream\Graphics\Core\RenderContext.cpp" />

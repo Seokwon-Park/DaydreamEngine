@@ -14,10 +14,10 @@ namespace Daydream
 		indexBuffer = IndexBuffer::Create(_meshData.indices.data(), (UInt32)_meshData.indices.size());
 
 	}
-	Mesh::Mesh(Shared<VertexBuffer> _vertexBuffer, Shared<IndexBuffer> _indexBuffer)
+	Mesh::Mesh(Unique<VertexBuffer> _vertexBuffer, Unique<IndexBuffer> _indexBuffer)
 	{
-		vertexBuffer = _vertexBuffer;
-		indexBuffer = _indexBuffer;
+		vertexBuffer = std::move(_vertexBuffer);
+		indexBuffer = std::move(_indexBuffer);
 	}
 
 	Mesh::~Mesh()
@@ -40,8 +40,8 @@ namespace Daydream
 		return MakeShared<Mesh>(_meshData);
 	}
 
-	Shared<Mesh> Mesh::Create(Shared<VertexBuffer> _vertexBuffer, Shared<IndexBuffer> _indexBuffer)
+	Shared<Mesh> Mesh::Create(Unique<VertexBuffer> _vertexBuffer, Unique<IndexBuffer> _indexBuffer)
 	{
-		return MakeShared<Mesh>(_vertexBuffer, _indexBuffer);
+		return MakeShared<Mesh>(std::move(_vertexBuffer), std::move(_indexBuffer));
 	}
 }

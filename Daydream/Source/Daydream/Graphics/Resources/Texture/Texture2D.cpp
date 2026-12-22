@@ -7,13 +7,13 @@
 
 namespace Daydream
 {
-	Texture2D::Texture2D(Shared<GPUTexture> _texture)
-		:Texture(_texture)
+	Texture2D::Texture2D(Unique<GPUTexture> _texture)
+		:Texture(std::move(_texture))
 	{
 
 	}
 
-	Shared<Texture2D> Texture2D::Create(const Texture2DDesc& _desc, const void* _initialData)
+	Unique<Texture2D> Texture2D::Create(const Texture2DDesc& _desc, const void* _initialData)
 	{
 		TextureDesc desc{};
 		desc.width = _desc.width;
@@ -25,8 +25,8 @@ namespace Daydream
 		desc.textureUsage = _desc.textureUsage;
 		desc.type = TextureType::Texture2D;
 
-		Shared<GPUTexture> gpuTexture = Renderer::GetRenderDevice()->CreateGPUTexture(desc);
-		Shared<Texture2D> texture2D = MakeShared<Texture2D>(gpuTexture);
+		Unique<GPUTexture> gpuTexture = Renderer::GetRenderDevice()->CreateGPUTexture(desc);
+		Unique<Texture2D> texture2D = MakeUnique<Texture2D>(std::move(gpuTexture));
 
 		if (_initialData)
 		{
@@ -42,16 +42,16 @@ namespace Daydream
 				memcpy(alignedImageData + (row * alignedRowPitch), srcByte + (row * unalignedRowPitch), unalignedRowPitch);
 			}
 
-			Shared<UploadBuffer> uploadBuffer = Renderer::GetUploadBufferPool()->RequestBuffer(totalBytes);
+			Unique<UploadBuffer> uploadBuffer = Renderer::GetUploadBufferPool()->RequestBuffer(totalBytes);
 			uploadBuffer->UpdateData(alignedImageData, totalBytes);
 
 			delete[] alignedImageData;
 
-			Renderer::EnqueuePreFrameCommand([=]()
+			Renderer::EnqueuePreFrameCommand([source = uploadBuffer.get(), dest = texture2D.get()]()
 				{
-					Renderer::TransitionTextureState(texture2D, ResourceState::CopyDest, 0, 1, 0, -1);
-					Renderer::CopyBufferToTexture2D(uploadBuffer.get(), texture2D.get());
-					Renderer::TransitionTextureState(texture2D, ResourceState::ShaderResource, 0, 1, 0, -1);
+					Renderer::TransitionTextureState(dest, ResourceState::CopyDest, 0, 1, 0, -1);
+					Renderer::CopyBufferToTexture2D(source, dest);
+					Renderer::TransitionTextureState(dest, ResourceState::ShaderResource, 0, 1, 0, -1);
 				});
 
 			Renderer::GetUploadBufferPool()->ReturnResource(totalBytes, std::move(uploadBuffer));

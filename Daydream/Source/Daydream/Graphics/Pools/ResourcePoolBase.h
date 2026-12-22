@@ -33,7 +33,7 @@ namespace Daydream
 			returnItem.payload = std::move(_handle);
 			returnItem.lastUsedLoop = currentLoop;
 
-			pendingQueue.push(returnItem);
+			pendingQueue.push(std::move(returnItem));
 		}
 
 		void UpdatePoolState(UInt32 _currentLoop) override

@@ -158,20 +158,20 @@ namespace Daydream
 		return MakeShared<VulkanRenderCommandList>(this);
 	}
 
-	Shared<GPUBuffer> VulkanRenderDevice::CreateGPUBuffer(const BufferDesc& _desc)
+	Unique<GPUBuffer> VulkanRenderDevice::CreateGPUBuffer(const BufferDesc& _desc)
 	{
-		return MakeShared<VulkanGPUBuffer>(this, _desc);
+		return MakeUnique<VulkanGPUBuffer>(this, _desc);
 	}
 
-	Shared<GPUTexture> VulkanRenderDevice::CreateGPUTexture(const TextureDesc& _desc)
+	Unique<GPUTexture> VulkanRenderDevice::CreateGPUTexture(const TextureDesc& _desc)
 	{
-		return MakeShared<VulkanGPUTexture>(this, _desc);
+		return MakeUnique<VulkanGPUTexture>(this, _desc);
 	}
 
-	Shared<TextureView> VulkanRenderDevice::CreateTextureView(Texture* _texture, const TextureViewDesc& _desc)
+	Unique<TextureView> VulkanRenderDevice::CreateTextureView(Texture* _texture, const TextureViewDesc& _desc)
 	{
 		VulkanGPUTexture* texture = Cast<VulkanGPUTexture*>(_texture->GetGPUTexture());
-		return MakeShared<VulkanTextureView>(this, texture, _desc);
+		return MakeUnique<VulkanTextureView>(this, texture, _desc);
 	}
 
 	//Shared<VertexBuffer> VulkanRenderDevice::CreateDynamicVertexBuffer(UInt32 _size, UInt32 _stride, UInt32 _initialDataSize, const void* _initialData)
@@ -246,9 +246,9 @@ namespace Daydream
 	//	return _renderPass->CreateFramebuffer(_desc);
 	//}
 
-	Shared<GraphicsPipelineState> VulkanRenderDevice::CreatePipelineState(const GraphicsPipelineStateDesc& _desc)
+	Unique<GraphicsPipelineState> VulkanRenderDevice::CreatePipelineState(const GraphicsPipelineStateDesc& _desc)
 	{
-		return MakeShared<VulkanGraphicsPipelineState>(this, _desc);
+		return MakeUnique<VulkanGraphicsPipelineState>(this, _desc);
 	}
 
 	Shared<Shader> VulkanRenderDevice::CreateShader(const ShaderType& _type)
@@ -256,9 +256,9 @@ namespace Daydream
 		return MakeShared<VulkanShader>(this, _type);
 	}
 
-	Shared<Swapchain> VulkanRenderDevice::CreateSwapchain(const DaydreamWindow& _window, const SwapchainDesc& _desc)
+	Unique<Swapchain> VulkanRenderDevice::CreateSwapchain(const DaydreamWindow& _window, const SwapchainDesc& _desc)
 	{
-		return MakeShared<VulkanSwapchain>(this, _window, _desc);
+		return MakeUnique<VulkanSwapchain>(this, _window, _desc);
 	}
 
 	//Shared<Texture2D> VulkanRenderDevice::CreateTexture2D(const void* _imageData, const TextureDesc& _desc)
@@ -407,9 +407,9 @@ namespace Daydream
 	//	return textureCube;
 	//}
 
-	Shared<Sampler> VulkanRenderDevice::CreateSampler(const SamplerDesc& _desc)
+	Unique<Sampler> VulkanRenderDevice::CreateSampler(const SamplerDesc& _desc)
 	{
-		return MakeShared<VulkanSampler>(this, _desc);
+		return MakeUnique<VulkanSampler>(this, _desc);
 	}
 
 	Unique<ImGuiRenderer> VulkanRenderDevice::CreateImGuiRenderer()

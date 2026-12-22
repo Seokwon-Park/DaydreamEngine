@@ -47,9 +47,9 @@ namespace Daydream
 
 		virtual Unique<RenderContext> CreateContext() override;
 		virtual Shared<RenderCommandList> CreateRenderCommandList() override;
-		virtual Shared<GPUBuffer> CreateGPUBuffer(const BufferDesc& _desc) override;
-		virtual Shared<GPUTexture> CreateGPUTexture(const TextureDesc & _desc) override;
-		virtual Shared<TextureView> CreateTextureView(Texture* _texture, const TextureViewDesc& _desc) override;
+		virtual Unique<GPUBuffer> CreateGPUBuffer(const BufferDesc& _desc) override;
+		virtual Unique<GPUTexture> CreateGPUTexture(const TextureDesc & _desc) override;
+		virtual Unique<TextureView> CreateTextureView(Texture* _texture, const TextureViewDesc& _desc) override;
 
 		//virtual Shared<VertexBuffer> CreateDynamicVertexBuffer(UInt32 _size, UInt32 _stride, UInt32 _initialDataSize = 0, const void* _initialData = nullptr) override;
 		//virtual Shared<VertexBuffer> CreateStaticVertexBuffer(UInt32 _size, UInt32 _stride, const void * _initialData) override;
@@ -57,14 +57,14 @@ namespace Daydream
 		//virtual Shared<ConstantBuffer> CreateConstantBuffer(UInt32 _size) override;
 		//virtual Shared<RenderPass> CreateRenderPass(const RenderPassDesc& _desc) override;
 		//virtual Shared<Framebuffer> CreateFramebuffer(Shared<RenderPass> _renderPass, const FramebufferDesc& _desc) override;
-		virtual Shared<GraphicsPipelineState> CreatePipelineState(const GraphicsPipelineStateDesc& _desc)override;
+		virtual Unique<GraphicsPipelineState> CreatePipelineState(const GraphicsPipelineStateDesc& _desc)override;
 		virtual Shared<Shader> CreateShader(const ShaderType& _type) override;
-		virtual Shared<Swapchain> CreateSwapchain(const DaydreamWindow& _window, const SwapchainDesc& _desc)override;
+		virtual Unique<Swapchain> CreateSwapchain(const DaydreamWindow& _window, const SwapchainDesc& _desc)override;
 		//virtual Shared<Texture2D> CreateTexture2D(const void* _imageData, const TextureDesc& _desc)override;
 		//virtual Shared<Texture2D> CreateEmptyTexture2D(const TextureDesc& _desc)override;
 		//virtual Shared<TextureCube> CreateTextureCube(Array<const void*>& _imagePixels, const TextureDesc& _desc)override;
 		//virtual Shared<TextureCube> CreateEmptyTextureCube(const TextureDesc& _desc) override;
-		virtual Shared<Sampler> CreateSampler(const SamplerDesc& _desc)override;
+		virtual Unique<Sampler> CreateSampler(const SamplerDesc& _desc)override;
 		virtual Unique<ImGuiRenderer> CreateImGuiRenderer() override;
 
 		vk::Instance GetInstance() const { return instance.get(); }

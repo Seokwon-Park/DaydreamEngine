@@ -64,7 +64,7 @@ namespace Daydream
         SceneLightingData lightData;
         ViewProjectionData lightViewProj;
         ViewProjectionData cameraViewProj;
-        Shared<RenderGraph> renderGraph;
+        Unique<RenderGraph> renderGraph;
 
         Mesh* skyboxMesh;
     };

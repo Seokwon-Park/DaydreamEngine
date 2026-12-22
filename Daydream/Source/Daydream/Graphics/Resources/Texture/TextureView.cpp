@@ -2,6 +2,7 @@
 #include "TextureView.h"
 
 #include "Daydream/Graphics/Core/Renderer.h"
+#include "Daydream/Graphics/Core/DeletionQueue.h"
 
 namespace Daydream
 {
@@ -17,14 +18,14 @@ namespace Daydream
 		originTexture = nullptr;
 	}
 
-	Shared<TextureView> TextureView::Create(Texture* _texture, const TextureViewDesc& _desc)
+	Unique<TextureView> TextureView::Create(Texture* _texture, const TextureViewDesc& _desc)
 	{
 		return Renderer::GetRenderDevice()->CreateTextureView(_texture, _desc);
 	}
 
-	Shared<TextureView> TextureView::Create(const Shared<Texture>& _texture, const TextureViewDesc& _desc)
+	void TextureView::DeferredDestroy(TextureView* _view)
 	{
-		return Create(_texture.get(), _desc);
+		DeletionQueue::Enqueue(_view);
 	}
 }
 

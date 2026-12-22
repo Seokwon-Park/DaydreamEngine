@@ -6,6 +6,7 @@
 
 #include "Daydream/Graphics/Core/RenderDevice.h"
 #include "Daydream/Graphics/Core/RenderContext.h"
+#include "Daydream/Graphics/Core/Swapchain.h"
 #include "Daydream/Graphics/Camera/Camera.h"
 #include "Daydream/Graphics/Resources/Skybox.h"
 #include "Daydream/Graphics/Resources/Texture/TextureView.h"
@@ -68,11 +69,9 @@ namespace Daydream
 
 		//static void SetTexture2D(const String& _name, Shared<Texture2D> _texture);
 		//static void SetTextureCube(const String& _name, Shared<TextureCube> _textureCube);
-		static void BindShaderResourceView(const String& _name, const Shared<Texture> _texture);
 		static void BindShaderResourceView(const String& _name, const Texture* _texture);
 		static void BindShaderResourceView(const String& _name, const TextureView* _textureView, const Sampler* _samplerState);
 		static void BindConstantBuffer(const String& _name, const ConstantBuffer* _buffer);
-		static void BindConstantBuffer(const String& _name, const Shared<ConstantBuffer>& _buffer);
 
 		static void UpdateConstantBuffer(ConstantBuffer* _buffer, const void* _data, UInt32 _size)
 		{
@@ -85,11 +84,6 @@ namespace Daydream
 				});
 		}
 
-		static void UpdateConstantBuffer(const Shared<ConstantBuffer>& _buffer, const void* _data, UInt32 _size)
-		{
-			UpdateConstantBuffer(_buffer.get(), _data, _size);
-		}
-
 		template <typename DataType>
 		static void UpdateConstantBuffer(ConstantBuffer* _buffer, const DataType& _data)
 		{
@@ -97,11 +91,6 @@ namespace Daydream
 				{
 					_buffer->UpdateData(&_data, sizeof(DataType));
 				});
-		}
-		template <typename DataType>
-		inline static void UpdateConstantBuffer(const Shared<ConstantBuffer>& _buffer, const DataType& _data)
-		{
-			UpdateConstantBuffer(_buffer.get(), _data);
 		}
 
 		static void BindMesh(const Mesh* _mesh);
@@ -123,18 +112,9 @@ namespace Daydream
 			UInt32 _baseLayer = 0,
 			UInt32 _layerCount = -1);
 
-		static void TransitionTextureState(const Shared<Texture>& _texture,
-			ResourceState _afterState,
-			UInt32 _baseMip = 0,
-			UInt32 _mipLevels = -1,
-			UInt32 _baseLayer = 0,
-			UInt32 _layerCount = -1);
-
 		static void TransitionBufferState(Buffer * _buffer, ResourceState _afterState);
-		static void TransitionBufferState(const Shared<Buffer>& _buffer, ResourceState _afterState);
 
 		static void GenerateMips(Texture* _texture);
-		inline static void GenerateMips(const Shared<Texture>& _texture) { GenerateMips(_texture.get()); };
 
 		static void ExecutePreFrameCommands();
 
@@ -188,7 +168,7 @@ namespace Daydream
 
 		inline static UInt32 currentLoop = 0;
 
-		inline static HashMap<DaydreamWindow*, Shared<Swapchain>> windowSwapchainMap;
+		inline static HashMap<DaydreamWindow*, Unique<Swapchain>> windowSwapchainMap;
 
 
 	};

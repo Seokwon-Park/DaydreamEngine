@@ -32,27 +32,30 @@ namespace Daydream
 	class Buffer
 	{
 	public:
-		Buffer(Shared<GPUBuffer> _buffer) : buffer(_buffer) {}
+		Buffer(Unique<GPUBuffer> _buffer) : buffer(std::move(_buffer)) {}
 		virtual ~Buffer() = default;
+
+		// Unique가 삭제할 때 부른다. GPU가 다 쓴 뒤에 삭제
+		static void DeferredDestroy(Buffer* _buffer);
 
 		inline void UpdateData(const void* _data, UInt32 _size) { buffer->UpdateData(_data, _size); }
 		inline GPUBuffer* GetGPUBuffer() const { return buffer.get(); }
 		inline UInt64 GetSize() const { return buffer->GetSize(); }
 	protected:
-		Shared<GPUBuffer> buffer;
+		Unique<GPUBuffer> buffer;
 	};
 
 
 	class VertexBuffer : public Buffer
 	{
 	public:
-		VertexBuffer(Shared<GPUBuffer> _buffer, UInt32 _stride);
+		VertexBuffer(Unique<GPUBuffer> _buffer, UInt32 _stride);
 		~VertexBuffer() {}
 
 		inline UInt32 GetStride() const { return stride; };
 
-		static Shared<VertexBuffer> CreateDynamic(UInt32 _size, UInt32 _stride, const void* _initialData = nullptr, UInt32 _initialDataSize = 0);
-		static Shared<VertexBuffer> CreateStatic(UInt32 _size, UInt32 _stride, const void* _initialData);
+		static Unique<VertexBuffer> CreateDynamic(UInt32 _size, UInt32 _stride, const void* _initialData = nullptr, UInt32 _initialDataSize = 0);
+		static Unique<VertexBuffer> CreateStatic(UInt32 _size, UInt32 _stride, const void* _initialData);
 	private:
 		UInt32 stride;
 	};
@@ -60,12 +63,12 @@ namespace Daydream
 	class IndexBuffer : public Buffer
 	{
 	public:
-		IndexBuffer(Shared<GPUBuffer> _buffer, UInt32 _indexCount);
+		IndexBuffer(Unique<GPUBuffer> _buffer, UInt32 _indexCount);
 		~IndexBuffer() {}
 
 		UInt32 GetIndexCount() const { return indexCount; }
 
-		static Shared<IndexBuffer> Create(const UInt32* _indices, UInt32 _count);
+		static Unique<IndexBuffer> Create(const UInt32* _indices, UInt32 _count);
 	private:
 		UInt32 indexCount;
 
@@ -74,32 +77,32 @@ namespace Daydream
 	class ConstantBuffer : public Buffer
 	{
 	public:
-		ConstantBuffer(Shared<GPUBuffer> _buffer);
+		ConstantBuffer(Unique<GPUBuffer> _buffer);
 		~ConstantBuffer() {}
 
-		static Shared<ConstantBuffer> Create(UInt32 _size);
+		static Unique<ConstantBuffer> Create(UInt32 _size);
 		template <typename T>
-		static Shared<ConstantBuffer> Create() { return Create(sizeof(T)); }
+		static Unique<ConstantBuffer> Create() { return Create(sizeof(T)); }
 	protected:
 	};
 
 	class UploadBuffer : public Buffer
 	{
 	public:
-		UploadBuffer(Shared<GPUBuffer> _buffer);
+		UploadBuffer(Unique<GPUBuffer> _buffer);
 		~UploadBuffer();
 
-		static Shared<UploadBuffer> Create(UInt32 _size);
+		static Unique<UploadBuffer> Create(UInt32 _size);
 	protected:
 	};
 
 	class ReadbackBuffer : public Buffer
 	{
 	public:
-		ReadbackBuffer(Shared<GPUBuffer> _buffer);
+		ReadbackBuffer(Unique<GPUBuffer> _buffer);
 		~ReadbackBuffer();
 
-		static Shared<ReadbackBuffer> Create(UInt32 _size);
+		static Unique<ReadbackBuffer> Create(UInt32 _size);
 	protected:
 	};
 

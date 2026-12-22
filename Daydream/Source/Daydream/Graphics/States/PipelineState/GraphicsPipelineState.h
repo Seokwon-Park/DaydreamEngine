@@ -48,7 +48,7 @@ namespace Daydream
 			return shaderPipeline->GetShaderBindingInfo(_name);
 		}
 
-		static Shared<GraphicsPipelineState> Create(const GraphicsPipelineStateDesc& _desc);
+		static Unique<GraphicsPipelineState> Create(const GraphicsPipelineStateDesc& _desc);
 	protected:
 		ShaderPipeline* shaderPipeline;
 

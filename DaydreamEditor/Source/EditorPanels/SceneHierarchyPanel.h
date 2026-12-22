@@ -11,7 +11,7 @@ namespace Daydream
 	public:
 		SceneHierarchyPanel();
 
-		void SetCurrentContext(Shared<Scene> _scene);
+		void SetCurrentContext(Scene* _scene);
 		void SetSelectedEntity(GameEntity* _entity) { selectedEntity = _entity; }
 		GameEntity* GetSelectedEntity() { return selectedEntity; }
 
@@ -29,7 +29,7 @@ namespace Daydream
 
 		GameEntity* selectedEntity = nullptr;
 		GameEntity* entityToDelete = nullptr;
-		Shared<Scene> scene = nullptr;
+		Scene* scene = nullptr;   // 소유하지 않음. 주인은 EditorLayer
 		char searchQuery[256] = "";
 
 		bool isDropTargetEnabled = false;

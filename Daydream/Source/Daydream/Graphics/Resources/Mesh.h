@@ -62,7 +62,7 @@ namespace Daydream
 		ASSET_CLASS_TYPE(Mesh)
 		Mesh() {};
 		Mesh(const MeshData& _meshData);
-		Mesh(Shared<VertexBuffer> _vertexBuffer, Shared<IndexBuffer> _indexBuffer);
+		Mesh(Unique<VertexBuffer> _vertexBuffer, Unique<IndexBuffer> _indexBuffer);
 		~Mesh();
 
 		VertexBuffer* GetVertexBuffer() const { return vertexBuffer.get(); }
@@ -73,9 +73,9 @@ namespace Daydream
 
 		static Shared<Mesh> Create();
 		static Shared<Mesh> Create(const MeshData& _meshData);
-		static Shared<Mesh> Create(Shared<VertexBuffer> _vertexBuffer, Shared<IndexBuffer> _indexBuffer);
+		static Shared<Mesh> Create(Unique<VertexBuffer> _vertexBuffer, Unique<IndexBuffer> _indexBuffer);
 	private:
-		Shared<VertexBuffer> vertexBuffer;
-		Shared<IndexBuffer> indexBuffer;
+		Unique<VertexBuffer> vertexBuffer;
+		Unique<IndexBuffer> indexBuffer;
 	};
 }

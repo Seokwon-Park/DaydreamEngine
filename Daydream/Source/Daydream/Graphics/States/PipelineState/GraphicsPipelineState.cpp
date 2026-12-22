@@ -13,7 +13,7 @@ namespace Daydream
 		shaderPipeline = _desc.shaderPipeline;
 	}
 
-	Shared<GraphicsPipelineState> GraphicsPipelineState::Create(const GraphicsPipelineStateDesc& _desc)
+	Unique<GraphicsPipelineState> GraphicsPipelineState::Create(const GraphicsPipelineStateDesc& _desc)
 	{
 		return Renderer::GetRenderDevice()->CreatePipelineState(_desc);
 	}

@@ -71,7 +71,7 @@ namespace Daydream
 		node.width = _textureAlloc.texture->GetWidth();
 		node.height = _textureAlloc.texture->GetHeight();
 		node.isExternal = true;
-		node.allocation = _textureAlloc;
+		node.external = &_textureAlloc;
 
 		resources.push_back(std::move(node));
 		return { static_cast<UInt32>(resources.size() - 1) };
@@ -147,7 +147,7 @@ namespace Daydream
 
 			RenderingInfo renderingInfo{};
 
-			auto prepareTarget = [&](const RenderGraphWrite& _write) -> Texture2DAllocation&
+			auto prepareTarget = [&](const RenderGraphWrite& _write) -> const Texture2DAllocation&
 				{
 					ResourceNode& resource = resources[_write.resource];
 					renderingInfo.renderArea.width = resource.width;
@@ -159,12 +159,12 @@ namespace Daydream
 							resource.width, resource.height, resource.format
 						);
 					}
-					return resource.allocation;
+					return resource.GetAllocation();
 				};
 
 			for (const RenderGraphWrite& write : pass.GetColorWrites())
 			{
-				Texture2DAllocation& target = prepareTarget(write);
+				const Texture2DAllocation& target = prepareTarget(write);
 
 				AttachmentDesc attachDesc{};
 				attachDesc.view = target.renderTargetView.get();
@@ -172,13 +172,13 @@ namespace Daydream
 				attachDesc.storeOp = write.storeOp;
 				renderingInfo.colorAttachments.push_back(attachDesc);
 
-				Renderer::TransitionTextureState(target.texture, ResourceState::RenderTarget);
+				Renderer::TransitionTextureState(target.texture.get(), ResourceState::RenderTarget);
 			}
 
 			const RenderGraphWrite& depthWrite = pass.GetDepthWrite();
 			if (depthWrite.resource != UINT32_MAX)
 			{
-				Texture2DAllocation& target = prepareTarget(depthWrite);
+				const Texture2DAllocation& target = prepareTarget(depthWrite);
 
 				AttachmentDesc attachDesc{};
 				attachDesc.view = target.depthStencilView.get();
@@ -186,12 +186,12 @@ namespace Daydream
 				attachDesc.storeOp = depthWrite.storeOp;
 				renderingInfo.depthAttachment = attachDesc;
 
-				Renderer::TransitionTextureState(target.texture, ResourceState::DepthWrite);
+				Renderer::TransitionTextureState(target.texture.get(), ResourceState::DepthWrite);
 			}
 
 			for (const RenderGraphRead& read : pass.GetReads())
 			{
-				Renderer::TransitionTextureState(resources[read.resource].allocation.texture, ResourceState::ShaderResource);
+				Renderer::TransitionTextureState(resources[read.resource].GetAllocation().texture.get(), ResourceState::ShaderResource);
 			}
 
 			renderingInfo.renderArea.x = 0;
@@ -202,7 +202,7 @@ namespace Daydream
 
 			for (const RenderGraphRead& read : pass.GetReads())
 			{
-				Renderer::BindShaderResourceView(read.bindName, resources[read.resource].allocation.texture);
+				Renderer::BindShaderResourceView(read.bindName, resources[read.resource].GetAllocation().texture.get());
 			}
 			blackboard.BindFor(pass.GetPipeline(), &pass.GetDesc().overrides);
 
@@ -445,9 +445,9 @@ namespace Daydream
 				transformData.worldInverseTranspose = transformData.world.Inversed().Transposed();
 
 				const UInt32 size = sizeof(TransformConstantBufferData);
-				Shared<ConstantBuffer> constantBuffer = Renderer::GetConstantBufferPool()->RequestBuffer(size);
-				Renderer::UpdateConstantBuffer(constantBuffer, transformData);
-				Renderer::BindConstantBuffer("World", constantBuffer);
+				Unique<ConstantBuffer> constantBuffer = Renderer::GetConstantBufferPool()->RequestBuffer(size);
+				Renderer::UpdateConstantBuffer(constantBuffer.get(), transformData);
+				Renderer::BindConstantBuffer("World", constantBuffer.get());
 				Renderer::GetConstantBufferPool()->ReturnResource(size, std::move(constantBuffer));
 			}
 

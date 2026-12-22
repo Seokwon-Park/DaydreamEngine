@@ -27,8 +27,12 @@ namespace Daydream
 
 		// Owned by someone else: never taken from or returned to the pool.
 		bool isExternal = false;
+		const Texture2DAllocation* external = nullptr;
 
+		// Taken from the pool, only while a pass needs it.
 		Texture2DAllocation allocation;
+
+		const Texture2DAllocation& GetAllocation() const { return isExternal ? *external : allocation; }
 	};
 
 	class RenderGraph
@@ -38,6 +42,7 @@ namespace Daydream
 		~RenderGraph();
 
 		RenderGraphResourceHandle AddResource(const String& _name, const RenderGraphResourceDesc& _desc);
+		// Only borrows _texture: it has to outlive Execute.
 		RenderGraphResourceHandle AddExternalWriteResource(const String& _name, const Texture2DAllocation& _texture);
 		RenderGraphPassHandle AddRenderPass(const String& _name, const RenderPassDesc& _desc);
 

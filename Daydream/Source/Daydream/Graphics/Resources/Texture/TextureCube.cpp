@@ -7,8 +7,8 @@
 namespace Daydream
 {
 
-	TextureCube::TextureCube(Shared<GPUTexture> _texture)
-		:Texture(_texture)
+	TextureCube::TextureCube(Unique<GPUTexture> _texture)
+		:Texture(std::move(_texture))
 	{
 	}
 
@@ -51,7 +51,7 @@ namespace Daydream
 	//	return textureCube;
 	//}
 
-	Shared<TextureCube> TextureCube::Create(const Texture2DDesc& _desc)
+	Unique<TextureCube> TextureCube::Create(const Texture2DDesc& _desc)
 	{
 		TextureDesc desc{};
 		desc.width = _desc.width;
@@ -62,8 +62,8 @@ namespace Daydream
 		desc.format = _desc.format;
 		desc.textureUsage = _desc.textureUsage;
 		desc.type = TextureType::TextureCube;
-		Shared<GPUTexture> gpuTexture = Renderer::GetRenderDevice()->CreateGPUTexture(desc);
-		Shared<TextureCube> textureCube = MakeShared<TextureCube>(gpuTexture);
+		Unique<GPUTexture> gpuTexture = Renderer::GetRenderDevice()->CreateGPUTexture(desc);
+		Unique<TextureCube> textureCube = MakeUnique<TextureCube>(std::move(gpuTexture));
 
 		return textureCube;
 	}

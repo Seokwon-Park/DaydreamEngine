@@ -18,12 +18,12 @@ namespace Daydream
 	{
 		//AssetManager::LoadAssetMetadataFromDirectory("Resource");
 
-		editorCamera = MakeShared<EditorCamera>();
+		editorCamera = MakeUnique<EditorCamera>();
 		editorCamera->SetPosition({ 0.0f,0.0f,-2.0f });
 
-		activeScene = MakeShared<Scene>("MainScene");
+		activeScene = MakeUnique<Scene>("MainScene");
 
-		sceneRenderer = MakeShared<SceneRenderer>();
+		sceneRenderer = MakeUnique<SceneRenderer>();
 
 		viewProjMat = ConstantBuffer::Create(sizeof(Daydream::Matrix4x4));
 
@@ -67,7 +67,7 @@ namespace Daydream
 		viewportPanel = MakeUnique<ViewportPanel>();
 		propertyPanel = MakeUnique<PropertyPanel>();
 		sceneHierarchyPanel = MakeUnique<SceneHierarchyPanel>();
-		sceneHierarchyPanel->SetCurrentContext(activeScene);
+		sceneHierarchyPanel->SetCurrentContext(activeScene.get());
 		assetBrowserPanel = MakeUnique<AssetBrowserPanel>();
 		skyboxPanel = MakeUnique<SkyboxPanel>();
 		skyboxPanel->SetSkybox(activeScene->GetSkybox());
@@ -97,7 +97,7 @@ namespace Daydream
 		{
 			info.entityID = entity->GetHandle().GetID();
 		}
-		Renderer::UpdateConstantBuffer(entityBuffer, info);
+		Renderer::UpdateConstantBuffer(entityBuffer.get(), info);
 
 		activeScene->Update(_deltaTime);
 

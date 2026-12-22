@@ -7,10 +7,10 @@ namespace Daydream
 {
 	struct Texture2DAllocation
 	{
-		Shared<Texture2D> texture;
-		Shared<TextureView> renderTargetView;
-		Shared<TextureView> depthStencilView;
+		Unique<Texture2D> texture;
+		Unique<TextureView> renderTargetView;
+		Unique<TextureView> depthStencilView;
 		//Shared<TextureView> shaderResourceView; // Color or Depth
-		Shared<TextureView> stencilShaderResourceView;
+		Unique<TextureView> stencilShaderResourceView;
 	};
 }

@@ -20,7 +20,7 @@ namespace Daydream
 	}
 	void MeshRendererComponent::Init()
 	{
-		Renderer::UpdateConstantBuffer(entityHandleConstantBuffer, GetOwner()->GetHandle().id);
+		Renderer::UpdateConstantBuffer(entityHandleConstantBuffer.get(), GetOwner()->GetHandle().id);
 	}
 
 	void MeshRendererComponent::Update(Float32 _deltaTime)

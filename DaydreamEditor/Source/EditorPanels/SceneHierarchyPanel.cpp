@@ -7,7 +7,7 @@ namespace Daydream
 	SceneHierarchyPanel::SceneHierarchyPanel()
 	{
 	}
-	void SceneHierarchyPanel::SetCurrentContext(Shared<Scene> _scene)
+	void SceneHierarchyPanel::SetCurrentContext(Scene* _scene)
 	{
 		scene = _scene;
 	}

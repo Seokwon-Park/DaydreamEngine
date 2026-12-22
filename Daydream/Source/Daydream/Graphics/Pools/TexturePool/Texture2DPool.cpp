@@ -59,7 +59,7 @@ namespace Daydream
 				rtvDesc.mipLevels = 1;
 				rtvDesc.baseLayer = 0;
 				rtvDesc.layerCount = 1;
-				resource.renderTargetView = TextureView::Create(resource.texture, rtvDesc);
+				resource.renderTargetView = TextureView::Create(resource.texture.get(), rtvDesc);
 
 				//TextureViewDesc srvDesc{};
 				//srvDesc.type = TextureViewType::ShaderResource;
@@ -67,7 +67,7 @@ namespace Daydream
 				//srvDesc.mipLevels = 1;
 				//srvDesc.baseLayer = 0;
 				//srvDesc.layerCount = 1;
-				//resource.shaderResourceView = TextureView::Create(resource.texture, srvDesc);
+				//resource.shaderResourceView = TextureView::Create(resource.texture.get(), srvDesc);
 			}
 			else // depth 포멧인 경우
 			{
@@ -82,7 +82,7 @@ namespace Daydream
 				dsvDesc.mipLevels = 1;
 				dsvDesc.baseLayer = 0;
 				dsvDesc.layerCount = 1;
-				resource.depthStencilView = TextureView::Create(resource.texture, dsvDesc);
+				resource.depthStencilView = TextureView::Create(resource.texture.get(), dsvDesc);
 
 				//TextureViewDesc srvDesc{};
 				//srvDesc.type = TextureViewType::ShaderResource;
@@ -91,7 +91,7 @@ namespace Daydream
 				//srvDesc.mipLevels = 1;
 				//srvDesc.baseLayer = 0;
 				//srvDesc.layerCount = 1;
-				//resource.shaderResourceView = TextureView::Create(resource.texture, srvDesc);
+				//resource.shaderResourceView = TextureView::Create(resource.texture.get(), srvDesc);
 			}
 		}
 		return resource;

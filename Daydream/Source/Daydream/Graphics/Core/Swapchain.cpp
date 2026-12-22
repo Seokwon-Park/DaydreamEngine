@@ -7,7 +7,7 @@
 
 namespace Daydream
 {
-	Shared<Swapchain> Swapchain::Create(const DaydreamWindow& _window, const SwapchainDesc& _desc)
+	Unique<Swapchain> Swapchain::Create(const DaydreamWindow& _window, const SwapchainDesc& _desc)
     {
         return Renderer::GetRenderDevice()->CreateSwapchain(_window, _desc);
     }

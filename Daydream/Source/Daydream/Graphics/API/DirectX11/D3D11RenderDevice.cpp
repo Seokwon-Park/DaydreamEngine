@@ -141,18 +141,18 @@ namespace Daydream
 	{
 		return MakeShared<RenderCommandList>();
 	}
-	Shared<GPUBuffer> D3D11RenderDevice::CreateGPUBuffer(const BufferDesc& _desc)
+	Unique<GPUBuffer> D3D11RenderDevice::CreateGPUBuffer(const BufferDesc& _desc)
 	{
-		return MakeShared<D3D11GPUBuffer>(this, _desc);
+		return MakeUnique<D3D11GPUBuffer>(this, _desc);
 	}
-	Shared<GPUTexture> D3D11RenderDevice::CreateGPUTexture(const TextureDesc& _desc)
+	Unique<GPUTexture> D3D11RenderDevice::CreateGPUTexture(const TextureDesc& _desc)
 	{
-		return MakeShared<D3D11GPUTexture>(this, _desc);
+		return MakeUnique<D3D11GPUTexture>(this, _desc);
 	}
-	Shared<TextureView> D3D11RenderDevice::CreateTextureView(Texture* _texture, const TextureViewDesc& _desc)
+	Unique<TextureView> D3D11RenderDevice::CreateTextureView(Texture* _texture, const TextureViewDesc& _desc)
 	{
 		D3D11GPUTexture* texture = Cast<D3D11GPUTexture*>(_texture->GetGPUTexture());
-		return MakeShared<D3D11TextureView>(this, texture, _desc);
+		return MakeUnique<D3D11TextureView>(this, texture, _desc);
 	}
 	//Shared<VertexBuffer> D3D11RenderDevice::CreateDynamicVertexBuffer(UInt32 _size, UInt32 _stride, UInt32 _initialDataSize, const void* _initialData)
 	//{
@@ -220,9 +220,9 @@ namespace Daydream
 	//	return _renderPass->CreateFramebuffer(_desc);
 	//}
 
-	Shared<GraphicsPipelineState> D3D11RenderDevice::CreatePipelineState(const GraphicsPipelineStateDesc& _desc)
+	Unique<GraphicsPipelineState> D3D11RenderDevice::CreatePipelineState(const GraphicsPipelineStateDesc& _desc)
 	{
-		return MakeShared<D3D11GraphicsPipelineState>(this, _desc);
+		return MakeUnique<D3D11GraphicsPipelineState>(this, _desc);
 	}
 
 	Shared<Shader> D3D11RenderDevice::CreateShader(const ShaderType& _type)
@@ -242,9 +242,9 @@ namespace Daydream
 		return Shared<Shader>();
 	}
 
-	Shared<Swapchain> D3D11RenderDevice::CreateSwapchain(const DaydreamWindow& _window, const SwapchainDesc& _desc)
+	Unique<Swapchain> D3D11RenderDevice::CreateSwapchain(const DaydreamWindow& _window, const SwapchainDesc& _desc)
 	{
-		return MakeShared<D3D11Swapchain>(this, _window, _desc);
+		return MakeUnique<D3D11Swapchain>(this, _window, _desc);
 	}
 
 	//Shared<Texture2D> D3D11RenderDevice::CreateTexture2D(const void* _imageData, const TextureDesc& _desc)
@@ -285,9 +285,9 @@ namespace Daydream
 	//	return textureCube;
 	//}
 
-	Shared<Sampler> D3D11RenderDevice::CreateSampler(const SamplerDesc& _desc)
+	Unique<Sampler> D3D11RenderDevice::CreateSampler(const SamplerDesc& _desc)
 	{
-		return MakeShared<D3D11Sampler>(this, _desc);
+		return MakeUnique<D3D11Sampler>(this, _desc);
 	}
 
 	Unique<ImGuiRenderer> D3D11RenderDevice::CreateImGuiRenderer()

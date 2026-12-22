@@ -8,10 +8,10 @@ namespace Daydream
 	{
 	public:
 		ASSET_CLASS_TYPE(TextureCube)
-			TextureCube(Shared<GPUTexture> _texture);
+			TextureCube(Unique<GPUTexture> _texture);
 		virtual ~TextureCube();
 
-		static Shared<TextureCube> Create(const Texture2DDesc& _desc);
+		static Unique<TextureCube> Create(const Texture2DDesc& _desc);
 	protected:
 
 	};

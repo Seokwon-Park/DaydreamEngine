@@ -25,6 +25,9 @@ namespace Daydream
 		TextureView(GPUTexture* _texture, const TextureViewDesc& _desc);
 		virtual ~TextureView();
 
+		// Unique가 삭제할 때 부른다. GPU가 다 쓴 뒤에 삭제
+		static void DeferredDestroy(TextureView* _view);
+
 		virtual inline void* GetUIHandle() const { return nullptr; };
 
 		inline UInt32 GetWidth() const { return Math::Max(1u, originTexture->GetWidth() >> desc.baseMip); }
@@ -33,8 +36,7 @@ namespace Daydream
 		inline GPUTexture* GetOriginTexture() const { return originTexture; }
 		inline const TextureViewDesc& GetDesc() { return desc; }
 
-		static Shared<TextureView> Create(Texture* _texture, const TextureViewDesc& _desc);
-		static Shared<TextureView> Create(const Shared<Texture>& _texture, const TextureViewDesc& _desc);
+		static Unique<TextureView> Create(Texture* _texture, const TextureViewDesc& _desc);
 	protected:
 		TextureViewDesc desc;
 		GPUTexture* originTexture;

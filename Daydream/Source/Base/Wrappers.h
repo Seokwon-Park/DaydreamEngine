@@ -1,6 +1,7 @@
 #pragma once
 
 #include <memory>
+#include <type_traits>
 #include <string>
 #include <string_view>
 #include <functional>
@@ -21,13 +22,38 @@ namespace Daydream
 	using StringView = std::string_view;
 	using WideString = std::wstring;
 
+	// Unique의 삭제자. 보통은 바로 삭제하지만, 타입에 DeferredDestroy가 있으면 거기에 맡긴다
+	// (GPU가 아직 쓰고 있을 수 있는 버퍼, 텍스처, 텍스처 뷰)
 	template<typename T>
-	using Unique = std::unique_ptr<T>;
+	struct UniqueDelete
+	{
+		constexpr UniqueDelete() noexcept = default;
+
+		// Unique<Derived> -> Unique<Base>
+		template<typename U> requires std::is_convertible_v<U*, T*>
+		constexpr UniqueDelete(const UniqueDelete<U>&) noexcept {}
+
+		constexpr void operator()(T* _object) const
+		{
+			static_assert(sizeof(T) > 0, "Cannot delete an incomplete type");
+			if constexpr (requires { T::DeferredDestroy(_object); })
+			{
+				T::DeferredDestroy(_object);
+			}
+			else
+			{
+				delete _object;
+			}
+		}
+	};
+
+	template<typename T>
+	using Unique = std::unique_ptr<T, UniqueDelete<T>>;
 
 	template<typename T, typename ... Args>
 	constexpr Unique<T> MakeUnique(Args&& ... _args)
 	{
-		return std::make_unique<T>(std::forward<Args>(_args)...);
+		return Unique<T>(new T(std::forward<Args>(_args)...));
 	}
 
 	template<typename T>

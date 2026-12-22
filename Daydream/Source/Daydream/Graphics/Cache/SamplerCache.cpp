@@ -14,7 +14,7 @@ namespace Daydream
 	
 	}
 
-	Shared<Sampler> SamplerCache::CreateResource(const SamplerDesc& _key)
+	Unique<Sampler> SamplerCache::CreateResource(const SamplerDesc& _key)
 	{
 		return Sampler::Create(_key);
 	}

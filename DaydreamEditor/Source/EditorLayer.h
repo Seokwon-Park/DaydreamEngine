@@ -59,17 +59,17 @@ namespace Daydream
 
 		bool isViewControlled = false;
 
-		Shared<SceneRenderer> sceneRenderer;
+		Unique<SceneRenderer> sceneRenderer;
 
-		Shared<VertexBuffer> cubeVBO;
-		Shared<IndexBuffer> cubeIBO;
+		Unique<VertexBuffer> cubeVBO;
+		Unique<IndexBuffer> cubeIBO;
 
 		Shared<Sampler> sampler;
-		Shared<Texture2D> texture;
+		Unique<Texture2D> texture;
 
-		Shared<ConstantBuffer> viewProjMat;
+		Unique<ConstantBuffer> viewProjMat;
 		EntityInfo info;
-		Shared<ConstantBuffer> entityBuffer;
+		Unique<ConstantBuffer> entityBuffer;
 
 		GraphicsPipelineState* depthPSO;
 		GraphicsPipelineState* gBufferPSO;
@@ -83,9 +83,9 @@ namespace Daydream
 		Shared<Mesh> cubeMesh;
 		Shared<Model> model;
 				
-		Shared<Scene> activeScene;
+		Unique<Scene> activeScene;
 
-		Shared<EditorCamera> editorCamera;
+		Unique<EditorCamera> editorCamera;
 		Shared<Project> currentProject;
 
 		Unique<AssetManager> editorAssetManager;

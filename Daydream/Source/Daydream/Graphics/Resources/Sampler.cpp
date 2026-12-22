@@ -5,7 +5,7 @@
 
 namespace Daydream
 {
-    Shared<Sampler> Sampler::Create(const SamplerDesc& _desc)
+    Unique<Sampler> Sampler::Create(const SamplerDesc& _desc)
     {
         return Renderer::GetRenderDevice()->CreateSampler(_desc);
     }
