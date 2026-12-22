@@ -248,7 +248,6 @@
     <ClInclude Include="Source\Daydream\Graphics\Pools\TexturePool\Texture2DPool.h" />
     <ClInclude Include="Source\Daydream\Graphics\Pools\TexturePool\Texture2DPoolKey.h" />
     <ClInclude Include="Source\Daydream\Graphics\Resources\Buffer.h" />
-    <ClInclude Include="Source\Daydream\Graphics\Resources\BuiltInResources.h" />
     <ClInclude Include="Source\Daydream\Graphics\Resources\Framebuffer.h" />
     <ClInclude Include="Source\Daydream\Graphics\Resources\GPUResource.h" />
     <ClInclude Include="Source\Daydream\Graphics\Resources\Light.h" />
@@ -859,7 +858,6 @@
     <ClCompile Include="Source\Daydream\Graphics\Pools\TexturePool\Texture2DPool.cpp" />
     <ClCompile Include="Source\Daydream\Graphics\Pools\TexturePool\Texture2DPoolKey.cpp" />
     <ClCompile Include="Source\Daydream\Graphics\Resources\Buffer.cpp" />
-    <ClCompile Include="Source\Daydream\Graphics\Resources\BuiltInResources.cpp" />
     <ClCompile Include="Source\Daydream\Graphics\Resources\Framebuffer.cpp" />
     <ClCompile Include="Source\Daydream\Graphics\Resources\GPUResource.cpp" />
     <ClCompile Include="Source\Daydream\Graphics\Resources\Light.cpp" />

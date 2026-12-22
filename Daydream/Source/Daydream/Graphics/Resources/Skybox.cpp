@@ -5,7 +5,6 @@
 #include "Daydream/Graphics/Core/Renderer.h"
 #include "Daydream/Graphics/Cache/GraphicsCacheRegistry.h"
 #include "Daydream/Graphics/Utility/MeshGenerator.h"
-#include "Daydream/Graphics/Resources/BuiltInResources.h"
 
 namespace Daydream
 {

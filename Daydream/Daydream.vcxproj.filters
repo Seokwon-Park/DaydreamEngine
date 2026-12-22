@@ -585,9 +585,6 @@
     <ClInclude Include="Source\Daydream\Graphics\Resources\Buffer.h">
       <Filter>Source\Daydream\Graphics\Resources</Filter>
     </ClInclude>
-    <ClInclude Include="Source\Daydream\Graphics\Resources\BuiltInResources.h">
-      <Filter>Source\Daydream\Graphics\Resources</Filter>
-    </ClInclude>
     <ClInclude Include="Source\Daydream\Graphics\Resources\Framebuffer.h">
       <Filter>Source\Daydream\Graphics\Resources</Filter>
     </ClInclude>
@@ -2412,9 +2409,6 @@
       <Filter>Source\Daydream\Graphics\Pools\TexturePool</Filter>
     </ClCompile>
     <ClCompile Include="Source\Daydream\Graphics\Resources\Buffer.cpp">
-      <Filter>Source\Daydream\Graphics\Resources</Filter>
-    </ClCompile>
-    <ClCompile Include="Source\Daydream\Graphics\Resources\BuiltInResources.cpp">
       <Filter>Source\Daydream\Graphics\Resources</Filter>
     </ClCompile>
     <ClCompile Include="Source\Daydream\Graphics\Resources\Framebuffer.cpp">
