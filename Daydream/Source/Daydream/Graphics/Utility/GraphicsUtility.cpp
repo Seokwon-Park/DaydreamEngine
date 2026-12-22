@@ -367,6 +367,21 @@ namespace Daydream
 			return RenderFormat::UNKNOWN;
 		}
 
+		ShaderStage ConvertToShaderStage(ShaderType _type)
+		{
+			switch (_type)
+			{
+			case ShaderType::None:		return ShaderStage::None;
+			case ShaderType::Vertex:	return ShaderStage::Vertex;
+			case ShaderType::Hull:		return ShaderStage::Hull;
+			case ShaderType::Domain:	return ShaderStage::Domain;
+			case ShaderType::Geometry:	return ShaderStage::Geometry;
+			case ShaderType::Pixel:		return ShaderStage::Pixel;
+			case ShaderType::Compute:	return ShaderStage::Compute;
+			}
+			return ShaderStage::None;
+		}
+
 		String GetShaderEntryPointName(ShaderType _type)
 		{
 			switch (_type)

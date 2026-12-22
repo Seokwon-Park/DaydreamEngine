@@ -503,7 +503,6 @@ namespace Daydream
 					sr.binding = bindDesc.BindPoint;
 					sr.count = bindDesc.BindCount;
 					sr.size = cbufferDesc.Size;
-					sr.shaderType = _type;
 					result.reflection.push_back(sr);
 					break;
 				}
@@ -592,7 +591,6 @@ namespace Daydream
 				
 				sr.binding = compiler.get_decoration(resource.id, spv::DecorationBinding);
 				sr.size = compiler.get_declared_struct_size(compiler.get_type(resource.type_id));
-				sr.shaderType = _type;
 
 				result.reflection.push_back(sr);
 			}
@@ -604,7 +602,6 @@ namespace Daydream
 				sr.shaderResourceType = ShaderReflectionDataType::Texture;
 				sr.set = compiler.get_decoration(resource.id, spv::DecorationDescriptorSet);
 				sr.binding = compiler.get_decoration(resource.id, spv::DecorationBinding);
-				sr.shaderType = _type;
 
 				const auto& type = compiler.get_type(resource.type_id);
 				UInt32 count = 1;

@@ -125,23 +125,23 @@ namespace Daydream::GraphicsUtility::DirectX12
 		}
 	}
 
-	D3D12_SHADER_VISIBILITY GetD3D12ShaderVisibility(ShaderType _type)
+	D3D12_SHADER_VISIBILITY GetD3D12ShaderVisibility(ShaderStage _stages)
 	{
-		switch (_type)
+		switch (_stages)
 		{
-		case ShaderType::Vertex:
+		case ShaderStage::Vertex:
 			return D3D12_SHADER_VISIBILITY_VERTEX;
 			break;
-		case ShaderType::Hull:
+		case ShaderStage::Hull:
 			return D3D12_SHADER_VISIBILITY_HULL;
 			break;
-		case ShaderType::Domain:
+		case ShaderStage::Domain:
 			return D3D12_SHADER_VISIBILITY_DOMAIN;
 			break;
-		case ShaderType::Geometry:
+		case ShaderStage::Geometry:
 			return D3D12_SHADER_VISIBILITY_GEOMETRY;
 			break;
-		case ShaderType::Pixel:
+		case ShaderStage::Pixel:
 			return D3D12_SHADER_VISIBILITY_PIXEL;
 			break;
 		};

@@ -36,7 +36,7 @@ namespace Daydream
 		UInt32 binding;
 		UInt32 count;
 		UInt64 size;
-		ShaderType shaderType;
+		ShaderStage stages = ShaderStage::None; // not saved, comes from the shader it belongs to
 		ShaderReflectionDataType shaderResourceType;
 		RenderFormat format; // only for input layouts
 

@@ -26,6 +26,7 @@ namespace Daydream::GraphicsUtility
 	RenderFormat ConvertSPIRVTypeToRenderFormat(spirv_cross::SPIRType::BaseType _baseType, UInt32 _componentCount);
 
 	//ShaderCompile
+	ShaderStage ConvertToShaderStage(ShaderType _type);
 	String GetShaderEntryPointName(ShaderType _type);
 	WideString GetShaderEntryPointNameW(ShaderType _type);
 

@@ -3,6 +3,7 @@
 
 #include "Daydream/Core/Application.h"
 #include "Daydream/Graphics/Core/Renderer.h"
+#include "Daydream/Graphics/Utility/GraphicsUtility.h"
 
 namespace Daydream
 {
@@ -14,7 +15,7 @@ namespace Daydream
 
 		for (auto& data : reflection)
 		{
-			data.shaderType = shaderType;
+			data.stages = GraphicsUtility::ConvertToShaderStage(shaderType);
 		}
 		return CreateNativeShader(_result.bytecode);
 	}

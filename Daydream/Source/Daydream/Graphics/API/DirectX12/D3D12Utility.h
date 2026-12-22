@@ -22,7 +22,8 @@ namespace Daydream::GraphicsUtility::DirectX12
 	D3D12_RESOURCE_FLAGS ConvertToD3D12ResourceFlags(BufferUsage _bufferUsage);
 	D3D12_RESOURCE_STATES ConvertToD3D12InitialState(MemoryUsage _memoryUsage);
 
-	D3D12_SHADER_VISIBILITY GetD3D12ShaderVisibility(ShaderType _type);
+	// D3D12 can name only one stage. Resources of several stages are visible to all.
+	D3D12_SHADER_VISIBILITY GetD3D12ShaderVisibility(ShaderStage _stages);
 	D3D12_RESOURCE_FLAGS ConvertToD3D12BindFlags(TextureUsage _flags);
 
 	D3D12_TEXTURE_ADDRESS_MODE ConvertToD3D12WrapMode(WrapMode _wrapMode);

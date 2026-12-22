@@ -75,7 +75,7 @@ namespace Daydream
 			binding.binding = data.binding;
 			binding.descriptorType = ToVkDescType(data.shaderResourceType);
 			binding.descriptorCount = 1;
-			binding.stageFlags = GraphicsUtility::Vulkan::ConvertToShaderStageFlagBit(data.shaderType);
+			binding.stageFlags = GraphicsUtility::Vulkan::ConvertToShaderStageFlags(data.stages);
 			binding.pImmutableSamplers = nullptr;
 			setBindings[data.set].push_back(binding);
 		}

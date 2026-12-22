@@ -42,7 +42,7 @@ namespace Daydream
 				rootParam.ParameterType = D3D12_ROOT_PARAMETER_TYPE_CBV;
 				rootParam.Descriptor.ShaderRegister = data.binding;
 				rootParam.Descriptor.RegisterSpace = data.set;
-				rootParam.ShaderVisibility = GraphicsUtility::DirectX12::GetD3D12ShaderVisibility(data.shaderType);
+				rootParam.ShaderVisibility = GraphicsUtility::DirectX12::GetD3D12ShaderVisibility(data.stages);
 				rootParameters.push_back(rootParam);				
 				break;
 			}
@@ -61,7 +61,7 @@ namespace Daydream
 				rootParam.ParameterType = D3D12_ROOT_PARAMETER_TYPE_DESCRIPTOR_TABLE;
 				rootParam.DescriptorTable.NumDescriptorRanges = 1;
 				rootParam.DescriptorTable.pDescriptorRanges = &srvRanges.back();
-				rootParam.ShaderVisibility = D3D12_SHADER_VISIBILITY_PIXEL;
+				rootParam.ShaderVisibility = GraphicsUtility::DirectX12::GetD3D12ShaderVisibility(data.stages);
 				rootParameters.push_back(rootParam);
 				break;
 			}
@@ -79,7 +79,7 @@ namespace Daydream
 				rootParam.ParameterType = D3D12_ROOT_PARAMETER_TYPE_DESCRIPTOR_TABLE;
 				rootParam.DescriptorTable.NumDescriptorRanges = 1;
 				rootParam.DescriptorTable.pDescriptorRanges = &samplerRanges[samplerRanges.size() - 1];
-				rootParam.ShaderVisibility = D3D12_SHADER_VISIBILITY_PIXEL;
+				rootParam.ShaderVisibility = GraphicsUtility::DirectX12::GetD3D12ShaderVisibility(data.stages);
 				rootParameters.push_back(rootParam);
 				break;
 			}

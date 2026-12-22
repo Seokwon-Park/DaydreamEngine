@@ -60,10 +60,12 @@ namespace Daydream
 		bool isGeometry = false;
 		for (const Shader* shader : shaders)
 		{
-			for (ShaderReflectionData data : shader->GetShaderReflectionData())
+			for (const ShaderReflectionData& data : shader->GetShaderReflectionData())
 			{
 				isGeometry |= data.name == "World";
-				shaderBindingMap.insert({ data.name, data });
+				// Several stages can use the same resource. It has to be bound to all of them.
+				auto [itr, isNew] = shaderBindingMap.insert({ data.name, data });
+				if (!isNew) itr->second.stages |= data.stages;
 				setCount = Math::Max(setCount, data.set + 1);
 			}
 		}

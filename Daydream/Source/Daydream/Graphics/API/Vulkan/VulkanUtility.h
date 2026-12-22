@@ -30,6 +30,7 @@ namespace Daydream::GraphicsUtility::Vulkan
 
 	vk::Format ConvertToVkFormat(RenderFormat _format);
 	vk::ShaderStageFlagBits ConvertToShaderStageFlagBit(ShaderType _type);
+	vk::ShaderStageFlags ConvertToShaderStageFlags(ShaderStage _stages);
 	vk::ImageUsageFlags ConvertToVkImageUsageFlags(TextureUsage usageFlags);
 
 	vk::SamplerAddressMode ConvertToVkAddressMode(WrapMode _wrapMode);

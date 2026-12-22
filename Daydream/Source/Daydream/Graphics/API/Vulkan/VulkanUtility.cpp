@@ -456,6 +456,20 @@ namespace Daydream::GraphicsUtility::Vulkan
 		return vk::ShaderStageFlagBits::eAll;
 	};
 
+	vk::ShaderStageFlags ConvertToShaderStageFlags(ShaderStage _stages)
+	{
+		vk::ShaderStageFlags vkFlags{};
+
+		if (HasFlag(_stages, ShaderStage::Vertex)) vkFlags |= vk::ShaderStageFlagBits::eVertex;
+		if (HasFlag(_stages, ShaderStage::Hull)) vkFlags |= vk::ShaderStageFlagBits::eTessellationControl;
+		if (HasFlag(_stages, ShaderStage::Domain)) vkFlags |= vk::ShaderStageFlagBits::eTessellationEvaluation;
+		if (HasFlag(_stages, ShaderStage::Geometry)) vkFlags |= vk::ShaderStageFlagBits::eGeometry;
+		if (HasFlag(_stages, ShaderStage::Pixel)) vkFlags |= vk::ShaderStageFlagBits::eFragment;
+		if (HasFlag(_stages, ShaderStage::Compute)) vkFlags |= vk::ShaderStageFlagBits::eCompute;
+
+		return vkFlags;
+	}
+
 	vk::ImageUsageFlags ConvertToVkImageUsageFlags(TextureUsage _flags)
 	{
 		vk::ImageUsageFlags vkFlags{};

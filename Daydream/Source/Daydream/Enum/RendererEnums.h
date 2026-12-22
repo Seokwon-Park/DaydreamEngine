@@ -125,15 +125,16 @@ namespace Daydream
 		Compute,
 	};
 
-	enum ShaderStage
+	// Set of stages, e.g. all stages that use a buffer.
+	enum class ShaderStage : UInt32
 	{
-		DaydreamVertexBit = 1 << 0,
-		DaydreamHullBit = 1 << 1,
-		DaydreamDomainBit = 1 << 2,
-		DaydreamGeometryBit = 1 << 3,
-		DaydreamPixelBit = 1 << 4,
-		DaydreamComputeBit = 1 << 5,
-		ShaderAllBit = DaydreamVertexBit | DaydreamHullBit | DaydreamDomainBit | DaydreamGeometryBit | DaydreamPixelBit | DaydreamComputeBit
+		None = 0,
+		Vertex = 1 << 0,
+		Hull = 1 << 1,
+		Domain = 1 << 2,
+		Geometry = 1 << 3,
+		Pixel = 1 << 4,
+		Compute = 1 << 5,
 	};
 
 	enum class ShaderReflectionDataType
@@ -361,3 +362,4 @@ namespace Daydream
 
 DEFINE_ENUMTYPE_FLAG_OPERATORS(Daydream::TextureUsage);
 DEFINE_ENUMTYPE_FLAG_OPERATORS(Daydream::BufferUsage);
+DEFINE_ENUMTYPE_FLAG_OPERATORS(Daydream::ShaderStage);

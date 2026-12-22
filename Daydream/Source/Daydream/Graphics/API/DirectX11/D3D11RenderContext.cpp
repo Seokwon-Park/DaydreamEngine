@@ -78,31 +78,13 @@ namespace Daydream
 		ID3D11ShaderResourceView* nullSRV = nullptr;
 		for (auto [name, data] : bindingMap)
 		{
-			switch (data.shaderType)
-			{
-			case ShaderType::None:
-				DAYDREAM_CORE_ASSERT(false, "ERROR");
-				break;
-			case ShaderType::Vertex:
+			if (GraphicsUtility::HasFlag(data.stages, ShaderStage::Vertex))
 			{
 				device->GetContext()->VSSetShaderResources(data.binding, 1, &nullSRV);
-				break;
 			}
-			case ShaderType::Hull:
-				break;
-			case ShaderType::Domain:
-				break;
-			case ShaderType::Geometry:
-				break;
-			case ShaderType::Pixel:
+			if (GraphicsUtility::HasFlag(data.stages, ShaderStage::Pixel))
 			{
 				device->GetContext()->PSSetShaderResources(data.binding, 1, &nullSRV);
-				break;
-			}
-			case ShaderType::Compute:
-				break;
-			default:
-				break;
 			}
 		}
 	}
@@ -220,33 +202,15 @@ namespace Daydream
 		ID3D11ShaderResourceView* srv = view->GetSRV();
 		const D3D11Sampler* d3d11Sampler = Cast<const D3D11Sampler*>(_sampler);
 		ID3D11SamplerState* samplerState = d3d11Sampler->GetID3D11SamplerState();
-		switch (bindingInfo->shaderType)
-		{
-		case ShaderType::None:
-			DAYDREAM_CORE_ASSERT(false, "ERROR");
-			break;
-		case ShaderType::Vertex:
+		if (GraphicsUtility::HasFlag(bindingInfo->stages, ShaderStage::Vertex))
 		{
 			device->GetContext()->VSSetShaderResources(bindingInfo->binding, 1, &srv);
 			device->GetContext()->VSSetSamplers(bindingInfo->binding, 1, &samplerState);
-			break;
 		}
-		case ShaderType::Hull:
-			break;
-		case ShaderType::Domain:
-			break;
-		case ShaderType::Geometry:
-			break;
-		case ShaderType::Pixel:
+		if (GraphicsUtility::HasFlag(bindingInfo->stages, ShaderStage::Pixel))
 		{
 			device->GetContext()->PSSetShaderResources(bindingInfo->binding, 1, &srv);
 			device->GetContext()->PSSetSamplers(bindingInfo->binding, 1, &samplerState);
-			break;
-		}
-		case ShaderType::Compute:
-			break;
-		default:
-			break;
 		}
 	}
 
@@ -258,26 +222,13 @@ namespace Daydream
 		const D3D11GPUBuffer* constantBuffer = Cast<const D3D11GPUBuffer*>(_buffer);
 		DAYDREAM_CORE_ASSERT(constantBuffer, "vertexBuffer is nullptr!");
 		ID3D11Buffer* d3d11Buffer = constantBuffer->GetID3D11Buffer();
-		switch (resourceInfo->shaderType)
+		if (GraphicsUtility::HasFlag(resourceInfo->stages, ShaderStage::Vertex))
 		{
-		case ShaderType::None:
-			break;
-		case ShaderType::Vertex:
 			device->GetContext()->VSSetConstantBuffers(resourceInfo->binding, 1, &d3d11Buffer);
-			break;
-		case ShaderType::Hull:
-			break;
-		case ShaderType::Domain:
-			break;
-		case ShaderType::Geometry:
-			break;
-		case ShaderType::Pixel:
+		}
+		if (GraphicsUtility::HasFlag(resourceInfo->stages, ShaderStage::Pixel))
+		{
 			device->GetContext()->PSSetConstantBuffers(resourceInfo->binding, 1, &d3d11Buffer);
-			break;
-		case ShaderType::Compute:
-			break;
-		default:
-			break;
 		}
 	}
 
