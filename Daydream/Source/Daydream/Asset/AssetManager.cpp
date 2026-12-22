@@ -209,7 +209,8 @@ namespace Daydream
 		auto itr = instance->assetRegistry.find(_handle);
 		if (itr == instance->assetRegistry.end())
 		{
-			return AssetMetadata();
+			static const AssetMetadata empty;
+			return empty;
 		}
 		return itr->second;
 	}
@@ -457,8 +458,8 @@ namespace Daydream
 
 		// [1] Forward 
 		ResetDesc();
-		desc.vertexShader = GetAssetByPath<Shader>(defaultShaderPath / "ModelVS.hlsl");
-		desc.pixelShader = GetAssetByPath<Shader>(defaultShaderPath / "PBRModelPS.hlsl");
+		desc.vertexShader = GetAssetByPath<Shader>(defaultShaderPath / "ForwardLightingVS.hlsl");
+		desc.pixelShader = GetAssetByPath<Shader>(defaultShaderPath / "ForwardLightingPS.hlsl");
 		assetPathMap["ForwardPipeline"] = AssetDefaults::ForwardPipelineHandle;
 		loadedAssetCache[AssetDefaults::ForwardPipelineHandle] = ShaderPipeline::Create(desc);
 

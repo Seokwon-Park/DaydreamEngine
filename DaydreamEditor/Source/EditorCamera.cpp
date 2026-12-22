@@ -69,7 +69,7 @@ namespace Daydream
 
 		UpdateViewMatrix();
 	}
-	const CameraData& EditorCamera::GetCameraData() const
+	CameraData EditorCamera::GetCameraData() const
 	{
 		CameraData data;
 		data.transform = transform;

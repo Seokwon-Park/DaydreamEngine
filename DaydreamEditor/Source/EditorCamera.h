@@ -20,7 +20,7 @@ namespace Daydream
 		inline const Matrix4x4& GetViewMatrix() const { return viewProjData.viewMatrix; }
 		inline const Matrix4x4& GetProjectionMatrix() const { return viewProjData.projectionMatrix; };
 		inline const Matrix4x4& GetViewProjectionMatrix() const { return viewProjData.viewProjectionMatrix; }
-		const CameraData& GetCameraData() const;
+		CameraData GetCameraData() const;
 		 
 		Vector3 GetForward() const{return transform.GetForward();}
 		Vector3 GetUp() const{return transform.GetUp();}
