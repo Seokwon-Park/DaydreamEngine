@@ -35,7 +35,6 @@ workspace "Daydream"
 	}
 
 	IncludeDir = {}
-	IncludeDir["assimp"] = "Daydream/Vendor/assimp/include"
 	IncludeDir["GLFW"] = "Daydream/Vendor/glfw/include"
 	IncludeDir["glad"] = "Daydream/Vendor/glad/include"
 	IncludeDir["glm"] = "Daydream/Vendor/glm"
@@ -105,7 +104,6 @@ project "Daydream"
 		"%{IncludeDir.glm}",
 		"%{IncludeDir.DaydreamMath}",
 		"%{IncludeDir.stb}",
-		"%{IncludeDir.assimp}",
 		"%{IncludeDir.dxcompiler}",
 		"%{IncludeDir.VulkanMemoryAllocator}",
 		"%{IncludeDir.D3D12MemoryAllocator}",
@@ -121,7 +119,6 @@ project "Daydream"
 	{
 		"Daydream/Vendor/dxcompiler",
         "$(VULKAN_SDK)/Lib",
-		"Daydream/Vendor/assimp/bin/%{cfg.buildcfg}",
     }
 	links
 	{
@@ -178,7 +175,6 @@ project "Daydream"
 			"spirv-cross-msld.lib",
 			"spirv-cross-reflectd.lib",
 			"spirv-cross-utild.lib",
-            "assimp-vc143-mtd.lib" -- Assimp Debug 버전 라이브러리 이름 (필요 시 주석 해제)
         }
 	filter "configurations:Release"
 		defines "DAYDREAM_RELEASE"
@@ -194,7 +190,6 @@ project "Daydream"
 			"spirv-cross-msl.lib",
 			"spirv-cross-reflect.lib",
 			"spirv-cross-util.lib",
-            "assimp-vc143-mt.lib" -- Assimp Release 버전 라이브러리 이름 (필요 시 주석 해제)
         }
 	
 project "Sandbox"
@@ -206,7 +201,6 @@ project "Sandbox"
 
 	targetdir ("Build/Bin/%{cfg.buildcfg}/%{prj.name}")
 	objdir ("Build/Intermediate/%{cfg.buildcfg}/%{prj.name}")
-	postbuildcommands { "{COPYFILE} %[Daydream/Vendor/assimp/bin/%{cfg.buildcfg}] %[Build/Bin/%{cfg.buildcfg}/%{prj.name}]" }
 	postbuildcommands { "{COPYFILE} %[Daydream/Vendor/dxcompiler/dxcompiler.dll] %[Build/Bin/%{cfg.buildcfg}/%{prj.name}]" }
 	postbuildcommands { "{COPYFILE} %[Daydream/Vendor/dxcompiler/dxil.dll] %[Build/Bin/%{cfg.buildcfg}/%{prj.name}]" }
 	files
@@ -256,7 +250,6 @@ project "DaydreamEditor"
 
 	targetdir ("Build/Bin/%{cfg.buildcfg}/%{prj.name}")
 	objdir ("Build/Intermediate/%{cfg.buildcfg}/%{prj.name}")
-	postbuildcommands { "{COPYFILE} %[Daydream/Vendor/assimp/bin/%{cfg.buildcfg}] %[Build/Bin/%{cfg.buildcfg}/%{prj.name}]" }
 	postbuildcommands { "{COPYFILE} %[Daydream/Vendor/dxcompiler/dxcompiler.dll] %[Build/Bin/%{cfg.buildcfg}/%{prj.name}]" }
 	postbuildcommands { "{COPYFILE} %[Daydream/Vendor/dxcompiler/dxil.dll] %[Build/Bin/%{cfg.buildcfg}/%{prj.name}]" }
 
