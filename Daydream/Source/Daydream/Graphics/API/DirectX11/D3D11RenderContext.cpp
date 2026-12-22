@@ -47,7 +47,7 @@ namespace Daydream
 			{
 				device->GetContext()->ClearRenderTargetView(d3d11TextureView->GetRTV(), &rtvClearValue.colorClearValue.color[0]);
 			}
-			rtvs.push_back(d3d11TextureView->GetRTV());
+			rtvs.Add(d3d11TextureView->GetRTV());
 		}
 
 		ID3D11DepthStencilView* dsv = nullptr;
@@ -61,7 +61,7 @@ namespace Daydream
 				device->GetContext()->ClearDepthStencilView(d3d11TextureView->GetDSV(), D3D11_CLEAR_DEPTH | D3D11_CLEAR_STENCIL, dsvClearValue.depthClearValue, dsvClearValue.stencilClearValue);
 			}
 		}
-		device->GetContext()->OMSetRenderTargets((UInt32)rtvs.size(), rtvs.data(), dsv);
+		device->GetContext()->OMSetRenderTargets((UInt32)rtvs.Size(), rtvs.Data(), dsv);
 		SetViewport(
 			_renderingInfo.renderArea.x,
 			_renderingInfo.renderArea.y,

@@ -35,7 +35,7 @@ namespace Daydream
 	bool D3D11VertexShader::CreateNativeShader(const Array<UInt8>& _bytecode)
 	{
 		bytecode = _bytecode;
-		HRESULT hr = device->GetDevice()->CreateVertexShader(_bytecode.data(), _bytecode.size(), nullptr, vertexShader.GetAddressOf());
+		HRESULT hr = device->GetDevice()->CreateVertexShader(_bytecode.Data(), _bytecode.Size(), nullptr, vertexShader.GetAddressOf());
 
 		return SUCCEEDED(hr);
 	}

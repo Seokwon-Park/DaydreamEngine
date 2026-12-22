@@ -28,13 +28,13 @@ namespace Daydream
 		imguiRenderer = renderDevice->CreateImGuiRenderer();
 
 		texturePool = MakeUnique<Texture2DPool>();
-		pools.push_back(texturePool.Get());
+		pools.Add(texturePool.Get());
 		uploadBufferPool = MakeUnique<UploadBufferPool>();
-		pools.push_back(uploadBufferPool.Get());
+		pools.Add(uploadBufferPool.Get());
 		constantBufferPool = MakeUnique<ConstantBufferPool>();
-		pools.push_back(constantBufferPool.Get());
+		pools.Add(constantBufferPool.Get());
 
-		commandQueues.resize(MaxCommandListsInFlight);
+		commandQueues.Resize(MaxCommandListsInFlight);
 		for (auto& commandList : commandQueues)
 		{
 			commandList = MakeUnique<RenderCommandQueue>();
@@ -93,7 +93,7 @@ namespace Daydream
 			renderThread = nullptr;
 		}
 
-		pools.clear();
+		pools.Clear();
 		texturePool = nullptr;
 		uploadBufferPool = nullptr;
 		constantBufferPool = nullptr;
@@ -102,7 +102,7 @@ namespace Daydream
 
 		// 실행되지 못한 명령이 리소스를 붙잡고 있을 수 있으므로 먼저 버린다
 		singleTimeCommandQueue = {};
-		commandQueues.clear();
+		commandQueues.Clear();
 
 		// 장치와 컨텍스트가 살아 있는 동안 남은 리소스를 모두 삭제
 		renderDevice->WaitIdle();
@@ -215,7 +215,7 @@ namespace Daydream
 				AttachmentDesc desc;
 				desc.view = swapchain->GetCurrentRenderTargetView();
 				desc.clearValue.colorClearValue = _clearColor;
-				renderingInfo.colorAttachments.push_back(desc);
+				renderingInfo.colorAttachments.Add(desc);
 
 				renderContext->BeginRendering(renderingInfo);
 			});

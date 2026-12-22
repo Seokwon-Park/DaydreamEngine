@@ -75,8 +75,8 @@ namespace Daydream
 			bool ReadBuffers()
 			{
 				const JsonValue& jsonBuffers = json.Find("buffers");
-				buffers.resize(jsonBuffers.GetSize());
-				for (UInt32 i = 0; i < buffers.size(); i++)
+				buffers.Resize(jsonBuffers.GetSize());
+				for (UInt32 i = 0; i < buffers.Size(); i++)
 				{
 					const String& uri = jsonBuffers.At(i).Find("uri").AsString();
 					if (uri.empty() || uri.starts_with("data:"))
@@ -129,7 +129,7 @@ namespace Daydream
 				const JsonValue& accessor = json.Find("accessors").At(_accessor);
 				const JsonValue& bufferView = json.Find("bufferViews").At(accessor.Find("bufferView").AsUInt(UINT32_MAX));
 				const UInt32 buffer = bufferView.Find("buffer").AsUInt(UINT32_MAX);
-				if (accessor.Has("sparse") || buffer >= buffers.size())
+				if (accessor.Has("sparse") || buffer >= buffers.Size())
 				{
 					Fail("accessor " + std::to_string(_accessor) + " is missing, sparse or has no data");
 					return false;
@@ -188,7 +188,7 @@ namespace Daydream
 
 				AccessorView view;
 				if (!GetView(accessor.AsUInt(UINT32_MAX), view)) return false;
-				if (view.count != _mesh.vertices.size() || view.components != _components ||
+				if (view.count != _mesh.vertices.Size() || view.components != _components ||
 					(view.componentType != 5126 && !view.isNormalized))
 				{
 					Fail("mesh " + _mesh.name + " has a bad " + String(_name));
@@ -212,7 +212,7 @@ namespace Daydream
 			bool ReadMeshes()
 			{
 				const JsonValue& jsonMeshes = json.Find("meshes");
-				meshPrimitives.resize(jsonMeshes.GetSize());
+				meshPrimitives.Resize(jsonMeshes.GetSize());
 
 				for (UInt32 i = 0; i < jsonMeshes.GetSize(); i++)
 				{
@@ -236,8 +236,8 @@ namespace Daydream
 						if (!ReadPrimitive(primitives.At(j), mesh)) return false;
 
 						const JsonValue& material = primitives.At(j).Find("material");
-						meshPrimitives[i].push_back({ static_cast<Int32>(model->meshes.size()), material.IsNull() ? -1 : static_cast<Int32>(material.AsUInt()) });
-						model->meshes.push_back(std::move(mesh));
+						meshPrimitives[i].Add({ static_cast<Int32>(model->meshes.Size()), material.IsNull() ? -1 : static_cast<Int32>(material.AsUInt()) });
+						model->meshes.Add(std::move(mesh));
 					}
 				}
 				return true;
@@ -249,7 +249,7 @@ namespace Daydream
 
 				AccessorView positions;
 				if (!GetView(attributes.Find("POSITION").AsUInt(UINT32_MAX), positions)) return false;
-				_mesh.vertices.resize(positions.count);
+				_mesh.vertices.Resize(positions.count);
 
 				if (!ForEachVertex(attributes, "POSITION", 3, _mesh, [](Vertex& _vertex, const Float32* _values) { _vertex.position = ToLeftHanded(_values); }) ||
 					!ForEachVertex(attributes, "NORMAL", 3, _mesh, [](Vertex& _vertex, const Float32* _values) { _vertex.normal = ToLeftHanded(_values); }) ||
@@ -266,15 +266,15 @@ namespace Daydream
 			{
 				if (_accessor.IsNull())
 				{
-					_mesh.indices.resize(_mesh.vertices.size());
-					for (UInt32 i = 0; i < _mesh.indices.size(); i++) _mesh.indices[i] = i;
+					_mesh.indices.Resize(_mesh.vertices.Size());
+					for (UInt32 i = 0; i < _mesh.indices.Size(); i++) _mesh.indices[i] = i;
 				}
 				else
 				{
 					AccessorView view;
 					if (!GetView(_accessor.AsUInt(UINT32_MAX), view)) return false;
 
-					_mesh.indices.resize(view.count);
+					_mesh.indices.Resize(view.count);
 					for (UInt32 i = 0; i < view.count; i++)
 					{
 						const char* data = view.data + i * view.stride;
@@ -285,7 +285,7 @@ namespace Daydream
 						case 5125: _mesh.indices[i] = ReadValue<UInt32>(data); break;
 						default: _mesh.indices[i] = UINT32_MAX; break;
 						}
-						if (_mesh.indices[i] >= _mesh.vertices.size())
+						if (_mesh.indices[i] >= _mesh.vertices.Size())
 						{
 							Fail("mesh " + _mesh.name + " has a bad index");
 							return false;
@@ -293,12 +293,12 @@ namespace Daydream
 					}
 				}
 
-				if (_mesh.indices.size() % 3 != 0)
+				if (_mesh.indices.Size() % 3 != 0)
 				{
 					Fail("mesh " + _mesh.name + " has an incomplete triangle");
 					return false;
 				}
-				for (UInt64 i = 0; i < _mesh.indices.size(); i += 3)
+				for (UInt32 i = 0; i < _mesh.indices.Size(); i += 3)
 				{
 					std::swap(_mesh.indices[i + 1], _mesh.indices[i + 2]);
 				}
@@ -346,21 +346,21 @@ namespace Daydream
 					const JsonValue& color = pbr.Find("baseColorFactor");
 					material.diffuseColor = Vector3(color.At(0).AsFloat(1.0f), color.At(1).AsFloat(1.0f), color.At(2).AsFloat(1.0f));
 
-					model->materials.push_back(std::move(material));
+					model->materials.Add(std::move(material));
 				}
 			}
 
 			bool ReadScene()
 			{
 				const JsonValue& roots = json.Find("scenes").At(json.Find("scene").AsUInt()).Find("nodes");
-				isNodeRead.assign(json.Find("nodes").GetSize(), false);
+				isNodeRead = Array<bool>(static_cast<UInt32>(json.Find("nodes").GetSize()));
 
 				if (roots.GetSize() == 1) return ReadNode(roots.At(0), model->rootNode);
 
 				model->rootNode.name = filePath.GetFileNameWithoutExt();
 				for (UInt32 i = 0; i < roots.GetSize(); i++)
 				{
-					if (!ReadNode(roots.At(i), model->rootNode.children.emplace_back())) return false;
+					if (!ReadNode(roots.At(i), model->rootNode.children.Emplace())) return false;
 				}
 				return true;
 			}
@@ -369,7 +369,7 @@ namespace Daydream
 			{
 				// Each node has one parent, so seeing one twice means the file has a loop.
 				const UInt32 index = _index.AsUInt(UINT32_MAX);
-				if (index >= isNodeRead.size() || isNodeRead[index])
+				if (index >= isNodeRead.Size() || isNodeRead[index])
 				{
 					Fail("the node tree is broken");
 					return false;
@@ -390,10 +390,10 @@ namespace Daydream
 				_outNode.name = node.Find("name").AsString();
 				_outNode.transform = Transform::Decompose(localMatrix);
 
-				if (meshIndex < meshPrimitives.size())
+				if (meshIndex < meshPrimitives.Size())
 				{
 					const Array<PrimitiveRef>& primitives = meshPrimitives[meshIndex];
-					if (primitives.size() == 1)
+					if (primitives.Size() == 1)
 					{
 						_outNode.meshIndex = primitives[0].mesh;
 						_outNode.materialIndex = primitives[0].material;
@@ -401,9 +401,9 @@ namespace Daydream
 					else
 					{
 						// A node holds one mesh, so each primitive gets a child of its own.
-						for (UInt32 i = 0; i < primitives.size(); i++)
+						for (UInt32 i = 0; i < primitives.Size(); i++)
 						{
-							NodeData& child = _outNode.children.emplace_back();
+							NodeData& child = _outNode.children.Emplace();
 							child.name = _outNode.name + "_Mesh_" + std::to_string(i);
 							child.meshIndex = primitives[i].mesh;
 							child.materialIndex = primitives[i].material;
@@ -413,7 +413,7 @@ namespace Daydream
 
 				for (UInt32 i = 0; i < children.GetSize(); i++)
 				{
-					if (!ReadNode(children.At(i), _outNode.children.emplace_back())) return false;
+					if (!ReadNode(children.At(i), _outNode.children.Emplace())) return false;
 				}
 				return true;
 			}

@@ -41,7 +41,7 @@ namespace Daydream
 		{
 			Shared<Shader> stage = Shader::Create(result.type);
 			if (stage == nullptr || !stage->Load(result)) return nullptr;
-			file->stages.push_back(stage);
+			file->stages.Add(stage);
 		}
 		return file;
 	}

@@ -72,7 +72,7 @@ namespace Daydream
 				return nullptr;
 			}
 			componentMap[id] = rawPtr;
-			components.push_back(std::move(newComponent));
+			components.Add(std::move(newComponent));
 			return rawPtr;
 		};
 
@@ -87,7 +87,7 @@ namespace Daydream
 
 		void SwapComponentOrder(UInt64 _indexA, UInt64 _indexB)
 		{
-			if (_indexA < components.size() && _indexB < components.size())
+			if (_indexA < components.Size() && _indexB < components.Size())
 			{
 				std::swap(components[_indexA], components[_indexB]);
 			}

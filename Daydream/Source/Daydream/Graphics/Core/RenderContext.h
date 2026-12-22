@@ -97,7 +97,7 @@ namespace Daydream
 
 		inline void CaptureResource(Shared<GPUResource> _resource)
 		{
-			capturedResources.push_back(_resource);
+			capturedResources.Add(_resource);
 		}
 		inline Array<Shared<GPUResource>> GetCapturedResources()
 		{

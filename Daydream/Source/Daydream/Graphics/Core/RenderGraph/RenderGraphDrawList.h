@@ -22,7 +22,7 @@ namespace Daydream
 		void AddDrawObject(Mesh* _mesh, Material* _material, const Matrix4x4& _transform, Float32 _distanceToCamera);
 		void AddDrawObject(Mesh* _mesh);
 
-		inline bool IsEmpty() const { return renderItems.empty(); }
+		inline bool IsEmpty() const { return renderItems.IsEmpty(); }
 
 		inline auto begin() { return renderItems.begin(); }
 		inline auto end() { return renderItems.end(); }

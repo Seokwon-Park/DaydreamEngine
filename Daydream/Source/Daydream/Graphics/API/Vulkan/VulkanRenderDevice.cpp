@@ -118,8 +118,8 @@ namespace Daydream
 			poolInfo.maxSets = 0;
 			for (vk::DescriptorPoolSize& poolSize : poolSizes)
 				poolInfo.maxSets += poolSize.descriptorCount;
-			poolInfo.poolSizeCount = (uint32_t)poolSizes.size();
-			poolInfo.pPoolSizes = poolSizes.data();
+			poolInfo.poolSizeCount = (uint32_t)poolSizes.Size();
+			poolInfo.pPoolSizes = poolSizes.Data();
 			descriptorPool = device->createDescriptorPoolUnique(poolInfo, nullptr);
 		}
 
@@ -523,15 +523,14 @@ namespace Daydream
 		allocInfo.commandPool = commandPool.get();
 		allocInfo.commandBufferCount = 1;
 
-		std::vector<vk::CommandBuffer> commandBuffers(1);
-		commandBuffers = device->allocateCommandBuffers(allocInfo);
+		vk::CommandBuffer commandBuffer = device->allocateCommandBuffers(allocInfo)[0];
 
 		vk::CommandBufferBeginInfo beginInfo{};
 		beginInfo.flags = vk::CommandBufferUsageFlagBits::eOneTimeSubmit;
 
-		commandBuffers[0].begin(beginInfo);
+		commandBuffer.begin(beginInfo);
 
-		return commandBuffers[0];
+		return commandBuffer;
 	}
 
 	void VulkanRenderDevice::EndSingleTimeCommands(vk::CommandBuffer _commandBuffer)
@@ -552,8 +551,8 @@ namespace Daydream
 	{
 		SwapchainSupportDetails details;
 		details.capabilities = physicalDevice.getSurfaceCapabilitiesKHR(_surface);
-		details.formats = physicalDevice.getSurfaceFormatsKHR(_surface);
-		details.presentModes = physicalDevice.getSurfacePresentModesKHR(_surface);
+		details.formats = ToArray(physicalDevice.getSurfaceFormatsKHR(_surface));
+		details.presentModes = ToArray(physicalDevice.getSurfacePresentModesKHR(_surface));
 
 		return details;
 	}
@@ -670,7 +669,7 @@ namespace Daydream
 	{
 		vk::CommandBuffer copyCommandBuffer = BeginSingleTimeCommands();
 
-		copyCommandBuffer.copyBufferToImage(_src, _dst, vk::ImageLayout::eTransferDstOptimal, _imageCopyRegion);
+		copyCommandBuffer.copyBufferToImage(_src, _dst, vk::ImageLayout::eTransferDstOptimal, _imageCopyRegion.Size(), _imageCopyRegion.Data());
 
 		EndSingleTimeCommands(copyCommandBuffer);
 
@@ -792,15 +791,15 @@ namespace Daydream
 		createInfo.pApplicationInfo = &appInfo;
 		createInfo.enabledLayerCount = 0;
 		createInfo.ppEnabledLayerNames = {};
-		createInfo.enabledExtensionCount = (UInt32)extensions.size();
-		createInfo.ppEnabledExtensionNames = extensions.data();
+		createInfo.enabledExtensionCount = (UInt32)extensions.Size();
+		createInfo.ppEnabledExtensionNames = extensions.Data();
 
 
 		vk::DebugUtilsMessengerCreateInfoEXT debugCreateInfo;
 		if (enableValidationLayers)
 		{
-			createInfo.enabledLayerCount = static_cast<UInt32>(validationLayers.size());
-			createInfo.ppEnabledLayerNames = validationLayers.data();
+			createInfo.enabledLayerCount = static_cast<UInt32>(validationLayers.Size());
+			createInfo.ppEnabledLayerNames = validationLayers.Data();
 			PopulateDebugMessengerCreateInfo(debugCreateInfo);
 			debugCreateInfo.pNext = nullptr;
 			createInfo.pNext = &debugCreateInfo;
@@ -819,8 +818,8 @@ namespace Daydream
 	}
 	void VulkanRenderDevice::PickPhysicalDevice()
 	{
-		Array<vk::PhysicalDevice> physicalDevices = instance->enumeratePhysicalDevices();
-		if (physicalDevices.empty())
+		Array<vk::PhysicalDevice> physicalDevices = ToArray(instance->enumeratePhysicalDevices());
+		if (physicalDevices.IsEmpty())
 		{
 			DAYDREAM_CORE_ERROR("Failed to find GPUs with Vulkan support!");
 		}
@@ -867,10 +866,10 @@ namespace Daydream
 		vk::DeviceCreateInfo createInfo{};
 		createInfo.queueCreateInfoCount = 1;
 		createInfo.pQueueCreateInfos = &queueCreateInfo;
-		createInfo.enabledLayerCount = Cast<UInt32>(validationLayers.size());
-		createInfo.ppEnabledLayerNames = validationLayers.empty() ? nullptr : validationLayers.data();
-		createInfo.enabledExtensionCount = Cast<UInt32>(deviceExtensions.size());
-		createInfo.ppEnabledExtensionNames = deviceExtensions.empty() ? nullptr : deviceExtensions.data();
+		createInfo.enabledLayerCount = Cast<UInt32>(validationLayers.Size());
+		createInfo.ppEnabledLayerNames = validationLayers.IsEmpty() ? nullptr : validationLayers.Data();
+		createInfo.enabledExtensionCount = Cast<UInt32>(deviceExtensions.Size());
+		createInfo.ppEnabledExtensionNames = deviceExtensions.IsEmpty() ? nullptr : deviceExtensions.Data();
 		createInfo.pEnabledFeatures = nullptr;
 		createInfo.pNext = &deviceFeatures;
 
@@ -880,7 +879,7 @@ namespace Daydream
 
 	bool VulkanRenderDevice::CheckValidationLayerSupport()
 	{
-		Array<vk::LayerProperties> availableLayers = vk::enumerateInstanceLayerProperties();
+		Array<vk::LayerProperties> availableLayers = ToArray(vk::enumerateInstanceLayerProperties());
 
 		for (const char* layerName : validationLayers) {
 			bool layerFound = false;
@@ -905,10 +904,10 @@ namespace Daydream
 		const char** glfwExtensions;
 		glfwExtensions = glfwGetRequiredInstanceExtensions(&glfwExtensionCount);
 
-		Array<const char*> extensions(glfwExtensions, glfwExtensions + glfwExtensionCount);
+		Array<const char*> extensions = ToArray(glfwExtensions, glfwExtensionCount);
 
 		if (enableValidationLayers) {
-			extensions.push_back(VK_EXT_DEBUG_UTILS_EXTENSION_NAME);
+			extensions.Add(VK_EXT_DEBUG_UTILS_EXTENSION_NAME);
 		}
 
 		return extensions;
@@ -945,10 +944,10 @@ namespace Daydream
 		QueueFamilyIndices indices;
 
 		UInt32 queueFamilyCount = 0;
-		Array<vk::QueueFamilyProperties> queueFamilies = _physicalDevice.getQueueFamilyProperties();
+		Array<vk::QueueFamilyProperties> queueFamilies = ToArray(_physicalDevice.getQueueFamilyProperties());
 
 		int i = 0;
-		for (UInt32 i = 0; i < (UInt32)queueFamilies.size(); i++)
+		for (UInt32 i = 0; i < (UInt32)queueFamilies.Size(); i++)
 		{
 			if (queueFamilies[i].queueFlags & vk::QueueFlagBits::eGraphics)
 			{
@@ -966,7 +965,7 @@ namespace Daydream
 	bool VulkanRenderDevice::CheckDeviceExtensionSupport(vk::PhysicalDevice _physicalDevice)
 	{
 		UInt32 extensionCount = 0;
-		Array<vk::ExtensionProperties> availableExtensions = _physicalDevice.enumerateDeviceExtensionProperties();
+		Array<vk::ExtensionProperties> availableExtensions = ToArray(_physicalDevice.enumerateDeviceExtensionProperties());
 
 		std::set<std::string> requiredExtensions(deviceExtensions.begin(), deviceExtensions.end());
 

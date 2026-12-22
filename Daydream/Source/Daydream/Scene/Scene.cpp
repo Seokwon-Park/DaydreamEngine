@@ -18,8 +18,8 @@ namespace Daydream
 
 		skybox = Renderer::GetSkybox();
 
-		entityPool.push_back(nullptr);
-		generations.push_back(0); // 0번 인덱스의 generation은 0
+		entityPool.Add(nullptr);
+		generations.Add(0); // 0번 인덱스의 generation은 0
 	}
 
 	Scene::~Scene()
@@ -39,10 +39,10 @@ namespace Daydream
 		}
 		else
 		{
-			index = static_cast<UInt32>(entityPool.size());
+			index = static_cast<UInt32>(entityPool.Size());
 
-			entityPool.push_back(MakeUnique<GameEntity>());
-			generations.push_back(0);
+			entityPool.Add(MakeUnique<GameEntity>());
+			generations.Add(0);
 		}
 		UInt32 generation = generations[index];
 		EntityHandle newHandle = EntityHandle::Create(index, generation);
@@ -55,8 +55,8 @@ namespace Daydream
 
 		newEntity->AddComponent<TransformComponent>();
 
-		activeEntities.push_back(newHandle);
-		rootEntities.push_back(newHandle);
+		activeEntities.Add(newHandle);
+		rootEntities.Add(newHandle);
 
 		return newHandle;
 	}
@@ -120,10 +120,8 @@ namespace Daydream
 		//removeHandleFromAllLists(_handle);
 
 		// 6. 활성 목록에서 제거 O(N)
-		activeEntities.erase(
-			std::remove(activeEntities.begin(), activeEntities.end(), _handle),
-			activeEntities.end()
-		);
+		const UInt32 activeIndex = activeEntities.Find(_handle);
+		if (activeIndex != Array<EntityHandle>::InvalidIndex) activeEntities.RemoveAt(activeIndex);
 	}
 
 	GameEntity* Scene::GetEntity(EntityHandle _handle)
@@ -152,7 +150,7 @@ namespace Daydream
 		}
 
 		UInt32 index = _handle.GetIndex();
-		if (index >= generations.size()) // 인덱스 범위 체크
+		if (index >= generations.Size()) // 인덱스 범위 체크
 		{
 			return false;
 		}
@@ -180,23 +178,22 @@ namespace Daydream
 
 	void Scene::AddRootEntity(EntityHandle _rootEntity)
 	{
-		rootEntities.push_back(_rootEntity);
+		rootEntities.Add(_rootEntity);
 	}
 
 	void Scene::RemoveFromRootEntity(EntityHandle _rootEntity)
 	{
-		rootEntities.erase(
-			std::remove(rootEntities.begin(), rootEntities.end(), _rootEntity),
-			rootEntities.end());
+		const UInt32 index = rootEntities.Find(_rootEntity);
+		if (index != Array<EntityHandle>::InvalidIndex) rootEntities.RemoveAt(index);
 	}
 
 	void Scene::ReorderRootEntity(EntityHandle _entityHandle, UInt64 _newIndex)
 	{
 		// 루트 목록에서 entityHandle을 찾음
-		auto it = std::find(rootEntities.begin(), rootEntities.end(), _entityHandle);
+		const UInt32 currentIndex = rootEntities.Find(_entityHandle);
 
 		// 만약 루트로 옮기려는 entity가 root가 아닌 경우 일단 부모노드를 제거
-		if (it == rootEntities.end())
+		if (currentIndex == Array<EntityHandle>::InvalidIndex)
 		{
 			GameEntity* entity = GetEntity(_entityHandle);
 			if (entity)
@@ -206,9 +203,6 @@ namespace Daydream
 			return;
 		}
 
-		// 현재 인덱스 계산
-		UInt64 currentIndex = std::distance(rootEntities.begin(), it);
-
 		// 같은 위치면 아무것도 안 함
 		if (currentIndex == _newIndex)
 		{
@@ -216,22 +210,22 @@ namespace Daydream
 		}
 
 		// 인덱스 범위 체크
-		if (_newIndex > rootEntities.size())
+		if (_newIndex > rootEntities.Size())
 		{
-			_newIndex = rootEntities.size();
+			_newIndex = rootEntities.Size();
 		}
 
 		// 요소를 제거하고 새 위치에 삽입
-		EntityHandle movedHandle = *it;
-		rootEntities.erase(it);
+		EntityHandle movedHandle = rootEntities[currentIndex];
+		rootEntities.RemoveAt(currentIndex);
 
-		// erase 후 삽입 위치 조정
+		// 제거 후 삽입 위치 조정
 		if (_newIndex > currentIndex)
 		{
 			_newIndex--;
 		}
 
-		rootEntities.insert(rootEntities.begin() + _newIndex, movedHandle);
+		rootEntities.Insert(static_cast<UInt32>(_newIndex), movedHandle);
 	}
 
 	EntityHandle Scene::ProcessModelNode(const NodeData& _curNode, const Array<AssetHandle>& _meshHandles, const Array<AssetHandle>& _matHandles)

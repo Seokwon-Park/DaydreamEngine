@@ -37,11 +37,11 @@ namespace Daydream::DDSLoader
         }
 
         // face/mip 데이터 읽기
-        img.faces.resize(img.arraySize);
+        img.faces.Resize(img.arraySize);
         UInt32 width = img.width, height = img.height;
         for (uint32_t face = 0; face < img.arraySize; ++face) {
             width = img.width; height = img.height;
-            img.faces[face].resize(img.mipMapCount);
+            img.faces[face].Resize(img.mipMapCount);
             for (uint32_t mip = 0; mip < img.mipMapCount; ++mip) {
                 uint32_t size;
                 if (img.format == DDSFormat::RGBA8) {
@@ -51,8 +51,8 @@ namespace Daydream::DDSLoader
                     uint32_t blockSize = (img.format == DDSFormat::BC1) ? 8 : 16;
                     size = ((width + 3) / 4) * ((height + 3) / 4) * blockSize;
                 }
-                img.faces[face][mip].resize(size);
-                f.read((char*)img.faces[face][mip].data(), size);
+                img.faces[face][mip].Resize(size);
+                f.read((char*)img.faces[face][mip].Data(), size);
                 width = std::max(1u, width / 2);
                 height = std::max(1u, height / 2);
             }

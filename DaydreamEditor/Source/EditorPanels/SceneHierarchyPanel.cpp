@@ -30,7 +30,7 @@ namespace Daydream
 			ImGui::PushStyleVar(ImGuiStyleVar_ItemSpacing,
 				ImVec2(ImGui::GetStyle().ItemSpacing.x, 0.0f));
 
-			for (UInt64 i = 0; i < rootHandles.size(); i++)
+			for (UInt32 i = 0; i < rootHandles.Size(); i++)
 			{
 				GameEntity* rootEntity = scene->GetEntity(rootHandles[i]);
 				if (rootEntity)
@@ -43,7 +43,7 @@ namespace Daydream
 			}
 
 			// 마지막 엔티티 아래의 드롭 영역
-			DrawDropTargetBetween(EntityHandle(), rootHandles.size());
+			DrawDropTargetBetween(EntityHandle(), rootHandles.Size());
 
 			ImGui::PopStyleVar();
 
@@ -106,7 +106,7 @@ namespace Daydream
 		}
 
 		const auto& children = _entity->GetChildrenHandles();
-		bool hasChildren = !children.empty();
+		bool hasChildren = !children.IsEmpty();
 
 		if (!hasChildren)
 		{
@@ -189,7 +189,7 @@ namespace Daydream
 		{
 			if (hasChildren)
 			{
-				for (size_t i = 0; i < children.size(); ++i)
+				for (UInt32 i = 0; i < children.Size(); ++i)
 				{
 					GameEntity* child = scene->GetEntity(children[i]);
 
@@ -203,7 +203,7 @@ namespace Daydream
 				}
 
 				// 마지막 자식 아래의 드롭 영역
-				DrawDropTargetBetween(_entity->GetHandle(), children.size());
+				DrawDropTargetBetween(_entity->GetHandle(), children.Size());
 
 				ImGui::TreePop();
 			}

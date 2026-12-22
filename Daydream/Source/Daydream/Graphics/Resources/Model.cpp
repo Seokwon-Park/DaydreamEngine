@@ -16,12 +16,12 @@ namespace Daydream
 	}
 	Model::~Model()
 	{
-		meshes.clear();
-		materials.clear();
+		meshes.Clear();
+		materials.Clear();
 	}
 	void Model::Load(const Path & _path)
 	{
-		meshes.clear();
+		meshes.Clear();
 
 		//Path filePath(_path);
 

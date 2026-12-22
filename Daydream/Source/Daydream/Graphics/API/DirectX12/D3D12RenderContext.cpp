@@ -58,7 +58,7 @@ namespace Daydream
 			{
 				GetD3D12ActiveCommandList()->ClearRenderTargetView(d3d12View->GetCPUHandle(), &rtvClearValue.colorClearValue.color[0], 0, nullptr);
 			}
-			rtHandles.push_back(d3d12View->GetCPUHandle());
+			rtHandles.Add(d3d12View->GetCPUHandle());
 		}
 
 		D3D12_CPU_DESCRIPTOR_HANDLE dsv{};
@@ -74,7 +74,7 @@ namespace Daydream
 				GetD3D12ActiveCommandList()->ClearDepthStencilView(d3d12View->GetCPUHandle(), D3D12_CLEAR_FLAG_DEPTH | D3D12_CLEAR_FLAG_STENCIL, dsvClearValue.depthClearValue, dsvClearValue.stencilClearValue, 0, nullptr);
 			}
 		}
-		GetD3D12ActiveCommandList()->OMSetRenderTargets((UInt32)rtHandles.size(), rtHandles.data(), 0, dsvPtr);
+		GetD3D12ActiveCommandList()->OMSetRenderTargets((UInt32)rtHandles.Size(), rtHandles.Data(), 0, dsvPtr);
 
 		SetViewport(
 			_renderingInfo.renderArea.x,
@@ -467,7 +467,7 @@ namespace Daydream
 		UInt32 totalMipLevels = d3d12Texture->GetMipLevels();
 		UInt32 totalLayers = d3d12Texture->GetLayerCount();
 
-		std::vector<D3D12_RESOURCE_BARRIER> barriers;
+		Array<D3D12_RESOURCE_BARRIER> barriers;
 		if (_baseLayer == 0 && _baseMip == 0 && _layerCount == totalLayers && _mipLevels == totalMipLevels)
 		{
 			D3D12_RESOURCE_BARRIER barrier = {};
@@ -478,11 +478,11 @@ namespace Daydream
 			barrier.Transition.StateBefore = GraphicsUtility::DirectX12::ConvertToD3D12ResourceStates(beforeState);
 			barrier.Transition.StateAfter = GraphicsUtility::DirectX12::ConvertToD3D12ResourceStates(_afterState);
 
-			barriers.push_back(barrier);
+			barriers.Add(barrier);
 		}
 		else
 		{
-			barriers.reserve(_layerCount * _mipLevels);
+			barriers.Reserve(_layerCount * _mipLevels);
 			for (UInt32 layer = 0; layer < _layerCount; ++layer)
 			{
 				for (UInt32 mip = 0; mip < _mipLevels; ++mip)
@@ -500,15 +500,15 @@ namespace Daydream
 					barrier.Transition.StateBefore = GraphicsUtility::DirectX12::ConvertToD3D12ResourceStates(beforeState);
 					barrier.Transition.StateAfter = GraphicsUtility::DirectX12::ConvertToD3D12ResourceStates(_afterState);
 
-					barriers.push_back(barrier);
+					barriers.Add(barrier);
 				}
 			}
 		}
 
-		if (!barriers.empty())
+		if (!barriers.IsEmpty())
 		{
 			_texture->SetState(_afterState);
-			GetD3D12ActiveCommandList()->ResourceBarrier(static_cast<UINT>(barriers.size()), barriers.data());
+			GetD3D12ActiveCommandList()->ResourceBarrier(static_cast<UINT>(barriers.Size()), barriers.Data());
 		}
 	}
 	void D3D12RenderContext::TransitionBufferState(GPUBuffer* _buffer, ResourceState _afterState)

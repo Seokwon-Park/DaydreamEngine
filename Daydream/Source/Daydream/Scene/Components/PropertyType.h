@@ -8,10 +8,10 @@
         Array<Field> fields;
 
 #define ADD_PROPERTY(type, name) \
-        fields.push_back({ #name, type, &name });
+        fields.Add({ #name, type, &name });
 
 #define ADD_PTR_PROPERTY(type, name) \
-        fields.push_back({ #name, type, name });
+        fields.Add({ #name, type, name });
 
 #define REFLECT_END() \
         return fields; \

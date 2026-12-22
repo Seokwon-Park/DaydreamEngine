@@ -112,7 +112,7 @@ namespace Daydream
 				if (!ReadStatements(text)) return nullptr;
 
 				BuildModel();
-				if (model->meshes.empty()) return Fail("there are no polygons in it");
+				if (model->meshes.IsEmpty()) return Fail("there are no polygons in it");
 				return model;
 			}
 
@@ -183,7 +183,7 @@ namespace Daydream
 				for (UInt32 i = 0; i < _count; i++)
 				{
 					const StringView word = TakeWord(_values);
-					Float32& value = _outValues.emplace_back(0.0f);
+					Float32& value = _outValues.Emplace(0.0f);
 					if (word.empty() && i >= _required) continue;
 					if (!ParseFloat(word, value)) return false;
 				}
@@ -211,7 +211,7 @@ namespace Daydream
 			// Each corner is position, position/uv, position//normal or position/uv/normal.
 			bool ReadPolygon(StringView _values)
 			{
-				polygon.clear();
+				polygon.Clear();
 				bool hasNormals = true;
 				for (StringView word = TakeWord(_values); !word.empty() && !word.starts_with('#'); word = TakeWord(_values))
 				{
@@ -224,11 +224,11 @@ namespace Daydream
 
 					Int64 position = -1, uv = -1, normal = -1;
 					if (!word.empty() || words[0].empty() ||
-						!ReadIndex(words[0], positions.size() / 3, position) ||
-						!ReadIndex(words[1], uvs.size() / 2, uv) ||
-						!ReadIndex(words[2], normals.size() / 3, normal)) return false;
+						!ReadIndex(words[0], positions.Size() / 3, position) ||
+						!ReadIndex(words[1], uvs.Size() / 2, uv) ||
+						!ReadIndex(words[2], normals.Size() / 3, normal)) return false;
 
-					MeshBuilder::Corner& corner = polygon.emplace_back();
+					MeshBuilder::Corner& corner = polygon.Emplace();
 					corner.point = static_cast<UInt32>(position);
 					corner.vertex.position = GetVector(positions, position);
 					if (normal >= 0) corner.vertex.normal = GetVector(normals, normal);
@@ -252,7 +252,7 @@ namespace Daydream
 			void SetFlatNormals()
 			{
 				Vector3 normal;
-				for (UInt64 i = 1; i + 1 < polygon.size(); i++)
+				for (UInt32 i = 1; i + 1 < polygon.Size(); i++)
 				{
 					const Vector3& first = polygon[0].vertex.position;
 					normal += Vector3::Cross(polygon[i + 1].vertex.position - first, polygon[i].vertex.position - first);
@@ -264,8 +264,8 @@ namespace Daydream
 			void StartObject(const String& _name)
 			{
 				// Files can come back to an object they had before.
-				const auto [found, isNew] = objectIndices.try_emplace(_name, objects.size());
-				if (isNew) objects.emplace_back().name = _name;
+				const auto [found, isNew] = objectIndices.try_emplace(_name, objects.Size());
+				if (isNew) objects.Emplace().name = _name;
 				currentObject = found->second;
 				currentPart = nullptr;
 			}
@@ -273,13 +273,13 @@ namespace Daydream
 			MeshBuilder& GetCurrentPart()
 			{
 				if (currentPart != nullptr) return *currentPart;
-				if (objects.empty()) StartObject("");
+				if (objects.IsEmpty()) StartObject("");
 
 				Array<ObjectPart>& parts = objects[currentObject].parts;
 				auto found = std::find_if(parts.begin(), parts.end(), [&](const ObjectPart& _part) { return _part.materialName == materialName; });
 				if (found == parts.end())
 				{
-					parts.emplace_back().materialName = materialName;
+					parts.Emplace().materialName = materialName;
 					found = parts.end() - 1;
 				}
 				currentPart = &found->builder;
@@ -316,8 +316,8 @@ namespace Daydream
 					if (keyword == "newmtl")
 					{
 						const String name = TakeRest(values);
-						const bool isNew = materialIndices.try_emplace(name, static_cast<Int32>(model->materials.size())).second;
-						material = isNew ? &model->materials.emplace_back() : &unused;
+						const bool isNew = materialIndices.try_emplace(name, static_cast<Int32>(model->materials.Size())).second;
+						material = isNew ? &model->materials.Emplace() : &unused;
 						material->name = name;
 					}
 					else if (keyword == "Kd")
@@ -382,37 +382,43 @@ namespace Daydream
 				NodeData& root = model->rootNode;
 				for (Object& object : objects)
 				{
-					std::erase_if(object.parts, [](const ObjectPart& _part) { return _part.builder.mesh.indices.empty(); });
+					for (UInt32 i = object.parts.Size(); i-- > 0;)
+					{
+						if (object.parts[i].builder.mesh.indices.IsEmpty()) object.parts.RemoveAt(i);
+					}
 				}
-				std::erase_if(objects, [](const Object& _object) { return _object.parts.empty(); });
+				for (UInt32 i = objects.Size(); i-- > 0;)
+				{
+					if (objects[i].parts.IsEmpty()) objects.RemoveAt(i);
+				}
 
-				if (objects.size() == 1)
+				if (objects.Size() == 1)
 				{
 					AddObject(objects[0], root);
 					return;
 				}
 				root.name = filePath.GetFileNameWithoutExt();
-				for (Object& object : objects) AddObject(object, root.children.emplace_back());
+				for (Object& object : objects) AddObject(object, root.children.Emplace());
 			}
 
 			void AddObject(Object& _object, NodeData& _outNode)
 			{
 				_outNode.name = _object.name.empty() ? filePath.GetFileNameWithoutExt() : _object.name;
-				for (UInt64 i = 0; i < _object.parts.size(); i++)
+				for (UInt32 i = 0; i < _object.parts.Size(); i++)
 				{
 					ObjectPart& part = _object.parts[i];
 					part.builder.mesh.name = i == 0 ? _outNode.name : _outNode.name + "-" + std::to_string(i);
 
 					// A node holds one mesh, so each part gets a child of its own.
 					NodeData* node = &_outNode;
-					if (_object.parts.size() > 1)
+					if (_object.parts.Size() > 1)
 					{
-						node = &_outNode.children.emplace_back();
+						node = &_outNode.children.Emplace();
 						node->name = _outNode.name + "_Mesh_" + std::to_string(i);
 					}
-					node->meshIndex = static_cast<Int32>(model->meshes.size());
+					node->meshIndex = static_cast<Int32>(model->meshes.Size());
 					node->materialIndex = FindMaterial(part.materialName);
-					model->meshes.push_back(std::move(part.builder.mesh));
+					model->meshes.Add(std::move(part.builder.mesh));
 				}
 			}
 

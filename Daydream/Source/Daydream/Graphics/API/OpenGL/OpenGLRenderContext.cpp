@@ -40,7 +40,7 @@ namespace Daydream
 	void OpenGLRenderContext::BeginRendering(const RenderingInfo& _renderingInfo)
 	{
 		Array<GLenum> drawBuffers;
-		for (UInt32 i = 0; i < (UInt32)_renderingInfo.colorAttachments.size(); i++)
+		for (UInt32 i = 0; i < (UInt32)_renderingInfo.colorAttachments.Size(); i++)
 		{
 			const AttachmentDesc& attachmentDesc = _renderingInfo.colorAttachments[i];
 			OpenGLTextureView* openGLTextureView = Cast<OpenGLTextureView*>(attachmentDesc.view);
@@ -52,7 +52,7 @@ namespace Daydream
 				0
 			);
 
-			drawBuffers.push_back(GL_COLOR_ATTACHMENT0 + i);
+			drawBuffers.Add(GL_COLOR_ATTACHMENT0 + i);
 		}
 
 		// Depth attachment 연결
@@ -68,14 +68,14 @@ namespace Daydream
 
 		// Draw buffers 설정 (multiple render targets용)
 		glNamedFramebufferDrawBuffers(framebufferID,
-			(UInt32)drawBuffers.size(),
-			drawBuffers.data());
+			(UInt32)drawBuffers.Size(),
+			drawBuffers.Data());
 
 
 		glBindFramebuffer(GL_FRAMEBUFFER, framebufferID);
 		DAYDREAM_CORE_ASSERT(glCheckNamedFramebufferStatus(framebufferID, GL_FRAMEBUFFER) == GL_FRAMEBUFFER_COMPLETE, "Framebuffer is incomplete!");
 
-		for (UInt64 i = 0; i < _renderingInfo.colorAttachments.size(); i++)
+		for (UInt32 i = 0; i < _renderingInfo.colorAttachments.Size(); i++)
 		{
 			const AttachmentDesc& attachmentDesc = _renderingInfo.colorAttachments[i];
 			ClearValue rtvClearValue = attachmentDesc.clearValue;
@@ -111,7 +111,7 @@ namespace Daydream
 	}
 	void OpenGLRenderContext::EndRendering(const RenderingInfo& _renderingInfo)
 	{
-		for (UInt64 i = 0; i < _renderingInfo.colorAttachments.size(); i++)
+		for (UInt64 i = 0; i < _renderingInfo.colorAttachments.Size(); i++)
 		{
 			glNamedFramebufferTexture(framebufferID,
 				GL_COLOR_ATTACHMENT0 + (GLenum)i,

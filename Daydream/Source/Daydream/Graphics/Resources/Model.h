@@ -37,8 +37,8 @@ namespace Daydream
 		~Model();
 		
 		void Load(const Path & _path);
-		void AddMesh(AssetHandle _meshHandle) { meshes.push_back(_meshHandle); }
-		void AddMaterial(AssetHandle _materialHandle) { materials.push_back(_materialHandle); }
+		void AddMesh(AssetHandle _meshHandle) { meshes.Add(_meshHandle); }
+		void AddMaterial(AssetHandle _materialHandle) { materials.Add(_materialHandle); }
 
 		const Array<AssetHandle>& GetMeshes() const { return meshes; }
 		const Array<AssetHandle>& GetMaterials() const { return materials; }

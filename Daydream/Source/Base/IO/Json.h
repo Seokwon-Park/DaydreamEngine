@@ -26,7 +26,7 @@ namespace Daydream
 		bool IsNull() const { return type == Type::Null; }
 
 		// Number of items in an array or object, 0 for anything else
-		UInt32 GetSize() const { return static_cast<UInt32>(items.size()); }
+		UInt32 GetSize() const { return static_cast<UInt32>(items.Size()); }
 		const JsonValue& At(UInt64 _index) const;
 		const JsonValue& Find(StringView _key) const;
 		bool Has(StringView _key) const { return !Find(_key).IsNull(); }

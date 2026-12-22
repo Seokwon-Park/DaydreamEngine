@@ -33,7 +33,7 @@ namespace Daydream
 		Array<T> Convert() const
 		{
 			Array<T> result(data.size() / sizeof(Stored));
-			for (UInt64 i = 0; i < result.size(); i++)
+			for (UInt32 i = 0; i < result.Size(); i++)
 			{
 				Stored value;
 				memcpy(&value, data.data() + i * sizeof(Stored), sizeof(Stored));

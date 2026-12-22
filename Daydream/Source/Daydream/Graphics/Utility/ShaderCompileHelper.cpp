@@ -119,7 +119,7 @@ namespace Daydream
 			{
 				if (source.path == path) return;
 			}
-			_sources.push_back({ path, ShaderCompileHelper::HashSource(path) });
+			_sources.Add({ path, ShaderCompileHelper::HashSource(path) });
 		}
 
 		// True if _source has "_name(" as a whole word.
@@ -199,30 +199,30 @@ namespace Daydream
 		sourceBuffer.Encoding = DXC_CP_UTF8;
 
 		// 3. 컴파일 인자 구성
-		std::vector<LPCWSTR> args;
+		Array<LPCWSTR> args;
 
 		WideString target = GraphicsUtility::GetShaderTargetNameW(_type, L"6_0");
 		WideString entryPoint = GraphicsUtility::GetShaderEntryPointNameW(_type);
 		WideString fileName = _filePath.ToWString();
 
 		// 파일 이름을 알아야 #include를 그 파일 위치 기준으로 찾고, 에러에도 이름이 나온다
-		args.push_back(fileName.c_str());
+		args.Add(fileName.c_str());
 
 		// 기본 옵션
-		args.push_back(L"-T");
-		args.push_back(target.c_str());
-		args.push_back(L"-E");
-		args.push_back(entryPoint.c_str());
-		args.push_back(L"-O3");
-		args.push_back(L"-Wno-ignored-attributes");
+		args.Add(L"-T");
+		args.Add(target.c_str());
+		args.Add(L"-E");
+		args.Add(entryPoint.c_str());
+		args.Add(L"-O3");
+		args.Add(L"-Wno-ignored-attributes");
 
 		AddSource(_outSources, _filePath);
 		IncludeHandler includeHandler(utils.Get(), _outSources);
 
 		ComPtr<IDxcResult> result;
 		hr = compiler->Compile(&sourceBuffer,
-			args.data(),
-			static_cast<UINT32>(args.size()),
+			args.Data(),
+			static_cast<UINT32>(args.Size()),
 			&includeHandler,
 			IID_PPV_ARGS(&result));
 
@@ -269,31 +269,31 @@ namespace Daydream
 		WideString fileName = _filePath.ToWString();
 
 		// 파일 이름을 알아야 #include를 그 파일 위치 기준으로 찾고, 에러에도 이름이 나온다
-		args.push_back(fileName.c_str());
+		args.Add(fileName.c_str());
 
 		// 기본 옵션
-		args.push_back(L"-T");
-		args.push_back(target.c_str());
-		args.push_back(L"-E");
-		args.push_back(entryPoint.c_str());
-		args.push_back(L"-spirv");
-		args.push_back(L"-fspv-reflect");
+		args.Add(L"-T");
+		args.Add(target.c_str());
+		args.Add(L"-E");
+		args.Add(entryPoint.c_str());
+		args.Add(L"-spirv");
+		args.Add(L"-fspv-reflect");
 		// vulkan이랑 뷰포트 y축 반대라서 뒤집기
 		if (_type == ShaderType::Vertex)
 		{
-			args.push_back(L"-fvk-invert-y");
+			args.Add(L"-fvk-invert-y");
 		}
 		// dx layout 사용
-		args.push_back(L"-fvk-use-dx-layout");
-		args.push_back(L"-O0");
+		args.Add(L"-fvk-use-dx-layout");
+		args.Add(L"-O0");
 
 		AddSource(_outSources, _filePath);
 		IncludeHandler includeHandler(utils.Get(), _outSources);
 
 		DxcComPtr<IDxcResult> result;
 		hr = compiler->Compile(&sourceBuffer,
-			args.data(),
-			static_cast<UINT32>(args.size()),
+			args.Data(),
+			static_cast<UINT32>(args.Size()),
 			&includeHandler,
 			IID_PPV_ARGS(&result));
 
@@ -322,8 +322,8 @@ namespace Daydream
 			return output;
 		}
 
-		output.resize((spirvBlob->GetBufferSize() + sizeof(UInt32) - 1) / sizeof(UInt32));
-		memcpy(output.data(), spirvBlob->GetBufferPointer(), spirvBlob->GetBufferSize());
+		output.Resize(static_cast<UInt32>((spirvBlob->GetBufferSize() + sizeof(UInt32) - 1) / sizeof(UInt32)));
+		memcpy(output.Data(), spirvBlob->GetBufferPointer(), spirvBlob->GetBufferSize());
 
 		return output;
 	}
@@ -333,7 +333,7 @@ namespace Daydream
 		String hlslSource;
 		try
 		{
-			spirv_cross::CompilerHLSL hlsl(_spirvData);
+			spirv_cross::CompilerHLSL hlsl(_spirvData.Data(), _spirvData.Size());
 
 			spirv_cross::CompilerGLSL::Options commonOptions{};
 			commonOptions.vertex.flip_vert_y = true;
@@ -363,7 +363,7 @@ namespace Daydream
 
 		try
 		{
-			spirv_cross::CompilerGLSL compilerGLSL(_spirvData);
+			spirv_cross::CompilerGLSL compilerGLSL(_spirvData.Data(), _spirvData.Size());
 
 			// GLSL 컴파일 옵션 설정
 			spirv_cross::CompilerGLSL::Options options{};
@@ -388,8 +388,8 @@ namespace Daydream
 		result.type = _type;
 		// 공통 HLSL -> SPIR-V로 변환
 		Array<UInt32> spirvData = CompileHLSLToSPIRV(_filePath, _type, _outSources);
-		DAYDREAM_CORE_ASSERT(!spirvData.empty(), "Failed To Compile Shader! : {0}", _filePath.ToString());
-		spirv_cross::Compiler compiler(spirvData);
+		DAYDREAM_CORE_ASSERT(!spirvData.IsEmpty(), "Failed To Compile Shader! : {0}", _filePath.ToString());
+		spirv_cross::Compiler compiler(spirvData.Data(), spirvData.Size());
 		spirv_cross::ShaderResources res = compiler.get_shader_resources();
 		// Buffers and textures this stage really uses. The file also declares those of its other stages.
 		spirv_cross::ShaderResources used = compiler.get_shader_resources(compiler.get_active_interface_variables());
@@ -401,8 +401,8 @@ namespace Daydream
 			String glsl = ConvertSPIRVtoGLSL(spirvData, _type);
 
 			// 문자열 nullptr 포함
-			result.bytecode.resize(glsl.length() + 1);
-			std::memcpy(result.bytecode.data(), glsl.c_str(), result.bytecode.size());
+			result.bytecode.Resize(static_cast<UInt32>(glsl.length() + 1));
+			std::memcpy(result.bytecode.Data(), glsl.c_str(), result.bytecode.Size());
 
 			for (const spirv_cross::Resource& resource : res.stage_inputs)
 			{
@@ -416,14 +416,14 @@ namespace Daydream
 				sld.format = GraphicsUtility::ConvertSPIRVTypeToRenderFormat(baseType, componentCount);
 				sld.size = GraphicsUtility::GetRenderFormatSize(sld.format);
 
-				result.input.push_back(sld);
+				result.input.Add(sld);
 			}
 			break;
 		}
 		case RendererAPIType::Vulkan:
 		{
-			result.bytecode.resize(spirvData.size() * sizeof(UInt32));
-			std::memcpy(result.bytecode.data(), spirvData.data(), result.bytecode.size());
+			result.bytecode.Resize(spirvData.Size() * sizeof(UInt32));
+			std::memcpy(result.bytecode.Data(), spirvData.Data(), result.bytecode.Size());
 
 			for (const spirv_cross::Resource& resource : res.stage_inputs)
 			{
@@ -437,7 +437,7 @@ namespace Daydream
 				sld.format = GraphicsUtility::ConvertSPIRVTypeToRenderFormat(baseType, componentCount);
 				sld.size = GraphicsUtility::GetRenderFormatSize(sld.format);
 
-				result.input.push_back(sld);
+				result.input.Add(sld);
 			}
 
 			break;
@@ -449,8 +449,8 @@ namespace Daydream
 			ComPtr<ID3D12ShaderReflection> reflection;
 			CompileToDXIL(_filePath, _type, dxilBlob, _outSources);
 
-			result.bytecode.resize(dxilBlob->GetBufferSize());
-			std::memcpy(result.bytecode.data(), dxilBlob->GetBufferPointer(), dxilBlob->GetBufferSize());
+			result.bytecode.Resize(static_cast<UInt32>(dxilBlob->GetBufferSize()));
+			std::memcpy(result.bytecode.Data(), dxilBlob->GetBufferPointer(), dxilBlob->GetBufferSize());
 
 			// Reflection Input Layout
 			DxcBuffer reflectionBuffer = {};
@@ -476,7 +476,7 @@ namespace Daydream
 				sld.format = ConvertToRenderFormat(paramDesc);
 				sld.size = GraphicsUtility::GetRenderFormatSize(sld.format);
 
-				result.input.push_back(sld);
+				result.input.Add(sld);
 			}
 
 			D3D12_SHADER_INPUT_BIND_DESC bindDesc;
@@ -503,7 +503,7 @@ namespace Daydream
 					sr.binding = bindDesc.BindPoint;
 					sr.count = bindDesc.BindCount;
 					sr.size = cbufferDesc.Size;
-					result.reflection.push_back(sr);
+					result.reflection.Add(sr);
 					break;
 				}
 				case D3D_SIT_TEXTURE:
@@ -513,7 +513,7 @@ namespace Daydream
 					sr.set = bindDesc.Space;
 					sr.binding = bindDesc.BindPoint;
 					sr.count = bindDesc.BindCount;
-					result.reflection.push_back(sr);
+					result.reflection.Add(sr);
 					break;
 
 				}
@@ -524,7 +524,7 @@ namespace Daydream
 					sr.set = bindDesc.Space;
 					sr.binding = bindDesc.BindPoint;
 					sr.count = bindDesc.BindCount;
-					result.reflection.push_back(sr);
+					result.reflection.Add(sr);
 					break;
 				}
 				}
@@ -548,8 +548,8 @@ namespace Daydream
 				return result;
 			}
 
-			result.bytecode.resize(shaderBlob->GetBufferSize());
-			std::memcpy(result.bytecode.data(), shaderBlob->GetBufferPointer(), shaderBlob->GetBufferSize());
+			result.bytecode.Resize(static_cast<UInt32>(shaderBlob->GetBufferSize()));
+			std::memcpy(result.bytecode.Data(), shaderBlob->GetBufferPointer(), shaderBlob->GetBufferSize());
 
 			// Reflection Input Layout
 			ComPtr<ID3D11ShaderReflection> reflection;
@@ -572,7 +572,7 @@ namespace Daydream
 				sld.format = ConvertToRenderFormat(paramDesc);
 				sld.size = GraphicsUtility::GetRenderFormatSize(sld.format);
 
-				result.input.push_back(sld);
+				result.input.Add(sld);
 			}
 			break;
 		}
@@ -592,7 +592,7 @@ namespace Daydream
 				sr.binding = compiler.get_decoration(resource.id, spv::DecorationBinding);
 				sr.size = compiler.get_declared_struct_size(compiler.get_type(resource.type_id));
 
-				result.reflection.push_back(sr);
+				result.reflection.Add(sr);
 			}
 
 			for (const spirv_cross::Resource& resource : used.sampled_images)
@@ -611,7 +611,7 @@ namespace Daydream
 				}
 				sr.count = count;
 
-				result.reflection.push_back(sr);
+				result.reflection.Add(sr);
 			}
 		}
 
@@ -627,7 +627,7 @@ namespace Daydream
 			sld.format = GraphicsUtility::ConvertSPIRVTypeToRenderFormat(baseType, componentCount);
 			sld.size = GraphicsUtility::GetRenderFormatSize(sld.format);
 
-			result.output.push_back(sld);
+			result.output.Add(sld);
 		}
 
 		return result;
@@ -638,8 +638,8 @@ namespace Daydream
 		ShaderCache cache;
 		for (ShaderType type : FindStages(_filePath))
 		{
-			cache.stages.push_back(CompileAndReflect(_filePath, type, cache.sources));
-			if (cache.stages.back().bytecode.empty()) return ShaderCache();
+			cache.stages.Add(CompileAndReflect(_filePath, type, cache.sources));
+			if (cache.stages.Last().bytecode.IsEmpty()) return ShaderCache();
 		}
 		return cache;
 	}
@@ -682,9 +682,9 @@ namespace Daydream
 		const std::string_view source(preprocessed->GetStringPointer(), preprocessed->GetStringLength());
 		for (ShaderType type : { ShaderType::Vertex, ShaderType::Hull, ShaderType::Domain, ShaderType::Geometry, ShaderType::Pixel, ShaderType::Compute })
 		{
-			if (HasFunction(source, GraphicsUtility::GetShaderEntryPointName(type))) stages.push_back(type);
+			if (HasFunction(source, GraphicsUtility::GetShaderEntryPointName(type))) stages.Add(type);
 		}
-		if (stages.empty())
+		if (stages.IsEmpty())
 		{
 			DAYDREAM_CORE_ERROR("No entry point like VSMain or PSMain in {0}", _filePath.ToString());
 		}

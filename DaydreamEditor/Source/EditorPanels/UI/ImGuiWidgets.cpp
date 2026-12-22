@@ -421,9 +421,9 @@ namespace Daydream::UI
 
 			// [추가] 남은 가로 공간을 버튼 개수만큼 균등하게 계산
 			// options.size()가 0인 경우를 대비해 max(1, ...) 처리
-			float buttonWidth = ImGui::GetContentRegionAvail().x / std::max(1, (Int32)_options.size());
+			float buttonWidth = ImGui::GetContentRegionAvail().x / std::max(1, (Int32)_options.Size());
 
-			for (int i = 0; i < _options.size(); ++i)
+			for (int i = 0; i < _options.Size(); ++i)
 			{
 				if (i > 0) {
 					ImGui::SameLine();

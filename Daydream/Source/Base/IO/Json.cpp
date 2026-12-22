@@ -85,9 +85,9 @@ namespace Daydream
 			{
 				SkipSpace();
 				if (Peek() != '"') return Fail("expected a key");
-				if (!ParseString(_outValue.keys.emplace_back())) return false;
+				if (!ParseString(_outValue.keys.Emplace())) return false;
 				if (!Consume(':')) return Fail("expected ':'");
-				if (!ParseValue(_outValue.items.emplace_back(), _depth + 1)) return false;
+				if (!ParseValue(_outValue.items.Emplace(), _depth + 1)) return false;
 			} while (Consume(','));
 
 			return Consume('}') || Fail("expected ',' or '}'");
@@ -101,7 +101,7 @@ namespace Daydream
 
 			do
 			{
-				if (!ParseValue(_outValue.items.emplace_back(), _depth + 1)) return false;
+				if (!ParseValue(_outValue.items.Emplace(), _depth + 1)) return false;
 			} while (Consume(','));
 
 			return Consume(']') || Fail("expected ',' or ']'");
@@ -215,12 +215,12 @@ namespace Daydream
 
 	const JsonValue& JsonValue::At(UInt64 _index) const
 	{
-		return _index < items.size() ? items[_index] : nullValue;
+		return _index < items.Size() ? items[_index] : nullValue;
 	}
 
 	const JsonValue& JsonValue::Find(StringView _key) const
 	{
-		for (UInt64 i = 0; i < keys.size(); i++)
+		for (UInt32 i = 0; i < keys.Size(); i++)
 		{
 			if (keys[i] == _key) return items[i];
 		}

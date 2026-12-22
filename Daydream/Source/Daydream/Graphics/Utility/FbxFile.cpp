@@ -34,7 +34,7 @@ namespace Daydream
 					FbxNode node;
 					if (!ParseNode(node, bytes.size(), 0, isEnd)) return false;
 					if (isEnd) return true;
-					_outRoot.children.push_back(std::move(node));
+					_outRoot.children.Add(std::move(node));
 				}
 			}
 
@@ -92,7 +92,7 @@ namespace Daydream
 				const UInt64 valuesEnd = position + valuesSize;
 				for (UInt64 i = 0; i < valueCount; i++)
 				{
-					if (!ParseValue(_outNode.values.emplace_back())) return false;
+					if (!ParseValue(_outNode.values.Emplace())) return false;
 				}
 				if (position != valuesEnd) return FailBroken();
 
@@ -102,7 +102,7 @@ namespace Daydream
 					bool isLast = false;
 					if (!ParseNode(child, end, _depth + 1, isLast)) return false;
 					if (isLast) break;
-					_outNode.children.push_back(std::move(child));
+					_outNode.children.Add(std::move(child));
 				}
 				return position == end || FailBroken();
 			}
@@ -181,7 +181,7 @@ namespace Daydream
 
 	const FbxValue& FbxNode::GetValue(UInt64 _index) const
 	{
-		return _index < values.size() ? values[_index] : emptyValue;
+		return _index < values.Size() ? values[_index] : emptyValue;
 	}
 
 	bool FbxFile::Parse(const String& _bytes, FbxNode& _outRoot, String& _outError)

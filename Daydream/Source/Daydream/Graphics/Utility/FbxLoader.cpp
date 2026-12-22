@@ -42,12 +42,12 @@ namespace Daydream
 				else if (mapping == "ByPolygon") index = _polygon;
 				else if (mapping != "AllSame") return nullptr;
 
-				if (!indices.empty())
+				if (!indices.IsEmpty())
 				{
-					if (index >= static_cast<Int64>(indices.size())) return nullptr;
+					if (index >= static_cast<Int64>(indices.Size())) return nullptr;
 					index = indices[index];
 				}
-				if (index < 0 || static_cast<UInt64>(index) >= values.size() / _size) return nullptr;
+				if (index < 0 || static_cast<UInt64>(index) >= values.Size() / _size) return nullptr;
 				return &values[index * _size];
 			}
 
@@ -119,7 +119,7 @@ namespace Daydream
 				{
 					auto object = objects.find(connection.GetValue(1).integer);
 					if (object == objects.end()) continue;
-					connections[connection.GetValue(2).integer].push_back({ object->second, connection.GetValue(3).AsString() });
+					connections[connection.GetValue(2).integer].Add({ object->second, connection.GetValue(3).AsString() });
 				}
 			}
 
@@ -132,7 +132,7 @@ namespace Daydream
 				if (found == connections.end()) return result;
 				for (const Connection& connection : found->second)
 				{
-					if (connection.object->name == _type && connection.property.empty()) result.push_back(connection.object);
+					if (connection.object->name == _type && connection.property.empty()) result.Add(connection.object);
 				}
 				return result;
 			}
@@ -150,14 +150,14 @@ namespace Daydream
 			static Vector3 GetVector(const FbxNode& _object, StringView _name, Float32 _default = 0.0f)
 			{
 				const FbxNode& property = GetProperty(_object, _name);
-				if (property.values.size() < 7) return Vector3(_default, _default, _default);
+				if (property.values.Size() < 7) return Vector3(_default, _default, _default);
 				return Vector3(static_cast<Float32>(property.values[4].number), static_cast<Float32>(property.values[5].number), static_cast<Float32>(property.values[6].number));
 			}
 
 			static Int64 GetInteger(const FbxNode& _object, StringView _name, Int64 _default = 0)
 			{
 				const FbxNode& property = GetProperty(_object, _name);
-				return property.values.size() < 5 ? _default : property.values[4].integer;
+				return property.values.Size() < 5 ? _default : property.values[4].integer;
 			}
 
 			String GetTexturePath(const FbxNode& _material, StringView _property)
@@ -188,8 +188,8 @@ namespace Daydream
 					material.albedoMapPath = GetTexturePath(object, "DiffuseColor");
 					material.normalMapPath = GetTexturePath(object, "NormalMap");
 					material.diffuseColor = GetVector(object, "DiffuseColor", 0.8f);
-					materialIndices[GetId(object)] = static_cast<Int32>(model->materials.size());
-					model->materials.push_back(std::move(material));
+					materialIndices[GetId(object)] = static_cast<Int32>(model->materials.Size());
+					model->materials.Add(std::move(material));
 				}
 			}
 
@@ -210,31 +210,31 @@ namespace Daydream
 
 				UInt64 polygonIndex = 0;
 				UInt64 polygonStart = 0;
-				for (UInt64 end = 0; end < corners.size(); end++)
+				for (UInt32 end = 0; end < corners.Size(); end++)
 				{
 					// The last corner of each polygon is stored as -index - 1.
 					if (corners[end] >= 0) continue;
 
 					const Float64* slotValue = materials.Get(polygonStart, 0, polygonIndex, 1);
 					const Int64 slot = slotValue == nullptr ? 0 : static_cast<Int64>(*slotValue);
-					const auto [found, isNew] = partOfSlot.try_emplace(slot, static_cast<UInt32>(meshes.size()));
+					const auto [found, isNew] = partOfSlot.try_emplace(slot, static_cast<UInt32>(meshes.Size()));
 					const UInt32 part = found->second;
 					if (isNew)
 					{
-						meshes.emplace_back().mesh.name = part == 0 ? name : name + "-" + std::to_string(part);
-						_outParts.push_back({ -1, slot });
+						meshes.Emplace().mesh.name = part == 0 ? name : name + "-" + std::to_string(part);
+						_outParts.Add({ -1, slot });
 					}
-					polygon.clear();
+					polygon.Clear();
 					for (UInt64 corner = polygonStart; corner <= end; corner++)
 					{
 						const UInt64 point = corner == end ? -(corners[corner] + 1) : corners[corner];
-						if (point >= points.size() / 3)
+						if (point >= points.Size() / 3)
 						{
 							Fail("mesh " + name + " has a bad index");
 							return false;
 						}
 
-						MeshBuilder::Corner& newCorner = polygon.emplace_back();
+						MeshBuilder::Corner& newCorner = polygon.Emplace();
 						newCorner.point = static_cast<UInt32>(point);
 						Vertex& vertex = newCorner.vertex;
 						vertex.position = ModelUtility::ToLeftHanded(Vector3(static_cast<Float32>(points[point * 3]), static_cast<Float32>(points[point * 3 + 1]), static_cast<Float32>(points[point * 3 + 2])));
@@ -253,16 +253,16 @@ namespace Daydream
 					polygonIndex++;
 				}
 
-				if (polygonStart != corners.size())
+				if (polygonStart != corners.Size())
 				{
 					Fail("mesh " + name + " has an incomplete polygon");
 					return false;
 				}
 
-				for (UInt64 i = 0; i < meshes.size(); i++)
+				for (UInt32 i = 0; i < meshes.Size(); i++)
 				{
-					_outParts[i].meshIndex = static_cast<Int32>(model->meshes.size());
-					model->meshes.push_back(std::move(meshes[i].mesh));
+					_outParts[i].meshIndex = static_cast<Int32>(model->meshes.Size());
+					model->meshes.Add(std::move(meshes[i].mesh));
 				}
 				return true;
 			}
@@ -340,7 +340,7 @@ namespace Daydream
 			{
 				const Array<const FbxNode*> roots = GetConnected(0, "Model");
 				const Matrix4x4 axisMatrix = ReadAxisMatrix();
-				if (roots.size() == 1 && axisMatrix.IsIdentity()) return ReadNode(*roots[0], model->rootNode);
+				if (roots.Size() == 1 && axisMatrix.IsIdentity()) return ReadNode(*roots[0], model->rootNode);
 
 				model->rootNode.name = filePath.GetFileNameWithoutExt();
 				model->rootNode.transform = Transform::Decompose(ModelUtility::ToLeftHanded(axisMatrix));
@@ -351,7 +351,7 @@ namespace Daydream
 			{
 				for (const FbxNode* node : _nodes)
 				{
-					if (!ReadNode(*node, _outParent.children.emplace_back())) return false;
+					if (!ReadNode(*node, _outParent.children.Emplace())) return false;
 				}
 				return true;
 			}
@@ -371,7 +371,7 @@ namespace Daydream
 				const Array<const FbxNode*> geometries = GetConnected(id, "Geometry");
 
 				// A node that does nothing but hold one child is left out.
-				if (geometries.empty() && localMatrix.IsIdentity() && children.size() == 1) return ReadNode(*children[0], _outNode);
+				if (geometries.IsEmpty() && localMatrix.IsIdentity() && children.Size() == 1) return ReadNode(*children[0], _outNode);
 
 				_outNode.name = GetObjectName(_node);
 				_outNode.transform = Transform::Decompose(ModelUtility::ToLeftHanded(localMatrix));
@@ -399,14 +399,14 @@ namespace Daydream
 				auto setMesh = [&](NodeData& _target, const MeshPart& _part)
 				{
 					_target.meshIndex = _part.meshIndex;
-					if (_part.materialSlot >= 0 && _part.materialSlot < static_cast<Int64>(materials.size()))
+					if (_part.materialSlot >= 0 && _part.materialSlot < static_cast<Int64>(materials.Size()))
 					{
 						_target.materialIndex = materialIndices[GetId(*materials[_part.materialSlot])];
 					}
 				};
 
 				const Matrix4x4 geometricMatrix = ReadGeometricMatrix(_node);
-				if (parts->second.size() == 1 && geometricMatrix.IsIdentity() && _outNode.meshIndex == -1)
+				if (parts->second.Size() == 1 && geometricMatrix.IsIdentity() && _outNode.meshIndex == -1)
 				{
 					setMesh(_outNode, parts->second[0]);
 					return true;
@@ -415,8 +415,8 @@ namespace Daydream
 				// A node holds one mesh and moves its children too, so the other cases need child nodes.
 				for (const MeshPart& part : parts->second)
 				{
-					NodeData& child = _outNode.children.emplace_back();
-					child.name = _outNode.name + "_Mesh_" + std::to_string(_outNode.children.size() - 1);
+					NodeData& child = _outNode.children.Emplace();
+					child.name = _outNode.name + "_Mesh_" + std::to_string(_outNode.children.Size() - 1);
 					child.transform = Transform::Decompose(ModelUtility::ToLeftHanded(geometricMatrix));
 					setMesh(child, part);
 				}

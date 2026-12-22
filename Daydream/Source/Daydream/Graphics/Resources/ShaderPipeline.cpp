@@ -40,7 +40,7 @@ namespace Daydream
 
 		for (const Shared<Shader>& stage : _desc.shader->GetStages())
 		{
-			shaders.push_back(stage.get());
+			shaders.Add(stage.get());
 		}
 
 		rasterizerState = _desc.rasterizerState;

@@ -50,14 +50,15 @@ namespace Daydream
 	{
 		if (parent)
 		{
-			parent->childs.erase(std::remove(parent->childs.begin(), parent->childs.end(), this), parent->childs.end());
+			const UInt32 index = parent->childs.Find(this);
+			if (index != Array<TransformComponent*>::InvalidIndex) parent->childs.RemoveAt(index);
 		}
 
 		parent = _newParent;
 
 		if (parent)
 		{
-			parent->childs.push_back(this);
+			parent->childs.Add(this);
 		}
 
 		SetDirty();

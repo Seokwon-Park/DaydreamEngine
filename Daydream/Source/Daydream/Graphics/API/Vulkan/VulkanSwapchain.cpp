@@ -35,9 +35,9 @@ namespace Daydream
 		vk::FenceCreateInfo fenceInfo{};
 		fenceInfo.flags = vk::FenceCreateFlagBits::eSignaled;
 
-		imageAvailableSemaphores.resize(imageCount);
-		renderFinishedSemaphores.resize(imageCount);
-		inFlightFences.resize(imageCount);
+		imageAvailableSemaphores.Resize(imageCount);
+		renderFinishedSemaphores.Resize(imageCount);
+		inFlightFences.Resize(imageCount);
 		for (UInt32 i = 0; i < imageCount; i++)
 		{
 			imageAvailableSemaphores[i] = device->GetDevice().createSemaphoreUnique(semaphoreInfo);
@@ -50,7 +50,7 @@ namespace Daydream
 	void VulkanSwapchain::CreateSwapchain()
 	{
 		SwapchainSupportDetails SwapchainSupport = device->QuerySwapchainSupport(*surface);
-		if (SwapchainSupport.formats.empty() || SwapchainSupport.presentModes.empty())
+		if (SwapchainSupport.formats.IsEmpty() || SwapchainSupport.presentModes.IsEmpty())
 		{
 			DAYDREAM_CORE_ERROR("GPU has no supported formats or presentmodes");
 		}
@@ -96,12 +96,12 @@ namespace Daydream
 
 		swapchain = vk::UniqueSwapchainKHR(newSwapchain, vk::detail::ObjectDestroy<vk::Device, vk::detail::DispatchLoaderDynamic>(device->GetDevice()));
 
-		swapchainImages = device->GetDevice().getSwapchainImagesKHR(swapchain.get());
+		swapchainImages = ToArray(device->GetDevice().getSwapchainImagesKHR(swapchain.get()));
 			
 	}
 	void VulkanSwapchain::CreateCommandLists()
 	{
-		commandLists.assign(imageCount, MakeUnique<VulkanRenderCommandList>(device));
+		commandLists = Array<Shared<VulkanRenderCommandList>>(imageCount, MakeUnique<VulkanRenderCommandList>(device));
 	}
 
 	VulkanSwapchain::~VulkanSwapchain()
@@ -235,13 +235,13 @@ namespace Daydream
 	{
 		device->GetDevice().waitIdle();
 
-		backBufferTextures.clear();
-		backBufferRTVs.clear();
+		backBufferTextures.Clear();
+		backBufferRTVs.Clear();
 
-		swapchainImages.clear();
+		swapchainImages.Clear();
 		swapchain.reset();
 		CreateSwapchain();
-		swapchainImages = device->GetDevice().getSwapchainImagesKHR(swapchain.get());
+		swapchainImages = ToArray(device->GetDevice().getSwapchainImagesKHR(swapchain.get()));
 
 		CreateBackBufferView();
 	}
@@ -305,8 +305,8 @@ namespace Daydream
 		viewDesc.format = desc.format;
 		viewDesc.type = TextureViewType::RenderTarget;
 
-		backBufferTextures.resize(desc.imageCount);
-		backBufferRTVs.resize(desc.imageCount);
+		backBufferTextures.Resize(desc.imageCount);
+		backBufferRTVs.Resize(desc.imageCount);
 		for (UInt32 i = 0; i < desc.imageCount; i++)
 		{
 			backBufferTextures[i] = MakeShared<VulkanGPUTexture>(device, textureDesc, swapchainImages[i]);

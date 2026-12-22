@@ -110,10 +110,10 @@ namespace Daydream
 	{
 		bytecode = _bytecode;
 
-		shaderBytecode.BytecodeLength = bytecode.size();
-		shaderBytecode.pShaderBytecode = bytecode.data();
+		shaderBytecode.BytecodeLength = bytecode.Size();
+		shaderBytecode.pShaderBytecode = bytecode.Data();
 
-		return !bytecode.empty();
+		return !bytecode.IsEmpty();
 	}
 
 }

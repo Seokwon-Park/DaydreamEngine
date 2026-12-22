@@ -22,7 +22,7 @@ namespace Daydream
 
 		for (const std::filesystem::directory_entry& entry : std::filesystem::directory_iterator(_dirPath))
 		{
-			entries.emplace_back(entry.path());
+			entries.Emplace(entry.path());
 		}
 
 		return entries;
@@ -39,7 +39,7 @@ namespace Daydream
 
 		for (const auto& entry : std::filesystem::recursive_directory_iterator(_dirPath))
 		{
-			entries.emplace_back(entry.path());
+			entries.Emplace(entry.path());
 		}
 
 		return entries;

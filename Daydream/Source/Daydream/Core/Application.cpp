@@ -218,7 +218,7 @@ namespace Daydream
 		dispatcher.Dispatch<WindowCloseEvent>(BIND_EVENT_FN(OnWindowClosed));
 		dispatcher.Dispatch<WindowResizeEvent>(BIND_EVENT_FN(OnWindowResized));
 
-		for (Array<Layer*>::iterator itr = layerStack.end(); itr != layerStack.begin();)
+		for (Array<Layer*>::Iterator itr = layerStack.end(); itr != layerStack.begin();)
 		{
 			if (_event.handled) // if Event is already handled then break;
 				break;

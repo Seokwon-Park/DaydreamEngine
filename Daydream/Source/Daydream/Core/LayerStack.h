@@ -2,8 +2,6 @@
 
 #include "Layer.h"
 
-#include <vector>
-
 namespace Daydream
 {
 	class LayerStack
@@ -18,8 +16,8 @@ namespace Daydream
 
 		void Release();
 
-		Array<Layer*>::iterator begin() { return layers.begin(); }
-		Array<Layer*>::iterator end() { return layers.end(); }
+		Array<Layer*>::Iterator begin() { return layers.begin(); }
+		Array<Layer*>::Iterator end() { return layers.end(); }
 	private:
 		Array<Layer*> layers;
 		UInt32 layerInsertIndex;

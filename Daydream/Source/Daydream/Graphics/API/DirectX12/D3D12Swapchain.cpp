@@ -50,7 +50,7 @@ namespace Daydream
 		swapChain1->QueryInterface(swapchain.GetAddressOf());
 		DAYDREAM_CORE_ASSERT(SUCCEEDED(hr), "Failed to create swapChain!");
 
-		commandLists.resize(_desc.imageCount);
+		commandLists.Resize(_desc.imageCount);
 		for (UInt32 i = 0; i < _desc.imageCount; i++)
 		{
 			commandLists[i] = MakeShared<D3D12RenderCommandList>(device);
@@ -78,7 +78,7 @@ namespace Daydream
 
 		frameIndex = swapchain->GetCurrentBackBufferIndex();
 
-		fenceValues.resize(_desc.imageCount);
+		fenceValues.Resize(_desc.imageCount);
 		//fence가 0까지는 완료된 상태로 생성
 		hr = device->GetDevice()->CreateFence(fenceValues[frameIndex], D3D12_FENCE_FLAG_NONE, IID_PPV_ARGS(fence.GetAddressOf()));
 		//fenceValues[frameIndex]++;
@@ -116,8 +116,8 @@ namespace Daydream
 			WaitForGPU();
 
 			//이전 백버퍼를 붙잡고 있던 렌더타겟뷰, 텍스쳐배열을 놓아줘야 리사이즈 할 수 있음
-			backBufferRTVs.clear();
-			backBufferTextures.clear();
+			backBufferRTVs.Clear();
+			backBufferTextures.Clear();
 
 			swapchain->ResizeBuffers(desc.imageCount, desc.width, desc.height, format, DXGI_SWAP_CHAIN_FLAG_ALLOW_MODE_SWITCH | DXGI_SWAP_CHAIN_FLAG_ALLOW_TEARING);
 
@@ -174,7 +174,7 @@ namespace Daydream
 
 		Array<ID3D12CommandList*> execCommandLists = { currentCommandList };
 		//이제 0번 이미지에 그려
-		device->GetCommandQueue()->ExecuteCommandLists((UInt32)execCommandLists.size(), execCommandLists.data());
+		device->GetCommandQueue()->ExecuteCommandLists((UInt32)execCommandLists.Size(), execCommandLists.Data());
 
 		//여기서 FenceValue = 0 -> 1
 		currentFenceValue++;
@@ -235,8 +235,8 @@ namespace Daydream
 		viewDesc.format = desc.format;
 		viewDesc.type = TextureViewType::RenderTarget;
 
-		backBufferTextures.resize(desc.imageCount);
-		backBufferRTVs.resize(desc.imageCount);
+		backBufferTextures.Resize(desc.imageCount);
+		backBufferRTVs.Resize(desc.imageCount);
 		for (UInt32 i = 0; i < desc.imageCount; i++)
 		{
 			ComPtr<ID3D12Resource> backBuffer;

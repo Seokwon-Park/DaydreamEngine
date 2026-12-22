@@ -10,8 +10,8 @@ namespace Daydream
 {
 	Mesh::Mesh(const MeshData& _meshData)
 	{
-		vertexBuffer = VertexBuffer::CreateStatic((UInt32)_meshData.vertices.size() * sizeof(Vertex), sizeof(Vertex), _meshData.vertices.data());
-		indexBuffer = IndexBuffer::Create(_meshData.indices.data(), (UInt32)_meshData.indices.size());
+		vertexBuffer = VertexBuffer::CreateStatic((UInt32)_meshData.vertices.Size() * sizeof(Vertex), sizeof(Vertex), _meshData.vertices.Data());
+		indexBuffer = IndexBuffer::Create(_meshData.indices.Data(), (UInt32)_meshData.indices.Size());
 
 	}
 	Mesh::Mesh(UniquePtr<VertexBuffer> _vertexBuffer, UniquePtr<IndexBuffer> _indexBuffer)

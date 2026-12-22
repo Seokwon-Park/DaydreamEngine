@@ -115,7 +115,7 @@ namespace Daydream
 				});
 			attachmentInfo.clearValue.color = clearColor;
 			attachmentInfo.pNext = nullptr;
-			colorAttachmentInfos.push_back(attachmentInfo);
+			colorAttachmentInfos.Add(attachmentInfo);
 		}
 
 		// 2. Depth/Stencil Attachment 설정 (사용하는 경우)
@@ -150,8 +150,8 @@ namespace Daydream
 		renderingInfo.renderArea.extent.height = _renderingInfo.renderArea.height;
 		renderingInfo.layerCount = 1;
 		renderingInfo.viewMask;
-		renderingInfo.colorAttachmentCount = (UInt32)colorAttachmentInfos.size();
-		renderingInfo.pColorAttachments = colorAttachmentInfos.data();
+		renderingInfo.colorAttachmentCount = (UInt32)colorAttachmentInfos.Size();
+		renderingInfo.pColorAttachments = colorAttachmentInfos.Data();
 		if (useDepth)
 		{
 			renderingInfo.pDepthAttachment = &depthAttachmentInfo;
@@ -525,7 +525,7 @@ namespace Daydream
 			{},
 			0, nullptr,
 			0, nullptr,
-			2, barriers.data()
+			2, barriers.Data()
 		);
 	}
 

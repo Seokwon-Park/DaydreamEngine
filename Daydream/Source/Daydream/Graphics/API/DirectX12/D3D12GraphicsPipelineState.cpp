@@ -24,12 +24,12 @@ namespace Daydream
 			elementDesc.InputSlotClass = D3D12_INPUT_CLASSIFICATION_PER_VERTEX_DATA;
 			elementDesc.InstanceDataStepRate = 0;
 
-			inputLayoutDesc.push_back(elementDesc);
+			inputLayoutDesc.Add(elementDesc);
 		}
 
 		UInt64 resourceSize = shaderPipeline->GetShaderBindingMap().size();
-		srvRanges.reserve(resourceSize);
-		samplerRanges.reserve(resourceSize);
+		srvRanges.Reserve(resourceSize);
+		samplerRanges.Reserve(resourceSize);
 		
 		UInt32 index = 0;
 		for (auto [name, data] : shaderPipeline->GetShaderBindingMap())
@@ -43,7 +43,7 @@ namespace Daydream
 				rootParam.Descriptor.ShaderRegister = data.binding;
 				rootParam.Descriptor.RegisterSpace = data.set;
 				rootParam.ShaderVisibility = GraphicsUtility::DirectX12::GetD3D12ShaderVisibility(data.stages);
-				rootParameters.push_back(rootParam);				
+				rootParameters.Add(rootParam);				
 				break;
 			}
 
@@ -55,14 +55,14 @@ namespace Daydream
 				srvRange.BaseShaderRegister = data.binding;
 				srvRange.RegisterSpace = data.set;
 				srvRange.OffsetInDescriptorsFromTableStart = D3D12_DESCRIPTOR_RANGE_OFFSET_APPEND;
-				srvRanges.push_back(srvRange);
+				srvRanges.Add(srvRange);
 
 				D3D12_ROOT_PARAMETER rootParam{};
 				rootParam.ParameterType = D3D12_ROOT_PARAMETER_TYPE_DESCRIPTOR_TABLE;
 				rootParam.DescriptorTable.NumDescriptorRanges = 1;
-				rootParam.DescriptorTable.pDescriptorRanges = &srvRanges.back();
+				rootParam.DescriptorTable.pDescriptorRanges = &srvRanges.Last();
 				rootParam.ShaderVisibility = GraphicsUtility::DirectX12::GetD3D12ShaderVisibility(data.stages);
-				rootParameters.push_back(rootParam);
+				rootParameters.Add(rootParam);
 				break;
 			}
 			case ShaderReflectionDataType::Sampler:
@@ -73,20 +73,20 @@ namespace Daydream
 				samplerRange.BaseShaderRegister = data.binding;
 				samplerRange.RegisterSpace = data.set;
 				samplerRange.OffsetInDescriptorsFromTableStart = D3D12_DESCRIPTOR_RANGE_OFFSET_APPEND;
-				samplerRanges.push_back(samplerRange);
+				samplerRanges.Add(samplerRange);
 
 				D3D12_ROOT_PARAMETER rootParam = {};
 				rootParam.ParameterType = D3D12_ROOT_PARAMETER_TYPE_DESCRIPTOR_TABLE;
 				rootParam.DescriptorTable.NumDescriptorRanges = 1;
-				rootParam.DescriptorTable.pDescriptorRanges = &samplerRanges[samplerRanges.size() - 1];
+				rootParam.DescriptorTable.pDescriptorRanges = &samplerRanges[samplerRanges.Size() - 1];
 				rootParam.ShaderVisibility = GraphicsUtility::DirectX12::GetD3D12ShaderVisibility(data.stages);
-				rootParameters.push_back(rootParam);
+				rootParameters.Add(rootParam);
 				break;
 			}
 			default:
 				break;
 			}
-			descriptorTable[name] = Cast<UInt32>(rootParameters.size()-1);
+			descriptorTable[name] = Cast<UInt32>(rootParameters.Size()-1);
 		}
 
 		D3D12_ROOT_DESCRIPTOR rootDescriptor;
@@ -121,8 +121,8 @@ namespace Daydream
 		//staticSamplers[0].ShaderVisibility = D3D12_SHADER_VISIBILITY_PIXEL;
 
 		D3D12_ROOT_SIGNATURE_DESC rootSignatureDesc{};
-		rootSignatureDesc.NumParameters = (UINT)rootParameters.size();
-		rootSignatureDesc.pParameters = rootParameters.data();
+		rootSignatureDesc.NumParameters = (UINT)rootParameters.Size();
+		rootSignatureDesc.pParameters = rootParameters.Data();
 		rootSignatureDesc.NumStaticSamplers = 0;
 		rootSignatureDesc.pStaticSamplers = nullptr;
 		rootSignatureDesc.Flags = D3D12_ROOT_SIGNATURE_FLAG_ALLOW_INPUT_ASSEMBLER_INPUT_LAYOUT;
@@ -173,11 +173,11 @@ namespace Daydream
 		//desc.PS = static_cast<D3D12Shader*>(shaderGroup->GetShader(ShaderType::Pixel).get())->GetShaderBytecode();
 		pipelineStateDesc.RasterizerState = rasterizerDesc;
 		pipelineStateDesc.PrimitiveTopologyType = D3D12_PRIMITIVE_TOPOLOGY_TYPE_TRIANGLE;
-		pipelineStateDesc.NumRenderTargets = (UInt32)desc.renderTargetFormats.size();
+		pipelineStateDesc.NumRenderTargets = (UInt32)desc.renderTargetFormats.Size();
 		pipelineStateDesc.SampleDesc = sampleDesc;
-		pipelineStateDesc.InputLayout.NumElements = static_cast<UInt32>(inputLayoutDesc.size());
-		pipelineStateDesc.InputLayout.pInputElementDescs = inputLayoutDesc.data();
-		for (UInt64 i = 0; i < desc.renderTargetFormats.size(); i++)
+		pipelineStateDesc.InputLayout.NumElements = static_cast<UInt32>(inputLayoutDesc.Size());
+		pipelineStateDesc.InputLayout.pInputElementDescs = inputLayoutDesc.Data();
+		for (UInt32 i = 0; i < desc.renderTargetFormats.Size(); i++)
 		{
 			pipelineStateDesc.RTVFormats[i] = GraphicsUtility::DirectX::ConvertToDXGIFormat(desc.renderTargetFormats[i]);
 		}

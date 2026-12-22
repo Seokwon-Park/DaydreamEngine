@@ -179,7 +179,7 @@ namespace Daydream
 				desc.count = size;
 				desc.size = 0;
 
-				reflection.push_back(desc);
+				reflection.Add(desc);
 			}
 		}
 	}
@@ -207,7 +207,7 @@ namespace Daydream
 			desc.count = 1;
 			desc.size = size;
 
-			reflection.push_back(desc);
+			reflection.Add(desc);
 			//// Block 내 uniform들 리플렉션
 			//GLint activeUniforms;
 			//glGetActiveUniformBlockiv(shaderProgramID, i, GL_UNIFORM_BLOCK_ACTIVE_UNIFORMS, &activeUniforms);
@@ -241,7 +241,7 @@ namespace Daydream
 	{
 		GLenum GLShaderType = GraphicsUtility::OpenGL::ConvertToGLShaderType(shaderType);
 		GLuint shaderID = glCreateShader(GLShaderType);
-		const GLchar* source = reinterpret_cast<const GLchar*>(_bytecode.data());
+		const GLchar* source = reinterpret_cast<const GLchar*>(_bytecode.Data());
 
 		glShaderSource(shaderID, 1, &source, nullptr);
 		glCompileShader(shaderID);
@@ -257,7 +257,7 @@ namespace Daydream
 			glGetShaderInfoLog(shaderID, maxLength, &maxLength, &infoLog[0]);
 			glDeleteShader(shaderID);
 
-			DAYDREAM_CORE_ERROR("{0}", infoLog.data());
+			DAYDREAM_CORE_ERROR("{0}", infoLog.Data());
 			DAYDREAM_CORE_ASSERT(false, "Shader compilation failure!");
 			return false;
 		}
@@ -280,7 +280,7 @@ namespace Daydream
 			// Don't leak shaders either.
 			glDeleteShader(shaderID);
 
-			DAYDREAM_CORE_ERROR("{0}", infoLog.data());
+			DAYDREAM_CORE_ERROR("{0}", infoLog.Data());
 			DAYDREAM_CORE_ASSERT(false, "Shader link failure!");
 			return false;
 		}

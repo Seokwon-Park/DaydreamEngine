@@ -52,7 +52,7 @@ namespace Daydream
 				| ImGuiTreeNodeFlags_AllowOverlap;
 
             auto& components = selectedEntity->GetAllComponents();
-            for (size_t i = 0; i < components.size(); ++i)
+            for (UInt32 i = 0; i < components.Size(); ++i)
             {
                 Component* component = components[i].Get();
                 const String& name = component->GetName();

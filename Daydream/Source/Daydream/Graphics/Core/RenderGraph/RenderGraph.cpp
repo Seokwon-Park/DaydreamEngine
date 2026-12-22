@@ -59,8 +59,8 @@ namespace Daydream
 		node.width = _desc.width;
 		node.height = _desc.height;
 
-		resources.push_back(std::move(node));
-		return { static_cast<UInt32>(resources.size() - 1) };
+		resources.Add(std::move(node));
+		return { static_cast<UInt32>(resources.Size() - 1) };
 	}
 
 	RenderGraphResourceHandle RenderGraph::AddExternalWriteResource(const String& _name, const Texture2DAllocation& _textureAlloc)
@@ -73,14 +73,14 @@ namespace Daydream
 		node.isExternal = true;
 		node.external = &_textureAlloc;
 
-		resources.push_back(std::move(node));
-		return { static_cast<UInt32>(resources.size() - 1) };
+		resources.Add(std::move(node));
+		return { static_cast<UInt32>(resources.Size() - 1) };
 	}
 
 	RenderGraphPassHandle RenderGraph::AddRenderPass(const String& _name, const RenderPassDesc& _desc)
 	{
-		passes.emplace_back(_name, _desc);
-		return { static_cast<UInt32>(passes.size() - 1) };
+		passes.Emplace(_name, _desc);
+		return { static_cast<UInt32>(passes.Size() - 1) };
 	}
 
 	void RenderGraph::Read(RenderGraphPassHandle _pass, RenderGraphResourceHandle _resource, const String& _bindName)
@@ -110,13 +110,13 @@ namespace Daydream
 	{
 		SortPasses();
 
-		bool isValid = executionOrder.size() == passes.size();
+		bool isValid = executionOrder.Size() == passes.Size();
 		if (!isValid && IsFirstReport("cycle"))
 		{
 			DAYDREAM_CORE_ERROR("[RenderGraph] Passes depend on each other in a cycle");
 		}
 
-		Array<bool> written(resources.size(), false);
+		Array<bool> written(resources.Size(), false);
 		for (UInt32 passId : executionOrder)
 		{
 			// Checks every pass, so all problems are logged at once.
@@ -126,7 +126,7 @@ namespace Daydream
 
 		if (!isValid)
 		{
-			executionOrder.clear();
+			executionOrder.Clear();
 			return false;
 		}
 
@@ -170,7 +170,7 @@ namespace Daydream
 				attachDesc.view = target.renderTargetView.Get();
 				attachDesc.loadOp = write.loadOp;
 				attachDesc.storeOp = write.storeOp;
-				renderingInfo.colorAttachments.push_back(attachDesc);
+				renderingInfo.colorAttachments.Add(attachDesc);
 
 				Renderer::TransitionTextureState(target.texture.Get(), ResourceState::RenderTarget);
 			}
@@ -231,16 +231,16 @@ namespace Daydream
 
 	void RenderGraph::Reset()
 	{
-		resources.clear();
-		passes.clear();
-		executionOrder.clear();
+		resources.Clear();
+		passes.Clear();
+		executionOrder.Clear();
 		blackboard.Clear();
 	}
 
 	bool RenderGraph::IsValid(RenderGraphPassHandle _pass, RenderGraphResourceHandle _resource) const
 	{
 		// An invalid handle's id is UINT32_MAX, so it is out of range too.
-		if (_pass.id < passes.size() && _resource.id < resources.size()) return true;
+		if (_pass.id < passes.Size() && _resource.id < resources.Size()) return true;
 
 		DAYDREAM_CORE_ERROR("[RenderGraph] Invalid handle (pass {}, resource {})", _pass.id, _resource.id);
 		return false;
@@ -248,7 +248,7 @@ namespace Daydream
 
 	void RenderGraph::SortPasses()
 	{
-		executionOrder.clear();
+		executionOrder.Clear();
 
 		Array<Array<UInt32>> edges;
 		Array<UInt32> inDegree;
@@ -256,7 +256,7 @@ namespace Daydream
 
 		//렌더링 순서 위상정렬
 		Queue<UInt32> readyPasses;
-		for (UInt32 i = 0; i < inDegree.size(); i++)
+		for (UInt32 i = 0; i < inDegree.Size(); i++)
 		{
 			//선행 작업이 없으면 추가
 			if (inDegree[i] == 0)
@@ -269,7 +269,7 @@ namespace Daydream
 		{
 			UInt32 passId = readyPasses.front();
 			readyPasses.pop();
-			executionOrder.push_back(passId);
+			executionOrder.Add(passId);
 
 			for (UInt32 next : edges[passId])
 			{
@@ -283,16 +283,16 @@ namespace Daydream
 
 	void RenderGraph::BuildDependencyGraph(Array<Array<UInt32>>& _edges, Array<UInt32>& _inDegree) const
 	{
-		_edges.assign(passes.size(), {});
-		_inDegree.assign(passes.size(), 0);
+		_edges = Array<Array<UInt32>>(passes.Size());
+		_inDegree = Array<UInt32>(passes.Size());
 
-		for (UInt32 before = 0; before < passes.size(); before++)
+		for (UInt32 before = 0; before < passes.Size(); before++)
 		{
-			for (UInt32 after = 0; after < passes.size(); after++)
+			for (UInt32 after = 0; after < passes.Size(); after++)
 			{
 				if (before != after && IsDependent(before, after))
 				{
-					_edges[before].push_back(after);
+					_edges[before].Add(after);
 					_inDegree[after]++;
 				}
 			}
@@ -349,7 +349,7 @@ namespace Daydream
 				if (IsFirstReport(message)) DAYDREAM_CORE_ERROR("[RenderGraph] {}", message);
 			};
 
-		for (UInt32 slot = 0; slot < _pass.GetColorWrites().size(); slot++)
+		for (UInt32 slot = 0; slot < _pass.GetColorWrites().Size(); slot++)
 		{
 			if (_pass.GetColorWrites()[slot].resource == UINT32_MAX)
 			{
@@ -418,10 +418,10 @@ namespace Daydream
 	{
 		GraphicsPipelineStateDesc psoDesc = _pass.GetDesc().psoDesc;
 
-		psoDesc.renderTargetFormats.clear();
+		psoDesc.renderTargetFormats.Clear();
 		for (const RenderGraphWrite& write : _pass.GetColorWrites())
 		{
-			psoDesc.renderTargetFormats.push_back(resources[write.resource].format);
+			psoDesc.renderTargetFormats.Add(resources[write.resource].format);
 		}
 
 		const UInt32 depthResource = _pass.GetDepthWrite().resource;

@@ -75,12 +75,12 @@ namespace Daydream
 
 		static void UpdateConstantBuffer(ConstantBuffer* _buffer, const void* _data, UInt32 _size)
 		{
-			std::vector<UInt8> dataCopy((const UInt8*)_data, (const UInt8*)_data + _size);
+			Array<UInt8> dataCopy = ToArray((const UInt8*)_data, _size);
 
 			EnqueueCommand([_buffer, data = std::move(dataCopy)]()
 				{
 					// 렌더 스레드에서 안전하게 복사된 데이터를 사용
-					_buffer->UpdateData(data.data(), data.size());
+					_buffer->UpdateData(data.Data(), data.Size());
 				});
 		}
 

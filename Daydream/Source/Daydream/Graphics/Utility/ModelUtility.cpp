@@ -11,8 +11,8 @@ namespace Daydream
 		{
 			if (std::none_of(_mesh.vertices.begin(), _mesh.vertices.end(), [](const Vertex& _vertex) { return IsZero(_vertex.normal); })) return;
 
-			Array<Vector3> sums(_mesh.vertices.size());
-			for (UInt64 i = 0; i < _mesh.indices.size(); i += 3)
+			Array<Vector3> sums(_mesh.vertices.Size());
+			for (UInt32 i = 0; i < _mesh.indices.Size(); i += 3)
 			{
 				const UInt32* corners = &_mesh.indices[i];
 				const Vector3& position = _mesh.vertices[corners[0]].position;
@@ -22,7 +22,7 @@ namespace Daydream
 				for (UInt32 j = 0; j < 3; j++) sums[corners[j]] += normal;
 			}
 
-			for (UInt64 i = 0; i < _mesh.vertices.size(); i++)
+			for (UInt32 i = 0; i < _mesh.vertices.Size(); i++)
 			{
 				if (!IsZero(_mesh.vertices[i].normal)) continue;
 				_mesh.vertices[i].normal = IsZero(sums[i]) ? Vector3(0.0f, 1.0f, 0.0f) : sums[i].Normalized();
@@ -34,8 +34,8 @@ namespace Daydream
 		{
 			if (std::none_of(_mesh.vertices.begin(), _mesh.vertices.end(), [](const Vertex& _vertex) { return IsZero(_vertex.tangent); })) return;
 
-			Array<Vector3> sums(_mesh.vertices.size());
-			for (UInt64 i = 0; i < _mesh.indices.size(); i += 3)
+			Array<Vector3> sums(_mesh.vertices.Size());
+			for (UInt32 i = 0; i < _mesh.indices.Size(); i += 3)
 			{
 				const UInt32* corners = &_mesh.indices[i];
 				const Vertex& a = _mesh.vertices[corners[0]];
@@ -50,7 +50,7 @@ namespace Daydream
 				for (UInt32 j = 0; j < 3; j++) sums[corners[j]] += tangent.Normalized();
 			}
 
-			for (UInt64 i = 0; i < _mesh.vertices.size(); i++)
+			for (UInt32 i = 0; i < _mesh.vertices.Size(); i++)
 			{
 				Vertex& vertex = _mesh.vertices[i];
 				if (!IsZero(vertex.tangent)) continue;
@@ -166,12 +166,12 @@ namespace Daydream
 			while (nameCounts[mesh.name]++ > 0) mesh.name = name + "_" + std::to_string(nameCounts[name]);
 		}
 
-		const Int32 materialCount = static_cast<Int32>(_model.materials.size());
+		const Int32 materialCount = static_cast<Int32>(_model.materials.Size());
 		if (!HasAllMaterials(_model.rootNode, materialCount))
 		{
 			MaterialData material;
 			material.name = "DefaultMaterial";
-			_model.materials.push_back(std::move(material));
+			_model.materials.Add(std::move(material));
 			SetMissingMaterials(_model.rootNode, materialCount);
 		}
 	}

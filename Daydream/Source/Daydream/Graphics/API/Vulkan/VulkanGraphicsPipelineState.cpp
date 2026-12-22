@@ -50,7 +50,7 @@ namespace Daydream
 			offset += (UInt32)info.size;
 			vertexInputdesc.stride += (UInt32)info.size;
 
-			attribDescArray.push_back(attribDesc);
+			attribDescArray.Add(attribDesc);
 		}
 
 		for (Shader* shader : shaderPipeline->GetShaders())
@@ -64,7 +64,7 @@ namespace Daydream
 			shaderStageInfo.pName = entryPoints[shader->GetType()].c_str();
 			shaderStageInfo.stage = GraphicsUtility::Vulkan::ConvertToShaderStageFlagBit(shader->GetType());
 
-			shaderStages.push_back(shaderStageInfo);
+			shaderStages.Add(shaderStageInfo);
 		}
 
 		UInt32 setCount = shaderPipeline->GetSetCount();
@@ -77,7 +77,7 @@ namespace Daydream
 			binding.descriptorCount = 1;
 			binding.stageFlags = GraphicsUtility::Vulkan::ConvertToShaderStageFlags(data.stages);
 			binding.pImmutableSamplers = nullptr;
-			setBindings[data.set].push_back(binding);
+			setBindings[data.set].Add(binding);
 		}
 
 		//descriptorSetLayouts.resize(setCount);
@@ -92,18 +92,18 @@ namespace Daydream
 
 			vk::DescriptorSetLayoutCreateInfo layoutCreateInfo{};
 			//layoutCreateInfo.pNext = &extendedInfo; // 확장 정보 연결!
-			layoutCreateInfo.bindingCount = Cast<UInt32>(bindings.size());
-			layoutCreateInfo.pBindings = bindings.data();
+			layoutCreateInfo.bindingCount = Cast<UInt32>(bindings.Size());
+			layoutCreateInfo.pBindings = bindings.Data();
 			layoutCreateInfo.flags = /*vk::DescriptorSetLayoutCreateFlagBits::eUpdateAfterBindPool |*/
 				vk::DescriptorSetLayoutCreateFlagBits::ePushDescriptor;
 
-			descriptorSetLayouts.push_back(device->GetDevice().createDescriptorSetLayoutUnique(layoutCreateInfo));
+			descriptorSetLayouts.Add(device->GetDevice().createDescriptorSetLayoutUnique(layoutCreateInfo));
 		}
 
-		rawDescriptorSetLayouts.clear();
+		rawDescriptorSetLayouts.Clear();
 		for (const auto& uniqueLayout : descriptorSetLayouts)
 		{
-			rawDescriptorSetLayouts.push_back(uniqueLayout.get());
+			rawDescriptorSetLayouts.Add(uniqueLayout.get());
 		}
 
 		Array<vk::DynamicState> dynamicStates =
@@ -113,8 +113,8 @@ namespace Daydream
 		};
 
 		vk::PipelineDynamicStateCreateInfo dynamicState{};
-		dynamicState.dynamicStateCount = static_cast<UInt32>(dynamicStates.size());
-		dynamicState.pDynamicStates = dynamicStates.data();
+		dynamicState.dynamicStateCount = static_cast<UInt32>(dynamicStates.Size());
+		dynamicState.pDynamicStates = dynamicStates.Data();
 
 		vk::PipelineViewportStateCreateInfo viewportState{};
 		viewportState.viewportCount = 1;
@@ -123,8 +123,8 @@ namespace Daydream
 		vk::PipelineVertexInputStateCreateInfo vertexInputInfo{};
 		vertexInputInfo.vertexBindingDescriptionCount = 1;
 		vertexInputInfo.pVertexBindingDescriptions = &vertexInputdesc; // Optional
-		vertexInputInfo.vertexAttributeDescriptionCount = static_cast<UInt32>(attribDescArray.size());
-		vertexInputInfo.pVertexAttributeDescriptions = attribDescArray.data(); // Optional
+		vertexInputInfo.vertexAttributeDescriptionCount = static_cast<UInt32>(attribDescArray.Size());
+		vertexInputInfo.pVertexAttributeDescriptions = attribDescArray.Data(); // Optional
 
 		vk::PipelineInputAssemblyStateCreateInfo inputAssembly{};
 		inputAssembly.topology = vk::PrimitiveTopology::eTriangleList;
@@ -165,16 +165,16 @@ namespace Daydream
 		//colorBlendAttachment.dstAlphaBlendFactor = vk::BlendFactor::eZero; // Optional
 		//colorBlendAttachment.alphaBlendOp = vk::BlendOp::eAdd; // Optional
 
-		UInt32 colorAttachmentCount = (UInt32)desc.renderTargetFormats.size();
+		UInt32 colorAttachmentCount = (UInt32)desc.renderTargetFormats.Size();
 
-		std::vector<vk::PipelineColorBlendAttachmentState> blendAttachmentStates;
-		blendAttachmentStates.resize(colorAttachmentCount, colorBlendAttachment);
+		Array<vk::PipelineColorBlendAttachmentState> blendAttachmentStates;
+		blendAttachmentStates.Resize(colorAttachmentCount, colorBlendAttachment);
 
 		vk::PipelineColorBlendStateCreateInfo colorBlending{};
 		colorBlending.logicOpEnable = VK_FALSE;
 		colorBlending.logicOp = vk::LogicOp::eCopy; // Optional
 		colorBlending.attachmentCount = colorAttachmentCount;
-		colorBlending.pAttachments = blendAttachmentStates.data();
+		colorBlending.pAttachments = blendAttachmentStates.Data();
 		colorBlending.blendConstants[0] = 0.0f; // Optional
 		colorBlending.blendConstants[1] = 0.0f; // Optional
 		colorBlending.blendConstants[2] = 0.0f; // Optional
@@ -184,8 +184,8 @@ namespace Daydream
 
 
 		vk::PipelineLayoutCreateInfo pipelineLayoutInfo{};
-		pipelineLayoutInfo.setLayoutCount = static_cast<UInt32>(rawDescriptorSetLayouts.size()); // Optional
-		pipelineLayoutInfo.pSetLayouts = rawDescriptorSetLayouts.data(); // Optional
+		pipelineLayoutInfo.setLayoutCount = static_cast<UInt32>(rawDescriptorSetLayouts.Size()); // Optional
+		pipelineLayoutInfo.pSetLayouts = rawDescriptorSetLayouts.Data(); // Optional
 		pipelineLayoutInfo.pushConstantRangeCount = 0; // Optional
 		pipelineLayoutInfo.pPushConstantRanges = nullptr; // Optional
 
@@ -194,12 +194,12 @@ namespace Daydream
 		vk::PipelineRenderingCreateInfo renderingInfo{};
 		Array<vk::Format> colorFormats(colorAttachmentCount);
 
-		for (UInt64 i = 0; i < colorFormats.size(); i++)
+		for (UInt32 i = 0; i < colorFormats.Size(); i++)
 		{
 			colorFormats[i] = GraphicsUtility::Vulkan::ConvertToVkFormat(desc.renderTargetFormats[i]);
 		}
 		renderingInfo.colorAttachmentCount = colorAttachmentCount;
-		renderingInfo.pColorAttachmentFormats = colorFormats.data();
+		renderingInfo.pColorAttachmentFormats = colorFormats.Data();
 		renderingInfo.depthAttachmentFormat = GraphicsUtility::IsDepthFormat(desc.depthStencilFormat) ?
 			GraphicsUtility::Vulkan::ConvertToVkFormat(desc.depthStencilFormat) : vk::Format::eUndefined;
 
@@ -207,8 +207,8 @@ namespace Daydream
 			GraphicsUtility::Vulkan::ConvertToVkFormat(desc.depthStencilFormat) : vk::Format::eUndefined;
 
 		vk::GraphicsPipelineCreateInfo pipelineInfo{};
-		pipelineInfo.stageCount = (UInt32)shaderStages.size();
-		pipelineInfo.pStages = shaderStages.data();
+		pipelineInfo.stageCount = (UInt32)shaderStages.Size();
+		pipelineInfo.pStages = shaderStages.Data();
 		pipelineInfo.pVertexInputState = &vertexInputInfo;
 		pipelineInfo.pInputAssemblyState = &inputAssembly;
 		pipelineInfo.pViewportState = &viewportState;

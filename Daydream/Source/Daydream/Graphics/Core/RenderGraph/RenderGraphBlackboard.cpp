@@ -9,7 +9,9 @@ namespace Daydream
 	{
 		// Copied, so the caller's data may be a local variable.
 		const UInt8* bytes = static_cast<const UInt8*>(_data);
-		constants[_name].assign(bytes, bytes + _size);
+		Array<UInt8>& constant = constants[_name];
+		constant.Resize(_size);
+		memcpy(constant.Data(), bytes, _size);
 	}
 
 	void RenderGraphBlackboard::SetTexture(const String& _name, const Texture* _texture)
@@ -45,10 +47,10 @@ namespace Daydream
 				if (itr == source->constants.end()) continue;
 
 				const Array<UInt8>& bytes = itr->second;
-				const UInt32 size = static_cast<UInt32>(bytes.size());
+				const UInt32 size = static_cast<UInt32>(bytes.Size());
 
 				UniquePtr<ConstantBuffer> buffer = Renderer::GetConstantBufferPool()->RequestBuffer(size);
-				Renderer::UpdateConstantBuffer(buffer.Get(), bytes.data(), size);
+				Renderer::UpdateConstantBuffer(buffer.Get(), bytes.Data(), size);
 				Renderer::BindConstantBuffer(name, buffer.Get());
 				// The pool keeps it until the frames in flight are done.
 				Renderer::GetConstantBufferPool()->ReturnResource(size, std::move(buffer));

@@ -37,10 +37,10 @@ namespace Daydream
 		windowData.title = desc.title;
 		windowData.width = desc.width;
 		windowData.height = desc.height;
-		windowData.keyStates.resize(GLFW_KEY_LAST + 1, 0);
-		windowData.keyDownChecker.resize(GLFW_KEY_LAST + 1, 0);
-		windowData.mouseStates.resize(GLFW_MOUSE_BUTTON_LAST + 1, 0);
-		windowData.mouseDownChecker.resize(GLFW_MOUSE_BUTTON_LAST + 1, 0);
+		windowData.keyStates.Resize(GLFW_KEY_LAST + 1, 0);
+		windowData.keyDownChecker.Resize(GLFW_KEY_LAST + 1, 0);
+		windowData.mouseStates.Resize(GLFW_MOUSE_BUTTON_LAST + 1, 0);
+		windowData.mouseDownChecker.Resize(GLFW_MOUSE_BUTTON_LAST + 1, 0);
 
 		//std::wstring title(windowData.title.begin(), windowData.title.end());
 

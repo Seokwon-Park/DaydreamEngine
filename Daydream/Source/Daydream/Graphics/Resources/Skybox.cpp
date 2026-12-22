@@ -18,7 +18,7 @@ namespace Daydream
 		skyboxCaptureViewProjection[5].viewMatrix = Matrix4x4::CreateLookToLH(Vector3(0.0f, 0.0f, 0.0f), Vector3(0.0f, 0.0f, -1.0f), Vector3(0.0f, 1.0f, 0.0f));
 
 		Matrix4x4 projection = Matrix4x4::CreatePerspectiveLH(Math::DegreeToRadian(90.0f), 1.0f, 0.1f, 10.0f);
-		cubeFaceConstantBuffers.resize(6);
+		cubeFaceConstantBuffers.Resize(6);
 		for (int i = 0; i < 6; i++)
 		{
 			skyboxCaptureViewProjection[i].projectionMatrix = projection;
@@ -35,7 +35,7 @@ namespace Daydream
 		//oldTextures.clear();
 		//skyboxTextureCube = nullptr;
 		equirectangularTexture = nullptr;
-		skyboxFaceRTVs.clear();
+		skyboxFaceRTVs.Clear();
 		//captureFramebuffer = nullptr;
 		//equirectangularResultTextures.clear();
 
@@ -88,8 +88,8 @@ namespace Daydream
 		TextureViewDesc rtvDesc{};
 		TextureViewDesc srvDesc{};
 		TextureViewDesc dsvDesc{};
-		skyboxFaceRTVs.resize(6);
-		skyboxFaceSRVs.resize(6);
+		skyboxFaceRTVs.Resize(6);
+		skyboxFaceSRVs.Resize(6);
 		for (UInt32 i = 0; i < 6; i++)
 		{
 			rtvDesc.type = TextureViewType::RenderTarget;
@@ -118,8 +118,8 @@ namespace Daydream
 		textureDesc.format = RenderFormat::R16G16B16A16_FLOAT;
 		irradianceTextureCube = TextureCube::Create(textureDesc);
 
-		irradianceRTVs.resize(6);
-		irradianceSRVs.resize(6);
+		irradianceRTVs.Resize(6);
+		irradianceSRVs.Resize(6);
 		for (UInt32 i = 0; i < 6; i++)
 		{
 			rtvDesc.type = TextureViewType::RenderTarget;
@@ -153,8 +153,8 @@ namespace Daydream
 		prefilterTextureCube = TextureCube::Create(textureDesc);
 
 
-		prefilterRTVs.resize(6 * prefilterMipLevels);
-		prefilterSRVs.resize(6 * prefilterMipLevels);
+		prefilterRTVs.Resize(6 * prefilterMipLevels);
+		prefilterSRVs.Resize(6 * prefilterMipLevels);
 		for (UInt32 mip = 0; mip < prefilterMipLevels; mip++)
 		{
 			for (UInt32 face = 0; face < 6; face++)
@@ -179,7 +179,7 @@ namespace Daydream
 			}
 		}
 
-		roughnessConstantBuffers.resize(prefilterMipLevels);
+		roughnessConstantBuffers.Resize(prefilterMipLevels);
 		for (UInt32 mip = 0; mip < prefilterMipLevels; mip++)
 		{
 			roughnessConstantBuffers[mip] = ConstantBuffer::Create(sizeof(Vector4));
@@ -298,7 +298,7 @@ namespace Daydream
 			AttachmentDesc attachDesc{};
 			attachDesc.view = skyboxFaceRTVs[i].Get();
 
-			renderingInfo.colorAttachments.push_back(attachDesc);
+			renderingInfo.colorAttachments.Add(attachDesc);
 
 			Renderer::BeginRendering(renderingInfo);
 			Renderer::BindPipelineState(equirectangularPSO);
@@ -325,7 +325,7 @@ namespace Daydream
 			AttachmentDesc attachDesc{};
 			attachDesc.view = irradianceRTVs[i].Get();
 
-			renderingInfo.colorAttachments.push_back(attachDesc);
+			renderingInfo.colorAttachments.Add(attachDesc);
 
 			Renderer::BeginRendering(renderingInfo);
 			Renderer::BindPipelineState(irradiancePSO);
@@ -361,7 +361,7 @@ namespace Daydream
 				AttachmentDesc attachDesc{};
 				attachDesc.view = prefilterRTVs[index].Get();
 
-				renderingInfo.colorAttachments.push_back(attachDesc);
+				renderingInfo.colorAttachments.Add(attachDesc);
 
 				Renderer::BeginRendering(renderingInfo);
 				Renderer::BindPipelineState(prefilterPSO);
@@ -387,7 +387,7 @@ namespace Daydream
 		AttachmentDesc attachDesc{};
 		attachDesc.view = BRDFRTV.Get();
 
-		renderingInfo.colorAttachments.push_back(attachDesc);
+		renderingInfo.colorAttachments.Add(attachDesc);
 		Renderer::BeginRendering(renderingInfo);
 		Renderer::BindPipelineState(brdfPSO);
 		Renderer::BindMesh(quadMesh);

@@ -18,14 +18,14 @@ namespace Daydream
 		item.worldMatrix = _transform;
 		item.distanceToCamera = _distanceToCamera;
 
-		renderItems.push_back(item);
+		renderItems.Add(item);
 	}
 	void RenderGraphDrawList::AddDrawObject(Mesh* _mesh)
 	{
 		RenderItem item{};
 		item.mesh = _mesh;
 
-		renderItems.push_back(item);
+		renderItems.Add(item);
 	}
 }
 

@@ -26,7 +26,7 @@ namespace Daydream
 			elementDesc.InputSlotClass = D3D11_INPUT_PER_VERTEX_DATA;
 			elementDesc.InstanceDataStepRate = 0;
 
-			inputLayoutDesc.push_back(elementDesc);
+			inputLayoutDesc.Add(elementDesc);
 		}
 
 		for (const auto& shader : shaderPipeline->GetShaders())
@@ -40,10 +40,10 @@ namespace Daydream
 
 				// 입력 레이아웃 생성
 				HRESULT hr = device->GetDevice()->CreateInputLayout(
-					inputLayoutDesc.data(),
-					(UINT)inputLayoutDesc.size(),
-					vs->GetBytecode().data(),
-					vs->GetBytecode().size(),
+					inputLayoutDesc.Data(),
+					(UINT)inputLayoutDesc.Size(),
+					vs->GetBytecode().Data(),
+					vs->GetBytecode().Size(),
 					inputLayout.GetAddressOf()
 				);
 				DAYDREAM_CORE_ASSERT(SUCCEEDED(hr), "Failed to create inputlayout!");

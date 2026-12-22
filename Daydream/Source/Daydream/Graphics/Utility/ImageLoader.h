@@ -14,7 +14,7 @@ namespace Daydream
 		{
 			return std::visit([](const auto& array) -> const void*
 				{
-					return array.data();
+					return array.Data();
 				}, data);
 		}
 
@@ -22,7 +22,7 @@ namespace Daydream
 		{
 			return std::visit([](const auto& array) -> UInt64
 				{
-					return array.size() * sizeof(array[0]);
+					return array.Size() * sizeof(array[0]);
 				}, data);
 		}
 	};
@@ -51,8 +51,8 @@ namespace Daydream
 			auto& pixelData = std::get<ArrayType>(imageData.data);
 
 			UInt64 imageSize = (UInt64)imageData.width * imageData.height * 4;
-			pixelData.resize(imageSize);
-			memcpy(pixelData.data(), pixels, imageSize * sizeof(T));
+			pixelData.Resize(imageSize);
+			memcpy(pixelData.Data(), pixels, imageSize * sizeof(T));
 
 			stbi_image_free(pixels);
 

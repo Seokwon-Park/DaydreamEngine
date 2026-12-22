@@ -123,7 +123,7 @@ namespace Daydream
 		{
 			if (metadata.type == type)
 			{
-				result.push_back(metadata);
+				result.Add(metadata);
 			}
 		}
 		return result;
@@ -347,37 +347,37 @@ namespace Daydream
 		UInt32 imageSize = desc.width * desc.height;
 
 		Array<UInt8> pixelData;
-		pixelData.resize(imageSize * 4);
+		pixelData.Resize(imageSize * 4);
 		pixelData[0] = 255;
 		pixelData[1] = 255;
 		pixelData[2] = 255;
 		pixelData[3] = 255;
 		assetPathMap["DefaultTexture"] = AssetDefaults::AlbedoHandle;
-		loadedAssetCache[AssetDefaults::AlbedoHandle] = Texture2D::Create(desc, pixelData.data());
+		loadedAssetCache[AssetDefaults::AlbedoHandle] = Texture2D::Create(desc, pixelData.Data());
 
 		pixelData[0] = 128;
 		pixelData[1] = 128;
 		pixelData[2] = 255;
 		assetPathMap["DefaultNormal"] = AssetDefaults::NormalHandle;
-		loadedAssetCache[AssetDefaults::NormalHandle] = Texture2D::Create(desc, pixelData.data());
+		loadedAssetCache[AssetDefaults::NormalHandle] = Texture2D::Create(desc, pixelData.Data());
 
 		pixelData[0] = 128;
 		pixelData[1] = 128;
 		pixelData[2] = 128;
 		assetPathMap["DefaultRoughness"] = AssetDefaults::RoughnessHandle;
-		loadedAssetCache[AssetDefaults::RoughnessHandle] = Texture2D::Create(desc, pixelData.data());
+		loadedAssetCache[AssetDefaults::RoughnessHandle] = Texture2D::Create(desc, pixelData.Data());
 
 		pixelData[0] = 0;
 		pixelData[1] = 0;
 		pixelData[2] = 0;
 		assetPathMap["DefaultMetallic"] = AssetDefaults::MetallicHandle;
-		loadedAssetCache[AssetDefaults::MetallicHandle] = Texture2D::Create(desc, pixelData.data());
+		loadedAssetCache[AssetDefaults::MetallicHandle] = Texture2D::Create(desc, pixelData.Data());
 
 		pixelData[0] = 255;
 		pixelData[1] = 255;
 		pixelData[2] = 255;
 		assetPathMap["DefaultAO"] = AssetDefaults::AOHandle;
-		loadedAssetCache[AssetDefaults::AOHandle] = Texture2D::Create(desc, pixelData.data());
+		loadedAssetCache[AssetDefaults::AOHandle] = Texture2D::Create(desc, pixelData.Data());
 	}
 
 	void AssetManager::CreateBuiltinMesh()
@@ -401,22 +401,22 @@ namespace Daydream
 		Array<Vector3> positions;
 		for (const Vertex& v : meshData.vertices)
 		{
-			positions.push_back(v.position);
+			positions.Add(v.position);
 		}
-		vertexBuffer = VertexBuffer::CreateStatic(sizeof(Vector3) * (UInt32)positions.size(), 12, positions.data());
-		indexBuffer = IndexBuffer::Create(meshData.indices.data(), (UInt32)meshData.indices.size());
+		vertexBuffer = VertexBuffer::CreateStatic(sizeof(Vector3) * (UInt32)positions.Size(), 12, positions.Data());
+		indexBuffer = IndexBuffer::Create(meshData.indices.Data(), (UInt32)meshData.indices.Size());
 		assetPathMap["DefaultBoxMesh"] = AssetDefaults::BoxMeshHandle;
 		loadedAssetCache[AssetDefaults::BoxMeshHandle] = Mesh::Create(std::move(vertexBuffer), std::move(indexBuffer));
 
 		meshData = MeshGenerator::CreateSphere(1.0f, 20, 20);
-		positions.clear();
+		positions.Clear();
 		for (const Vertex& v : meshData.vertices)
 		{
-			positions.push_back(v.position);
+			positions.Add(v.position);
 		}
 
-		vertexBuffer = VertexBuffer::CreateStatic(sizeof(Vector3) * positions.size(), 12, positions.data());
-		indexBuffer = IndexBuffer::Create(meshData.indices.data(), meshData.indices.size());
+		vertexBuffer = VertexBuffer::CreateStatic(sizeof(Vector3) * positions.Size(), 12, positions.Data());
+		indexBuffer = IndexBuffer::Create(meshData.indices.Data(), meshData.indices.Size());
 		assetPathMap["DefaultSkyboxSphereMesh"] = AssetDefaults::SkyboxSphereHandle;
 		loadedAssetCache[AssetDefaults::SkyboxSphereHandle] = Mesh::Create(std::move(vertexBuffer), std::move(indexBuffer));
 	}

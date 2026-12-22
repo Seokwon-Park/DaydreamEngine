@@ -96,7 +96,7 @@ namespace Daydream
 		//}
 		bool isMetaDirty = false; // 메타데이터 저장 필요 여부
 
-		for (UInt32 i = 0; i < modelData->meshes.size(); i++)
+		for (UInt32 i = 0; i < modelData->meshes.Size(); i++)
 		{
 			auto& meshData = modelData->meshes[i];
 			String meshName = meshData.name;
@@ -156,7 +156,7 @@ namespace Daydream
 		if (FileSystem::IsExist(matDir))
 			FileSystem::MakeDirectory(matDir);
 
-		for (UInt32 i = 0; i < modelData->materials.size(); i++)
+		for (UInt32 i = 0; i < modelData->materials.Size(); i++)
 		{
 			auto& materialData = modelData->materials[i];
 
@@ -286,7 +286,7 @@ namespace Daydream
 		{
 			DAYDREAM_CORE_INFO("Compile shader {}", shaderPath.ToString());
 			cache = ShaderCompileHelper::CompileFile(shaderPath);
-			if (cache.stages.empty()) return nullptr;
+			if (cache.stages.IsEmpty()) return nullptr;
 
 			ShaderCompileHelper::SaveCache(shaderCachePath, cache);
 		}

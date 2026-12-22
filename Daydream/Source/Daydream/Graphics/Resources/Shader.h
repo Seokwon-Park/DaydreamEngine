@@ -85,7 +85,7 @@ namespace Daydream
 	template<typename T>
 	void SaveArray(FileWriter& _writer, const Array<T>& _array)
 	{
-		_writer.Write((UInt64)_array.size());
+		_writer.Write((UInt64)_array.Size());
 		for (const T& element : _array)
 		{
 			element.Save(_writer);
@@ -98,7 +98,7 @@ namespace Daydream
 		const UInt64 count = _reader.ReadCount();
 		for (UInt64 i = 0; i < count && _reader.IsValid(); i++)
 		{
-			_outArray.emplace_back().Load(_reader);
+			_outArray.Emplace().Load(_reader);
 		}
 	}
 
@@ -117,8 +117,8 @@ namespace Daydream
 			SaveArray(_writer, input);
 			SaveArray(_writer, output);
 			SaveArray(_writer, reflection);
-			_writer.Write((UInt64)bytecode.size());
-			_writer.Write(bytecode.data(), (UInt64)bytecode.size());
+			_writer.Write((UInt64)bytecode.Size());
+			_writer.Write(bytecode.Data(), (UInt64)bytecode.Size());
 		}
 
 		void Load(FileReader& _reader)
@@ -127,8 +127,8 @@ namespace Daydream
 			LoadArray(_reader, input);
 			LoadArray(_reader, output);
 			LoadArray(_reader, reflection);
-			bytecode.resize(_reader.ReadCount());
-			_reader.Read(bytecode.data(), bytecode.size());
+			bytecode.Resize(static_cast<UInt32>(_reader.ReadCount()));
+			_reader.Read(bytecode.Data(), bytecode.Size());
 		}
 	};
 

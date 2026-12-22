@@ -156,11 +156,11 @@ namespace Daydream
 
 	void GameEntity::ResetSelf()
 	{
-		components.clear();
+		components.Clear();
 		componentMap.clear();
 		scene = nullptr;
 		parentHandle = EntityHandle();
-		childrenHandles.clear();
+		childrenHandles.Clear();
 		name = "";
 		handle = EntityHandle();
 	}
@@ -185,8 +185,7 @@ namespace Daydream
 			return;
 		}
 
-		auto itr = std::find(childrenHandles.begin(), childrenHandles.end(), _childHandle);
-		if (itr != childrenHandles.end())
+		if (childrenHandles.Contains(_childHandle))
 		{
 			return;
 		}
@@ -201,19 +200,14 @@ namespace Daydream
 			return;
 		}
 
-		childrenHandles.push_back(_childHandle);
+		childrenHandles.Add(_childHandle);
 	}
 
 	void GameEntity::DetachChildInternal(EntityHandle _childHandle)
 	{
-		// C++ 표준 라이브러리의 'erase-remove idiom' 
-		// _childHandle이 아닌 값들을 앞쪽으로 shift 삭제할 값이 시작되는 위치를 return 
-		// 모여 있는 삭제될 값들을 한번에 삭제
-
-		childrenHandles.erase(
-			std::remove(childrenHandles.begin(), childrenHandles.end(), _childHandle),
-			childrenHandles.end()
-		);
+		// AddChildInternal이 중복을 막으므로 하나만 찾아서 지우면 된다
+		const UInt32 index = childrenHandles.Find(_childHandle);
+		if (index != Array<EntityHandle>::InvalidIndex) childrenHandles.RemoveAt(index);
 	}
 
 	void GameEntity::ReorderChild(EntityHandle _childHandle, UInt64 _newIndex)
@@ -225,9 +219,9 @@ namespace Daydream
 		}
 
 		// 자식 목록에서 childHandle을 찾음
-		auto it = std::find(childrenHandles.begin(), childrenHandles.end(), _childHandle);
+		const UInt32 currentIndex = childrenHandles.Find(_childHandle);
 
-		if (it == childrenHandles.end())
+		if (currentIndex == Array<EntityHandle>::InvalidIndex)
 		{
 			// 자식이 아니면 추가 후 순서 조정
 			GameEntity* child = scene->GetEntity(_childHandle);
@@ -238,9 +232,6 @@ namespace Daydream
 			return;
 		}
 
-		// 현재 인덱스 계산
-		UInt64 currentIndex = std::distance(childrenHandles.begin(), it);
-
 		// 같은 위치면 아무것도 안 함
 		if (currentIndex == _newIndex)
 		{
@@ -248,21 +239,21 @@ namespace Daydream
 		}
 
 		// 인덱스 범위 체크
-		if (_newIndex > childrenHandles.size())
+		if (_newIndex > childrenHandles.Size())
 		{
-			_newIndex = childrenHandles.size();
+			_newIndex = childrenHandles.Size();
 		}
 
 		// 요소를 제거하고 새 위치에 삽입
-		EntityHandle movedHandle = *it;
-		childrenHandles.erase(it);
+		EntityHandle movedHandle = childrenHandles[currentIndex];
+		childrenHandles.RemoveAt(currentIndex);
 
-		// erase 후 삽입 위치 조정
+		// 제거 후 삽입 위치 조정
 		if (_newIndex > currentIndex)
 		{
 			_newIndex--;
 		}
 
-		childrenHandles.insert(childrenHandles.begin() + _newIndex, movedHandle);
+		childrenHandles.Insert(static_cast<UInt32>(_newIndex), movedHandle);
 	}
 }

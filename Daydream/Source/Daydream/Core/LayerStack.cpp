@@ -14,23 +14,23 @@ namespace Daydream
 	}
 	void LayerStack::PushLayer(Layer* _layer)
 	{
-		layers.emplace(layers.begin() + layerInsertIndex, _layer);
+		layers.Insert(layerInsertIndex, _layer);
 		layerInsertIndex++;
 		_layer->OnAttach();
 	}
 	void LayerStack::PushOverlay(Layer* _overlay)
 	{
-		layers.emplace_back(_overlay);
+		layers.Emplace(_overlay);
 		_overlay->OnAttach();
 	}
 	void LayerStack::PopLayer(Layer* _layer)
 	{
-		Array<Layer*>::iterator itr = std::find(layers.begin(), layers.begin() + layerInsertIndex + 1, _layer);
+		Array<Layer*>::Iterator itr = std::find(layers.begin(), layers.begin() + layerInsertIndex + 1, _layer);
 		if (itr != layers.end())
 		{
 			(*itr)->OnDetach();
 			delete* itr;
-			layers.erase(itr);
+			layers.RemoveAt(static_cast<UInt32>(itr - layers.begin()));
 			layerInsertIndex--;
 		}
 		else
@@ -40,12 +40,12 @@ namespace Daydream
 	}
 	void LayerStack::PopOverlay(Layer* _overlay)
 	{
-		Array<Layer*>::iterator itr = std::find(layers.begin()+ layerInsertIndex, layers.end(), _overlay);
+		Array<Layer*>::Iterator itr = std::find(layers.begin()+ layerInsertIndex, layers.end(), _overlay);
 		if (itr != layers.end())
 		{
 			(*itr)->OnDetach();
 			delete* itr;
-			layers.erase(itr);
+			layers.RemoveAt(static_cast<UInt32>(itr - layers.begin()));
 		}
 		else
 		{

@@ -72,18 +72,18 @@ namespace Daydream
 				vertex.position = positions[cubeFaces[i][j]];
 				vertex.normal = normals[i];
 				vertex.texCoord = texCoords[j];
-				cubeMeshData.vertices.push_back(vertex);
+				cubeMeshData.vertices.Add(vertex);
 			}
 
 			UInt32 baseVertexIndex = i * 4;
 
-			cubeMeshData.indices.push_back(baseVertexIndex + 0);
-			cubeMeshData.indices.push_back(baseVertexIndex + 1);
-			cubeMeshData.indices.push_back(baseVertexIndex + 2);
+			cubeMeshData.indices.Add(baseVertexIndex + 0);
+			cubeMeshData.indices.Add(baseVertexIndex + 1);
+			cubeMeshData.indices.Add(baseVertexIndex + 2);
 
-			cubeMeshData.indices.push_back(baseVertexIndex + 0);
-			cubeMeshData.indices.push_back(baseVertexIndex + 2);
-			cubeMeshData.indices.push_back(baseVertexIndex + 3);
+			cubeMeshData.indices.Add(baseVertexIndex + 0);
+			cubeMeshData.indices.Add(baseVertexIndex + 2);
+			cubeMeshData.indices.Add(baseVertexIndex + 3);
 		}
 		return cubeMeshData;
 	}
@@ -114,7 +114,7 @@ namespace Daydream
 				vertex.normal = Vector3::Normalized(vertex.normal);
 				vertex.texCoord = Vector2(Float32(i) / _numSlices, 1.0f - Float32(j) / _numStacks);
 
-				sphereMeshData.vertices.push_back(vertex);
+				sphereMeshData.vertices.Add(vertex);
 			}
 		}
 
@@ -123,13 +123,13 @@ namespace Daydream
 			const int offset = (_numSlices + 1) * i; // 1줄에 numSlices보다 1개 더있음 왜냐하면 원래 있던 점을 넣어야 되기 때문에
 			for (UInt32 j = 0; j < _numSlices; j++)
 			{
-				sphereMeshData.indices.push_back(offset + j);
-				sphereMeshData.indices.push_back(offset + _numSlices + 1 + j);
-				sphereMeshData.indices.push_back(offset + _numSlices + 1 + j + 1);
+				sphereMeshData.indices.Add(offset + j);
+				sphereMeshData.indices.Add(offset + _numSlices + 1 + j);
+				sphereMeshData.indices.Add(offset + _numSlices + 1 + j + 1);
 
-				sphereMeshData.indices.push_back(offset + j);
-				sphereMeshData.indices.push_back(offset + _numSlices + 1 + j + 1);
-				sphereMeshData.indices.push_back(offset + j + 1);
+				sphereMeshData.indices.Add(offset + j);
+				sphereMeshData.indices.Add(offset + _numSlices + 1 + j + 1);
+				sphereMeshData.indices.Add(offset + j + 1);
 			}
 		}
 		return sphereMeshData;
