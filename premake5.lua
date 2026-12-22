@@ -258,6 +258,13 @@ project "DaydreamEditor"
 		"%{prj.name}/Source/**.h",
 		"%{prj.name}/Source/**.cpp"
 	}
+	-- The node editor needs functions that our ImGui no longer has.
+	-- It will be rewritten with ReverieGUI.
+	removefiles
+	{
+		"%{prj.name}/Source/EditorPanels/UI/Node/**",
+		"%{prj.name}/Source/EditorPanels/RenderGraphPanel.*"
+	}
 	includedirs
 	{
 		"Daydream/Vendor/spdlog/include",

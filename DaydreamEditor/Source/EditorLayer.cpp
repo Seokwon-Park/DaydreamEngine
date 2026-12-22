@@ -71,14 +71,12 @@ namespace Daydream
 		assetBrowserPanel = MakeUnique<AssetBrowserPanel>();
 		skyboxPanel = MakeUnique<SkyboxPanel>();
 		skyboxPanel->SetSkybox(activeScene->GetSkybox());
-		renderGraphPanel = MakeUnique<RenderGraphPanel>();
 
 		editorPanels.push_back(viewportPanel.get());
 		editorPanels.push_back(propertyPanel.get());
 		editorPanels.push_back(sceneHierarchyPanel.get());
 		editorPanels.push_back(assetBrowserPanel.get());
 		editorPanels.push_back(skyboxPanel.get());
-		editorPanels.push_back(renderGraphPanel.get());
 	}
 
 	void EditorLayer::OnUpdate(Float32 _deltaTime)
