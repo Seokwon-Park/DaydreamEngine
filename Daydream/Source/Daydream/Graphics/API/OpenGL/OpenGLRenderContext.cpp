@@ -201,7 +201,7 @@ namespace Daydream
 		glBindTextureUnit(bindingInfo->binding, glTexture->GetTextureID());
 		glBindSampler(bindingInfo->binding, glTexture->GetSamplerID());
 	}
-	void OpenGLRenderContext::SetTextureCube(const String& _name, Unique<TextureCube> _textureCube)
+	void OpenGLRenderContext::SetTextureCube(const String& _name, UniquePtr<TextureCube> _textureCube)
 	{
 		const ShaderReflectionData* bindingInfo = activePipelineState->GetBindingInfo(_name);
 		if (bindingInfo == nullptr) return;

@@ -59,17 +59,17 @@ namespace Daydream
 
 		bool isViewControlled = false;
 
-		Unique<SceneRenderer> sceneRenderer;
+		UniquePtr<SceneRenderer> sceneRenderer;
 
-		Unique<VertexBuffer> cubeVBO;
-		Unique<IndexBuffer> cubeIBO;
+		UniquePtr<VertexBuffer> cubeVBO;
+		UniquePtr<IndexBuffer> cubeIBO;
 
 		Shared<Sampler> sampler;
-		Unique<Texture2D> texture;
+		UniquePtr<Texture2D> texture;
 
-		Unique<ConstantBuffer> viewProjMat;
+		UniquePtr<ConstantBuffer> viewProjMat;
 		EntityInfo info;
-		Unique<ConstantBuffer> entityBuffer;
+		UniquePtr<ConstantBuffer> entityBuffer;
 
 		GraphicsPipelineState* depthPSO;
 		GraphicsPipelineState* gBufferPSO;
@@ -83,23 +83,23 @@ namespace Daydream
 		Shared<Mesh> cubeMesh;
 		Shared<Model> model;
 				
-		Unique<Scene> activeScene;
+		UniquePtr<Scene> activeScene;
 
-		Unique<EditorCamera> editorCamera;
+		UniquePtr<EditorCamera> editorCamera;
 		Shared<Project> currentProject;
 
-		Unique<AssetManager> editorAssetManager;
+		UniquePtr<AssetManager> editorAssetManager;
 
 		UInt32 viewIndex = 0;
 
 		//Panels
 		Array<UIPanel*> editorPanels;
 
-		Unique<ViewportPanel> viewportPanel;
-		Unique<PropertyPanel> propertyPanel;
-		Unique<SceneHierarchyPanel> sceneHierarchyPanel;
-		Unique<AssetBrowserPanel> assetBrowserPanel;
-		Unique<SkyboxPanel> skyboxPanel;
+		UniquePtr<ViewportPanel> viewportPanel;
+		UniquePtr<PropertyPanel> propertyPanel;
+		UniquePtr<SceneHierarchyPanel> sceneHierarchyPanel;
+		UniquePtr<AssetBrowserPanel> assetBrowserPanel;
+		UniquePtr<SkyboxPanel> skyboxPanel;
 
 		UInt32 guizmoType = -1;
 	};

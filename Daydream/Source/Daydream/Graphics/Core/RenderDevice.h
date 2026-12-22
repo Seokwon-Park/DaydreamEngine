@@ -59,27 +59,27 @@ namespace Daydream
 		virtual void WaitIdle() {};
 
 
-		virtual Unique<RenderContext> CreateContext() = 0;
+		virtual UniquePtr<RenderContext> CreateContext() = 0;
 		virtual Shared<RenderCommandList> CreateRenderCommandList() = 0;
-		virtual Unique<GPUBuffer> CreateGPUBuffer(const BufferDesc& _desc) = 0;
-		virtual Unique<GPUTexture> CreateGPUTexture(const TextureDesc& _desc) = 0;
-		virtual Unique<TextureView> CreateTextureView(Texture* _texture, const TextureViewDesc& _desc) = 0;
+		virtual UniquePtr<GPUBuffer> CreateGPUBuffer(const BufferDesc& _desc) = 0;
+		virtual UniquePtr<GPUTexture> CreateGPUTexture(const TextureDesc& _desc) = 0;
+		virtual UniquePtr<TextureView> CreateTextureView(Texture* _texture, const TextureViewDesc& _desc) = 0;
 		//virtual Shared<VertexBuffer> CreateDynamicVertexBuffer(UInt32 _size, UInt32 _stride, UInt32 _initialDataSize = 0, const void* _initialData = nullptr);
 		//virtual Shared<VertexBuffer> CreateStaticVertexBuffer(UInt32 _size, UInt32 _stride, const void* _initialData);
 		//virtual Shared<IndexBuffer> CreateIndexBuffer(const UInt32* _indices, UInt32 _count);
 		//virtual Shared<ConstantBuffer> CreateConstantBuffer(UInt32 _size);
 		//virtual Shared<RenderPass> CreateRenderPass(const RenderPassDesc& _desc) = 0;
 		//virtual Shared<Framebuffer> CreateFramebuffer(Shared<RenderPass> _renderPass, const FramebufferDesc& _desc) = 0;
-		virtual Unique<GraphicsPipelineState> CreatePipelineState(const GraphicsPipelineStateDesc& _desc) = 0;
+		virtual UniquePtr<GraphicsPipelineState> CreatePipelineState(const GraphicsPipelineStateDesc& _desc) = 0;
 		virtual Shared<Shader> CreateShader(const ShaderType& _type) = 0;
-		virtual Unique<Swapchain> CreateSwapchain(const DaydreamWindow& _window, const SwapchainDesc& _desc) = 0;
+		virtual UniquePtr<Swapchain> CreateSwapchain(const DaydreamWindow& _window, const SwapchainDesc& _desc) = 0;
 		//virtual Shared<Texture2D> CreateEmptyTexture2D(const TextureDesc& _desc) = 0;
 		//virtual Shared<Texture2D> CreateTexture2D(const void* _imageData, const TextureDesc& _desc)  = 0;
 		//virtual Shared<TextureCube> CreateTextureCube(Array<const void*>& _imagePixels, const TextureDesc& _desc) = 0;
 		//virtual Shared<TextureCube> CreateTextureCube(const Array<Shared<Texture2D>>& _textures, const TextureDesc& _desc) { return nullptr; };
 		//virtual Shared<TextureCube> CreateEmptyTextureCube(const TextureDesc& _desc) = 0;
-		virtual Unique<Sampler> CreateSampler(const SamplerDesc& _desc) = 0;
-		virtual Unique<ImGuiRenderer> CreateImGuiRenderer() = 0;
+		virtual UniquePtr<Sampler> CreateSampler(const SamplerDesc& _desc) = 0;
+		virtual UniquePtr<ImGuiRenderer> CreateImGuiRenderer() = 0;
 
 		virtual UInt32 GetAlignedRowPitch(UInt32 _width, RenderFormat _format) const;
 
@@ -87,7 +87,7 @@ namespace Daydream
 
 		inline RendererAPIType GetAPI() const { return API; }
 
-		static Unique<RenderDevice> Create(RendererAPIType _API);
+		static UniquePtr<RenderDevice> Create(RendererAPIType _API);
 	protected:
 		RendererAPIType API = RendererAPIType::None;
 		RendererAPIInfo info;

@@ -216,7 +216,7 @@ namespace Daydream
 
 		int nextId = 1;
 		const int pinIconSize = 24;
-		Array<Unique<Node>> nodes;
+		Array<UniquePtr<Node>> nodes;
 		Array<Link> links;
 		Texture2D* headerBackground = nullptr;
 		ImTextureRef saveIcon = nullptr;

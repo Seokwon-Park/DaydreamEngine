@@ -41,7 +41,7 @@ namespace Daydream
 	public:
 		virtual ~Sampler() = default;
 
-        static Unique<Sampler> Create(const SamplerDesc& _desc);
+        static UniquePtr<Sampler> Create(const SamplerDesc& _desc);
 	private:
 
 	};

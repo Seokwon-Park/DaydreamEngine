@@ -42,13 +42,13 @@ namespace Daydream
         virtual void RenderScene(const SceneData& _sceneData);
         
 
-        Texture2D* GetResult() const { return result.texture.get(); };
+        Texture2D* GetResult() const { return result.texture.Get(); };
         TextureView* GetResultView() const { return result.texture->GetDefaultSRV(); };
 
-        Texture2D* GetShadowMap() const { return shadowMap.texture.get(); };
+        Texture2D* GetShadowMap() const { return shadowMap.texture.Get(); };
         TextureView* GetShadowMapView() const { return shadowMap.texture->GetDefaultSRV(); };
 
-        inline RenderGraph* GetRenderGraph() const { return renderGraph.get(); }
+        inline RenderGraph* GetRenderGraph() const { return renderGraph.Get(); }
     protected:
         RenderGraphDrawList CreateDrawListFromScene(Scene* _scene, const CameraData& _cameraData);
         void PrepareLighting(Scene* _scene, const CameraData& _cameraData);
@@ -64,7 +64,7 @@ namespace Daydream
         SceneLightingData lightData;
         ViewProjectionData lightViewProj;
         ViewProjectionData cameraViewProj;
-        Unique<RenderGraph> renderGraph;
+        UniquePtr<RenderGraph> renderGraph;
 
         Mesh* skyboxMesh;
     };

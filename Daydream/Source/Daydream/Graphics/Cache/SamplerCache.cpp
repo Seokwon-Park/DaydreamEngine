@@ -14,7 +14,7 @@ namespace Daydream
 	
 	}
 
-	Unique<Sampler> SamplerCache::CreateResource(const SamplerDesc& _key)
+	UniquePtr<Sampler> SamplerCache::CreateResource(const SamplerDesc& _key)
 	{
 		return Sampler::Create(_key);
 	}

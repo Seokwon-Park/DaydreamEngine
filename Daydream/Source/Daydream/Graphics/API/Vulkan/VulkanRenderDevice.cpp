@@ -148,7 +148,7 @@ namespace Daydream
 	}
 
 
-	Unique<RenderContext> VulkanRenderDevice::CreateContext()
+	UniquePtr<RenderContext> VulkanRenderDevice::CreateContext()
 	{
 		return MakeUnique<VulkanRenderContext>(this);
 	}
@@ -158,17 +158,17 @@ namespace Daydream
 		return MakeShared<VulkanRenderCommandList>(this);
 	}
 
-	Unique<GPUBuffer> VulkanRenderDevice::CreateGPUBuffer(const BufferDesc& _desc)
+	UniquePtr<GPUBuffer> VulkanRenderDevice::CreateGPUBuffer(const BufferDesc& _desc)
 	{
 		return MakeUnique<VulkanGPUBuffer>(this, _desc);
 	}
 
-	Unique<GPUTexture> VulkanRenderDevice::CreateGPUTexture(const TextureDesc& _desc)
+	UniquePtr<GPUTexture> VulkanRenderDevice::CreateGPUTexture(const TextureDesc& _desc)
 	{
 		return MakeUnique<VulkanGPUTexture>(this, _desc);
 	}
 
-	Unique<TextureView> VulkanRenderDevice::CreateTextureView(Texture* _texture, const TextureViewDesc& _desc)
+	UniquePtr<TextureView> VulkanRenderDevice::CreateTextureView(Texture* _texture, const TextureViewDesc& _desc)
 	{
 		VulkanGPUTexture* texture = Cast<VulkanGPUTexture*>(_texture->GetGPUTexture());
 		return MakeUnique<VulkanTextureView>(this, texture, _desc);
@@ -246,7 +246,7 @@ namespace Daydream
 	//	return _renderPass->CreateFramebuffer(_desc);
 	//}
 
-	Unique<GraphicsPipelineState> VulkanRenderDevice::CreatePipelineState(const GraphicsPipelineStateDesc& _desc)
+	UniquePtr<GraphicsPipelineState> VulkanRenderDevice::CreatePipelineState(const GraphicsPipelineStateDesc& _desc)
 	{
 		return MakeUnique<VulkanGraphicsPipelineState>(this, _desc);
 	}
@@ -256,7 +256,7 @@ namespace Daydream
 		return MakeShared<VulkanShader>(this, _type);
 	}
 
-	Unique<Swapchain> VulkanRenderDevice::CreateSwapchain(const DaydreamWindow& _window, const SwapchainDesc& _desc)
+	UniquePtr<Swapchain> VulkanRenderDevice::CreateSwapchain(const DaydreamWindow& _window, const SwapchainDesc& _desc)
 	{
 		return MakeUnique<VulkanSwapchain>(this, _window, _desc);
 	}
@@ -407,12 +407,12 @@ namespace Daydream
 	//	return textureCube;
 	//}
 
-	Unique<Sampler> VulkanRenderDevice::CreateSampler(const SamplerDesc& _desc)
+	UniquePtr<Sampler> VulkanRenderDevice::CreateSampler(const SamplerDesc& _desc)
 	{
 		return MakeUnique<VulkanSampler>(this, _desc);
 	}
 
-	Unique<ImGuiRenderer> VulkanRenderDevice::CreateImGuiRenderer()
+	UniquePtr<ImGuiRenderer> VulkanRenderDevice::CreateImGuiRenderer()
 	{
 		return MakeUnique<VulkanImGuiRenderer>(this);
 	}

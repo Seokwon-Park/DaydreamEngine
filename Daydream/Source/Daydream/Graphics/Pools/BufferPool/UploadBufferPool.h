@@ -6,13 +6,13 @@
 
 namespace Daydream
 {
-	class UploadBufferPool : public ResourcePoolBase<UInt32, Unique<UploadBuffer>>
+	class UploadBufferPool : public ResourcePoolBase<UInt32, UniquePtr<UploadBuffer>>
 	{
 	public:
 		UploadBufferPool();
 		virtual ~UploadBufferPool();
 
-		Unique<UploadBuffer> RequestBuffer(UInt32 _size);
+		UniquePtr<UploadBuffer> RequestBuffer(UInt32 _size);
 	protected:
 
 	private:

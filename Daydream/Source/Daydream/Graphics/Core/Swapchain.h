@@ -40,7 +40,7 @@ namespace Daydream
 		inline const SwapchainDesc& GetDesc() const { return desc; };
 		void ResizeSwapchain(UInt32 _width, UInt32 _height);
 
-		static Unique<Swapchain> Create(const DaydreamWindow& _window, const SwapchainDesc& _desc);
+		static UniquePtr<Swapchain> Create(const DaydreamWindow& _window, const SwapchainDesc& _desc);
 	protected:
 		bool isSwapchainResized = false;
 

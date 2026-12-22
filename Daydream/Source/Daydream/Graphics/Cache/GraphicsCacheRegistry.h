@@ -38,8 +38,8 @@ namespace Daydream
 		GraphicsCacheRegistry();
 
 	private:
-		Unique<PipelineStateCache> psoCache;
-		Unique<SamplerCache> samplerCache;
+		UniquePtr<PipelineStateCache> psoCache;
+		UniquePtr<SamplerCache> samplerCache;
 
 		inline static GraphicsCacheRegistry* instance = nullptr;
 	};

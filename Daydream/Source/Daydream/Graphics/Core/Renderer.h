@@ -123,30 +123,30 @@ namespace Daydream
 
 		inline static UInt32 GetCurrentLoop() { return currentLoop; }
 
-		inline static ImGuiRenderer* GetImGuiRenderer() { return imguiRenderer.get(); }
+		inline static ImGuiRenderer* GetImGuiRenderer() { return imguiRenderer.Get(); }
 
 		//static Renderer& Get() { return *instance; }
 		inline static RendererAPIType GetAPI() { return renderDevice->GetAPI(); }
-		inline static RenderDevice* GetRenderDevice() { return renderDevice.get(); }
-		inline static Skybox* GetSkybox() { return skybox.get(); }
+		inline static RenderDevice* GetRenderDevice() { return renderDevice.Get(); }
+		inline static Skybox* GetSkybox() { return skybox.Get(); }
 		inline static RenderCommandList* GetActiveCommandList() { return renderContext->GetActiveCommandList(); }
-		inline static Texture2DPool* GetTexturePool() { return texturePool.get(); }
-		inline static UploadBufferPool* GetUploadBufferPool() { return uploadBufferPool.get(); }
-		inline static ConstantBufferPool* GetConstantBufferPool() { return constantBufferPool.get(); }
+		inline static Texture2DPool* GetTexturePool() { return texturePool.Get(); }
+		inline static UploadBufferPool* GetUploadBufferPool() { return uploadBufferPool.Get(); }
+		inline static ConstantBufferPool* GetConstantBufferPool() { return constantBufferPool.Get(); }
 	private:
 		Renderer() = default;
 		static void InitRenderDevice(RendererAPIType _API);
 
-		inline static RenderContext* GetRenderContext() { return renderContext.get(); }
+		inline static RenderContext* GetRenderContext() { return renderContext.Get(); }
 
-		inline static Unique<RenderDevice> renderDevice = nullptr;
-		inline static Unique<RenderContext> renderContext = nullptr;
-		inline static Unique<ImGuiRenderer> imguiRenderer = nullptr;
-		inline static Unique<Skybox> skybox = nullptr;
+		inline static UniquePtr<RenderDevice> renderDevice = nullptr;
+		inline static UniquePtr<RenderContext> renderContext = nullptr;
+		inline static UniquePtr<ImGuiRenderer> imguiRenderer = nullptr;
+		inline static UniquePtr<Skybox> skybox = nullptr;
 
-		inline static Unique<Texture2DPool> texturePool;
-		inline static Unique<UploadBufferPool> uploadBufferPool;
-		inline static Unique<ConstantBufferPool> constantBufferPool;
+		inline static UniquePtr<Texture2DPool> texturePool;
+		inline static UniquePtr<UploadBufferPool> uploadBufferPool;
+		inline static UniquePtr<ConstantBufferPool> constantBufferPool;
 
 		inline static Array<IResourcePool*> pools;
 		////////////////////////////////////////////////////////////////// 
@@ -155,20 +155,20 @@ namespace Daydream
 		inline static bool useRenderThread = 0;
 
 		inline static Queue<RenderCommand> singleTimeCommandQueue;
-		inline static Array<Unique<RenderCommandQueue>> commandQueues;
+		inline static Array<UniquePtr<RenderCommandQueue>> commandQueues;
 		//이 큐가 현재 렌더 스레드에서 사용중인지
 		inline static std::array<std::atomic<bool>, MaxCommandListsInFlight> commandQueueBusyFlags;
 		// 렌더스레드와 충돌 방지
 		inline static std::mutex commandQueueStateMutex;
 		inline static std::condition_variable commandQueueStateCV;
 
-		inline static Unique<RenderThread> renderThread = nullptr;
+		inline static UniquePtr<RenderThread> renderThread = nullptr;
 		inline static UInt32 recordingQueueIndex = 0;
 		//////////////////////////////////////////////////////////////////////////////////
 
 		inline static UInt32 currentLoop = 0;
 
-		inline static HashMap<DaydreamWindow*, Unique<Swapchain>> windowSwapchainMap;
+		inline static HashMap<DaydreamWindow*, UniquePtr<Swapchain>> windowSwapchainMap;
 
 
 	};

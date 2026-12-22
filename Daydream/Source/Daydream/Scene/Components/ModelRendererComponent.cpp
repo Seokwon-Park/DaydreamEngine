@@ -23,7 +23,7 @@ namespace Daydream
 
 	void ModelRendererComponent::Init()
 	{
-		Renderer::UpdateConstantBuffer(entityHandle.get(), GetOwner()->GetHandle().id);
+		Renderer::UpdateConstantBuffer(entityHandle.Get(), GetOwner()->GetHandle().id);
 	}
 
 	void ModelRendererComponent::SetModel(Model* _model)

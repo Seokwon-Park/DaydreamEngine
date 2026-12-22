@@ -39,6 +39,7 @@ workspace "Daydream"
 	IncludeDir["glad"] = "Daydream/Vendor/glad/include"
 	IncludeDir["glm"] = "Daydream/Vendor/glm"
 	IncludeDir["DaydreamMath"] = "Daydream/Vendor/DaydreamMath"
+	IncludeDir["DreamSTL"] = "Daydream/Vendor/DreamSTL/Include"
 	IncludeDir["ImGui"] = "Daydream/Vendor/imgui"
 	IncludeDir["stb"] = "Daydream/Vendor/stb"
 	IncludeDir["dxcompiler"] = "Daydream/Vendor/dxcompiler/include"
@@ -79,6 +80,8 @@ project "Daydream"
 		"%{prj.name}/Vendor/glm/glm/**.hpp",
  		"%{prj.name}/Vendor/glm/glm/**.inl",
  		"%{prj.name}/Vendor/DaydreamMath/DaydreamMath/**.h",
+ 		"%{prj.name}/Vendor/DreamSTL/Include/**.h",
+ 		"%{prj.name}/Vendor/DreamSTL/Include/**.inl",
  		"%{prj.name}/Vendor/VulkanMemoryAllocator/**.cpp",
  		"%{prj.name}/Vendor/D3D12MemoryAllocator/**.cpp",
  		"%{prj.name}/Vendor/ImGuizmo/ImGuizmo.h",
@@ -103,6 +106,7 @@ project "Daydream"
 		"%{IncludeDir.ImGui}",
 		"%{IncludeDir.glm}",
 		"%{IncludeDir.DaydreamMath}",
+		"%{IncludeDir.DreamSTL}",
 		"%{IncludeDir.stb}",
 		"%{IncludeDir.dxcompiler}",
 		"%{IncludeDir.VulkanMemoryAllocator}",
@@ -214,6 +218,7 @@ project "Sandbox"
 		"Daydream/Source",
 		"Daydream/Vendor",
 		"%{IncludeDir.DaydreamMath}",
+		"%{IncludeDir.DreamSTL}",
 		"%{IncludeDir.ImGui}",
 		"%{IncludeDir.ImGuizmo}",
 		"%{IncludeDir.ImGuiNodeEditor}",
@@ -271,6 +276,7 @@ project "DaydreamEditor"
 		"Daydream/Source",
 		"Daydream/Vendor",
 		"%{IncludeDir.DaydreamMath}",
+		"%{IncludeDir.DreamSTL}",
 		"%{IncludeDir.ImGui}",
 		"%{IncludeDir.ImGuizmo}",
 		"%{IncludeDir.ImGuiNodeEditor}",

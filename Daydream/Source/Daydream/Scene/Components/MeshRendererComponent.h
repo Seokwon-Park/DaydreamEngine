@@ -24,8 +24,8 @@ namespace Daydream
 		inline void SetMaterial(const AssetHandle _materialHandle) { materialHandle = _materialHandle; }
 		inline AssetHandle GetMaterialHandle() { return materialHandle; }
 
-		inline ConstantBuffer* GetWorldMatrixConstantBuffer() { return worldMatrixConstantBuffer.get(); }
-		ConstantBuffer* GetEntityHandleConstantBuffer() { return entityHandleConstantBuffer.get(); }
+		inline ConstantBuffer* GetWorldMatrixConstantBuffer() { return worldMatrixConstantBuffer.Get(); }
+		ConstantBuffer* GetEntityHandleConstantBuffer() { return entityHandleConstantBuffer.Get(); }
 
 		//void Render();
 		//void RenderMeshOnly();
@@ -41,7 +41,7 @@ namespace Daydream
 		AssetHandle meshHandle;
 		AssetHandle materialHandle;
 
-		Unique<ConstantBuffer> worldMatrixConstantBuffer;
-		Unique<ConstantBuffer> entityHandleConstantBuffer;
+		UniquePtr<ConstantBuffer> worldMatrixConstantBuffer;
+		UniquePtr<ConstantBuffer> entityHandleConstantBuffer;
 	};
 }

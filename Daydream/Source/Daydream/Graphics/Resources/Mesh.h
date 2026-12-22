@@ -62,20 +62,20 @@ namespace Daydream
 		ASSET_CLASS_TYPE(Mesh)
 		Mesh() {};
 		Mesh(const MeshData& _meshData);
-		Mesh(Unique<VertexBuffer> _vertexBuffer, Unique<IndexBuffer> _indexBuffer);
+		Mesh(UniquePtr<VertexBuffer> _vertexBuffer, UniquePtr<IndexBuffer> _indexBuffer);
 		~Mesh();
 
-		VertexBuffer* GetVertexBuffer() const { return vertexBuffer.get(); }
-		IndexBuffer* GetIndexBuffer() const { return indexBuffer.get(); }
+		VertexBuffer* GetVertexBuffer() const { return vertexBuffer.Get(); }
+		IndexBuffer* GetIndexBuffer() const { return indexBuffer.Get(); }
 		UInt32 GetIndexCount() const { return indexBuffer->GetIndexCount(); }
 
 		void Bind();
 
 		static Shared<Mesh> Create();
 		static Shared<Mesh> Create(const MeshData& _meshData);
-		static Shared<Mesh> Create(Unique<VertexBuffer> _vertexBuffer, Unique<IndexBuffer> _indexBuffer);
+		static Shared<Mesh> Create(UniquePtr<VertexBuffer> _vertexBuffer, UniquePtr<IndexBuffer> _indexBuffer);
 	private:
-		Unique<VertexBuffer> vertexBuffer;
-		Unique<IndexBuffer> indexBuffer;
+		UniquePtr<VertexBuffer> vertexBuffer;
+		UniquePtr<IndexBuffer> indexBuffer;
 	};
 }

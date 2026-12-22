@@ -32,7 +32,7 @@ namespace Daydream
 		}
 	}
 
-	Unique<Texture2D> AssetImporter::LoadTexture2D(const AssetMetadata& _metaData)
+	UniquePtr<Texture2D> AssetImporter::LoadTexture2D(const AssetMetadata& _metaData)
 	{
 		Path texturePath = _metaData.filePath;
 		String pathString = texturePath.ToGenericString();
@@ -54,7 +54,7 @@ namespace Daydream
 			// 8비트 텍스처 (sRGB 또는 Linear)
 			desc.format = isSRGB ? RenderFormat::R8G8B8A8_UNORM_SRGB : RenderFormat::R8G8B8A8_UNORM;
 		}
-		Unique<Texture2D> newTexture = Texture2D::Create(desc, data.GetRawDataPtr());
+		UniquePtr<Texture2D> newTexture = Texture2D::Create(desc, data.GetRawDataPtr());
 
 		return newTexture;
 	}

@@ -32,30 +32,30 @@ namespace Daydream
 	class Buffer
 	{
 	public:
-		Buffer(Unique<GPUBuffer> _buffer) : buffer(std::move(_buffer)) {}
+		Buffer(UniquePtr<GPUBuffer> _buffer) : buffer(std::move(_buffer)) {}
 		virtual ~Buffer() = default;
 
 		// Unique가 삭제할 때 부른다. GPU가 다 쓴 뒤에 삭제
 		static void DeferredDestroy(Buffer* _buffer);
 
 		inline void UpdateData(const void* _data, UInt32 _size) { buffer->UpdateData(_data, _size); }
-		inline GPUBuffer* GetGPUBuffer() const { return buffer.get(); }
+		inline GPUBuffer* GetGPUBuffer() const { return buffer.Get(); }
 		inline UInt64 GetSize() const { return buffer->GetSize(); }
 	protected:
-		Unique<GPUBuffer> buffer;
+		UniquePtr<GPUBuffer> buffer;
 	};
 
 
 	class VertexBuffer : public Buffer
 	{
 	public:
-		VertexBuffer(Unique<GPUBuffer> _buffer, UInt32 _stride);
+		VertexBuffer(UniquePtr<GPUBuffer> _buffer, UInt32 _stride);
 		~VertexBuffer() {}
 
 		inline UInt32 GetStride() const { return stride; };
 
-		static Unique<VertexBuffer> CreateDynamic(UInt32 _size, UInt32 _stride, const void* _initialData = nullptr, UInt32 _initialDataSize = 0);
-		static Unique<VertexBuffer> CreateStatic(UInt32 _size, UInt32 _stride, const void* _initialData);
+		static UniquePtr<VertexBuffer> CreateDynamic(UInt32 _size, UInt32 _stride, const void* _initialData = nullptr, UInt32 _initialDataSize = 0);
+		static UniquePtr<VertexBuffer> CreateStatic(UInt32 _size, UInt32 _stride, const void* _initialData);
 	private:
 		UInt32 stride;
 	};
@@ -63,12 +63,12 @@ namespace Daydream
 	class IndexBuffer : public Buffer
 	{
 	public:
-		IndexBuffer(Unique<GPUBuffer> _buffer, UInt32 _indexCount);
+		IndexBuffer(UniquePtr<GPUBuffer> _buffer, UInt32 _indexCount);
 		~IndexBuffer() {}
 
 		UInt32 GetIndexCount() const { return indexCount; }
 
-		static Unique<IndexBuffer> Create(const UInt32* _indices, UInt32 _count);
+		static UniquePtr<IndexBuffer> Create(const UInt32* _indices, UInt32 _count);
 	private:
 		UInt32 indexCount;
 
@@ -77,32 +77,32 @@ namespace Daydream
 	class ConstantBuffer : public Buffer
 	{
 	public:
-		ConstantBuffer(Unique<GPUBuffer> _buffer);
+		ConstantBuffer(UniquePtr<GPUBuffer> _buffer);
 		~ConstantBuffer() {}
 
-		static Unique<ConstantBuffer> Create(UInt32 _size);
+		static UniquePtr<ConstantBuffer> Create(UInt32 _size);
 		template <typename T>
-		static Unique<ConstantBuffer> Create() { return Create(sizeof(T)); }
+		static UniquePtr<ConstantBuffer> Create() { return Create(sizeof(T)); }
 	protected:
 	};
 
 	class UploadBuffer : public Buffer
 	{
 	public:
-		UploadBuffer(Unique<GPUBuffer> _buffer);
+		UploadBuffer(UniquePtr<GPUBuffer> _buffer);
 		~UploadBuffer();
 
-		static Unique<UploadBuffer> Create(UInt32 _size);
+		static UniquePtr<UploadBuffer> Create(UInt32 _size);
 	protected:
 	};
 
 	class ReadbackBuffer : public Buffer
 	{
 	public:
-		ReadbackBuffer(Unique<GPUBuffer> _buffer);
+		ReadbackBuffer(UniquePtr<GPUBuffer> _buffer);
 		~ReadbackBuffer();
 
-		static Unique<ReadbackBuffer> Create(UInt32 _size);
+		static UniquePtr<ReadbackBuffer> Create(UInt32 _size);
 	protected:
 	};
 

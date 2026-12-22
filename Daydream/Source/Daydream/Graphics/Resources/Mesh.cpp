@@ -14,7 +14,7 @@ namespace Daydream
 		indexBuffer = IndexBuffer::Create(_meshData.indices.data(), (UInt32)_meshData.indices.size());
 
 	}
-	Mesh::Mesh(Unique<VertexBuffer> _vertexBuffer, Unique<IndexBuffer> _indexBuffer)
+	Mesh::Mesh(UniquePtr<VertexBuffer> _vertexBuffer, UniquePtr<IndexBuffer> _indexBuffer)
 	{
 		vertexBuffer = std::move(_vertexBuffer);
 		indexBuffer = std::move(_indexBuffer);
@@ -22,8 +22,8 @@ namespace Daydream
 
 	Mesh::~Mesh()
 	{
-		vertexBuffer.reset();
-		indexBuffer.reset();
+		vertexBuffer.Reset();
+		indexBuffer.Reset();
 	}
 
 	void Mesh::Bind()
@@ -40,7 +40,7 @@ namespace Daydream
 		return MakeShared<Mesh>(_meshData);
 	}
 
-	Shared<Mesh> Mesh::Create(Unique<VertexBuffer> _vertexBuffer, Unique<IndexBuffer> _indexBuffer)
+	Shared<Mesh> Mesh::Create(UniquePtr<VertexBuffer> _vertexBuffer, UniquePtr<IndexBuffer> _indexBuffer)
 	{
 		return MakeShared<Mesh>(std::move(_vertexBuffer), std::move(_indexBuffer));
 	}

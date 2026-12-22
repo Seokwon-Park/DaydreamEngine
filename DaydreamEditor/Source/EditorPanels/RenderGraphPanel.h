@@ -23,7 +23,7 @@ namespace Daydream
 		SceneRenderer* sceneRenderer;
 		RenderGraph* renderGraph;
 
-		Unique<ImGuiNodeEditor> nodeEditor;
+		UniquePtr<ImGuiNodeEditor> nodeEditor;
 		
 	};
 }

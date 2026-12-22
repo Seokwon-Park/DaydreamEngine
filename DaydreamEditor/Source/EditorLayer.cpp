@@ -67,16 +67,16 @@ namespace Daydream
 		viewportPanel = MakeUnique<ViewportPanel>();
 		propertyPanel = MakeUnique<PropertyPanel>();
 		sceneHierarchyPanel = MakeUnique<SceneHierarchyPanel>();
-		sceneHierarchyPanel->SetCurrentContext(activeScene.get());
+		sceneHierarchyPanel->SetCurrentContext(activeScene.Get());
 		assetBrowserPanel = MakeUnique<AssetBrowserPanel>();
 		skyboxPanel = MakeUnique<SkyboxPanel>();
 		skyboxPanel->SetSkybox(activeScene->GetSkybox());
 
-		editorPanels.push_back(viewportPanel.get());
-		editorPanels.push_back(propertyPanel.get());
-		editorPanels.push_back(sceneHierarchyPanel.get());
-		editorPanels.push_back(assetBrowserPanel.get());
-		editorPanels.push_back(skyboxPanel.get());
+		editorPanels.push_back(viewportPanel.Get());
+		editorPanels.push_back(propertyPanel.Get());
+		editorPanels.push_back(sceneHierarchyPanel.Get());
+		editorPanels.push_back(assetBrowserPanel.Get());
+		editorPanels.push_back(skyboxPanel.Get());
 	}
 
 	void EditorLayer::OnUpdate(Float32 _deltaTime)
@@ -97,13 +97,13 @@ namespace Daydream
 		{
 			info.entityID = entity->GetHandle().GetID();
 		}
-		Renderer::UpdateConstantBuffer(entityBuffer.get(), info);
+		Renderer::UpdateConstantBuffer(entityBuffer.Get(), info);
 
 		activeScene->Update(_deltaTime);
 
 		SceneData sceneData;
 		sceneData.cameraData = editorCamera->GetCameraData();
-		sceneData.scene = activeScene.get();
+		sceneData.scene = activeScene.Get();
 		sceneData.width = 1920;
 		sceneData.height = 1080;
 		sceneRenderer->RenderScene(sceneData);

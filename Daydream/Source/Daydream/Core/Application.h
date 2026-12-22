@@ -43,7 +43,7 @@ namespace Daydream
 
 		inline static Application& GetInstance() { return *instance; }
 		inline DaydreamWindow& GetMainWindow() { return *mainWindow; }
-		inline DaydreamWindow* GetMainWindowPtr() { return mainWindow.get(); }
+		inline DaydreamWindow* GetMainWindowPtr() { return mainWindow.Get(); }
 
 		void AttachLayer(Layer* _layer);
 		void AttachOverlay(Layer* _overlay);
@@ -66,8 +66,8 @@ namespace Daydream
 		bool OnWindowResized(WindowResizeEvent& _e);
 		bool OnWindowFocused(WindowFocusEvent& _e);
 
-		Unique<DaydreamWindow> mainWindow;
-		//Unique<DaydreamWindow> testWindow;
+		UniquePtr<DaydreamWindow> mainWindow;
+		//UniquePtr<DaydreamWindow> testWindow;
 
 		bool isRunning = false;
 		bool isMinimized = false;

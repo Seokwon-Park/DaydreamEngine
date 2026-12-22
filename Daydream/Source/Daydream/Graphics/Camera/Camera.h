@@ -20,7 +20,7 @@ namespace Daydream
 		virtual void Update(Float32 _deltaTime);
 
 
-		ConstantBuffer* GetViewProjectionConstantBuffer() const { return viewProjectionBuffer.get(); }
+		ConstantBuffer* GetViewProjectionConstantBuffer() const { return viewProjectionBuffer.Get(); }
 
 		void SetProjectionType(ProjectionType _type) { projectionType = _type; }
 
@@ -29,7 +29,7 @@ namespace Daydream
 		void UpdateViewMatrix();
 		void UpdateProjectionMatrix();
 
-		Unique<ConstantBuffer> viewProjectionBuffer;
+		UniquePtr<ConstantBuffer> viewProjectionBuffer;
 
 		Float32 nearPlane, farPlane;
 		Float32 fovy;

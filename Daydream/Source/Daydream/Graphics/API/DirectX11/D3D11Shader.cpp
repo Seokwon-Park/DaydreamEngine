@@ -21,8 +21,8 @@ namespace Daydream
 		//Array<UInt32> spirvData;
 		//ShaderCompileHelper::CompileHLSLToSPIRV(path, _type);
 		////spirv_cross::CompilerHLSL compiler(spirvData);
-		//Unique<spirv_cross::CompilerHLSL> compiler = MakeUnique<spirv_cross::CompilerHLSL>(spirvData);
-		//Unique<spirv_cross::ShaderResources> res = MakeUnique <spirv_cross::ShaderResources>(compiler->get_shader_resources());
+		//UniquePtr<spirv_cross::CompilerHLSL> compiler = MakeUnique<spirv_cross::CompilerHLSL>(spirvData);
+		//UniquePtr<spirv_cross::ShaderResources> res = MakeUnique <spirv_cross::ShaderResources>(compiler->get_shader_resources());
 		//for (const spirv_cross::Resource& resource : res->uniform_buffers)
 		//{
 		//	ShaderReflectionData sr{};

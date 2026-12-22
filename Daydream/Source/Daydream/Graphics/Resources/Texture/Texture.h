@@ -53,7 +53,7 @@ namespace Daydream
 	class Texture : public Asset
 	{
 	public:
-		Texture(Unique<GPUTexture> _texture);
+		Texture(UniquePtr<GPUTexture> _texture);
 		virtual ~Texture();
 
 		// Unique가 삭제할 때 부른다. GPU가 다 쓴 뒤에 삭제
@@ -65,8 +65,8 @@ namespace Daydream
 		inline UInt32 GetMipLevels() const { return gpuTexture->GetDesc().mipLevels; }
 		inline UInt32 GetLayerCount() const { return gpuTexture->GetDesc().layerCount; }
 
-		inline GPUTexture* GetGPUTexture() const { return gpuTexture.get(); }
-		inline TextureView* GetDefaultSRV() const { return defaultSRV.get(); }
+		inline GPUTexture* GetGPUTexture() const { return gpuTexture.Get(); }
+		inline TextureView* GetDefaultSRV() const { return defaultSRV.Get(); }
 
 		inline TextureDesc GetDesc() const { return gpuTexture->GetDesc(); }
 		inline TextureType GetType() const { return gpuTexture->GetDesc().type; }
@@ -75,8 +75,8 @@ namespace Daydream
 		inline const SamplerDesc& GetSamplerDesc() const { return samplerDesc; }
 		inline const Sampler* GetSampler() const { return sampler; }
 	protected:
-		Unique<GPUTexture> gpuTexture = nullptr;
-		Unique<TextureView> defaultSRV = nullptr;
+		UniquePtr<GPUTexture> gpuTexture = nullptr;
+		UniquePtr<TextureView> defaultSRV = nullptr;
 		SamplerDesc samplerDesc = SamplerDesc();
 		Sampler* sampler = nullptr;
 	};

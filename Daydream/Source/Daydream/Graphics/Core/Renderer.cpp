@@ -28,11 +28,11 @@ namespace Daydream
 		imguiRenderer = renderDevice->CreateImGuiRenderer();
 
 		texturePool = MakeUnique<Texture2DPool>();
-		pools.push_back(texturePool.get());
+		pools.push_back(texturePool.Get());
 		uploadBufferPool = MakeUnique<UploadBufferPool>();
-		pools.push_back(uploadBufferPool.get());
+		pools.push_back(uploadBufferPool.Get());
 		constantBufferPool = MakeUnique<ConstantBufferPool>();
-		pools.push_back(constantBufferPool.get());
+		pools.push_back(constantBufferPool.Get());
 
 		commandQueues.resize(MaxCommandListsInFlight);
 		for (auto& commandList : commandQueues)
@@ -109,9 +109,9 @@ namespace Daydream
 		DeletionQueue::Shutdown();
 
 		imguiRenderer->Shutdown();
-		renderContext.reset();
+		renderContext.Reset();
 		windowSwapchainMap.clear();
-		renderDevice.reset();
+		renderDevice.Reset();
 		//delete instance;
 		//instance = nullptr;
 	}
@@ -131,7 +131,7 @@ namespace Daydream
 		desc.isFullscreen = false;
 		desc.isVSync = _window.IsVSync();
 
-		Unique<Swapchain> swapchain = renderDevice->CreateSwapchain(_window, desc);
+		UniquePtr<Swapchain> swapchain = renderDevice->CreateSwapchain(_window, desc);
 		if (swapchain == nullptr) return false;
 		windowSwapchainMap.insert({ &_window, std::move(swapchain) });
 		return true;
@@ -140,7 +140,7 @@ namespace Daydream
 	void Renderer::OnSwapchainResize(DaydreamWindow* _window, UInt32 _width, UInt32 _height)
 	{
 		//renderContext->SetViewport(0, 0, _width, _height);
-		Swapchain* swapchain = windowSwapchainMap[_window].get();
+		Swapchain* swapchain = windowSwapchainMap[_window].Get();
 		swapchain->ResizeSwapchain(_width, _height);
 	}
 
@@ -164,7 +164,7 @@ namespace Daydream
 
 	void Renderer::BeginFrame(DaydreamWindow* _window)
 	{
-		Swapchain* swapchain = windowSwapchainMap[_window].get();
+		Swapchain* swapchain = windowSwapchainMap[_window].Get();
 		const UInt32 frame = currentLoop;
 		EnqueueCommand([swapchain, frame]()
 			{
@@ -179,7 +179,7 @@ namespace Daydream
 
 	void Renderer::EndFrame(DaydreamWindow* _window)
 	{
-		Swapchain* swapchain = windowSwapchainMap[_window].get();
+		Swapchain* swapchain = windowSwapchainMap[_window].Get();
 		EnqueueCommand([swapchain]()
 			{
 				swapchain->EndFrame();
@@ -205,7 +205,7 @@ namespace Daydream
 
 	void Renderer::BeginRendering(DaydreamWindow* _window, Color _clearColor)
 	{
-		Swapchain* swapchain = windowSwapchainMap[_window].get();
+		Swapchain* swapchain = windowSwapchainMap[_window].Get();
 		EnqueueCommand([swapchain, _clearColor]()
 			{
 				RenderingInfo renderingInfo{};
@@ -459,7 +459,7 @@ namespace Daydream
 	{
 		// 현재 메인스레드가 작성한 큐의 인덱스와 포인터 가져오기
 		const UInt32 submittedQueueIndex = recordingQueueIndex;
-		RenderCommandQueue* submittedQueue = commandQueues[submittedQueueIndex].get();
+		RenderCommandQueue* submittedQueue = commandQueues[submittedQueueIndex].Get();
 
 		if (useRenderThread && renderThread)
 		{

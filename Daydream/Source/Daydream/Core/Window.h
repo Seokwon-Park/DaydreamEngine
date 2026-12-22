@@ -55,7 +55,7 @@ namespace Daydream
 		virtual void SetMouseDown(int _key) = 0;
 		virtual void OnUpdateInputState() = 0;
 
-		static Unique<DaydreamWindow> Create(const WindowDesc& _desc = WindowDesc());
+		static UniquePtr<DaydreamWindow> Create(const WindowDesc& _desc = WindowDesc());
 	protected:
 		WindowDesc desc;
 	private:

@@ -54,7 +54,7 @@ namespace Daydream
             auto& components = selectedEntity->GetAllComponents();
             for (size_t i = 0; i < components.size(); ++i)
             {
-                Component* component = components[i].get();
+                Component* component = components[i].Get();
                 const String& name = component->GetName();
 
                 ImGuiTreeNodeFlags flags = ImGuiTreeNodeFlags_OpenOnArrow;

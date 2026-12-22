@@ -9,6 +9,8 @@ namespace Daydream
 	class DAYDREAM_API ImGuiRenderer
 	{
 	public:
+		virtual ~ImGuiRenderer() = default;
+
 		virtual void Init(DaydreamWindow* _window);
 		virtual void Shutdown();
 		virtual void NewFrame();

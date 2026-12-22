@@ -97,14 +97,14 @@ namespace Daydream
 			rtvDesc.mipLevels = 1;
 			rtvDesc.baseLayer = i;
 			rtvDesc.layerCount = 1;
-			skyboxFaceRTVs[i] = TextureView::Create(skyboxTextureCube.get(), rtvDesc);
+			skyboxFaceRTVs[i] = TextureView::Create(skyboxTextureCube.Get(), rtvDesc);
 
 			srvDesc.type = TextureViewType::ShaderResource;
 			srvDesc.baseMip = 0;
 			srvDesc.mipLevels = 1;
 			srvDesc.baseLayer = i;
 			srvDesc.layerCount = 1;
-			skyboxFaceSRVs[i] = TextureView::Create(skyboxTextureCube.get(), srvDesc);
+			skyboxFaceSRVs[i] = TextureView::Create(skyboxTextureCube.Get(), srvDesc);
 		}
 
 		//////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -128,14 +128,14 @@ namespace Daydream
 			rtvDesc.baseLayer = i;
 			rtvDesc.layerCount = 1;
 
-			irradianceRTVs[i] = TextureView::Create(irradianceTextureCube.get(), rtvDesc);
+			irradianceRTVs[i] = TextureView::Create(irradianceTextureCube.Get(), rtvDesc);
 
 			srvDesc.type = TextureViewType::ShaderResource;
 			srvDesc.baseMip = 0;
 			srvDesc.mipLevels = 1;
 			srvDesc.baseLayer = i;
 			srvDesc.layerCount = 1;
-			irradianceSRVs[i] = TextureView::Create(irradianceTextureCube.get(), srvDesc);
+			irradianceSRVs[i] = TextureView::Create(irradianceTextureCube.Get(), srvDesc);
 		}
 
 		//////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -168,14 +168,14 @@ namespace Daydream
 				rtvDesc.baseLayer = face;
 				rtvDesc.layerCount = 1;
 
-				prefilterRTVs[index] = TextureView::Create(prefilterTextureCube.get(), rtvDesc);
+				prefilterRTVs[index] = TextureView::Create(prefilterTextureCube.Get(), rtvDesc);
 
 				srvDesc.type = TextureViewType::ShaderResource;
 				srvDesc.baseMip = mip;
 				srvDesc.mipLevels = 1;
 				srvDesc.baseLayer = face;
 				srvDesc.layerCount = 1;
-				prefilterSRVs[index] = TextureView::Create(prefilterTextureCube.get(), srvDesc);
+				prefilterSRVs[index] = TextureView::Create(prefilterTextureCube.Get(), srvDesc);
 			}
 		}
 
@@ -202,14 +202,14 @@ namespace Daydream
 		rtvDesc.mipLevels = 1;
 		rtvDesc.baseLayer = 0;
 		rtvDesc.layerCount = 1;
-		BRDFRTV = TextureView::Create(BRDFTexture.get(), rtvDesc);
+		BRDFRTV = TextureView::Create(BRDFTexture.Get(), rtvDesc);
 
 		srvDesc.type = TextureViewType::ShaderResource;
 		srvDesc.baseMip = 0;
 		srvDesc.mipLevels = 1;
 		srvDesc.baseLayer = 0;
 		srvDesc.layerCount = 1;
-		BRDFSRV = TextureView::Create(BRDFTexture.get(), srvDesc);
+		BRDFSRV = TextureView::Create(BRDFTexture.Get(), srvDesc);
 
 
 		//////////////////////////////////////Create Resize Texture
@@ -227,35 +227,35 @@ namespace Daydream
 		rtvDesc.mipLevels = 1;
 		rtvDesc.baseLayer = 0;
 		rtvDesc.layerCount = 1;
-		resizeRTV = TextureView::Create(resizeTexture.get(), rtvDesc);
+		resizeRTV = TextureView::Create(resizeTexture.Get(), rtvDesc);
 
 		equirectangularTexture = AssetManager::GetAssetByPath<Texture2D>("Resource/skybox.hdr");
 	}
 
 	void Skybox::GenerateDefault()
 	{
-		Renderer::TransitionTextureState(skyboxTextureCube.get(), ResourceState::RenderTarget);
-		Renderer::TransitionTextureState(irradianceTextureCube.get(), ResourceState::RenderTarget);
-		Renderer::TransitionTextureState(prefilterTextureCube.get(), ResourceState::RenderTarget);
-		Renderer::TransitionTextureState(BRDFTexture.get(), ResourceState::RenderTarget);
+		Renderer::TransitionTextureState(skyboxTextureCube.Get(), ResourceState::RenderTarget);
+		Renderer::TransitionTextureState(irradianceTextureCube.Get(), ResourceState::RenderTarget);
+		Renderer::TransitionTextureState(prefilterTextureCube.Get(), ResourceState::RenderTarget);
+		Renderer::TransitionTextureState(BRDFTexture.Get(), ResourceState::RenderTarget);
 
 		for (int i = 0; i < 6; i++)
 		{
-			Renderer::UpdateConstantBuffer(cubeFaceConstantBuffers[i].get(), skyboxCaptureViewProjection[i]);
+			Renderer::UpdateConstantBuffer(cubeFaceConstantBuffers[i].Get(), skyboxCaptureViewProjection[i]);
 		}
 
 		GenerateHDRCubemap(equirectangularTexture);
 
-		Renderer::TransitionTextureState(skyboxTextureCube.get(), ResourceState::ShaderResource);
+		Renderer::TransitionTextureState(skyboxTextureCube.Get(), ResourceState::ShaderResource);
 
 		GenerateBRDF();
 		GenerateIrradianceCubemap();
 		GeneratePrefilterCubemap();
 
 
-		Renderer::TransitionTextureState(irradianceTextureCube.get(), ResourceState::ShaderResource);
-		Renderer::TransitionTextureState(prefilterTextureCube.get(), ResourceState::ShaderResource);
-		Renderer::TransitionTextureState(BRDFTexture.get(), ResourceState::ShaderResource);
+		Renderer::TransitionTextureState(irradianceTextureCube.Get(), ResourceState::ShaderResource);
+		Renderer::TransitionTextureState(prefilterTextureCube.Get(), ResourceState::ShaderResource);
+		Renderer::TransitionTextureState(BRDFTexture.Get(), ResourceState::ShaderResource);
 	}
 
 	void Skybox::Update()
@@ -282,19 +282,19 @@ namespace Daydream
 			renderingInfo.renderArea.height = skyboxResolution;
 
 			AttachmentDesc attachDesc{};
-			attachDesc.view = skyboxFaceRTVs[i].get();
+			attachDesc.view = skyboxFaceRTVs[i].Get();
 
 			renderingInfo.colorAttachments.push_back(attachDesc);
 
 			Renderer::BeginRendering(renderingInfo);
 			Renderer::BindPipelineState(equirectangularPSO);
-			Renderer::BindConstantBuffer("Camera", cubeFaceConstantBuffers[i].get());
+			Renderer::BindConstantBuffer("Camera", cubeFaceConstantBuffers[i].Get());
 			Renderer::BindShaderResourceView("Texture", equirectangularTexture);
 			Renderer::BindMesh(boxMesh);
 			Renderer::DrawIndexed(boxMesh->GetIndexCount());
 			Renderer::EndRendering(renderingInfo);
 		}
-		Renderer::GenerateMips(skyboxTextureCube.get());
+		Renderer::GenerateMips(skyboxTextureCube.Get());
 	}
 
 	void Skybox::GenerateIrradianceCubemap()
@@ -309,14 +309,14 @@ namespace Daydream
 			renderingInfo.renderArea.height = diffuseResolution;
 
 			AttachmentDesc attachDesc{};
-			attachDesc.view = irradianceRTVs[i].get();
+			attachDesc.view = irradianceRTVs[i].Get();
 
 			renderingInfo.colorAttachments.push_back(attachDesc);
 
 			Renderer::BeginRendering(renderingInfo);
 			Renderer::BindPipelineState(irradiancePSO);
-			Renderer::BindConstantBuffer("Camera", cubeFaceConstantBuffers[i].get());
-			Renderer::BindShaderResourceView("TextureCubemap", skyboxTextureCube.get());
+			Renderer::BindConstantBuffer("Camera", cubeFaceConstantBuffers[i].Get());
+			Renderer::BindShaderResourceView("TextureCubemap", skyboxTextureCube.Get());
 			Renderer::BindMesh(boxMesh);
 			Renderer::DrawIndexed(boxMesh->GetIndexCount());
 			Renderer::EndRendering(renderingInfo);
@@ -328,7 +328,7 @@ namespace Daydream
 		for (UInt32 mip = 0; mip < prefilterMipLevels; mip++)
 		{
 			roughness = Vector4(0.0f, 0.0f, 0.0f, (float)mip / (prefilterMipLevels - 1));
-			Renderer::UpdateConstantBuffer(roughnessConstantBuffers[mip].get(), roughness);
+			Renderer::UpdateConstantBuffer(roughnessConstantBuffers[mip].Get(), roughness);
 
 			RenderArea renderArea;
 			renderArea.x = 0;
@@ -345,15 +345,15 @@ namespace Daydream
 				renderingInfo.renderArea = renderArea;
 
 				AttachmentDesc attachDesc{};
-				attachDesc.view = prefilterRTVs[index].get();
+				attachDesc.view = prefilterRTVs[index].Get();
 
 				renderingInfo.colorAttachments.push_back(attachDesc);
 
 				Renderer::BeginRendering(renderingInfo);
 				Renderer::BindPipelineState(prefilterPSO);
-				Renderer::BindConstantBuffer("Camera", cubeFaceConstantBuffers[face].get());
-				Renderer::BindConstantBuffer("Roughness", roughnessConstantBuffers[mip].get());
-				Renderer::BindShaderResourceView("TextureCubemap", skyboxTextureCube.get());
+				Renderer::BindConstantBuffer("Camera", cubeFaceConstantBuffers[face].Get());
+				Renderer::BindConstantBuffer("Roughness", roughnessConstantBuffers[mip].Get());
+				Renderer::BindShaderResourceView("TextureCubemap", skyboxTextureCube.Get());
 				Renderer::BindMesh(boxMesh);
 				Renderer::DrawIndexed(boxMesh->GetIndexCount());
 				Renderer::EndRendering(renderingInfo);
@@ -371,7 +371,7 @@ namespace Daydream
 		renderingInfo.renderArea.height = skyboxResolution;
 
 		AttachmentDesc attachDesc{};
-		attachDesc.view = BRDFRTV.get();
+		attachDesc.view = BRDFRTV.Get();
 
 		renderingInfo.colorAttachments.push_back(attachDesc);
 		Renderer::BeginRendering(renderingInfo);

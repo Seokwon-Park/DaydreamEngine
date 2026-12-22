@@ -18,6 +18,6 @@ namespace Daydream
 	protected:
 
 	private:
-		Unique<NFD::Guard> nfdGuard;
+		UniquePtr<NFD::Guard> nfdGuard;
 	};
 }

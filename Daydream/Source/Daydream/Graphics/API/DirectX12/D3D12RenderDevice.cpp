@@ -264,7 +264,7 @@ namespace Daydream
 	}
 
 
-	Unique<RenderContext> D3D12RenderDevice::CreateContext()
+	UniquePtr<RenderContext> D3D12RenderDevice::CreateContext()
 	{
 		return MakeUnique<D3D12RenderContext>(this);
 	}
@@ -274,17 +274,17 @@ namespace Daydream
 		return MakeShared<D3D12RenderCommandList>(this);
 	}
 
-	Unique<GPUBuffer> D3D12RenderDevice::CreateGPUBuffer(const BufferDesc& _desc)
+	UniquePtr<GPUBuffer> D3D12RenderDevice::CreateGPUBuffer(const BufferDesc& _desc)
 	{
 		return MakeUnique<D3D12GPUBuffer>(this, _desc);
 	}
 
-	Unique<GPUTexture> D3D12RenderDevice::CreateGPUTexture(const TextureDesc& _desc)
+	UniquePtr<GPUTexture> D3D12RenderDevice::CreateGPUTexture(const TextureDesc& _desc)
 	{
 		return MakeUnique<D3D12GPUTexture>(this, _desc);
 	}
 
-	Unique<TextureView> D3D12RenderDevice::CreateTextureView(Texture* _texture, const TextureViewDesc& _desc)
+	UniquePtr<TextureView> D3D12RenderDevice::CreateTextureView(Texture* _texture, const TextureViewDesc& _desc)
 	{
 		D3D12GPUTexture* texture = Cast<D3D12GPUTexture*>(_texture->GetGPUTexture());
 		return MakeUnique<D3D12TextureView>(this, texture, _desc);
@@ -382,7 +382,7 @@ namespace Daydream
 	//	return _renderPass->CreateFramebuffer(_desc);
 	//}
 
-	Unique<GraphicsPipelineState> D3D12RenderDevice::CreatePipelineState(const GraphicsPipelineStateDesc& _desc)
+	UniquePtr<GraphicsPipelineState> D3D12RenderDevice::CreatePipelineState(const GraphicsPipelineStateDesc& _desc)
 	{
 		return MakeUnique<D3D12GraphicsPipelineState>(this, _desc);
 	}
@@ -392,7 +392,7 @@ namespace Daydream
 		return MakeShared<D3D12Shader>(this, _type);
 	}
 
-	Unique<Swapchain> Daydream::D3D12RenderDevice::CreateSwapchain(const DaydreamWindow& _window, const SwapchainDesc& _desc)
+	UniquePtr<Swapchain> Daydream::D3D12RenderDevice::CreateSwapchain(const DaydreamWindow& _window, const SwapchainDesc& _desc)
 	{
 		return MakeUnique<D3D12Swapchain>(this, _window, _desc);
 	}
@@ -529,12 +529,12 @@ namespace Daydream
 	//	return textureCube;
 	//}
 
-	Unique<Sampler> D3D12RenderDevice::CreateSampler(const SamplerDesc& _desc)
+	UniquePtr<Sampler> D3D12RenderDevice::CreateSampler(const SamplerDesc& _desc)
 	{
 		return MakeUnique<D3D12Sampler>(this, _desc);
 	}
 
-	Unique<ImGuiRenderer> D3D12RenderDevice::CreateImGuiRenderer()
+	UniquePtr<ImGuiRenderer> D3D12RenderDevice::CreateImGuiRenderer()
 	{
 		return MakeUnique<D3D12ImGuiRenderer>(this);
 	}

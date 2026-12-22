@@ -16,7 +16,7 @@ namespace Daydream
 		SamplerCache();
 		virtual ~SamplerCache();
 
-		virtual Unique<Sampler> CreateResource(const SamplerDesc& _key) override;
+		virtual UniquePtr<Sampler> CreateResource(const SamplerDesc& _key) override;
 
 
 	};

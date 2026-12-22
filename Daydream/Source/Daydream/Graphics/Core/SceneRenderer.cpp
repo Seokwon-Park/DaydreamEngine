@@ -28,7 +28,7 @@ namespace Daydream
 		rtvDesc.mipLevels = 1;
 		rtvDesc.baseLayer = 0;
 		rtvDesc.layerCount = 1;
-		result.renderTargetView = TextureView::Create(result.texture.get(), rtvDesc);
+		result.renderTargetView = TextureView::Create(result.texture.Get(), rtvDesc);
 
 		//TextureViewDesc srvDesc{};
 		//srvDesc.type = TextureViewType::ShaderResource;
@@ -51,7 +51,7 @@ namespace Daydream
 		dsvDesc.mipLevels = 1;
 		dsvDesc.baseLayer = 0;
 		dsvDesc.layerCount = 1;
-		shadowMap.depthStencilView = TextureView::Create(shadowMap.texture.get(), dsvDesc);
+		shadowMap.depthStencilView = TextureView::Create(shadowMap.texture.Get(), dsvDesc);
 
 		//srvDesc.type = TextureViewType::ShaderResource;
 		//srvDesc.format = RenderFormat::R24_UNORM_X8_TYPELESS;
@@ -159,8 +159,8 @@ namespace Daydream
 		renderGraph->Execute();
 
 		// The editor shows both as images.
-		Renderer::TransitionTextureState(result.texture.get(), ResourceState::ShaderResource);
-		Renderer::TransitionTextureState(shadowMap.texture.get(), ResourceState::ShaderResource);
+		Renderer::TransitionTextureState(result.texture.Get(), ResourceState::ShaderResource);
+		Renderer::TransitionTextureState(shadowMap.texture.Get(), ResourceState::ShaderResource);
 	}
 	 
 	RenderGraphDrawList SceneRenderer::CreateDrawListFromScene(Scene* _scene, const CameraData& _cameraData)
@@ -287,7 +287,7 @@ namespace Daydream
 			rtvDesc.mipLevels = 1;
 			rtvDesc.baseLayer = 0;
 			rtvDesc.layerCount = 1;
-			result.renderTargetView = TextureView::Create(result.texture.get(), rtvDesc);
+			result.renderTargetView = TextureView::Create(result.texture.Get(), rtvDesc);
 
 			//TextureViewDesc srvDesc{};
 			//srvDesc.type = TextureViewType::ShaderResource;
@@ -297,14 +297,14 @@ namespace Daydream
 			//srvDesc.layerCount = 1;
 			//result.shaderResourceView = TextureView::Create(result.texture.get(), srvDesc);
 
-			Renderer::TransitionTextureState(result.texture.get(), ResourceState::RenderTarget);
+			Renderer::TransitionTextureState(result.texture.Get(), ResourceState::RenderTarget);
 		}
 		else
 		{
-			Renderer::TransitionTextureState(result.texture.get(), ResourceState::RenderTarget);
+			Renderer::TransitionTextureState(result.texture.Get(), ResourceState::RenderTarget);
 		}
 
-		Renderer::TransitionTextureState(shadowMap.texture.get(), ResourceState::DepthWrite);
+		Renderer::TransitionTextureState(shadowMap.texture.Get(), ResourceState::DepthWrite);
 	}
 }
 

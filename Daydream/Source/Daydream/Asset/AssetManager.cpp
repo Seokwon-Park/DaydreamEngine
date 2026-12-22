@@ -391,8 +391,8 @@ namespace Daydream
 		};
 
 		UInt32 indices[6] = { 0,1,2,2,3,0 };
-		Unique<VertexBuffer> vertexBuffer = VertexBuffer::CreateStatic(sizeof(vertices), 20, vertices);
-		Unique<IndexBuffer> indexBuffer = IndexBuffer::Create(indices, 6);
+		UniquePtr<VertexBuffer> vertexBuffer = VertexBuffer::CreateStatic(sizeof(vertices), 20, vertices);
+		UniquePtr<IndexBuffer> indexBuffer = IndexBuffer::Create(indices, 6);
 
 		assetPathMap["DefaultQuadMesh"] = AssetDefaults::QuadMeshHandle;
 		loadedAssetCache[AssetDefaults::QuadMeshHandle] = Mesh::Create(std::move(vertexBuffer), std::move(indexBuffer));

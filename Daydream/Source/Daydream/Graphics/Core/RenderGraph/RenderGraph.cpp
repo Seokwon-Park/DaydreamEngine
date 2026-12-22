@@ -167,12 +167,12 @@ namespace Daydream
 				const Texture2DAllocation& target = prepareTarget(write);
 
 				AttachmentDesc attachDesc{};
-				attachDesc.view = target.renderTargetView.get();
+				attachDesc.view = target.renderTargetView.Get();
 				attachDesc.loadOp = write.loadOp;
 				attachDesc.storeOp = write.storeOp;
 				renderingInfo.colorAttachments.push_back(attachDesc);
 
-				Renderer::TransitionTextureState(target.texture.get(), ResourceState::RenderTarget);
+				Renderer::TransitionTextureState(target.texture.Get(), ResourceState::RenderTarget);
 			}
 
 			const RenderGraphWrite& depthWrite = pass.GetDepthWrite();
@@ -181,17 +181,17 @@ namespace Daydream
 				const Texture2DAllocation& target = prepareTarget(depthWrite);
 
 				AttachmentDesc attachDesc{};
-				attachDesc.view = target.depthStencilView.get();
+				attachDesc.view = target.depthStencilView.Get();
 				attachDesc.loadOp = depthWrite.loadOp;
 				attachDesc.storeOp = depthWrite.storeOp;
 				renderingInfo.depthAttachment = attachDesc;
 
-				Renderer::TransitionTextureState(target.texture.get(), ResourceState::DepthWrite);
+				Renderer::TransitionTextureState(target.texture.Get(), ResourceState::DepthWrite);
 			}
 
 			for (const RenderGraphRead& read : pass.GetReads())
 			{
-				Renderer::TransitionTextureState(resources[read.resource].GetAllocation().texture.get(), ResourceState::ShaderResource);
+				Renderer::TransitionTextureState(resources[read.resource].GetAllocation().texture.Get(), ResourceState::ShaderResource);
 			}
 
 			renderingInfo.renderArea.x = 0;
@@ -202,7 +202,7 @@ namespace Daydream
 
 			for (const RenderGraphRead& read : pass.GetReads())
 			{
-				Renderer::BindShaderResourceView(read.bindName, resources[read.resource].GetAllocation().texture.get());
+				Renderer::BindShaderResourceView(read.bindName, resources[read.resource].GetAllocation().texture.Get());
 			}
 			blackboard.BindFor(pass.GetPipeline(), &pass.GetDesc().overrides);
 
@@ -445,9 +445,9 @@ namespace Daydream
 				transformData.worldInverseTranspose = transformData.world.Inversed().Transposed();
 
 				const UInt32 size = sizeof(TransformConstantBufferData);
-				Unique<ConstantBuffer> constantBuffer = Renderer::GetConstantBufferPool()->RequestBuffer(size);
-				Renderer::UpdateConstantBuffer(constantBuffer.get(), transformData);
-				Renderer::BindConstantBuffer("World", constantBuffer.get());
+				UniquePtr<ConstantBuffer> constantBuffer = Renderer::GetConstantBufferPool()->RequestBuffer(size);
+				Renderer::UpdateConstantBuffer(constantBuffer.Get(), transformData);
+				Renderer::BindConstantBuffer("World", constantBuffer.Get());
 				Renderer::GetConstantBufferPool()->ReturnResource(size, std::move(constantBuffer));
 			}
 

@@ -12,7 +12,7 @@ namespace Daydream
 	class AssetImporter
 	{
 	public:
-		static Unique<Texture2D> LoadTexture2D(const AssetMetadata& _metaData);
+		static UniquePtr<Texture2D> LoadTexture2D(const AssetMetadata& _metaData);
 		static Shared<Model> LoadModel(const AssetMetadata& _metaData);
 		static Shared<ShaderFile> LoadShader(const AssetMetadata& _metaData);
 		static Shared<Material> LoadMaterial(const AssetMetadata& _metaData);

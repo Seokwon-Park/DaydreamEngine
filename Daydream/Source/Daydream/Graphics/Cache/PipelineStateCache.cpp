@@ -49,7 +49,7 @@ namespace Daydream
 		
 	}
 
-	Unique<GraphicsPipelineState> PipelineStateCache::CreateResource(const GraphicsPipelineStateDesc& _key)
+	UniquePtr<GraphicsPipelineState> PipelineStateCache::CreateResource(const GraphicsPipelineStateDesc& _key)
 	{
 		return GraphicsPipelineState::Create(_key);
 	}

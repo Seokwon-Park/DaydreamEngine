@@ -20,7 +20,7 @@ namespace Daydream
 	{
 		return _width * GraphicsUtility::GetRenderFormatSize(_format);
 	}
-	Unique<RenderDevice> RenderDevice::Create(RendererAPIType _API)
+	UniquePtr<RenderDevice> RenderDevice::Create(RendererAPIType _API)
 	{
 		switch (_API)
 		{

@@ -7,13 +7,13 @@
 
 namespace Daydream
 {
-	Texture2D::Texture2D(Unique<GPUTexture> _texture)
+	Texture2D::Texture2D(UniquePtr<GPUTexture> _texture)
 		:Texture(std::move(_texture))
 	{
 
 	}
 
-	Unique<Texture2D> Texture2D::Create(const Texture2DDesc& _desc, const void* _initialData)
+	UniquePtr<Texture2D> Texture2D::Create(const Texture2DDesc& _desc, const void* _initialData)
 	{
 		TextureDesc desc{};
 		desc.width = _desc.width;
@@ -25,8 +25,8 @@ namespace Daydream
 		desc.textureUsage = _desc.textureUsage;
 		desc.type = TextureType::Texture2D;
 
-		Unique<GPUTexture> gpuTexture = Renderer::GetRenderDevice()->CreateGPUTexture(desc);
-		Unique<Texture2D> texture2D = MakeUnique<Texture2D>(std::move(gpuTexture));
+		UniquePtr<GPUTexture> gpuTexture = Renderer::GetRenderDevice()->CreateGPUTexture(desc);
+		UniquePtr<Texture2D> texture2D = MakeUnique<Texture2D>(std::move(gpuTexture));
 
 		if (_initialData)
 		{
@@ -42,12 +42,12 @@ namespace Daydream
 				memcpy(alignedImageData + (row * alignedRowPitch), srcByte + (row * unalignedRowPitch), unalignedRowPitch);
 			}
 
-			Unique<UploadBuffer> uploadBuffer = Renderer::GetUploadBufferPool()->RequestBuffer(totalBytes);
+			UniquePtr<UploadBuffer> uploadBuffer = Renderer::GetUploadBufferPool()->RequestBuffer(totalBytes);
 			uploadBuffer->UpdateData(alignedImageData, totalBytes);
 
 			delete[] alignedImageData;
 
-			Renderer::EnqueuePreFrameCommand([source = uploadBuffer.get(), dest = texture2D.get()]()
+			Renderer::EnqueuePreFrameCommand([source = uploadBuffer.Get(), dest = texture2D.Get()]()
 				{
 					Renderer::TransitionTextureState(dest, ResourceState::CopyDest, 0, 1, 0, -1);
 					Renderer::CopyBufferToTexture2D(source, dest);

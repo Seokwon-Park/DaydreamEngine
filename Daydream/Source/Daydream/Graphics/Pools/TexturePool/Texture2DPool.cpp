@@ -59,7 +59,7 @@ namespace Daydream
 				rtvDesc.mipLevels = 1;
 				rtvDesc.baseLayer = 0;
 				rtvDesc.layerCount = 1;
-				resource.renderTargetView = TextureView::Create(resource.texture.get(), rtvDesc);
+				resource.renderTargetView = TextureView::Create(resource.texture.Get(), rtvDesc);
 
 				//TextureViewDesc srvDesc{};
 				//srvDesc.type = TextureViewType::ShaderResource;
@@ -82,7 +82,7 @@ namespace Daydream
 				dsvDesc.mipLevels = 1;
 				dsvDesc.baseLayer = 0;
 				dsvDesc.layerCount = 1;
-				resource.depthStencilView = TextureView::Create(resource.texture.get(), dsvDesc);
+				resource.depthStencilView = TextureView::Create(resource.texture.Get(), dsvDesc);
 
 				//TextureViewDesc srvDesc{};
 				//srvDesc.type = TextureViewType::ShaderResource;

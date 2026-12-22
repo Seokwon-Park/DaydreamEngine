@@ -62,7 +62,7 @@
       <PrecompiledHeaderFile>DaydreamPCH.h</PrecompiledHeaderFile>
       <WarningLevel>Level3</WarningLevel>
       <PreprocessorDefinitions>YAML_CPP_STATIC_DEFINE;GLM_FORCE_LEFT_HANDED;GLM_FORCE_DEPTH_ZERO_TO_ONE;DAYDREAM_PLATFORM_WINDOWS;GLFW_INCLUDE_NONE;DAYDREAM_DEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions>
-      <AdditionalIncludeDirectories>Source;Vendor\spdlog\include;Vendor\glfw\include;Vendor\glad\include;Vendor\imgui;Vendor\glm;Vendor\DaydreamMath;Vendor\stb;Vendor\dxcompiler\include;Vendor\VulkanMemoryAllocator;Vendor\D3D12MemoryAllocator;Vendor\ImGuizmo;Vendor\imgui-node-editor;Vendor\stduuid\include;Vendor\yaml-cpp\include;Vendor\nfd-extended\src\include;Vendor\xxHash;$(VULKAN_SDK)\Include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>Source;Vendor\spdlog\include;Vendor\glfw\include;Vendor\glad\include;Vendor\imgui;Vendor\glm;Vendor\DaydreamMath;Vendor\DreamSTL\Include;Vendor\stb;Vendor\dxcompiler\include;Vendor\VulkanMemoryAllocator;Vendor\D3D12MemoryAllocator;Vendor\ImGuizmo;Vendor\imgui-node-editor;Vendor\stduuid\include;Vendor\yaml-cpp\include;Vendor\nfd-extended\src\include;Vendor\xxHash;$(VULKAN_SDK)\Include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
       <DebugInformationFormat>EditAndContinue</DebugInformationFormat>
       <Optimization>Disabled</Optimization>
       <MinimalRebuild>false</MinimalRebuild>
@@ -89,7 +89,7 @@
       <PrecompiledHeaderFile>DaydreamPCH.h</PrecompiledHeaderFile>
       <WarningLevel>Level3</WarningLevel>
       <PreprocessorDefinitions>YAML_CPP_STATIC_DEFINE;GLM_FORCE_LEFT_HANDED;GLM_FORCE_DEPTH_ZERO_TO_ONE;DAYDREAM_PLATFORM_WINDOWS;GLFW_INCLUDE_NONE;DAYDREAM_RELEASE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
-      <AdditionalIncludeDirectories>Source;Vendor\spdlog\include;Vendor\glfw\include;Vendor\glad\include;Vendor\imgui;Vendor\glm;Vendor\DaydreamMath;Vendor\stb;Vendor\dxcompiler\include;Vendor\VulkanMemoryAllocator;Vendor\D3D12MemoryAllocator;Vendor\ImGuizmo;Vendor\imgui-node-editor;Vendor\stduuid\include;Vendor\yaml-cpp\include;Vendor\nfd-extended\src\include;Vendor\xxHash;$(VULKAN_SDK)\Include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>Source;Vendor\spdlog\include;Vendor\glfw\include;Vendor\glad\include;Vendor\imgui;Vendor\glm;Vendor\DaydreamMath;Vendor\DreamSTL\Include;Vendor\stb;Vendor\dxcompiler\include;Vendor\VulkanMemoryAllocator;Vendor\D3D12MemoryAllocator;Vendor\ImGuizmo;Vendor\imgui-node-editor;Vendor\stduuid\include;Vendor\yaml-cpp\include;Vendor\nfd-extended\src\include;Vendor\xxHash;$(VULKAN_SDK)\Include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
       <DebugInformationFormat>EditAndContinue</DebugInformationFormat>
       <Optimization>Disabled</Optimization>
       <MinimalRebuild>false</MinimalRebuild>
@@ -323,6 +323,34 @@
     <ClInclude Include="Vendor\DaydreamMath\DaydreamMath\Vector4SIMD.h" />
     <ClInclude Include="Vendor\DaydreamMath\DaydreamMath\Vector4SIMDImpl.h" />
     <ClInclude Include="Vendor\DaydreamMath\DaydreamMath\VectorMath.h" />
+    <ClInclude Include="Vendor\DreamSTL\Include\DreamSTL\Algorithm.h" />
+    <ClInclude Include="Vendor\DreamSTL\Include\DreamSTL\Allocator.h" />
+    <ClInclude Include="Vendor\DreamSTL\Include\DreamSTL\Array.h" />
+    <ClInclude Include="Vendor\DreamSTL\Include\DreamSTL\Array.inl" />
+    <ClInclude Include="Vendor\DreamSTL\Include\DreamSTL\ContiguousIterator.h" />
+    <ClInclude Include="Vendor\DreamSTL\Include\DreamSTL\ContiguousIterator.inl" />
+    <ClInclude Include="Vendor\DreamSTL\Include\DreamSTL\Core.h" />
+    <ClInclude Include="Vendor\DreamSTL\Include\DreamSTL\DefaultAllocator.h" />
+    <ClInclude Include="Vendor\DreamSTL\Include\DreamSTL\HashMap.h" />
+    <ClInclude Include="Vendor\DreamSTL\Include\DreamSTL\HashMap.inl" />
+    <ClInclude Include="Vendor\DreamSTL\Include\DreamSTL\HashSet.h" />
+    <ClInclude Include="Vendor\DreamSTL\Include\DreamSTL\HashSet.inl" />
+    <ClInclude Include="Vendor\DreamSTL\Include\DreamSTL\HashTable.h" />
+    <ClInclude Include="Vendor\DreamSTL\Include\DreamSTL\HashTable.inl" />
+    <ClInclude Include="Vendor\DreamSTL\Include\DreamSTL\List.h" />
+    <ClInclude Include="Vendor\DreamSTL\Include\DreamSTL\List.inl" />
+    <ClInclude Include="Vendor\DreamSTL\Include\DreamSTL\ListIterator.h" />
+    <ClInclude Include="Vendor\DreamSTL\Include\DreamSTL\ListIterator.inl" />
+    <ClInclude Include="Vendor\DreamSTL\Include\DreamSTL\Queue.h" />
+    <ClInclude Include="Vendor\DreamSTL\Include\DreamSTL\SharedPtr.h" />
+    <ClInclude Include="Vendor\DreamSTL\Include\DreamSTL\SharedPtr.inl" />
+    <ClInclude Include="Vendor\DreamSTL\Include\DreamSTL\Stack.h" />
+    <ClInclude Include="Vendor\DreamSTL\Include\DreamSTL\String.h" />
+    <ClInclude Include="Vendor\DreamSTL\Include\DreamSTL\String.inl" />
+    <ClInclude Include="Vendor\DreamSTL\Include\DreamSTL\StringView.h" />
+    <ClInclude Include="Vendor\DreamSTL\Include\DreamSTL\StringView.inl" />
+    <ClInclude Include="Vendor\DreamSTL\Include\DreamSTL\UniquePtr.h" />
+    <ClInclude Include="Vendor\DreamSTL\Include\DreamSTL\UniquePtr.inl" />
     <ClInclude Include="Vendor\ImGuizmo\ImGuizmo.h" />
     <ClInclude Include="Vendor\glm\glm\common.hpp" />
     <ClInclude Include="Vendor\glm\glm\detail\_fixes.hpp" />

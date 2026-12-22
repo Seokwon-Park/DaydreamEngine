@@ -47,7 +47,7 @@ namespace Daydream
 		UInt32 generation = generations[index];
 		EntityHandle newHandle = EntityHandle::Create(index, generation);
 
-		GameEntity* newEntity = entityPool[index].get();
+		GameEntity* newEntity = entityPool[index].Get();
 		newEntity->SetHandle(newHandle);
 		newEntity->SetScene(this);
 		newEntity->SetName(_name);
@@ -132,7 +132,7 @@ namespace Daydream
 		{
 			return nullptr;
 		}
-		return entityPool[_handle.GetIndex()].get();
+		return entityPool[_handle.GetIndex()].Get();
 	}
 
 	const GameEntity* Scene::GetEntity(EntityHandle _handle) const
@@ -141,7 +141,7 @@ namespace Daydream
 		{
 			return nullptr;
 		}
-		return entityPool[_handle.GetIndex()].get();
+		return entityPool[_handle.GetIndex()].Get();
 	}
 
 	bool Scene::IsHandleValid(EntityHandle _handle) const

@@ -7,7 +7,7 @@
 
 namespace Daydream
 {
-	Unique<DaydreamWindow> DaydreamWindow::Create(const WindowDesc& _desc)
+	UniquePtr<DaydreamWindow> DaydreamWindow::Create(const WindowDesc& _desc)
 	{
 #ifdef DAYDREAM_PLATFORM_WINDOWS
 		return MakeUnique<WindowsWindow>(_desc);

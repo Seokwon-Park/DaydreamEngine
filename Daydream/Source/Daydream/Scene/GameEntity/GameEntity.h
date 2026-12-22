@@ -61,10 +61,10 @@ namespace Daydream
 		ComponentType* AddComponent()
 		{
 			static_assert(std::is_base_of<Component, ComponentType>::value, "Template argument must inherit from Component!");
-			Unique<ComponentType> newComponent = MakeUnique<ComponentType>();
+			UniquePtr<ComponentType> newComponent = MakeUnique<ComponentType>();
 			newComponent->SetOwner(this);
 			newComponent->Init();
-			ComponentType* rawPtr = newComponent.get();
+			ComponentType* rawPtr = newComponent.Get();
 			std::type_index id = std::type_index(typeid(ComponentType));
 			if (componentMap.find(id) != componentMap.end())
 			{
@@ -83,7 +83,7 @@ namespace Daydream
 			return itr != componentMap.end();
 		}
 
-		const Array<Unique<Component>>& GetAllComponents() const { return components; };
+		const Array<UniquePtr<Component>>& GetAllComponents() const { return components; };
 
 		void SwapComponentOrder(UInt64 _indexA, UInt64 _indexB)
 		{
@@ -107,7 +107,7 @@ namespace Daydream
 		// 객체의 이름(에디터에 표시될 이름)
 		String name;
 
-		Array<Unique<Component>> components;
+		Array<UniquePtr<Component>> components;
 		HashMap<std::type_index, Component*> componentMap;
 
 		Scene* scene;

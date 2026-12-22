@@ -20,10 +20,10 @@ namespace Daydream
             auto it = cache.find(_key);
             if (it != cache.end())
             {
-                return it->second.get();
+                return it->second.Get();
             }
-            Unique<Value> newValue = CreateResource(_key);
-            Value* result = newValue.get();
+            UniquePtr<Value> newValue = CreateResource(_key);
+            Value* result = newValue.Get();
             cache.insert({ _key, std::move(newValue) });
 
             return result;
@@ -31,9 +31,9 @@ namespace Daydream
 
         void Clear() override { cache.clear(); }
     protected:
-        virtual Unique<Value> CreateResource(const Key& _key) = 0;
+        virtual UniquePtr<Value> CreateResource(const Key& _key) = 0;
 
     private:
-        HashMap<Key, Unique<Value>, Hash> cache;
+        HashMap<Key, UniquePtr<Value>, Hash> cache;
     };
 }

@@ -249,7 +249,7 @@ namespace Daydream
 		UInt32 numRows = desc.height * desc.layerCount;
 		UInt32 uploadSize = alignedRowPitch * numRows;
 
-		Unique<UploadBuffer> stagingBuffer = UploadBuffer::Create(uploadSize);
+		UniquePtr<UploadBuffer> stagingBuffer = UploadBuffer::Create(uploadSize);
 		ID3D12Resource* stagingResource = Cast<const D3D12GPUBuffer*>(stagingBuffer->GetGPUBuffer())->GetID3D12Resource();
 
 		Byte* dstBytes = new Byte[uploadSize];

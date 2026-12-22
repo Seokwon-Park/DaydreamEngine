@@ -14,13 +14,13 @@ namespace Daydream
 		virtual void OnImGuiRender() override;
 
 	private:
-		Unique<VertexBuffer> squareVB;
-		Unique<VertexBuffer> squareVB2;
-		Unique<IndexBuffer> squareIB;
-		Unique<IndexBuffer> squareIB2;
-		Unique<ConstantBuffer> viewProjMat;
-		Unique<Texture2D> texture;
-		Unique<Texture2D> texture2;
+		UniquePtr<VertexBuffer> squareVB;
+		UniquePtr<VertexBuffer> squareVB2;
+		UniquePtr<IndexBuffer> squareIB;
+		UniquePtr<IndexBuffer> squareIB2;
+		UniquePtr<ConstantBuffer> viewProjMat;
+		UniquePtr<Texture2D> texture;
+		UniquePtr<Texture2D> texture2;
 
 		Shared<Shader> vs;
 		Shared<Shader> ps;

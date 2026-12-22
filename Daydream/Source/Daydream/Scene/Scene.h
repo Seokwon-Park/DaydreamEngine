@@ -47,7 +47,7 @@ namespace Daydream
 		EntityHandle ProcessModelNode(const NodeData& _curNode, const Array<AssetHandle>& _meshHandles, const Array<AssetHandle>& _matHandles);
 		String name;
 
-		Array<Unique<GameEntity>> entityPool;
+		Array<UniquePtr<GameEntity>> entityPool;
 
 		Array<UInt32> generations; //index의 generation
 		Queue<UInt32> freeIndices; //사용가능한 인덱스

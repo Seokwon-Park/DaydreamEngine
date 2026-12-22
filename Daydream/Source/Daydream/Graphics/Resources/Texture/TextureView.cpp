@@ -18,7 +18,7 @@ namespace Daydream
 		originTexture = nullptr;
 	}
 
-	Unique<TextureView> TextureView::Create(Texture* _texture, const TextureViewDesc& _desc)
+	UniquePtr<TextureView> TextureView::Create(Texture* _texture, const TextureViewDesc& _desc)
 	{
 		return Renderer::GetRenderDevice()->CreateTextureView(_texture, _desc);
 	}

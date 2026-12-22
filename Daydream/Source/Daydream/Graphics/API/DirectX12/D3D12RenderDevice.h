@@ -17,16 +17,16 @@ namespace Daydream
 
 		virtual void WaitIdle() override;
 
-		virtual Unique<RenderContext> CreateContext() override;
+		virtual UniquePtr<RenderContext> CreateContext() override;
 		virtual Shared<RenderCommandList> CreateRenderCommandList() override;
-		virtual Unique<GPUBuffer> CreateGPUBuffer(const BufferDesc& _desc) override;
-		virtual Unique<GPUTexture> CreateGPUTexture(const TextureDesc& _desc) override;
-		virtual Unique<TextureView> CreateTextureView(Texture* _texture, const TextureViewDesc& _desc) override;
-		virtual Unique<GraphicsPipelineState> CreatePipelineState(const GraphicsPipelineStateDesc& _desc)override;
+		virtual UniquePtr<GPUBuffer> CreateGPUBuffer(const BufferDesc& _desc) override;
+		virtual UniquePtr<GPUTexture> CreateGPUTexture(const TextureDesc& _desc) override;
+		virtual UniquePtr<TextureView> CreateTextureView(Texture* _texture, const TextureViewDesc& _desc) override;
+		virtual UniquePtr<GraphicsPipelineState> CreatePipelineState(const GraphicsPipelineStateDesc& _desc)override;
 		virtual Shared<Shader> CreateShader(const ShaderType& _type) override;
-		virtual Unique<Swapchain> CreateSwapchain(const DaydreamWindow& _window, const SwapchainDesc& _desc)override;
-		virtual Unique<Sampler> CreateSampler(const SamplerDesc& _desc) override;
-		virtual Unique<ImGuiRenderer> CreateImGuiRenderer() override;
+		virtual UniquePtr<Swapchain> CreateSwapchain(const DaydreamWindow& _window, const SwapchainDesc& _desc)override;
+		virtual UniquePtr<Sampler> CreateSampler(const SamplerDesc& _desc) override;
+		virtual UniquePtr<ImGuiRenderer> CreateImGuiRenderer() override;
 
 		virtual UInt32 GetAlignedRowPitch(UInt32 _width, RenderFormat _format) const override; 
 

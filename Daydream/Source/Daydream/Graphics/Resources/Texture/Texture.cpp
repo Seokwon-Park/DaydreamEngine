@@ -19,7 +19,7 @@ namespace Daydream
 		}
 
 	}
-	Texture::Texture(Unique<GPUTexture> _texture)
+	Texture::Texture(UniquePtr<GPUTexture> _texture)
 		: gpuTexture(std::move(_texture))
 	{
 		TextureViewDesc srvDesc{};

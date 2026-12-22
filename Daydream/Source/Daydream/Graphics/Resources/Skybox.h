@@ -33,13 +33,13 @@ namespace Daydream
 		inline TextureView* GetSkyboxFaceSRV(UInt32 _faceIndex)
 		{
 			DAYDREAM_ASSERT(_faceIndex < 6, "{} < 6", _faceIndex);
-			return skyboxFaceSRVs[_faceIndex].get();
+			return skyboxFaceSRVs[_faceIndex].Get();
 		}
 
 		inline TextureView* GetIrradianceFaceSRV(UInt32 _faceIndex)
 		{
 			DAYDREAM_ASSERT(_faceIndex < 6, "{} < 6", _faceIndex);
-			return irradianceSRVs[_faceIndex].get();
+			return irradianceSRVs[_faceIndex].Get();
 		}
 
 		inline TextureView* GetPrefilterFaceSRV(UInt32 _faceIndex, UInt32 _mipLevel)
@@ -47,29 +47,29 @@ namespace Daydream
 			UInt32 index = prefilterMipLevels * _faceIndex + _mipLevel;
 			DAYDREAM_ASSERT(index < prefilterMipLevels * 6, "{} < {}", index, prefilterMipLevels * 6);
 
-			return prefilterSRVs[index].get();
+			return prefilterSRVs[index].Get();
 		}
 
 		inline TextureView* GetBRDFSRV()
 		{
-			return BRDFSRV.get();
+			return BRDFSRV.Get();
 		}
 
 		inline Texture2D* GetBRDFTexture()
 		{
-			return BRDFTexture.get();
+			return BRDFTexture.Get();
 		}
 		inline TextureCube* GetSkyboxTexture()
 		{
-			return skyboxTextureCube.get();
+			return skyboxTextureCube.Get();
 		}
 		inline TextureCube* GetIrradianceTexture()
 		{
-			return irradianceTextureCube.get();
+			return irradianceTextureCube.Get();
 		}
 		inline TextureCube* GetPrefilterTexture()
 		{
-			return prefilterTextureCube.get();
+			return prefilterTextureCube.Get();
 		}
 	private:
 
@@ -88,8 +88,8 @@ namespace Daydream
 		Matrix4x4 cubeFaceProjMatrix;
 		Array<Matrix4x4> captureViewProjections;
 		ViewProjectionData skyboxCaptureViewProjection[6];
-		Array<Unique<ConstantBuffer>> cubeFaceConstantBuffers;
-		Array<Unique<ConstantBuffer>> roughnessConstantBuffers;
+		Array<UniquePtr<ConstantBuffer>> cubeFaceConstantBuffers;
+		Array<UniquePtr<ConstantBuffer>> roughnessConstantBuffers;
 
 		//Shared<Material> equirectangularMaterial;
 		//Array<Shared<Material>> equirectangularMaterials;
@@ -119,30 +119,30 @@ namespace Daydream
 
 		Texture2D* equirectangularTexture; // 2D->Cube 원본 텍스쳐
 		Texture2D* equirectangularDropTarget; // dummy(No Texture)
-		Unique<TextureView> equirectangularSRV; // 2D->Cube 원본 텍스쳐뷰
+		UniquePtr<TextureView> equirectangularSRV; // 2D->Cube 원본 텍스쳐뷰
 
-		Array<Unique<Texture2D>> equirectangularResultTextures;
-		Array<Unique<Texture2D>> irradianceResultTextures;
-		Array<Unique<Texture2D>> prefilterResultTextures;
+		Array<UniquePtr<Texture2D>> equirectangularResultTextures;
+		Array<UniquePtr<Texture2D>> irradianceResultTextures;
+		Array<UniquePtr<Texture2D>> prefilterResultTextures;
 
-		Unique<TextureCube> skyboxTextureCube;
-		Array<Unique<TextureView>> skyboxFaceRTVs;
-		Array<Unique<TextureView>> skyboxFaceSRVs;
+		UniquePtr<TextureCube> skyboxTextureCube;
+		Array<UniquePtr<TextureView>> skyboxFaceRTVs;
+		Array<UniquePtr<TextureView>> skyboxFaceSRVs;
 
-		Unique<TextureCube> irradianceTextureCube;
-		Unique<TextureView> irradianceDSV;
-		Array<Unique<TextureView>> irradianceRTVs;
-		Array<Unique<TextureView>> irradianceSRVs;
+		UniquePtr<TextureCube> irradianceTextureCube;
+		UniquePtr<TextureView> irradianceDSV;
+		Array<UniquePtr<TextureView>> irradianceRTVs;
+		Array<UniquePtr<TextureView>> irradianceSRVs;
 
-		Unique<TextureCube> prefilterTextureCube;
-		Array<Unique<TextureView>> prefilterRTVs;
-		Array<Unique<TextureView>> prefilterSRVs;
+		UniquePtr<TextureCube> prefilterTextureCube;
+		Array<UniquePtr<TextureView>> prefilterRTVs;
+		Array<UniquePtr<TextureView>> prefilterSRVs;
 
-		Unique<Texture2D> BRDFTexture;
-		Unique<TextureView> BRDFRTV;
-		Unique<TextureView> BRDFSRV;
+		UniquePtr<Texture2D> BRDFTexture;
+		UniquePtr<TextureView> BRDFRTV;
+		UniquePtr<TextureView> BRDFSRV;
 
-		Unique<Texture2D> resizeTexture;
-		Unique<TextureView> resizeRTV;
+		UniquePtr<Texture2D> resizeTexture;
+		UniquePtr<TextureView> resizeRTV;
 	};
 }
