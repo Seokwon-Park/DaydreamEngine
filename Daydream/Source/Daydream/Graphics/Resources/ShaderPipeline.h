@@ -22,11 +22,7 @@ namespace Daydream
 
 	struct ShaderPipelineDesc
 	{
-		Shader* vertexShader = nullptr;
-		Shader* hullShader = nullptr;
-		Shader* domainShader = nullptr;
-		Shader* geometryShader = nullptr;
-		Shader* pixelShader = nullptr;
+		ShaderFile* shader = nullptr;
 
 		//BufferLayout inputLayout;
 		//InputLayoutDesc inputLayout;
@@ -47,6 +43,7 @@ namespace Daydream
 		ShaderPipeline(const ShaderPipelineDesc& _desc);
 
 		const Array<Shader*>& GetShaders() const;
+		// Returns nullptr if the pipeline has no such stage, e.g. the depth pass has no pixel shader.
 		Shader* GetShader(ShaderType _type) const;
 
 		static Shared<ShaderPipeline> Create(const ShaderPipelineDesc& _desc);
@@ -74,12 +71,6 @@ namespace Daydream
 		void GenerateUnifiedReflection() { /* ... */ }
 
 		UInt32 setCount = 0;
-
-		Shader* vertexShader = nullptr;
-		Shader* hullShader = nullptr;
-		Shader* domainShader = nullptr;
-		Shader* geometryShader = nullptr;
-		Shader* pixelShader = nullptr;
 
 		Array<Shader*> shaders;
 

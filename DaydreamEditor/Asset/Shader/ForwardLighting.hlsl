@@ -1,13 +1,6 @@
+#include "Common/MeshVertex.hlsli"
 #include "Common/Lighting.hlsli"
 
-struct PSInput
-{
-    float4 position : SV_Position;
-    float3 worldPosition : POSITION;
-    float3 normal : NORMAL;
-    float3 tangent : TANGENT;
-    float2 uv : TEXCOORD0;
-};
     
 struct PSOutput
 {
@@ -68,7 +61,7 @@ Texture2D BRDFLUT : register(t7);
 [[vk::combinedImageSampler]][[vk::binding(11, 0)]]
 SamplerState BRDFLUTSampler : register(s7);
 
-PSOutput PSMain(PSInput input)
+PSOutput PSMain(VSOutput input)
 {
     PSOutput output = (PSOutput) 0;
     

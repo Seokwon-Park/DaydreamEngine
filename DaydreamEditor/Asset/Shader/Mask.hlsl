@@ -14,7 +14,6 @@ struct VSOutput
     float4 position : SV_Position;
 };
 
-
 VSOutput VSMain(VSInput input)
 {
     VSOutput output = (VSOutput) 0;
@@ -24,6 +23,20 @@ VSOutput VSMain(VSInput input)
     float3 dummy = input.normal - input.normal + input.tangent - input.tangent + float3(input.uv - input.uv, 0.0f);
     float4 dummyy = float4(dummy, 0.0f);
     output.position = mul(position, viewProjection) + dummyy - dummyy;
+    
+    return output;
+}
+
+struct PSOutput
+{
+    uint color : SV_Target0;
+};
+
+PSOutput PSMain(VSOutput input)
+{
+    PSOutput output = (PSOutput) 0;
+    
+    output.color = 1;
     
     return output;
 }

@@ -1,11 +1,4 @@
-struct PSInput
-{
-    float4 position : SV_Position;
-    float3 worldPosition : POSITION;
-    float3 normal : NORMAL;
-    float3 tangent : TANGENT;
-    float2 uv : TEXCOORD0;
-};
+#include "Common/MeshVertex.hlsli"
 
 struct PSOutput
 {
@@ -45,7 +38,7 @@ Texture2D mat_AOMap : register(t4);
 [[vk::combinedImageSampler]][[vk::binding(7, 0)]]
 SamplerState mat_AOMapSampler : register(s4);
 
-PSOutput PSMain(PSInput input)
+PSOutput PSMain(VSOutput input)
 {
     
     PSOutput output = (PSOutput) 0;

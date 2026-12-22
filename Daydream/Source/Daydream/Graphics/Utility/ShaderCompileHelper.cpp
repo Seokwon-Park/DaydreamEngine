@@ -122,6 +122,18 @@ namespace Daydream
 			_sources.push_back({ path, ShaderCompileHelper::HashSource(path) });
 		}
 
+		// True if _source has "_name(" as a whole word.
+		bool HasFunction(std::string_view _source, const String& _name)
+		{
+			for (size_t i = _source.find(_name); i != std::string_view::npos; i = _source.find(_name, i + 1))
+			{
+				const bool isWordStart = i == 0 || !(std::isalnum((unsigned char)_source[i - 1]) || _source[i - 1] == '_');
+				const size_t next = _source.find_first_not_of(" \t\r\n", i + _name.size());
+				if (isWordStart && next != std::string_view::npos && _source[next] == '(') return true;
+			}
+			return false;
+		}
+
 		// Opens the files for #include and remembers them, so the shader is compiled again when one changes.
 		// Lives on the stack for a single Compile call, so it does not count references.
 		class IncludeHandler : public IDxcIncludeHandler
@@ -370,14 +382,17 @@ namespace Daydream
 		return glslSource;
 	}
 
-	ShaderCompileResult ShaderCompileHelper::CompileAndReflect(const Path& _filePath, const ShaderType& _type)
+	ShaderCompileResult ShaderCompileHelper::CompileAndReflect(const Path& _filePath, const ShaderType& _type, Array<ShaderSourceFile>& _outSources)
 	{
 		ShaderCompileResult result{};
+		result.type = _type;
 		// 공통 HLSL -> SPIR-V로 변환
-		Array<UInt32> spirvData = CompileHLSLToSPIRV(_filePath, _type, result.sources);
+		Array<UInt32> spirvData = CompileHLSLToSPIRV(_filePath, _type, _outSources);
 		DAYDREAM_CORE_ASSERT(!spirvData.empty(), "Failed To Compile Shader! : {0}", _filePath.ToString());
 		spirv_cross::Compiler compiler(spirvData);
 		spirv_cross::ShaderResources res = compiler.get_shader_resources();
+		// Buffers and textures this stage really uses. The file also declares those of its other stages.
+		spirv_cross::ShaderResources used = compiler.get_shader_resources(compiler.get_active_interface_variables());
 
 		switch (Renderer::GetAPI())
 		{
@@ -432,7 +447,7 @@ namespace Daydream
 		{
 			ComPtr<IDxcBlob> dxilBlob;
 			ComPtr<ID3D12ShaderReflection> reflection;
-			CompileToDXIL(_filePath, _type, dxilBlob, result.sources);
+			CompileToDXIL(_filePath, _type, dxilBlob, _outSources);
 
 			result.bytecode.resize(dxilBlob->GetBufferSize());
 			std::memcpy(result.bytecode.data(), dxilBlob->GetBufferPointer(), dxilBlob->GetBufferSize());
@@ -568,7 +583,7 @@ namespace Daydream
 
 		if (Renderer::GetAPI() != RendererAPIType::DirectX12)
 		{
-			for (const spirv_cross::Resource& resource : res.uniform_buffers)
+			for (const spirv_cross::Resource& resource : used.uniform_buffers)
 			{
 				ShaderReflectionData sr{};
 				sr.name = compiler.get_name(resource.id);
@@ -582,7 +597,7 @@ namespace Daydream
 				result.reflection.push_back(sr);
 			}
 
-			for (const spirv_cross::Resource& resource : res.sampled_images)
+			for (const spirv_cross::Resource& resource : used.sampled_images)
 			{
 				ShaderReflectionData sr{};
 				sr.name = compiler.get_name(resource.id);
@@ -621,6 +636,64 @@ namespace Daydream
 		return result;
 	}
 
+	ShaderCache ShaderCompileHelper::CompileFile(const Path& _filePath)
+	{
+		ShaderCache cache;
+		for (ShaderType type : FindStages(_filePath))
+		{
+			cache.stages.push_back(CompileAndReflect(_filePath, type, cache.sources));
+			if (cache.stages.back().bytecode.empty()) return ShaderCache();
+		}
+		return cache;
+	}
+
+	Array<ShaderType> ShaderCompileHelper::FindStages(const Path& _filePath)
+	{
+		Array<ShaderType> stages;
+
+		UINT32 codePage = DXC_CP_UTF8;
+		DxcComPtr<IDxcBlobEncoding> sourceBlob;
+		HRESULT hr = utils->LoadFile(_filePath.ToWString().c_str(), &codePage, sourceBlob.GetAddressOf());
+		DAYDREAM_CORE_ASSERT(SUCCEEDED(hr), "Failed to load File! {0}", _filePath.ToString());
+
+		DxcBuffer sourceBuffer{};
+		sourceBuffer.Ptr = sourceBlob->GetBufferPointer();
+		sourceBuffer.Size = sourceBlob->GetBufferSize();
+		sourceBuffer.Encoding = DXC_CP_UTF8;
+
+		// Preprocess only: this pulls in the includes and removes comments and disabled code.
+		WideString fileName = _filePath.ToWString();
+		LPCWSTR args[] = { fileName.c_str(), L"-P" };
+		Array<ShaderSourceFile> sources;
+		IncludeHandler includeHandler(utils.Get(), sources);
+
+		DxcComPtr<IDxcResult> result;
+		hr = compiler->Compile(&sourceBuffer, args, (UINT32)std::size(args), &includeHandler, IID_PPV_ARGS(&result));
+		if (FAILED(hr)) return stages;
+
+		DxcComPtr<IDxcBlobUtf8> errors;
+		result->GetOutput(DXC_OUT_ERRORS, IID_PPV_ARGS(&errors), nullptr);
+		if (errors && errors->GetStringLength() > 0)
+		{
+			DAYDREAM_CORE_ERROR("{0}", errors->GetStringPointer());
+		}
+
+		DxcComPtr<IDxcBlobUtf8> preprocessed;
+		result->GetOutput(DXC_OUT_HLSL, IID_PPV_ARGS(&preprocessed), nullptr);
+		if (!preprocessed) return stages;
+
+		const std::string_view source(preprocessed->GetStringPointer(), preprocessed->GetStringLength());
+		for (ShaderType type : { ShaderType::Vertex, ShaderType::Hull, ShaderType::Domain, ShaderType::Geometry, ShaderType::Pixel, ShaderType::Compute })
+		{
+			if (HasFunction(source, GraphicsUtility::GetShaderEntryPointName(type))) stages.push_back(type);
+		}
+		if (stages.empty())
+		{
+			DAYDREAM_CORE_ERROR("No entry point like VSMain or PSMain in {0}", _filePath.ToString());
+		}
+		return stages;
+	}
+
 	UInt64 ShaderCompileHelper::HashSource(const Path& _filePath)
 	{
 		FileReader reader(_filePath);
@@ -629,11 +702,24 @@ namespace Daydream
 		return XXH64(source.data(), source.size(), 0);
 	}
 
-	void ShaderCompileHelper::SaveShaderCompileResult(const Path& _cachePath, const ShaderCompileResult& _result)
+	bool ShaderCompileHelper::LoadCache(const Path& _cachePath, ShaderCache& _outCache)
+	{
+		FileReader reader(_cachePath);
+		if (!reader.IsOpened() || !_outCache.Load(reader)) return false;
+
+		// Compares the content, not the file times: git sets those to the time of the checkout.
+		for (const ShaderSourceFile& source : _outCache.sources)
+		{
+			if (HashSource(source.path) != source.hash) return false;
+		}
+		return true;
+	}
+
+	void ShaderCompileHelper::SaveCache(const Path& _cachePath, const ShaderCache& _cache)
 	{
 		FileWriter writer(_cachePath);
 
-		_result.Save(writer);
+		_cache.Save(writer);
 		writer.Close();
 	}
 

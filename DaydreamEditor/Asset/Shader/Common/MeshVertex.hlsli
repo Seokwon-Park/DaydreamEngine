@@ -1,5 +1,7 @@
-#include "Common/Camera.hlsli"
-#include "Common/World.hlsli"
+#pragma once
+
+#include "Camera.hlsli"
+#include "World.hlsli"
 
 struct VSInput
 {
@@ -21,6 +23,7 @@ struct VSOutput
 VSOutput VSMain(VSInput input)
 {
     VSOutput output = (VSOutput) 0;
+    
     float4 position = float4(input.position, 1.0f);
     position = mul(position, world);
     output.worldPosition = position.xyz;

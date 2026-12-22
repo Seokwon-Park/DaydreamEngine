@@ -81,13 +81,31 @@ namespace Daydream
 		}
 	};
 
+	// Each element saves and loads itself.
+	template<typename T>
+	void SaveArray(FileWriter& _writer, const Array<T>& _array)
+	{
+		_writer.Write((UInt64)_array.size());
+		for (const T& element : _array)
+		{
+			element.Save(_writer);
+		}
+	}
+
+	template<typename T>
+	void LoadArray(FileReader& _reader, Array<T>& _outArray)
+	{
+		const UInt64 count = _reader.ReadCount();
+		for (UInt64 i = 0; i < count && _reader.IsValid(); i++)
+		{
+			_outArray.emplace_back().Load(_reader);
+		}
+	}
+
+	// One compiled stage of a shader file.
 	struct ShaderCompileResult
 	{
-		static constexpr UInt32 FileMagic = 0x43534444; // "DDSC"
-		// Raise it when the file layout or the compile options change. Older caches are then compiled again.
-		static constexpr UInt32 FileVersion = 2;
-
-		Array<ShaderSourceFile> sources;
+		ShaderType type = ShaderType::None;
 		Array<ShaderLayoutData> input;
 		Array<ShaderLayoutData> output;
 		Array<ShaderReflectionData> reflection;
@@ -95,35 +113,41 @@ namespace Daydream
 
 		void Save(FileWriter& _writer) const
 		{
-			_writer.Write(FileMagic);
-			_writer.Write(FileVersion);
-
-			_writer.Write((UInt64)sources.size());
-			for (const ShaderSourceFile& data : sources)
-			{
-				data.Save(_writer);
-			}
-
-			_writer.Write((UInt64)input.size());
-			for (const ShaderLayoutData& data : input)
-			{
-				data.Save(_writer);
-			}
-
-			_writer.Write((UInt64)output.size());
-			for (const ShaderLayoutData& data : output)
-			{
-				data.Save(_writer);
-			}
-
-			_writer.Write((UInt64)reflection.size());
-			for (const ShaderReflectionData& data : reflection)
-			{
-				data.Save(_writer);
-			}
-
+			_writer.Write(type);
+			SaveArray(_writer, input);
+			SaveArray(_writer, output);
+			SaveArray(_writer, reflection);
 			_writer.Write((UInt64)bytecode.size());
 			_writer.Write(bytecode.data(), (UInt64)bytecode.size());
+		}
+
+		void Load(FileReader& _reader)
+		{
+			_reader.Read(type);
+			LoadArray(_reader, input);
+			LoadArray(_reader, output);
+			LoadArray(_reader, reflection);
+			bytecode.resize(_reader.ReadCount());
+			_reader.Read(bytecode.data(), bytecode.size());
+		}
+	};
+
+	// Content of a cache file: all stages of one .hlsl file and the files they were compiled from.
+	struct ShaderCache
+	{
+		static constexpr UInt32 FileMagic = 0x43534444; // "DDSC"
+		// Raise it when the file layout or the compile options change. Older caches are then compiled again.
+		static constexpr UInt32 FileVersion = 3;
+
+		Array<ShaderSourceFile> sources;
+		Array<ShaderCompileResult> stages;
+
+		void Save(FileWriter& _writer) const
+		{
+			_writer.Write(FileMagic);
+			_writer.Write(FileVersion);
+			SaveArray(_writer, sources);
+			SaveArray(_writer, stages);
 		}
 
 		// Returns false if the file is broken or was written by another version.
@@ -136,35 +160,18 @@ namespace Daydream
 			if (magic != FileMagic || version != FileVersion) return false;
 
 			LoadArray(_reader, sources);
-			LoadArray(_reader, input);
-			LoadArray(_reader, output);
-			LoadArray(_reader, reflection);
-
-			bytecode.resize(_reader.ReadCount());
-			_reader.Read(bytecode.data(), bytecode.size());
+			LoadArray(_reader, stages);
 			return _reader.IsValid();
-		}
-
-	private:
-		template<typename T>
-		static void LoadArray(FileReader& _reader, Array<T>& _outArray)
-		{
-			const UInt64 count = _reader.ReadCount();
-			for (UInt64 i = 0; i < count && _reader.IsValid(); i++)
-			{
-				_outArray.emplace_back().Load(_reader);
-			}
 		}
 	};
 
-	class Shader : public Asset
+	// A single stage on the GPU.
+	class Shader
 	{
 	public:
-		ASSET_CLASS_TYPE(Shader);
 		virtual ~Shader() = default;
 
-		// Returns false if there is no cache or one of its source files changed. It has to be compiled then.
-		bool LoadCache(const Path& _cachePath);
+		bool Load(const ShaderCompileResult& _result);
 		ShaderType GetType() const { return shaderType; }
 
 		const Array<ShaderLayoutData>& GetShaderInputData() const { return input; }
@@ -181,4 +188,19 @@ namespace Daydream
 		Array<ShaderLayoutData> output;
 	};
 
+	// A .hlsl file. It has one stage for each entry point in it: VSMain, PSMain and so on.
+	class ShaderFile : public Asset
+	{
+	public:
+		ASSET_CLASS_TYPE(Shader);
+
+		// Returns nullptr if the file has no such stage.
+		Shader* GetStage(ShaderType _type) const;
+		const Array<Shared<Shader>>& GetStages() const { return stages; }
+
+		// Returns nullptr if a stage can't be created.
+		static Shared<ShaderFile> Create(const ShaderCache& _cache);
+	private:
+		Array<Shared<Shader>> stages;
+	};
 }

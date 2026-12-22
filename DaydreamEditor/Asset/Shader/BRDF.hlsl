@@ -1,10 +1,5 @@
+#include "Common/FullscreenVertex.hlsli"
 #include "Common/Sampling.hlsli"
-
-struct PSInput
-{
-    float4 position : SV_Position;
-    float2 uv : TEXCOORD0;
-};
 
 struct PSOutput
 {
@@ -71,7 +66,7 @@ float2 IntegrateBRDF(float NdotV, float roughness)
     return float2(A, B);
 }
 
-PSOutput PSMain(PSInput input)
+PSOutput PSMain(VSOutput input)
 {
     PSOutput output = (PSOutput) 0;
     

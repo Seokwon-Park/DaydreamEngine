@@ -271,57 +271,26 @@ namespace Daydream
 		return newModel;
 	}
 
-	Shared<Shader> AssetImporter::LoadShader(const AssetMetadata& _metaData)
+	Shared<ShaderFile> AssetImporter::LoadShader(const AssetMetadata& _metaData)
 	{
-		// 지원하는 확장자인지 확인
-		Path shaderPath = _metaData.filePath;
-		String pathString = shaderPath.ToString();
-		String shaderName = shaderPath.GetFileNameWithoutExt();
-		String extension = shaderPath.GetExtensionString();
-
+		const Path& shaderPath = _metaData.filePath;
 		Path shaderCacheDir = shaderPath.GetParentPath() / "Cache";
 		if (!FileSystem::IsExist(shaderCacheDir))
 		{
 			FileSystem::MakeDirectory(shaderCacheDir);
 		}
+		Path shaderCachePath = shaderCacheDir / ShaderCompileHelper::GenerateShaderCacheFileName(shaderPath);
 
-		ShaderType shaderType;
-		if (pathString.find("VS.") != std::string::npos)
+		ShaderCache cache;
+		if (!ShaderCompileHelper::LoadCache(shaderCachePath, cache))
 		{
-			shaderType = ShaderType::Vertex;
+			DAYDREAM_CORE_INFO("Compile shader {}", shaderPath.ToString());
+			cache = ShaderCompileHelper::CompileFile(shaderPath);
+			if (cache.stages.empty()) return nullptr;
+
+			ShaderCompileHelper::SaveCache(shaderCachePath, cache);
 		}
-		if (pathString.find("PS.") != std::string::npos)
-		{
-			shaderType = ShaderType::Pixel;
-		}
-
-		if (pathString.find("HS.") != std::string::npos)
-		{
-			shaderType = ShaderType::Hull;
-		}
-
-		if (pathString.find("DS.") != std::string::npos)
-		{
-			shaderType = ShaderType::Domain;
-		}
-
-		if (pathString.find("GS.") != std::string::npos)
-		{
-			shaderType = ShaderType::Geometry;
-		}
-
-		String shaderCacheName = ShaderCompileHelper::GenerateShaderCacheFileName(shaderName);
-		Path shaderCachePath = shaderCacheDir / shaderCacheName;
-		Shared<Shader> newShader = Shader::Create(shaderType);
-
-		if (newShader->LoadCache(shaderCachePath)) return newShader;
-
-		DAYDREAM_CORE_INFO("Compile shader {}", pathString);
-		ShaderCompileResult result = ShaderCompileHelper::CompileAndReflect(shaderPath, shaderType);
-		if (result.bytecode.empty()) return nullptr;
-
-		ShaderCompileHelper::SaveShaderCompileResult(shaderCachePath, result);
-		return newShader->LoadCache(shaderCachePath) ? newShader : nullptr;
+		return ShaderFile::Create(cache);
 	}
 
 	Shared<Material> AssetImporter::LoadMaterial(const AssetMetadata& _metaData)

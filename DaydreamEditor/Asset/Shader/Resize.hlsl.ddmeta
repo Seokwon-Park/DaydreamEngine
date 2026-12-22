@@ -1,4 +1,4 @@
 Handle: 75901a19-a092-4dc3-9fc1-ee8329753f42
-Path: Asset/Shader/ResizePS.hlsl
+Path: Asset/Shader/Resize.hlsl
 Type: Shader
-Name: ResizePS
+Name: Resize

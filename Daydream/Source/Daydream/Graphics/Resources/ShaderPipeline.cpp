@@ -36,19 +36,12 @@ namespace Daydream
 
 	ShaderPipeline::ShaderPipeline(const ShaderPipelineDesc& _desc)
 	{
-		DAYDREAM_CORE_ASSERT(_desc.vertexShader, "VS can't be nullptr!");
+		DAYDREAM_CORE_ASSERT(_desc.shader && _desc.shader->GetStage(ShaderType::Vertex), "VS can't be nullptr!");
 
-		vertexShader = _desc.vertexShader;
-		hullShader = _desc.hullShader;
-		domainShader = _desc.domainShader;
-		geometryShader = _desc.geometryShader;
-		pixelShader = _desc.pixelShader;
-
-		shaders.push_back(vertexShader);
-		if (hullShader != nullptr) shaders.push_back(hullShader);
-		if (domainShader != nullptr) shaders.push_back(domainShader);
-		if (geometryShader != nullptr) shaders.push_back(geometryShader);
-		if (pixelShader != nullptr) shaders.push_back(pixelShader);
+		for (const Shared<Shader>& stage : _desc.shader->GetStages())
+		{
+			shaders.push_back(stage.get());
+		}
 
 		rasterizerState = _desc.rasterizerState;
 		depthStencilState = _desc.depthStencilState;
@@ -57,7 +50,8 @@ namespace Daydream
 
 	void ShaderPipeline::SetIOLayoutData()
 	{
-		pipelineInputData = vertexShader->GetShaderInputData();
+		const Shader* pixelShader = GetShader(ShaderType::Pixel);
+		pipelineInputData = GetShader(ShaderType::Vertex)->GetShaderInputData();
 		if (pixelShader != nullptr) pipelineOutputData = pixelShader->GetShaderOutputData();
 	}
 
@@ -94,35 +88,10 @@ namespace Daydream
 
 	Shader* ShaderPipeline::GetShader(ShaderType _type) const
 	{
-		switch (_type)
+		for (Shader* shader : shaders)
 		{
-		case ShaderType::None:
-			break;
-		case ShaderType::Vertex:
-			return vertexShader;
-			break;
-		case ShaderType::Hull:
-			DAYDREAM_CORE_WARN("HS is nullptr!");
-			return hullShader;
-			break;
-		case ShaderType::Domain:
-			DAYDREAM_CORE_WARN("DS is nullptr!");
-			return domainShader;
-			break;
-		case ShaderType::Geometry:
-			DAYDREAM_CORE_WARN("GS is nullptr!");
-			return geometryShader;
-			break;
-		case ShaderType::Pixel:
-			//DAYDREAM_CORE_WARN("PS is nullptr!");
-			return pixelShader;
-			break;
-		case ShaderType::Compute:
-			break;
-		default:
-			break;
+			if (shader->GetType() == _type) return shader;
 		}
-		DAYDREAM_CORE_ASSERT(false, "Unknown Shader Type!");
 		return nullptr;
 	}
 }

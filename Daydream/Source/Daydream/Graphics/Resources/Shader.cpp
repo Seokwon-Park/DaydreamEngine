@@ -3,38 +3,45 @@
 
 #include "Daydream/Core/Application.h"
 #include "Daydream/Graphics/Core/Renderer.h"
-#include "Daydream/Graphics/Utility/ShaderCompileHelper.h"
 
 namespace Daydream
 {
-	bool Shader::LoadCache(const Path& _cachePath)
+	bool Shader::Load(const ShaderCompileResult& _result)
 	{
-		FileReader reader(_cachePath);
-
-		if (!reader.IsOpened()) return false;
-
-		ShaderCompileResult result;
-		if (!result.Load(reader)) return false;
-
-		// Compares the content, not the file times: git sets those to the time of the checkout.
-		for (const ShaderSourceFile& source : result.sources)
-		{
-			if (ShaderCompileHelper::HashSource(source.path) != source.hash) return false;
-		}
-
-		result.input.swap(input);
-		result.output.swap(output);
-		result.reflection.swap(reflection);
+		input = _result.input;
+		output = _result.output;
+		reflection = _result.reflection;
 
 		for (auto& data : reflection)
 		{
 			data.shaderType = shaderType;
 		}
-		return CreateNativeShader(result.bytecode);
+		return CreateNativeShader(_result.bytecode);
 	}
 
 	Shared<Shader> Shader::Create(const ShaderType& _type)
 	{
 		return Renderer::GetRenderDevice()->CreateShader(_type);
+	}
+
+	Shader* ShaderFile::GetStage(ShaderType _type) const
+	{
+		for (const Shared<Shader>& stage : stages)
+		{
+			if (stage->GetType() == _type) return stage.get();
+		}
+		return nullptr;
+	}
+
+	Shared<ShaderFile> ShaderFile::Create(const ShaderCache& _cache)
+	{
+		Shared<ShaderFile> file = MakeShared<ShaderFile>();
+		for (const ShaderCompileResult& result : _cache.stages)
+		{
+			Shared<Shader> stage = Shader::Create(result.type);
+			if (stage == nullptr || !stage->Load(result)) return nullptr;
+			file->stages.push_back(stage);
+		}
+		return file;
 	}
 }

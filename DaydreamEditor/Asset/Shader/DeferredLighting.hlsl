@@ -1,10 +1,5 @@
+#include "Common/FullscreenVertex.hlsli"
 #include "Common/Lighting.hlsli"
-
-struct PSInput
-{
-    float4 position : SV_Position;
-    float2 uv : TEXCOORD0;
-};
 
 struct PSOutput
 {
@@ -87,7 +82,7 @@ Texture2D DepthTexture : register(t9);
 SamplerState DepthTextureSampler : register(s9);
 
 // --- 라이팅 패스 픽셀 셰이더 ---
-PSOutput PSMain(PSInput input)
+PSOutput PSMain(VSOutput input)
 {
     PSOutput output = (PSOutput) 0;
     

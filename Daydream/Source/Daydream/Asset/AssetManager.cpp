@@ -458,61 +458,53 @@ namespace Daydream
 
 		// [1] Forward 
 		ResetDesc();
-		desc.vertexShader = GetAssetByPath<Shader>(defaultShaderPath / "ForwardLightingVS.hlsl");
-		desc.pixelShader = GetAssetByPath<Shader>(defaultShaderPath / "ForwardLightingPS.hlsl");
+		desc.shader = GetAssetByPath<ShaderFile>(defaultShaderPath / "ForwardLighting.hlsl");
 		assetPathMap["ForwardPipeline"] = AssetDefaults::ForwardPipelineHandle;
 		loadedAssetCache[AssetDefaults::ForwardPipelineHandle] = ShaderPipeline::Create(desc);
 
 		// [2] G-Buffer
 		ResetDesc();
-		desc.vertexShader = GetAssetByPath<Shader>(defaultShaderPath / "GBufferVS.hlsl");
-		desc.pixelShader = GetAssetByPath<Shader>(defaultShaderPath / "GBufferPS.hlsl");
+		desc.shader = GetAssetByPath<ShaderFile>(defaultShaderPath / "GBuffer.hlsl");
 		assetPathMap["GBufferPipeline"] = AssetDefaults::GBufferPipelineHandle; 
 		loadedAssetCache[AssetDefaults::GBufferPipelineHandle] = ShaderPipeline::Create(desc);
 
 		// [3] Mask
 		ResetDesc();
-		desc.vertexShader = GetAssetByPath<Shader>(defaultShaderPath / "MaskVS.hlsl");
-		desc.pixelShader = GetAssetByPath<Shader>(defaultShaderPath / "MaskPS.hlsl");
+		desc.shader = GetAssetByPath<ShaderFile>(defaultShaderPath / "Mask.hlsl");
 		assetPathMap["MaskPipeline"] = AssetDefaults::MaskPipelineHandle;
 		loadedAssetCache[AssetDefaults::MaskPipelineHandle] = ShaderPipeline::Create(desc);
 
 		// [4] Sprite
 		ResetDesc();
-		desc.vertexShader = GetAssetByPath<Shader>(defaultShaderPath / "SpriteVS.hlsl");
-		desc.pixelShader = GetAssetByPath<Shader>(defaultShaderPath / "SpritePS.hlsl");
+		desc.shader = GetAssetByPath<ShaderFile>(defaultShaderPath / "Sprite.hlsl");
 		desc.depthStencilState = depthDisableDesc;
 		assetPathMap["SpritePipeline"] = AssetDefaults::SpritePipelineHandle;
 		loadedAssetCache[AssetDefaults::SpritePipelineHandle] = ShaderPipeline::Create(desc);
 
 		// [5] Resize
 		ResetDesc();
-		desc.vertexShader = GetAssetByPath<Shader>(defaultShaderPath / "ResizeVS.hlsl");
-		desc.pixelShader = GetAssetByPath<Shader>(defaultShaderPath / "ResizePS.hlsl");
+		desc.shader = GetAssetByPath<ShaderFile>(defaultShaderPath / "Resize.hlsl");
 		desc.depthStencilState = depthDisableDesc;
 		assetPathMap["ResizePipeline"] = AssetDefaults::ResizePipelineHandle;
 		loadedAssetCache[AssetDefaults::ResizePipelineHandle] = ShaderPipeline::Create(desc);
 
 		// [6] BRDF
 		ResetDesc();
-		desc.vertexShader = GetAssetByPath<Shader>(defaultShaderPath / "BRDFVS.hlsl");
-		desc.pixelShader = GetAssetByPath<Shader>(defaultShaderPath / "BRDFPS.hlsl");
+		desc.shader = GetAssetByPath<ShaderFile>(defaultShaderPath / "BRDF.hlsl");
 		desc.depthStencilState = depthDisableDesc;
 		assetPathMap["BRDFPipeline"] = AssetDefaults::BRDFPipelineHandle;
 		loadedAssetCache[AssetDefaults::BRDFPipelineHandle] = ShaderPipeline::Create(desc);
 
 		// [7] Deferred Lighting 
 		ResetDesc();
-		desc.vertexShader = GetAssetByPath<Shader>(defaultShaderPath / "DeferredLightingVS.hlsl");
-		desc.pixelShader = GetAssetByPath<Shader>(defaultShaderPath / "DeferredLightingPS.hlsl");
+		desc.shader = GetAssetByPath<ShaderFile>(defaultShaderPath / "DeferredLighting.hlsl");
 		desc.depthStencilState = depthDisableDesc;
 		assetPathMap["DeferredPBRPipeline"] = AssetDefaults::DeferredPBRPipelineHandle;
 		loadedAssetCache[AssetDefaults::DeferredPBRPipelineHandle] = ShaderPipeline::Create(desc);
 
 		// [8] Cubemap / Environment
 		ResetDesc();
-		desc.vertexShader = GetAssetByPath<Shader>(defaultShaderPath / "CubemapVS.hlsl");
-		desc.pixelShader = GetAssetByPath<Shader>(defaultShaderPath / "CubemapPS.hlsl");
+		desc.shader = GetAssetByPath<ShaderFile>(defaultShaderPath / "Cubemap.hlsl");
 		desc.rasterizerState = cubemapRastDesc;
 		desc.depthStencilState = skyboxDssDesc;
 		assetPathMap["EnvironmentPipeline"] = AssetDefaults::EnvironmentPipelineHandle;
@@ -520,8 +512,7 @@ namespace Daydream
 
 		// [9] Equirectangular
 		ResetDesc();
-		desc.vertexShader = GetAssetByPath<Shader>(defaultShaderPath / "CubemapVS.hlsl");
-		desc.pixelShader = GetAssetByPath<Shader>(defaultShaderPath / "EquirectangularPS.hlsl");
+		desc.shader = GetAssetByPath<ShaderFile>(defaultShaderPath / "Equirectangular.hlsl");
 		desc.rasterizerState = cubemapRastDesc;
 		desc.depthStencilState = depthDisableDesc;
 		assetPathMap["EquirectangularPipeline"] = AssetDefaults::EquirectangularPipelineHandle;
@@ -529,8 +520,7 @@ namespace Daydream
 
 		// [10] Irradiance
 		ResetDesc();
-		desc.vertexShader = GetAssetByPath<Shader>(defaultShaderPath / "CubemapVS.hlsl");
-		desc.pixelShader = GetAssetByPath<Shader>(defaultShaderPath / "IrradiancePS.hlsl");
+		desc.shader = GetAssetByPath<ShaderFile>(defaultShaderPath / "Irradiance.hlsl");
 		desc.rasterizerState = cubemapRastDesc;
 		desc.depthStencilState = depthDisableDesc;
 		assetPathMap["IrradiancePipeline"] = AssetDefaults::IrradiancePipelineHandle;
@@ -538,8 +528,7 @@ namespace Daydream
 
 		// [11] Prefilter
 		ResetDesc();
-		desc.vertexShader = GetAssetByPath<Shader>(defaultShaderPath / "CubemapVS.hlsl");
-		desc.pixelShader = GetAssetByPath<Shader>(defaultShaderPath / "PrefilterPS.hlsl");
+		desc.shader = GetAssetByPath<ShaderFile>(defaultShaderPath / "Prefilter.hlsl");
 		desc.rasterizerState = cubemapRastDesc;
 		desc.depthStencilState = depthDisableDesc;
 		assetPathMap["PrefilterPipeline"] = AssetDefaults::PrefilterPipelineHandle;
@@ -547,7 +536,7 @@ namespace Daydream
 
 		// [12] Depth (Shadow 전용 - Pixel Shader가 없음에 유의)
 		ResetDesc();
-		desc.vertexShader = GetAssetByPath<Shader>(defaultShaderPath / "DepthVS.hlsl");
+		desc.shader = GetAssetByPath<ShaderFile>(defaultShaderPath / "Depth.hlsl");
 		desc.rasterizerState = shadowRastDesc;
 		assetPathMap["DepthPipeline"] = AssetDefaults::DepthPipelineHandle;
 		loadedAssetCache[AssetDefaults::DepthPipelineHandle] = ShaderPipeline::Create(desc);

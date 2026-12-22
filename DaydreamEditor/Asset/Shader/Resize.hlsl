@@ -1,8 +1,4 @@
-struct PSInput
-{
-    float4 position : SV_Position;
-    float2 uv : TEXCOORD0;
-};
+#include "Common/FullscreenVertex.hlsli"
 
 struct PSOutput
 {
@@ -14,7 +10,7 @@ Texture2D Texture : register(t0);
 [[vk::combinedImageSampler]][[vk::binding(0, 0)]]
 SamplerState TextureSampler : register(s0);
 
-PSOutput PSMain(PSInput input)
+PSOutput PSMain(VSOutput input)
 {
     PSOutput output = (PSOutput) 0;
     
