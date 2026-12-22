@@ -1,7 +1,9 @@
 #include "DaydreamPCH.h"
 #include "ModelLoader.h"
 
+#include "FbxLoader.h"
 #include "GltfLoader.h"
+#include "ModelUtility.h"
 
 namespace Daydream
 {
@@ -36,7 +38,13 @@ namespace Daydream
 
 	Shared<ModelData> ModelLoader::LoadFromFile(const Path& _filePath)
 	{
-		if (_filePath.GetExtensionString() == ".gltf") return GltfLoader::LoadFromFile(_filePath);
+		const String extension = _filePath.GetExtensionString();
+		if (extension == ".gltf" || extension == ".fbx" || extension == ".FBX")
+		{
+			Shared<ModelData> model = extension == ".gltf" ? GltfLoader::LoadFromFile(_filePath) : FbxLoader::LoadFromFile(_filePath);
+			if (model != nullptr) ModelUtility::FillMissing(*model);
+			return model;
+		}
 
 		Assimp::Importer importer;
 

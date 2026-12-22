@@ -1,6 +1,7 @@
 #include "DaydreamPCH.h"
 #include "GltfLoader.h"
 
+#include "ModelUtility.h"
 #include "Base/IO/Json.h"
 
 #include <charconv>
@@ -9,10 +10,8 @@ namespace Daydream
 {
 	namespace
 	{
-		// glTF is right-handed with counterclockwise front faces, the engine left-handed with
-		// clockwise ones. So z is negated everywhere and the corners of each triangle are reversed.
-		// UVs start at the top left in both.
-		Vector3 ToLeftHanded(const Float32* _xyz) { return Vector3(_xyz[0], _xyz[1], -_xyz[2]); }
+		// UVs start at the top left in glTF as in the engine.
+		Vector3 ToLeftHanded(const Float32* _xyz) { return ModelUtility::ToLeftHanded(Vector3(_xyz[0], _xyz[1], _xyz[2])); }
 
 		// glTF names files in UTF-8 and writes some characters as %20.
 		Path DecodeUri(const String& _uri)
@@ -35,16 +34,6 @@ namespace Daydream
 			return Path(std::filesystem::path(decoded));
 		}
 
-		bool ReadFile(const Path& _path, String& _outBytes)
-		{
-			if (!FileSystem::IsFile(_path)) return false;
-			_outBytes.resize(std::filesystem::file_size(_path));
-			FileReader reader(_path);
-			if (!reader.IsOpened()) return false;
-			reader.Read(_outBytes.data(), _outBytes.size());
-			return true;
-		}
-
 		class GltfReader
 		{
 		public:
@@ -53,7 +42,7 @@ namespace Daydream
 			Shared<ModelData> Read()
 			{
 				String text;
-				if (!ReadFile(filePath, text)) return Fail("can't open the file");
+				if (!ModelUtility::ReadFile(filePath, text)) return Fail("can't open the file");
 
 				String error;
 				if (!JsonValue::Parse(text, json, error)) return Fail(error);
@@ -95,7 +84,7 @@ namespace Daydream
 						Fail("embedded buffers are not supported");
 						return false;
 					}
-					if (!ReadFile(directory / DecodeUri(uri), buffers[i]))
+					if (!ModelUtility::ReadFile(directory / DecodeUri(uri), buffers[i]))
 					{
 						Fail("can't open " + uri);
 						return false;
@@ -270,9 +259,7 @@ namespace Daydream
 					return false;
 				}
 
-				if (!ReadIndices(_primitive.Find("indices"), _mesh)) return false;
-				if (!attributes.Has("NORMAL")) ComputeNormals(_mesh);
-				return true;
+				return ReadIndices(_primitive.Find("indices"), _mesh);
 			}
 
 			bool ReadIndices(const JsonValue& _accessor, MeshData& _mesh)
@@ -316,27 +303,6 @@ namespace Daydream
 					std::swap(_mesh.indices[i + 1], _mesh.indices[i + 2]);
 				}
 				return true;
-			}
-
-			static void ComputeNormals(MeshData& _mesh)
-			{
-				for (UInt64 i = 0; i < _mesh.indices.size(); i += 3)
-				{
-					Vertex& a = _mesh.vertices[_mesh.indices[i]];
-					Vertex& b = _mesh.vertices[_mesh.indices[i + 1]];
-					Vertex& c = _mesh.vertices[_mesh.indices[i + 2]];
-
-					// As long as the triangle is big, so bigger triangles count more.
-					const Vector3 normal = Vector3::Cross(b.position - a.position, c.position - a.position);
-					a.normal += normal;
-					b.normal += normal;
-					c.normal += normal;
-				}
-				for (Vertex& vertex : _mesh.vertices)
-				{
-					const Float32 length = vertex.normal.Length();
-					if (length > 0.0f) vertex.normal /= length;
-				}
 			}
 
 			String GetTexturePath(const JsonValue& _textureInfo)
@@ -478,14 +444,7 @@ namespace Daydream
 					}
 				}
 
-				// Negating z before and after leaves the z-to-z value as it was.
-				for (UInt32 i = 0; i < 4; i++)
-				{
-					if (i == 2) continue;
-					values[i * 4 + 2] = -values[i * 4 + 2];
-					values[2 * 4 + i] = -values[2 * 4 + i];
-				}
-				return Matrix4x4(values);
+				return ModelUtility::ToLeftHanded(Matrix4x4(values));
 			}
 
 			struct PrimitiveRef
