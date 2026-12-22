@@ -4,12 +4,43 @@
 #include "Daydream/Asset/AssetManager.h"
 #include "Daydream/Graphics/Core/Renderer.h"
 #include "Daydream/Graphics/Resources/Struct/TransformData.h"
-#include "Daydream/Graphics/Resources/BuiltInResources.h"
 #include "Daydream/Graphics/Utility/GraphicsUtility.h"
 #include "Daydream/Graphics/Cache/GraphicsCacheRegistry.h"
 
 namespace Daydream
 {
+	namespace
+	{
+		bool ReadsResource(const RenderGraphPass& _pass, UInt32 _resource)
+		{
+			for (const RenderGraphRead& read : _pass.GetReads())
+			{
+				if (read.resource == _resource) return true;
+			}
+			return false;
+		}
+
+		const RenderGraphWrite* FindWrite(const RenderGraphPass& _pass, UInt32 _resource)
+		{
+			for (const RenderGraphWrite& write : _pass.GetColorWrites())
+			{
+				if (write.resource == _resource) return &write;
+			}
+			return _pass.GetDepthWrite().resource == _resource ? &_pass.GetDepthWrite() : nullptr;
+		}
+
+		// Calls _func with every connected color and depth write.
+		template<typename Func>
+		void ForEachWrite(const RenderGraphPass& _pass, Func&& _func)
+		{
+			for (const RenderGraphWrite& write : _pass.GetColorWrites())
+			{
+				if (write.resource != UINT32_MAX) _func(write);
+			}
+			if (_pass.GetDepthWrite().resource != UINT32_MAX) _func(_pass.GetDepthWrite());
+		}
+	}
+
 	RenderGraph::RenderGraph()
 	{
 		quadMesh = AssetManager::GetAsset<Mesh>(AssetDefaults::QuadMeshHandle);
@@ -27,12 +58,11 @@ namespace Daydream
 		node.format = _desc.format;
 		node.width = _desc.width;
 		node.height = _desc.height;
-		node.firstPass = UINT32_MAX;
-		node.lastPass = 0;
 
 		resources.push_back(std::move(node));
 		return { static_cast<UInt32>(resources.size() - 1) };
 	}
+
 	RenderGraphResourceHandle RenderGraph::AddExternalWriteResource(const String& _name, const Texture2DAllocation& _textureAlloc)
 	{
 		ResourceNode node{};
@@ -40,54 +70,183 @@ namespace Daydream
 		node.format = _textureAlloc.texture->GetFormat();
 		node.width = _textureAlloc.texture->GetWidth();
 		node.height = _textureAlloc.texture->GetHeight();
-
+		node.isExternal = true;
 		node.allocation = _textureAlloc;
 
-		resources.push_back(node);
+		resources.push_back(std::move(node));
 		return { static_cast<UInt32>(resources.size() - 1) };
 	}
 
 	RenderGraphPassHandle RenderGraph::AddRenderPass(const String& _name, const RenderPassDesc& _desc)
 	{
-		PassNode node{};
-		node.name = _name;
-		node.pipelineState = GraphicsCacheRegistry::RequestPipelineState(_desc.psoDesc);
-	} 
-
-	//void RenderGraph::AddPassDependency(RenderGraphPassHandle _beforePass, RenderGraphPassHandle _afterPass)
-	//{
-	//	if (!_beforePass.IsValid() || !_afterPass.IsValid())return;
-	//	passes[_afterPass.id].passDependency.push_back(_beforePass.id); 
-	//}
-
-
-
-
-	void RenderGraph::Read(RenderGraphPassHandle _pass, RenderGraphResourceHandle _resource)
-	{
-		if (!_pass.IsValid() || !_resource.IsValid())return;
-		if (_pass.id >= passes.size() || _resource.id >= resources.size())return;
-		passes[_pass.id].reads.push_back(_resource.id);
+		passes.emplace_back(_name, _desc);
+		return { static_cast<UInt32>(passes.size() - 1) };
 	}
+
+	void RenderGraph::Read(RenderGraphPassHandle _pass, RenderGraphResourceHandle _resource, const String& _bindName)
+	{
+		if (!IsValid(_pass, _resource)) return;
+		passes[_pass.id].AddRead({ _resource.id, _bindName.empty() ? resources[_resource.id].name : _bindName });
+	}
+
 	void RenderGraph::Write(RenderGraphPassHandle _pass, RenderGraphResourceHandle _resource, AttachmentLoadOp _loadOp, AttachmentStoreOp _storeOp)
 	{
-		if (!_pass.IsValid() || !_resource.IsValid())return;
-		if (_pass.id >= passes.size() || _resource.id >= resources.size())return;
-		passes[_pass.id].colorWrites.push_back({ _resource.id, _loadOp, _storeOp });
+		if (!IsValid(_pass, _resource)) return;
+		passes[_pass.id].AddColorWrite({ _resource.id, _loadOp, _storeOp });
 	}
+
 	void RenderGraph::WriteDepthStencil(RenderGraphPassHandle _pass, RenderGraphResourceHandle _resource, AttachmentLoadOp _loadOp, AttachmentStoreOp _storeOp)
 	{
-		if (!_pass.IsValid() || !_resource.IsValid())return;
-		if (_pass.id >= passes.size() || _resource.id >= resources.size())return;
+		if (!IsValid(_pass, _resource)) return;
 		if (!GraphicsUtility::IsDepthFormat(resources[_resource.id].format))
 		{
 			DAYDREAM_CORE_ERROR("Write Depth Resource must be depth format");
 			return;
 		}
-		passes[_pass.id].depthStencilWrite = { _resource.id, _loadOp, _storeOp };
+		passes[_pass.id].SetDepthWrite({ _resource.id, _loadOp, _storeOp });
 	}
 
 	bool RenderGraph::Compile()
+	{
+		SortPasses();
+
+		bool isValid = executionOrder.size() == passes.size();
+		if (!isValid && IsFirstReport("cycle"))
+		{
+			DAYDREAM_CORE_ERROR("[RenderGraph] Passes depend on each other in a cycle");
+		}
+
+		Array<bool> written(resources.size(), false);
+		for (UInt32 passId : executionOrder)
+		{
+			// Checks every pass, so all problems are logged at once.
+			isValid &= ValidatePass(passes[passId], written);
+			ForEachWrite(passes[passId], [&](const RenderGraphWrite& _write) { written[_write.resource] = true; });
+		}
+
+		if (!isValid)
+		{
+			executionOrder.clear();
+			return false;
+		}
+
+		ComputeLifetimes();
+		for (RenderGraphPass& pass : passes)
+		{
+			WarnMissingBindings(pass);
+			CreatePipelineState(pass);
+		}
+		return true;
+	}
+
+	void RenderGraph::Execute()
+	{
+		for (UInt32 passId : executionOrder)
+		{
+			const RenderGraphPass& pass = passes[passId];
+
+			RenderingInfo renderingInfo{};
+
+			auto prepareTarget = [&](const RenderGraphWrite& _write) -> Texture2DAllocation&
+				{
+					ResourceNode& resource = resources[_write.resource];
+					renderingInfo.renderArea.width = resource.width;
+					renderingInfo.renderArea.height = resource.height;
+
+					if (!resource.isExternal && resource.firstPass == passId)
+					{
+						resource.allocation = Renderer::GetTexturePool()->AllocateTexture2DHandle(
+							resource.width, resource.height, resource.format
+						);
+					}
+					return resource.allocation;
+				};
+
+			for (const RenderGraphWrite& write : pass.GetColorWrites())
+			{
+				Texture2DAllocation& target = prepareTarget(write);
+
+				AttachmentDesc attachDesc{};
+				attachDesc.view = target.renderTargetView.get();
+				attachDesc.loadOp = write.loadOp;
+				attachDesc.storeOp = write.storeOp;
+				renderingInfo.colorAttachments.push_back(attachDesc);
+
+				Renderer::TransitionTextureState(target.texture, ResourceState::RenderTarget);
+			}
+
+			const RenderGraphWrite& depthWrite = pass.GetDepthWrite();
+			if (depthWrite.resource != UINT32_MAX)
+			{
+				Texture2DAllocation& target = prepareTarget(depthWrite);
+
+				AttachmentDesc attachDesc{};
+				attachDesc.view = target.depthStencilView.get();
+				attachDesc.loadOp = depthWrite.loadOp;
+				attachDesc.storeOp = depthWrite.storeOp;
+				renderingInfo.depthAttachment = attachDesc;
+
+				Renderer::TransitionTextureState(target.texture, ResourceState::DepthWrite);
+			}
+
+			for (const RenderGraphRead& read : pass.GetReads())
+			{
+				Renderer::TransitionTextureState(resources[read.resource].allocation.texture, ResourceState::ShaderResource);
+			}
+
+			renderingInfo.renderArea.x = 0;
+			renderingInfo.renderArea.y = 0;
+
+			Renderer::BeginRendering(renderingInfo);
+			Renderer::BindPipelineState(pass.GetPipelineState());
+
+			for (const RenderGraphRead& read : pass.GetReads())
+			{
+				Renderer::BindShaderResourceView(read.bindName, resources[read.resource].allocation.texture);
+			}
+			blackboard.BindFor(pass.GetPipeline(), &pass.GetDesc().overrides);
+
+			// A shader that uses "World" draws meshes even when there are none this frame.
+			if (pass.GetPipeline()->GetPipelineType() == PipelineType::Geometry || !pass.GetDesc().drawList.IsEmpty())
+			{
+				DrawItems(pass);
+			}
+			else
+			{
+				DrawFullScreen();
+			}
+
+			Renderer::EndRendering(renderingInfo);
+
+			// Give back the textures no later pass needs.
+			for (ResourceNode& resource : resources)
+			{
+				if (!resource.isExternal && resource.lastPass == passId)
+				{
+					Renderer::GetTexturePool()->ReturnAllocation(resource.allocation);
+				}
+			}
+		}
+	}
+
+	void RenderGraph::Reset()
+	{
+		resources.clear();
+		passes.clear();
+		executionOrder.clear();
+		blackboard.Clear();
+	}
+
+	bool RenderGraph::IsValid(RenderGraphPassHandle _pass, RenderGraphResourceHandle _resource) const
+	{
+		// An invalid handle's id is UINT32_MAX, so it is out of range too.
+		if (_pass.id < passes.size() && _resource.id < resources.size()) return true;
+
+		DAYDREAM_CORE_ERROR("[RenderGraph] Invalid handle (pass {}, resource {})", _pass.id, _resource.id);
+		return false;
+	}
+
+	void RenderGraph::SortPasses()
 	{
 		executionOrder.clear();
 
@@ -120,291 +279,195 @@ namespace Daydream
 				}
 			}
 		}
-
-		for (UInt32 passId : executionOrder)
-		{
-			PassNode& pass = passes[passId];
-
-			auto updateLifetime = [&](UInt32 _resId)
-				{
-					if (_resId == UINT32_MAX) return;
-					ResourceNode& res = resources[_resId];
-					if (res.firstPass == UINT32_MAX)
-					{
-						res.firstPass = passId;
-					}
-					res.lastPass = passId;
-				};
-
-			for (UInt32 resId : pass.reads) updateLifetime(resId);
-			for (RenderGraphWriteBinding& writeBinding : pass.colorWrites) updateLifetime(writeBinding.resourceId);
-			updateLifetime(pass.depthStencilWrite.resourceId);
-		}
-
-		return executionOrder.size() == passes.size();
-	}
-
-	void RenderGraph::Execute()
-	{
-		for (UInt32 passId : executionOrder)
-		{
-			PassNode& pass = passes[passId];
-
-			RenderingInfo renderingInfo{};
-
-			UInt32 passWidth = 0;
-			UInt32 passHeight = 0;
-
-			auto prepareResource = [&](ResourceNode& resource) -> Texture2DAllocation&
-				{
-					if (passWidth == 0)
-					{
-						passWidth = resource.width;
-						passHeight = resource.height;
-					}
-
-					if (resource.isExternal) return resource.allocation;
-
-					else if (passWidth != resource.width || passHeight != resource.height)
-					{
-						DAYDREAM_RENDERER_ERROR("Resource {} has different size!", resource.name);
-					}
-
-					if (resource.firstPass == passId)
-					{
-						resource.allocation = Renderer::GetTexturePool()->AllocateTexture2DHandle(
-							resource.width, resource.height, resource.format
-						);
-					}
-
-					return resource.allocation;
-				};
-
-
-			for (const RenderGraphWriteBinding& writeBinding : pass.colorWrites)
-			{
-				ResourceNode& resource = resources[writeBinding.resourceId];
-				Texture2DAllocation& payload = prepareResource(resource);
-
-				AttachmentDesc attachDesc{};
-				attachDesc.view = payload.renderTargetView.get();
-				attachDesc.loadOp = writeBinding.loadOp;
-				attachDesc.storeOp = writeBinding.storeOp;
-				renderingInfo.colorAttachments.push_back(attachDesc);
-
-				Renderer::TransitionTextureState(payload.texture.get(), ResourceState::RenderTarget);
-			}
-
-			if (pass.depthStencilWrite.resourceId != UINT_MAX)
-			{
-				ResourceNode& resource = resources[pass.depthStencilWrite.resourceId];
-				Texture2DAllocation& payload = prepareResource(resource);
-
-				AttachmentDesc attachDesc{};
-				attachDesc.view = payload.depthStencilView.get();
-				attachDesc.loadOp = pass.depthStencilWrite.loadOp;
-				attachDesc.storeOp = pass.depthStencilWrite.storeOp;
-				renderingInfo.depthAttachment = attachDesc;
-
-				Renderer::TransitionTextureState(payload.texture, ResourceState::DepthWrite);
-			}
-
-			DAYDREAM_CORE_ASSERT(passWidth != 0 && passHeight != 0, "wrong pass size");
-
-			for (UInt32 resId : pass.reads)
-			{
-				ResourceNode& resource = resources[resId];
-
-				Renderer::TransitionTextureState(resource.allocation.texture, ResourceState::ShaderResource, 0, -1, 0, -1);
-			}
-
-			renderingInfo.renderArea.x = 0;
-			renderingInfo.renderArea.y = 0;
-			renderingInfo.renderArea.width = passWidth;
-			renderingInfo.renderArea.height = passHeight;
-
-			Renderer::BeginRendering(renderingInfo);
-			Renderer::BindPipelineState(passes[passId].pipelineState);
-
-			for (UInt32 resId : pass.reads) 
-			{
-				ResourceNode& resource = resources[resId];
-
-				Renderer::BindShaderResourceView(resource.name, resource.allocation.texture);
-			}
-
-			//for (auto& cbData : pass.constantBufferData)
-			//{
-			//	Shared<ConstantBuffer> constantBuffer = Renderer::GetConstantBufferPool()->RequestBuffer(cbData.size);
-			//	Renderer::UpdateConstantBuffer(constantBuffer, cbData.data, cbData.size);
-			//	Renderer::BindConstantBuffer(cbData.bindName, constantBuffer);
-			//	Renderer::GetConstantBufferPool()->ReturnResource(cbData.size, std::move(constantBuffer));
-			//}
-
-
-			//for (auto& srvData : pass.shaderResourceViews)
-			//{
-			//	Renderer::BindShaderResourceView(srvData.bindName, srvData.SRV, BuiltIn::Samplers::LinearClampToEdge());
-			//}
-
-			switch (pass.drawType)
-			{
-			case PassDrawType::DrawMesh:
-			{
-				for (auto& renderItem : pass.drawList)
-				{
-					if (!renderItem.worldMatrix.IsIdentity())
-					{
-						TransformConstantBufferData transformData;
-						transformData.world = renderItem.worldMatrix.Transposed();
-						transformData.worldInverseTranspose = transformData.world.Inversed().Transposed();
-
-						Shared<ConstantBuffer> constantBuffer = Renderer::GetConstantBufferPool()->RequestBuffer(sizeof(TransformConstantBufferData));
-						Renderer::UpdateConstantBuffer(constantBuffer, transformData);
-						Renderer::BindConstantBuffer("World", constantBuffer);
-						Renderer::GetConstantBufferPool()->ReturnResource(constantBuffer->GetSize(), std::move(constantBuffer));
-					}
-
-					Renderer::BindMesh(renderItem.mesh);
-					if (renderItem.material)
-					{
-						Renderer::BindMaterial(renderItem.material);
-					}
-					Renderer::DrawIndexed(renderItem.mesh->GetIndexCount());
-				}
-				break;
-			}
-			case PassDrawType::DrawDepthStencil:
-			{
-				for (auto& renderItem : pass.drawList)
-				{
-					if (!renderItem.worldMatrix.IsIdentity())
-					{
-						TransformConstantBufferData transformData;
-						transformData.world = renderItem.worldMatrix.Transposed();
-						transformData.worldInverseTranspose = transformData.world.Inversed().Transposed();
-
-						Shared<ConstantBuffer> constantBuffer = Renderer::GetConstantBufferPool()->RequestBuffer(sizeof(TransformConstantBufferData));
-						Renderer::UpdateConstantBuffer(constantBuffer, transformData);
-						Renderer::BindConstantBuffer("World", constantBuffer);
-						Renderer::GetConstantBufferPool()->ReturnResource(constantBuffer->GetSize(), std::move(constantBuffer));
-					}
-
-					Renderer::BindMesh(renderItem.mesh);
-					Renderer::DrawIndexed(renderItem.mesh->GetIndexCount());
-				}
-				break;
-			}
-			case PassDrawType::FullScreenQuad:
-			{
-				Renderer::BindMesh(quadMesh);
-				Renderer::DrawIndexed(quadMesh->GetIndexCount());
-			}
-			break;
-			case PassDrawType::Compute:
-				break;
-			default:
-				break;
-			}
-			Renderer::EndRendering(renderingInfo);
-
-
-
-			//pass를 그리고 난 다음 읽는데 쓴 resource들이 더이상 필요가 없는지 확인
-			for (UInt32 resId : pass.reads)
-			{
-				ResourceNode& resource = resources[resId];
-
-				if (resource.isExternal) continue;
-
-				if (resource.lastPass == passId)
-				{
-					Renderer::GetTexturePool()->ReturnAllocation(resource.allocation);
-				}
-			}
-
-
-		}
-	}
-
-	void RenderGraph::Reset()
-	{
-		for (auto& resource : resources)
-		{
-			if (!resource.isExternal && resource.allocation.texture != nullptr)
-			{
-				//Renderer::TransitionTextureState(resource.allocation.texture, ResourceState::Undefined);
-				Renderer::GetTexturePool()->ReturnAllocation(resource.allocation);
-			}
-		}
-		resources.clear();
-		passes.clear();
-		executionOrder.clear();
 	}
 
 	void RenderGraph::BuildDependencyGraph(Array<Array<UInt32>>& _edges, Array<UInt32>& _inDegree) const
 	{
-		_edges.clear();
-		_inDegree.clear();
+		_edges.assign(passes.size(), {});
+		_inDegree.assign(passes.size(), 0);
 
-		_edges.resize(passes.size());
-		_inDegree.resize(passes.size(), 0);
-
-		//위상정렬을 위한 그래프를 구성한다.
-		for (UInt32 writerId = 0; writerId < passes.size(); writerId++)
+		for (UInt32 before = 0; before < passes.size(); before++)
 		{
-			for (UInt32 readerId = 0; readerId < passes.size(); readerId++)
+			for (UInt32 after = 0; after < passes.size(); after++)
 			{
-				//쓰는pass랑 읽는pass가 같은 경우는 continue
-				if (writerId == readerId)
+				if (before != after && IsDependent(before, after))
 				{
-					continue;
-				}
-
-				bool dependent = false;
-
-				// Build Pass Dependency
-				// readPass의 의존성 목록에 writerPass의 Id가 있는 경우
-				auto dependencyPassItr = std::find(passes[readerId].passDependency.begin(), passes[readerId].passDependency.end(), writerId);
-				if (dependencyPassItr != passes[readerId].passDependency.end())
-				{
-					dependent = true;
-				}
-
-				// Build Resource Dependency
-				//writer가 작성해야되는 리소스들 중에서
-				if (!dependent) // 이미 의존성이 확인되었다면 불필요한 루프 생략 
-				{
-					for (const RenderGraphWriteBinding& writeBinding : passes[writerId].colorWrites)
-					{
-						auto it = std::find(passes[readerId].reads.begin(), passes[readerId].reads.end(), writeBinding.resourceId);
-						if (it != passes[readerId].reads.end())
-						{
-							dependent = true;
-							break;
-						}
-					}
-
-					if (passes[writerId].depthStencilWrite.resourceId != UINT32_MAX)
-					{
-						auto it = std::find(passes[readerId].reads.begin(), passes[readerId].reads.end(), passes[writerId].depthStencilWrite.resourceId);
-						if (it != passes[readerId].reads.end())
-						{
-							dependent = true;
-						}
-					}
-				}
-
-				//reader는 writer 작업이 선행되어야 하므로 reader의 indegree를 추가해주고 단방향 간선을 생성
-				if (dependent)
-				{
-					_edges[writerId].push_back(readerId);
-					_inDegree[readerId]++;
+					_edges[before].push_back(after);
+					_inDegree[after]++;
 				}
 			}
 		}
 	}
 
+	bool RenderGraph::IsDependent(UInt32 _before, UInt32 _after) const
+	{
+		bool dependent = false;
 
+		ForEachWrite(passes[_before], [&](const RenderGraphWrite& _write)
+			{
+				const RenderGraphWrite* otherWrite = FindWrite(passes[_after], _write.resource);
+				if (otherWrite == nullptr)
+				{
+					// Reads run after every write.
+					dependent |= ReadsResource(passes[_after], _write.resource);
+					return;
+				}
+
+				// Both write it. Load keeps what is already there, so it runs after the others.
+				// Otherwise the pass added first runs first.
+				const bool isLoad = _write.loadOp == AttachmentLoadOp::Load;
+				const bool isOtherLoad = otherWrite->loadOp == AttachmentLoadOp::Load;
+				dependent |= isLoad == isOtherLoad ? _before < _after : isOtherLoad;
+			});
+
+		return dependent;
+	}
+
+	void RenderGraph::ComputeLifetimes()
+	{
+		for (UInt32 passId : executionOrder)
+		{
+			auto touch = [&](UInt32 _resource)
+				{
+					ResourceNode& resource = resources[_resource];
+					if (resource.firstPass == UINT32_MAX) resource.firstPass = passId;
+					resource.lastPass = passId;
+				};
+
+			for (const RenderGraphRead& read : passes[passId].GetReads()) touch(read.resource);
+			ForEachWrite(passes[passId], [&](const RenderGraphWrite& _write) { touch(_write.resource); });
+		}
+	}
+
+	bool RenderGraph::ValidatePass(const RenderGraphPass& _pass, const Array<bool>& _written)
+	{
+		bool isValid = true;
+		auto fail = [&](const String& _message)
+			{
+				isValid = false;
+				const String message = "Pass " + _pass.GetName() + " " + _message;
+				if (IsFirstReport(message)) DAYDREAM_CORE_ERROR("[RenderGraph] {}", message);
+			};
+
+		for (UInt32 slot = 0; slot < _pass.GetColorWrites().size(); slot++)
+		{
+			if (_pass.GetColorWrites()[slot].resource == UINT32_MAX)
+			{
+				fail("has nothing connected to shader output " + std::to_string(slot));
+			}
+		}
+
+		for (const RenderGraphRead& read : _pass.GetReads())
+		{
+			const ResourceNode& resource = resources[read.resource];
+			if (FindWrite(_pass, read.resource)) fail("reads and writes " + resource.name);
+			else if (!resource.isExternal && !_written[read.resource]) fail("reads " + resource.name + ", but no pass writes it");
+		}
+
+		const ResourceNode* firstTarget = nullptr;
+		ForEachWrite(_pass, [&](const RenderGraphWrite& _write)
+			{
+				const ResourceNode& resource = resources[_write.resource];
+				if (_write.loadOp == AttachmentLoadOp::Load && !resource.isExternal && !_written[_write.resource])
+				{
+					fail("loads " + resource.name + ", but no pass writes it before");
+				}
+
+				if (firstTarget == nullptr) firstTarget = &resource;
+				if (resource.width != firstTarget->width || resource.height != firstTarget->height)
+				{
+					fail("writes " + firstTarget->name + " and " + resource.name + ", which have different sizes");
+				}
+			});
+		if (firstTarget == nullptr) fail("writes nothing");
+		else if (firstTarget->width == 0 || firstTarget->height == 0) fail("writes " + firstTarget->name + ", which has no size");
+
+		return isValid;
+	}
+
+	void RenderGraph::WarnMissingBindings(const RenderGraphPass& _pass)
+	{
+		const RenderGraphBlackboard& overrides = _pass.GetDesc().overrides;
+		const auto& materialMap = _pass.GetPipeline()->GetMaterialMap();
+
+		for (const auto& [name, binding] : _pass.GetPipeline()->GetShaderBindingMap())
+		{
+			// Samplers come with their texture, "World" and material textures with each mesh.
+			if (binding.shaderResourceType == ShaderReflectionDataType::Sampler) continue;
+			if (name == "World" || materialMap.contains(name)) continue;
+
+			bool isFound = false;
+			if (binding.shaderResourceType == ShaderReflectionDataType::ConstantBuffer)
+			{
+				isFound = overrides.HasConstant(name) || blackboard.HasConstant(name);
+			}
+			else
+			{
+				isFound = overrides.HasTexture(name) || blackboard.HasTexture(name);
+				for (const RenderGraphRead& read : _pass.GetReads()) isFound |= read.bindName == name;
+			}
+
+			if (!isFound && IsFirstReport("Pass " + _pass.GetName() + " misses " + name))
+			{
+				DAYDREAM_CORE_WARN("[RenderGraph] Pass {}: nothing is set for {}, which its shader uses", _pass.GetName(), name);
+			}
+		}
+	}
+
+	void RenderGraph::CreatePipelineState(RenderGraphPass& _pass) const
+	{
+		GraphicsPipelineStateDesc psoDesc = _pass.GetDesc().psoDesc;
+
+		psoDesc.renderTargetFormats.clear();
+		for (const RenderGraphWrite& write : _pass.GetColorWrites())
+		{
+			psoDesc.renderTargetFormats.push_back(resources[write.resource].format);
+		}
+
+		const UInt32 depthResource = _pass.GetDepthWrite().resource;
+		psoDesc.depthStencilFormat = depthResource != UINT32_MAX ? resources[depthResource].format : RenderFormat::UNKNOWN;
+
+		_pass.SetPipelineState(GraphicsCacheRegistry::RequestPipelineState(psoDesc));
+	}
+
+	void RenderGraph::DrawItems(const RenderGraphPass& _pass) const
+	{
+		const ShaderPipeline* pipeline = _pass.GetPipeline();
+		const bool usesWorld = pipeline->GetPipelineType() == PipelineType::Geometry;
+		const bool usesMaterial = !pipeline->GetMaterialMap().empty();
+
+		for (const RenderItem& renderItem : _pass.GetDesc().drawList)
+		{
+			if (usesWorld)
+			{
+				TransformConstantBufferData transformData;
+				transformData.world = renderItem.worldMatrix.Transposed();
+				transformData.worldInverseTranspose = transformData.world.Inversed().Transposed();
+
+				const UInt32 size = sizeof(TransformConstantBufferData);
+				Shared<ConstantBuffer> constantBuffer = Renderer::GetConstantBufferPool()->RequestBuffer(size);
+				Renderer::UpdateConstantBuffer(constantBuffer, transformData);
+				Renderer::BindConstantBuffer("World", constantBuffer);
+				Renderer::GetConstantBufferPool()->ReturnResource(size, std::move(constantBuffer));
+			}
+
+			Renderer::BindMesh(renderItem.mesh);
+			if (usesMaterial && renderItem.material)
+			{
+				Renderer::BindMaterial(renderItem.material);
+			}
+			Renderer::DrawIndexed(renderItem.mesh->GetIndexCount());
+		}
+	}
+
+	void RenderGraph::DrawFullScreen() const
+	{
+		Renderer::BindMesh(quadMesh);
+		Renderer::DrawIndexed(quadMesh->GetIndexCount());
+	}
+
+	bool RenderGraph::IsFirstReport(const String& _message)
+	{
+		return reported.insert({ _message, true }).second;
+	}
 }
-

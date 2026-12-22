@@ -7,27 +7,6 @@
 
 namespace Daydream
 {
-	enum class PassDrawType
-	{
-		DrawMesh,       // 3D 메쉬들을 그리는 패스 (예: GBuffer)
-		DrawDepthStencil,      // 깊이만 그리는 패스 (예: Depth)
-		FullScreenQuad, // 화면 전체를 덮는 2D 후처리 패스 (예: Lighting, Bloom)
-		Compute         // 컴퓨트 셰이더 패스
-	};
-
-	struct ExternalConstantBufferData
-	{
-		String bindName;
-		const void* data;
-		UInt32 size;
-	};
-
-	struct ExternalSth
-	{
-		String bindName;
-		TextureView* SRV;
-	};
-
 	struct RenderGraphResourceDesc
 	{
 		RenderFormat format;
@@ -38,28 +17,18 @@ namespace Daydream
 	struct ResourceNode
 	{
 		String name;
-		RenderFormat format;
-		UInt32 width;
-		UInt32 height;
+		RenderFormat format = RenderFormat::UNKNOWN;
+		UInt32 width = 0;
+		UInt32 height = 0;
 
-		UInt32 firstPass;
-		UInt32 lastPass;
+		// First and last pass that touch it, in execution order.
+		UInt32 firstPass = UINT32_MAX;
+		UInt32 lastPass = UINT32_MAX;
+
+		// Owned by someone else: never taken from or returned to the pool.
+		bool isExternal = false;
 
 		Texture2DAllocation allocation;
-	};
-
-	struct PassNode
-	{
-		String name;
-
-		const GraphicsPipelineState* pipelineState;
-		RenderGraphDrawList drawList;
-		PassDrawType drawType;
-
-		// There's nothing to read from the previous pass, but if the order matters
-		Array<UInt32> passDependency;
-		Array<UInt32> reads;
-
 	};
 
 	class RenderGraph
@@ -69,36 +38,54 @@ namespace Daydream
 		~RenderGraph();
 
 		RenderGraphResourceHandle AddResource(const String& _name, const RenderGraphResourceDesc& _desc);
-		void RemoveResource(RenderGraphResourceHandle _handle);
 		RenderGraphResourceHandle AddExternalWriteResource(const String& _name, const Texture2DAllocation& _texture);
 		RenderGraphPassHandle AddRenderPass(const String& _name, const RenderPassDesc& _desc);
-		void RemoveRenderPass(RenderGraphPassHandle _handle);
-		/*void AddPassDependency(RenderGraphPassHandle _beforePass, RenderGraphPassHandle _afterPass);*/
 
-		void AddConstantBuffer(const String& _name, ConstantBuffer* _buffer);
-		void AddShaderResourceView(const String& _name, TextureView* _shaderResourceView);
+		// Values every pass can use. A shader gets the ones it asks for by name.
+		template<typename T>
+		void SetConstant(const String& _name, const T& _data) { blackboard.SetConstant(_name, _data); }
+		void SetTexture(const String& _name, const Texture* _texture) { blackboard.SetTexture(_name, _texture); }
+		void SetTexture(const String& _name, const TextureView* _srv, const Sampler* _sampler) { blackboard.SetTexture(_name, _srv, _sampler); }
 
 		const Array<ResourceNode>& GetResourceNodes() const { return resources; }
-		const Array<RenderGraphPass>& GetRenderPasses() const { return passes; };
+		const Array<RenderGraphPass>& GetRenderPasses() const { return passes; }
 
-		void Read(RenderGraphPassHandle _pass, RenderGraphResourceHandle _resource);
+		// Bound to the shader as _bindName, or as the resource's own name if empty.
+		void Read(RenderGraphPassHandle _pass, RenderGraphResourceHandle _resource, const String& _bindName = "");
+		// Goes to the shader's outputs in call order.
 		void Write(RenderGraphPassHandle _pass, RenderGraphResourceHandle _resource, AttachmentLoadOp _loadOp = AttachmentLoadOp::Clear, AttachmentStoreOp _storeOp = AttachmentStoreOp::Store);
 		void WriteDepthStencil(RenderGraphPassHandle _pass, RenderGraphResourceHandle _resource, AttachmentLoadOp _loadOp = AttachmentLoadOp::Clear, AttachmentStoreOp _storeOp = AttachmentStoreOp::Store);
 
+		// Returns false and logs why if the graph can't run. Execute then does nothing.
 		bool Compile();
 		void Execute();
 		void Reset();
 
 	private:
+		bool IsValid(RenderGraphPassHandle _pass, RenderGraphResourceHandle _resource) const;
+
+		void SortPasses();
 		void BuildDependencyGraph(Array<Array<UInt32>>& _edges, Array<UInt32>& _inDegree) const;
+		// True if _before has to run before _after.
+		bool IsDependent(UInt32 _before, UInt32 _after) const;
+		void ComputeLifetimes();
 
-		Array<UInt32> freeResHandles;
-		Array<UInt32> freePassHandles;
+		bool ValidatePass(const RenderGraphPass& _pass, const Array<bool>& _written);
+		void WarnMissingBindings(const RenderGraphPass& _pass);
+		void CreatePipelineState(RenderGraphPass& _pass) const;
 
+		void DrawItems(const RenderGraphPass& _pass) const;
+		void DrawFullScreen() const;
+
+		// The graph is rebuilt every frame, so a message is logged only the first time.
+		bool IsFirstReport(const String& _message);
+
+		RenderGraphBlackboard blackboard;
 		Array<ResourceNode> resources;
 		Array<RenderGraphPass> passes;
 		Array<UInt32> executionOrder;
-		HashMap<String, ConstantBuffer*> buffers;
-		HashMap<String, Texture*> textures;
+		HashMap<String, bool> reported;
+
+		Mesh* quadMesh = nullptr;
 	};
 }
