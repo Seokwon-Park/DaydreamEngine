@@ -48,6 +48,9 @@ namespace Daydream
 		DynamicDescriptorHeapAllocator& GetDynamicCBVSRVUAVHeapAlloc() { return dynamicCbvSrvUavHeapAlloc; }
 		IDXGIFactory7* GetFactory() const { return dxgiFactory.Get(); }
 
+		// Makes retired descriptors usable again. Call it between frames, when everything recorded so far is submitted.
+		void ReclaimDescriptors();
+
 
 		//void WaitForGPU(IDXGISwapChain3* _swapChain);
 
@@ -83,7 +86,7 @@ namespace Daydream
 		ComPtr<D3D12MA::Allocator> memoryAllocator;
 
 		ComPtr<ID3D12Fence> deviceFence;
-		UInt64 deviceFenceValue;
+		UInt64 deviceFenceValue = 0;
 		HANDLE deviceFenceEvent;
 
 

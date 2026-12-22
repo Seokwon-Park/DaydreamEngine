@@ -56,7 +56,8 @@ namespace Daydream
 			}
 
 			// Allocate descriptor and create view
-			_device->GetCBVSRVUAVHeapAlloc().Alloc(&cpuHandle, &gpuHandle);
+			heapAlloc = &_device->GetCBVSRVUAVHeapAlloc();
+			heapAlloc->Alloc(&cpuHandle, &gpuHandle);
 			device->CreateShaderResourceView(resource, &srvDesc, cpuHandle);
 			break;
 		}
@@ -79,7 +80,8 @@ namespace Daydream
 			}
 
 			// RTV heap allocation
-			_device->GetRTVHeapAlloc().Alloc(&cpuHandle);
+			heapAlloc = &_device->GetRTVHeapAlloc();
+			heapAlloc->Alloc(&cpuHandle);
 			device->CreateRenderTargetView(resource, &rtvDesc, cpuHandle);
 			break;
 		}
@@ -103,7 +105,8 @@ namespace Daydream
 			}
 
 			// DSV heap allocation
-			_device->GetDSVHeapAlloc().Alloc(&cpuHandle);
+			heapAlloc = &_device->GetDSVHeapAlloc();
+			heapAlloc->Alloc(&cpuHandle);
 			device->CreateDepthStencilView(resource, &dsvDesc, cpuHandle);
 			break;
 		}
@@ -126,7 +129,8 @@ namespace Daydream
 			}
 
 			// Allocate descriptor and create view
-			_device->GetCBVSRVUAVHeapAlloc().Alloc(&cpuHandle, &gpuHandle);
+			heapAlloc = &_device->GetCBVSRVUAVHeapAlloc();
+			heapAlloc->Alloc(&cpuHandle, &gpuHandle);
 			device->CreateUnorderedAccessView(resource, nullptr, &uavDesc, cpuHandle);
 			break;
 		}
@@ -137,6 +141,11 @@ namespace Daydream
 			break;
 		}
 		}
+	}
+
+	D3D12TextureView::~D3D12TextureView()
+	{
+		if (heapAlloc != nullptr) heapAlloc->Retire(cpuHandle);
 	}
 }
 

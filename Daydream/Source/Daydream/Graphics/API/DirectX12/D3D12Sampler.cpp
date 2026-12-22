@@ -18,6 +18,7 @@ namespace Daydream
 
 	D3D12Sampler::~D3D12Sampler()
 	{
+		device->GetSamplerHeapAlloc().Retire(samplerCpuHandle);
 	}
 }
 

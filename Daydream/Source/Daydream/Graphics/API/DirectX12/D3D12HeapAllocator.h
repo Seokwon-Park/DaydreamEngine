@@ -23,6 +23,7 @@ namespace Daydream
 			}
 			heapHandleIncrement = _device->GetDescriptorHandleIncrementSize(heapType);
 			freeIndices.reserve((int)desc.NumDescriptors);
+			numDescriptors = desc.NumDescriptors;
 			for (int n = desc.NumDescriptors; n > 0; n--)
 				freeIndices.push_back(n - 1);
 		}
@@ -30,11 +31,12 @@ namespace Daydream
 		{
 			heap = nullptr;
 			freeIndices.clear();
+			retiredDescriptors.clear();
 		}
 
 		void Alloc(D3D12_CPU_DESCRIPTOR_HANDLE* _outCpuDescriptorHandle)
 		{
-			DAYDREAM_CORE_ASSERT(freeIndices.size() > 0, "");
+			DAYDREAM_CORE_ASSERT(freeIndices.size() > 0, "Descriptor heap is full!");
 			UInt64 idx = freeIndices.back();
 			freeIndices.pop_back();
 			_outCpuDescriptorHandle->ptr = heapStartCpu.ptr + (idx * heapHandleIncrement);
@@ -42,7 +44,7 @@ namespace Daydream
 
 		void Alloc(D3D12_CPU_DESCRIPTOR_HANDLE* _outCpuDescriptorHandle, D3D12_GPU_DESCRIPTOR_HANDLE* _outGpuDescriptorHandle)
 		{
-			DAYDREAM_CORE_ASSERT(freeIndices.size() > 0, "");
+			DAYDREAM_CORE_ASSERT(freeIndices.size() > 0, "Descriptor heap is full!");
 			DAYDREAM_CORE_ASSERT(heapType != D3D12_DESCRIPTOR_HEAP_TYPE_RTV, "");
 			UInt64 idx = freeIndices.back();
 			freeIndices.pop_back();
@@ -51,9 +53,7 @@ namespace Daydream
 		}
 		void Free(D3D12_CPU_DESCRIPTOR_HANDLE _outCpuDescriptorHandle)
 		{
-			int cpuIndex = (int)((_outCpuDescriptorHandle.ptr - heapStartCpu.ptr) / heapHandleIncrement);
-			DAYDREAM_CORE_ASSERT(cpuIndex < 512, "WTF?");
-			freeIndices.push_back(cpuIndex);
+			freeIndices.push_back(GetIndex(_outCpuDescriptorHandle));
 		}
 		void Free(D3D12_CPU_DESCRIPTOR_HANDLE _outCpuDescriptorHandle, D3D12_GPU_DESCRIPTOR_HANDLE _outGpuDescriptorHandle)
 		{
@@ -62,13 +62,51 @@ namespace Daydream
 			DAYDREAM_CORE_ASSERT(cpuIndex == gpuIndex, "");
 			freeIndices.push_back(cpuIndex);
 		}
+
+		// Use it instead of Free when the GPU may still read the descriptor.
+		// The descriptor can be allocated again after the GPU has finished the current frame.
+		void Retire(D3D12_CPU_DESCRIPTOR_HANDLE _cpuHandle)
+		{
+			if (_cpuHandle.ptr == 0) return;
+			retiredDescriptors.push_back({ GetIndex(_cpuHandle), 0 });
+		}
+
+		// _submittedValue: the fence value that is signaled after all work submitted so far.
+		// _completedValue: the fence value that the GPU has already reached.
+		void ReclaimRetired(UInt64 _submittedValue, UInt64 _completedValue)
+		{
+			size_t remaining = 0;
+			for (RetiredDescriptor& retired : retiredDescriptors)
+			{
+				if (retired.fenceValue == 0) retired.fenceValue = _submittedValue;
+
+				if (retired.fenceValue <= _completedValue) freeIndices.push_back(retired.index);
+				else retiredDescriptors[remaining++] = retired;
+			}
+			retiredDescriptors.resize(remaining);
+		}
 	private:
+		struct RetiredDescriptor
+		{
+			UInt32 index = 0;
+			UInt64 fenceValue = 0; // 0 : no fence value yet
+		};
+
+		UInt32 GetIndex(D3D12_CPU_DESCRIPTOR_HANDLE _cpuHandle) const
+		{
+			UInt64 index = (_cpuHandle.ptr - heapStartCpu.ptr) / heapHandleIncrement;
+			DAYDREAM_CORE_ASSERT(index < numDescriptors, "The descriptor is not from this heap!");
+			return (UInt32)index;
+		}
+
 		ID3D12DescriptorHeap*		heap = nullptr;
 		D3D12_DESCRIPTOR_HEAP_TYPE  heapType = D3D12_DESCRIPTOR_HEAP_TYPE_NUM_TYPES;
 		D3D12_CPU_DESCRIPTOR_HANDLE heapStartCpu;
 		D3D12_GPU_DESCRIPTOR_HANDLE heapStartGpu;
 		UInt64                    heapHandleIncrement;
+		UInt32                    numDescriptors = 0;
 		Array<UInt32>					freeIndices;
+		Array<RetiredDescriptor>		retiredDescriptors;
 	};
 
 

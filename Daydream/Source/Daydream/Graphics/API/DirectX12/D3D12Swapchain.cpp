@@ -139,6 +139,8 @@ namespace Daydream
 			WaitForSingleObjectEx(fenceEvent.Get(), INFINITE, FALSE);
 		}
 
+		device->ReclaimDescriptors();
+
 		currentCommandList = commandLists[frameIndex]->GetID3D12GraphicsCommandList();
 
 		commandLists[frameIndex]->Begin();

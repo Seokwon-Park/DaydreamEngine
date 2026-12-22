@@ -251,6 +251,18 @@ namespace Daydream
 		}
 	}
 
+	void D3D12RenderDevice::ReclaimDescriptors()
+	{
+		deviceFenceValue++;
+		commandQueue->Signal(deviceFence.Get(), deviceFenceValue);
+
+		const UInt64 completedValue = deviceFence->GetCompletedValue();
+		rtvHeapAlloc.ReclaimRetired(deviceFenceValue, completedValue);
+		dsvHeapAlloc.ReclaimRetired(deviceFenceValue, completedValue);
+		samplerHeapAlloc.ReclaimRetired(deviceFenceValue, completedValue);
+		cbvSrvUavHeapAlloc.ReclaimRetired(deviceFenceValue, completedValue);
+	}
+
 
 	Unique<RenderContext> D3D12RenderDevice::CreateContext()
 	{

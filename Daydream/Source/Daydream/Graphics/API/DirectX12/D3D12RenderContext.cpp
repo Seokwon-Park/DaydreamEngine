@@ -443,6 +443,10 @@ namespace Daydream
 				GetD3D12ActiveCommandList()->ResourceBarrier(1, &barrier);
 			}
 		}
+
+		// The views are only for this function.
+		for (const auto& [cpuHandle, gpuHandle] : srvHandles) device->GetCBVSRVUAVHeapAlloc().Retire(cpuHandle);
+		for (const D3D12_CPU_DESCRIPTOR_HANDLE& rtvHandle : rtvHandles) device->GetRTVHeapAlloc().Retire(rtvHandle);
 	}
 	void D3D12RenderContext::TransitionTextureState(GPUTexture* _texture, ResourceState _afterState, UInt32 _baseMip, UInt32 _mipLevels, UInt32 _baseLayer, UInt32 _layerCount)
 	{

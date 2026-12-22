@@ -10,7 +10,11 @@ namespace Daydream
 	{
 	public:
 		explicit D3D12TextureView(D3D12RenderDevice* _device, D3D12GPUTexture* _texture,const TextureViewDesc& _desc);
-		~D3D12TextureView() = default;
+		virtual ~D3D12TextureView();
+
+		// A copy would return the same descriptor twice.
+		D3D12TextureView(const D3D12TextureView&) = delete;
+		D3D12TextureView& operator=(const D3D12TextureView&) = delete;
 
 		virtual void* GetUIHandle() const override { return reinterpret_cast<void*>(GetGPUHandle().ptr); }
 
@@ -21,7 +25,7 @@ namespace Daydream
 		D3D12_GPU_DESCRIPTOR_HANDLE GetGPUHandle() const { return gpuHandle; }
 
 	private:
-		TextureViewDesc desc;
+		DescriptorHeapAllocator* heapAlloc = nullptr; // the heap of the descriptor
 		D3D12_CPU_DESCRIPTOR_HANDLE cpuHandle = {};
 		D3D12_GPU_DESCRIPTOR_HANDLE gpuHandle = {};
 	};
