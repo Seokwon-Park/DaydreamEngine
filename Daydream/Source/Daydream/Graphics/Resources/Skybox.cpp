@@ -196,6 +196,7 @@ namespace Daydream
 		textureDesc.textureUsage = TextureUsage::ShaderResource | TextureUsage::RenderTarget;
 		textureDesc.format = RenderFormat::R16G16B16A16_FLOAT;
 		BRDFTexture = Texture2D::Create(textureDesc);
+		BRDFTexture->SetSampler(SamplerDesc::ClampToEdge());
 
 		rtvDesc.type = TextureViewType::RenderTarget;
 		rtvDesc.baseMip = 0;

@@ -9,7 +9,6 @@
 
 #include "Daydream/Graphics/Resources/Mesh.h"
 #include "Daydream/Graphics/Resources/Skybox.h"
-#include "Daydream/Graphics/Resources/BuiltInResources.h"
 
 
 namespace Daydream
@@ -308,7 +307,7 @@ namespace Daydream
 				const auto& textureInfo = _material->GetTextureBindings();
 				for (const auto& [name, texture] : textureInfo)
 				{
-					renderContext->BindShaderResourceView(name, texture.cache->GetDefaultSRV(), BuiltIn::Samplers::LinearRepeat());
+					renderContext->BindShaderResourceView(name, texture.cache->GetDefaultSRV(), texture.cache->GetSampler());
 				}
 			});
 	}

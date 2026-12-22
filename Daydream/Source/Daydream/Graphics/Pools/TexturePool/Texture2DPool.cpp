@@ -51,6 +51,7 @@ namespace Daydream
 			{
 				textureDesc.textureUsage = TextureUsage::ShaderResource | TextureUsage::RenderTarget;
 				resource.texture = Texture2D::Create(textureDesc);
+				resource.texture->SetSampler(SamplerDesc::ClampToEdge());
 
 				TextureViewDesc rtvDesc{};
 				rtvDesc.type = TextureViewType::RenderTarget;
@@ -72,6 +73,7 @@ namespace Daydream
 			{
 				textureDesc.textureUsage = TextureUsage::ShaderResource | TextureUsage::DepthStencil;
 				resource.texture = Texture2D::Create(textureDesc);
+				resource.texture->SetSampler(SamplerDesc::ClampToEdge());
 
 				TextureViewDesc dsvDesc{};
 				dsvDesc.type = TextureViewType::DepthStencil;

@@ -20,6 +20,7 @@ namespace Daydream
 		desc.format = RenderFormat::R8G8B8A8_UNORM;
 		desc.textureUsage = TextureUsage::RenderTarget | TextureUsage::ShaderResource;
 		result.texture = Texture2D::Create(desc);
+		result.texture->SetSampler(SamplerDesc::ClampToEdge());
 
 		TextureViewDesc rtvDesc{};
 		rtvDesc.type = TextureViewType::RenderTarget;
@@ -42,6 +43,7 @@ namespace Daydream
 		desc.format = RenderFormat::R24G8_TYPELESS;
 		desc.textureUsage = TextureUsage::DepthStencil | TextureUsage::ShaderResource;
 		shadowMap.texture = Texture2D::Create(desc);
+		shadowMap.texture->SetSampler(SamplerDesc::ClampToEdge());
 
 		TextureViewDesc dsvDesc{};
 		dsvDesc.type = TextureViewType::DepthStencil;
@@ -364,6 +366,7 @@ namespace Daydream
 			desc.format = RenderFormat::R8G8B8A8_UNORM;
 			desc.textureUsage = TextureUsage::RenderTarget | TextureUsage::ShaderResource;
 			result.texture = Texture2D::Create(desc);
+			result.texture->SetSampler(SamplerDesc::ClampToEdge());
 
 			TextureViewDesc rtvDesc{};
 			rtvDesc.type = TextureViewType::RenderTarget;

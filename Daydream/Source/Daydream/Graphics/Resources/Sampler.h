@@ -24,6 +24,16 @@ namespace Daydream
         float borderColor[4] = { 0.0f, 0.0f, 0.0f, 0.0f };
 
         bool operator==(const SamplerDesc&) const = default;
+
+        // For textures that must not repeat at the edges: render targets, lookup tables.
+        static SamplerDesc ClampToEdge()
+        {
+            SamplerDesc desc{};
+            desc.wrapU = WrapMode::ClampToEdge;
+            desc.wrapV = WrapMode::ClampToEdge;
+            desc.wrapW = WrapMode::ClampToEdge;
+            return desc;
+        }
     };
 
 	class Sampler
