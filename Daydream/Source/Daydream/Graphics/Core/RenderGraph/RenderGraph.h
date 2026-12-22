@@ -35,22 +35,6 @@ namespace Daydream
 		UInt32 height;
 	};
 
-
-
-	struct RenderGraphResourceHandle
-	{
-		UInt32 id = UINT32_MAX;
-		bool IsValid() const { return id != UINT32_MAX; }
-	};
-
-	struct RenderGraphPassHandle
-	{
-		UInt32 id = UINT32_MAX;
-		bool IsValid() const { return id != UINT32_MAX; }
-	};
-
-
-
 	struct ResourceNode
 	{
 		String name;
