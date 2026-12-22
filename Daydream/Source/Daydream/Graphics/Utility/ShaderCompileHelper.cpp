@@ -11,6 +11,9 @@
 
 #include <Daydream/Graphics/Resources/Shader.h>
 
+#define XXH_INLINE_ALL
+#include "xxhash.h"
+
 namespace Daydream
 {
 	namespace
@@ -108,6 +111,54 @@ namespace Daydream
 				return RenderFormat::UNKNOWN;
 			}
 		}
+
+		void AddSource(Array<ShaderSourceFile>& _sources, const Path& _path)
+		{
+			const String path = Path(static_cast<const std::filesystem::path&>(_path).lexically_normal()).ToGenericString();
+			for (const ShaderSourceFile& source : _sources)
+			{
+				if (source.path == path) return;
+			}
+			_sources.push_back({ path, ShaderCompileHelper::HashSource(path) });
+		}
+
+		// Opens the files for #include and remembers them, so the shader is compiled again when one changes.
+		// Lives on the stack for a single Compile call, so it does not count references.
+		class IncludeHandler : public IDxcIncludeHandler
+		{
+		public:
+			IncludeHandler(IDxcUtils* _utils, Array<ShaderSourceFile>& _sources) : utils(_utils), sources(_sources) {}
+
+			HRESULT STDMETHODCALLTYPE LoadSource(LPCWSTR _fileName, IDxcBlob** _outSource) override
+			{
+				// Without the code page, files that have no BOM are read with the one of the system.
+				UINT32 codePage = DXC_CP_UTF8;
+				DxcComPtr<IDxcBlobEncoding> source;
+				const HRESULT hr = utils->LoadFile(_fileName, &codePage, source.GetAddressOf());
+				if (FAILED(hr)) return hr;
+
+				AddSource(sources, std::filesystem::path(_fileName));
+				*_outSource = source.Detach();
+				return S_OK;
+			}
+
+			HRESULT STDMETHODCALLTYPE QueryInterface(REFIID _id, void** _outObject) override
+			{
+				if (_id != __uuidof(IDxcIncludeHandler) && _id != __uuidof(IUnknown))
+				{
+					*_outObject = nullptr;
+					return E_NOINTERFACE;
+				}
+				*_outObject = this;
+				return S_OK;
+			}
+			ULONG STDMETHODCALLTYPE AddRef() override { return 1; }
+			ULONG STDMETHODCALLTYPE Release() override { return 1; }
+
+		private:
+			IDxcUtils* utils;
+			Array<ShaderSourceFile>& sources;
+		};
 	}
 
 	void ShaderCompileHelper::Init()
@@ -123,7 +174,7 @@ namespace Daydream
 		//compiler->Release();
 		//compiler = nullptr;
 	}
-	void ShaderCompileHelper::CompileToDXIL(const Path& _filePath, ShaderType _type, ComPtr<IDxcBlob>& _shaderBlob)
+	void ShaderCompileHelper::CompileToDXIL(const Path& _filePath, ShaderType _type, ComPtr<IDxcBlob>& _shaderBlob, Array<ShaderSourceFile>& _outSources)
 	{
 		ComPtr<IDxcBlobEncoding> sourceBlob;
 		HRESULT hr = utils->LoadFile(_filePath.ToWString().c_str(), nullptr, sourceBlob.GetAddressOf());
@@ -140,6 +191,10 @@ namespace Daydream
 
 		WideString target = GraphicsUtility::GetShaderTargetNameW(_type, L"6_0");
 		WideString entryPoint = GraphicsUtility::GetShaderEntryPointNameW(_type);
+		WideString fileName = _filePath.ToWString();
+
+		// 파일 이름을 알아야 #include를 그 파일 위치 기준으로 찾고, 에러에도 이름이 나온다
+		args.push_back(fileName.c_str());
 
 		// 기본 옵션
 		args.push_back(L"-T");
@@ -149,11 +204,14 @@ namespace Daydream
 		args.push_back(L"-O3");
 		args.push_back(L"-Wno-ignored-attributes");
 
+		AddSource(_outSources, _filePath);
+		IncludeHandler includeHandler(utils.Get(), _outSources);
+
 		ComPtr<IDxcResult> result;
 		hr = compiler->Compile(&sourceBuffer,
 			args.data(),
 			static_cast<UINT32>(args.size()),
-			nullptr,  // 인클루드 핸들러 없음
+			&includeHandler,
 			IID_PPV_ARGS(&result));
 
 		DAYDREAM_CORE_ASSERT(SUCCEEDED(hr), "Failed to compile shader!");
@@ -177,7 +235,7 @@ namespace Daydream
 		DAYDREAM_CORE_ASSERT(SUCCEEDED(hr), "Failed to compile shader!");
 	}
 
-	Array<UInt32> ShaderCompileHelper::CompileHLSLToSPIRV(const Path& _filePath, ShaderType _type)
+	Array<UInt32> ShaderCompileHelper::CompileHLSLToSPIRV(const Path& _filePath, ShaderType _type, Array<ShaderSourceFile>& _outSources)
 	{
 		Array<UInt32> output;
 
@@ -196,6 +254,10 @@ namespace Daydream
 
 		WideString target = GraphicsUtility::GetShaderTargetNameW(_type, L"6_0");
 		WideString entryPoint = GraphicsUtility::GetShaderEntryPointNameW(_type);
+		WideString fileName = _filePath.ToWString();
+
+		// 파일 이름을 알아야 #include를 그 파일 위치 기준으로 찾고, 에러에도 이름이 나온다
+		args.push_back(fileName.c_str());
 
 		// 기본 옵션
 		args.push_back(L"-T");
@@ -213,11 +275,14 @@ namespace Daydream
 		args.push_back(L"-fvk-use-dx-layout");
 		args.push_back(L"-O0");
 
+		AddSource(_outSources, _filePath);
+		IncludeHandler includeHandler(utils.Get(), _outSources);
+
 		DxcComPtr<IDxcResult> result;
 		hr = compiler->Compile(&sourceBuffer,
 			args.data(),
 			static_cast<UINT32>(args.size()),
-			nullptr,  // 인클루드 핸들러 없음
+			&includeHandler,
 			IID_PPV_ARGS(&result));
 
 		if (FAILED(hr)) return output;
@@ -309,7 +374,7 @@ namespace Daydream
 	{
 		ShaderCompileResult result{};
 		// 공통 HLSL -> SPIR-V로 변환
-		Array<UInt32> spirvData = CompileHLSLToSPIRV(_filePath, _type);
+		Array<UInt32> spirvData = CompileHLSLToSPIRV(_filePath, _type, result.sources);
 		DAYDREAM_CORE_ASSERT(!spirvData.empty(), "Failed To Compile Shader! : {0}", _filePath.ToString());
 		spirv_cross::Compiler compiler(spirvData);
 		spirv_cross::ShaderResources res = compiler.get_shader_resources();
@@ -367,7 +432,7 @@ namespace Daydream
 		{
 			ComPtr<IDxcBlob> dxilBlob;
 			ComPtr<ID3D12ShaderReflection> reflection;
-			CompileToDXIL(_filePath, _type, dxilBlob);
+			CompileToDXIL(_filePath, _type, dxilBlob, result.sources);
 
 			result.bytecode.resize(dxilBlob->GetBufferSize());
 			std::memcpy(result.bytecode.data(), dxilBlob->GetBufferPointer(), dxilBlob->GetBufferSize());
@@ -554,6 +619,14 @@ namespace Daydream
 		}
 
 		return result;
+	}
+
+	UInt64 ShaderCompileHelper::HashSource(const Path& _filePath)
+	{
+		FileReader reader(_filePath);
+		String source(reader.GetRemaining(), '\0');
+		reader.Read(source.data(), source.size());
+		return XXH64(source.data(), source.size(), 0);
 	}
 
 	void ShaderCompileHelper::SaveShaderCompileResult(const Path& _cachePath, const ShaderCompileResult& _result)

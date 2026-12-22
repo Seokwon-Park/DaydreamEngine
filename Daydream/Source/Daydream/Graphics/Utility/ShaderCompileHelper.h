@@ -22,11 +22,12 @@ namespace Daydream
 	public:
 		static void Init();
 		static void Shutdown();
-		static void CompileToDXIL(const Path& _filePath, ShaderType _type, ComPtr<IDxcBlob>& _shaderBlob);
-		static Array<UInt32> CompileHLSLToSPIRV(const Path& _filePath, ShaderType _type);
+		static void CompileToDXIL(const Path& _filePath, ShaderType _type, ComPtr<IDxcBlob>& _shaderBlob, Array<ShaderSourceFile>& _outSources);
+		static Array<UInt32> CompileHLSLToSPIRV(const Path& _filePath, ShaderType _type, Array<ShaderSourceFile>& _outSources);
 		static String ConvertSPIRVtoDXBC(const Array<UInt32> _spirvData, ShaderType _type);
 		static String ConvertSPIRVtoGLSL(const Array<UInt32> _spirvData, ShaderType _type);
 		static ShaderCompileResult CompileAndReflect(const Path& _filePath, const ShaderType& _type);
+		static UInt64 HashSource(const Path& _filePath);
 		static void SaveShaderCompileResult(const Path& _cachePath, const ShaderCompileResult& _result);
 
 		static String GenerateShaderCacheFileName(const Path& _hlslPath);

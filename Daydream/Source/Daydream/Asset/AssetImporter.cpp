@@ -280,7 +280,7 @@ namespace Daydream
 		String extension = shaderPath.GetExtensionString();
 
 		Path shaderCacheDir = shaderPath.GetParentPath() / "Cache";
-		if (FileSystem::IsExist(shaderCacheDir))
+		if (!FileSystem::IsExist(shaderCacheDir))
 		{
 			FileSystem::MakeDirectory(shaderCacheDir);
 		}
@@ -314,34 +314,14 @@ namespace Daydream
 		Path shaderCachePath = shaderCacheDir / shaderCacheName;
 		Shared<Shader> newShader = Shader::Create(shaderType);
 
-		bool needsCompile = false;
-		if (!FileSystem::IsExist(shaderCachePath))
-		{
-			needsCompile = true;
-		}
-		else
-		{
-			UInt64 shaderModified = FileSystem::GetFileLastWriteTime(shaderPath);
-			UInt64 shaderCacheModified = FileSystem::GetFileLastWriteTime(shaderCachePath);
-			if (shaderModified > shaderCacheModified)
-				needsCompile = true;
-		}
-		if (needsCompile)
-		{
-			ShaderCompileResult result = ShaderCompileHelper::CompileAndReflect(shaderPath, shaderType);
+		if (newShader->LoadCache(shaderCachePath)) return newShader;
 
-			if (!result.bytecode.empty())
-			{
-				ShaderCompileHelper::SaveShaderCompileResult(shaderCachePath, result);
-			}
-			else
-			{
-				return nullptr;
-			}
-		}
-		newShader->LoadCache(shaderCachePath);
+		DAYDREAM_CORE_INFO("Compile shader {}", pathString);
+		ShaderCompileResult result = ShaderCompileHelper::CompileAndReflect(shaderPath, shaderType);
+		if (result.bytecode.empty()) return nullptr;
 
-		return newShader;
+		ShaderCompileHelper::SaveShaderCompileResult(shaderCachePath, result);
+		return newShader->LoadCache(shaderCachePath) ? newShader : nullptr;
 	}
 
 	Shared<Material> AssetImporter::LoadMaterial(const AssetMetadata& _metaData)

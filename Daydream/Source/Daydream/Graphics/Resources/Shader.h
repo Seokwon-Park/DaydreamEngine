@@ -62,8 +62,32 @@ namespace Daydream
 		}
 	};
 
+	// A file the compiler read: the shader itself or one of its includes.
+	struct ShaderSourceFile
+	{
+		String path;
+		UInt64 hash = 0;
+
+		void Save(FileWriter& _writer) const
+		{
+			_writer.Write(path);
+			_writer.Write(hash);
+		}
+
+		void Load(FileReader& _reader)
+		{
+			_reader.Read(path);
+			_reader.Read(hash);
+		}
+	};
+
 	struct ShaderCompileResult
 	{
+		static constexpr UInt32 FileMagic = 0x43534444; // "DDSC"
+		// Raise it when the file layout or the compile options change. Older caches are then compiled again.
+		static constexpr UInt32 FileVersion = 2;
+
+		Array<ShaderSourceFile> sources;
 		Array<ShaderLayoutData> input;
 		Array<ShaderLayoutData> output;
 		Array<ShaderReflectionData> reflection;
@@ -71,6 +95,15 @@ namespace Daydream
 
 		void Save(FileWriter& _writer) const
 		{
+			_writer.Write(FileMagic);
+			_writer.Write(FileVersion);
+
+			_writer.Write((UInt64)sources.size());
+			for (const ShaderSourceFile& data : sources)
+			{
+				data.Save(_writer);
+			}
+
 			_writer.Write((UInt64)input.size());
 			for (const ShaderLayoutData& data : input)
 			{
@@ -93,36 +126,34 @@ namespace Daydream
 			_writer.Write(bytecode.data(), (UInt64)bytecode.size());
 		}
 
-		void Load(FileReader& _reader)
+		// Returns false if the file is broken or was written by another version.
+		bool Load(FileReader& _reader)
 		{
-			UInt64 inputCount = 0;
-			_reader.Read(inputCount);
-			input.resize(inputCount);
-			for (UInt64 i = 0; i < inputCount; i++)
-			{
-				input[i].Load(_reader);
-			}
+			UInt32 magic = 0;
+			UInt32 version = 0;
+			_reader.Read(magic);
+			_reader.Read(version);
+			if (magic != FileMagic || version != FileVersion) return false;
 
-			UInt64 outputCount = 0;
-			_reader.Read(outputCount);
-			output.resize(outputCount);
-			for (UInt64 i = 0; i < outputCount; i++)
-			{
-				output[i].Load(_reader);
-			}
+			LoadArray(_reader, sources);
+			LoadArray(_reader, input);
+			LoadArray(_reader, output);
+			LoadArray(_reader, reflection);
 
-			UInt64 reflectionCount = 0;
-			_reader.Read(reflectionCount);
-			reflection.resize(reflectionCount);
-			for (UInt64 i = 0; i < reflectionCount; i++)
-			{
-				reflection[i].Load(_reader);
-			}
+			bytecode.resize(_reader.ReadCount());
+			_reader.Read(bytecode.data(), bytecode.size());
+			return _reader.IsValid();
+		}
 
-			UInt64 byteCount = 0;
-			_reader.Read(byteCount);
-			bytecode.resize(byteCount);
-			_reader.Read(bytecode.data(), byteCount);
+	private:
+		template<typename T>
+		static void LoadArray(FileReader& _reader, Array<T>& _outArray)
+		{
+			const UInt64 count = _reader.ReadCount();
+			for (UInt64 i = 0; i < count && _reader.IsValid(); i++)
+			{
+				_outArray.emplace_back().Load(_reader);
+			}
 		}
 	};
 
@@ -132,6 +163,7 @@ namespace Daydream
 		ASSET_CLASS_TYPE(Shader);
 		virtual ~Shader() = default;
 
+		// Returns false if there is no cache or one of its source files changed. It has to be compiled then.
 		bool LoadCache(const Path& _cachePath);
 		ShaderType GetType() const { return shaderType; }
 

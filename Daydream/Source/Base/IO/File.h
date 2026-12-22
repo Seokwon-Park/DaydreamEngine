@@ -36,20 +36,28 @@ namespace Daydream
 	class FileReader
 	{
 	public:
-		FileReader(const Path& _path) : path(_path) { in.open(path, std::ios::binary); }
+		FileReader(const Path& _path) : path(_path)
+		{
+			in.open(path, std::ios::binary | std::ios::ate);
+			if (!in.is_open()) return;
+			size = static_cast<UInt64>(in.tellg());
+			in.seekg(0);
+		}
 		~FileReader() { Close(); }
 
 		inline bool IsOpened() const { return in.is_open(); }
 		inline void Close() { if (in.is_open()) in.close(); }
 
+		// False once anything could not be read.
+		inline bool IsValid() const { return in.is_open() && !in.fail(); }
+		inline UInt64 GetRemaining() { return IsValid() ? size - static_cast<UInt64>(in.tellg()) : 0; }
 
 		template<typename T>
 		void Read(T& _outValue) { in.read((char*)&_outValue, sizeof(T)); }
 
 		void Read(String& _outStr)
 		{
-			UInt64 len = 0;
-			Read(len);
+			const UInt64 len = ReadCount();
 			_outStr.resize(len);
 			in.read(_outStr.data(), len);
 		}
@@ -58,9 +66,22 @@ namespace Daydream
 		{
 			in.read((char*)_data, _size);
 		}
+
+		// Reads how many items follow. A count that can't fit in the rest of the file
+		// makes the reader invalid and returns 0, so broken files don't allocate huge arrays.
+		UInt64 ReadCount()
+		{
+			UInt64 count = 0;
+			Read(count);
+			if (count <= GetRemaining()) return count;
+
+			in.setstate(std::ios::failbit);
+			return 0;
+		}
 	private:
 		Path path;
 		std::ifstream in;
+		UInt64 size = 0;
 	};
 }
 

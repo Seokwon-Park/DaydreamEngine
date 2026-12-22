@@ -3,6 +3,7 @@
 
 #include "Daydream/Core/Application.h"
 #include "Daydream/Graphics/Core/Renderer.h"
+#include "Daydream/Graphics/Utility/ShaderCompileHelper.h"
 
 namespace Daydream
 {
@@ -10,26 +11,26 @@ namespace Daydream
 	{
 		FileReader reader(_cachePath);
 
-		if(!reader.IsOpened())
-		{ 
-			DAYDREAM_CORE_ERROR("Failed to open shader cache file : {} ", _cachePath.ToString());
-			return false;
-		}
-		
+		if (!reader.IsOpened()) return false;
+
 		ShaderCompileResult result;
-		result.Load(reader);
+		if (!result.Load(reader)) return false;
+
+		// Compares the content, not the file times: git sets those to the time of the checkout.
+		for (const ShaderSourceFile& source : result.sources)
+		{
+			if (ShaderCompileHelper::HashSource(source.path) != source.hash) return false;
+		}
 
 		result.input.swap(input);
 		result.output.swap(output);
 		result.reflection.swap(reflection);
-		CreateNativeShader(result.bytecode);
-
-		reader.Close();
 
 		for (auto& data : reflection)
 		{
 			data.shaderType = shaderType;
 		}
+		return CreateNativeShader(result.bytecode);
 	}
 
 	Shared<Shader> Shader::Create(const ShaderType& _type)
