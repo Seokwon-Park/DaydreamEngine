@@ -228,9 +228,11 @@
     <ClInclude Include="Source\Daydream\Graphics\Core\RenderContext.h" />
     <ClInclude Include="Source\Daydream\Graphics\Core\RenderDevice.h" />
     <ClInclude Include="Source\Daydream\Graphics\Core\RenderGraph\RenderGraph.h" />
+    <ClInclude Include="Source\Daydream\Graphics\Core\RenderGraph\RenderGraphBlackboard.h" />
     <ClInclude Include="Source\Daydream\Graphics\Core\RenderGraph\RenderGraphDrawList.h" />
     <ClInclude Include="Source\Daydream\Graphics\Core\RenderGraph\RenderGraphPass.h" />
     <ClInclude Include="Source\Daydream\Graphics\Core\RenderGraph\RenderGraphResource.h" />
+    <ClInclude Include="Source\Daydream\Graphics\Core\RenderGraph\RenderGraphTypes.h" />
     <ClInclude Include="Source\Daydream\Graphics\Core\RenderThread.h" />
     <ClInclude Include="Source\Daydream\Graphics\Core\Renderer.h" />
     <ClInclude Include="Source\Daydream\Graphics\Core\Renderer2D.h" />
@@ -267,7 +269,6 @@
     <ClInclude Include="Source\Daydream\Graphics\Resources\Texture\TextureView.h" />
     <ClInclude Include="Source\Daydream\Graphics\States\BlendState.h" />
     <ClInclude Include="Source\Daydream\Graphics\States\DepthStencilState.h" />
-    <ClInclude Include="Source\Daydream\Graphics\States\PipelineState\ComputePipelineState.h" />
     <ClInclude Include="Source\Daydream\Graphics\States\PipelineState\GraphicsPipelineState.h" />
     <ClInclude Include="Source\Daydream\Graphics\States\RasterizerState.h" />
     <ClInclude Include="Source\Daydream\Graphics\Utility\DDSLoader.h" />
@@ -873,7 +874,6 @@
     <ClCompile Include="Source\Daydream\Graphics\Resources\Texture\Texture2D.cpp" />
     <ClCompile Include="Source\Daydream\Graphics\Resources\Texture\TextureCube.cpp" />
     <ClCompile Include="Source\Daydream\Graphics\Resources\Texture\TextureView.cpp" />
-    <ClCompile Include="Source\Daydream\Graphics\States\PipelineState\ComputePipelineState.cpp" />
     <ClCompile Include="Source\Daydream\Graphics\States\PipelineState\GraphicsPipelineState.cpp" />
     <ClCompile Include="Source\Daydream\Graphics\Utility\DDSLoader.cpp" />
     <ClCompile Include="Source\Daydream\Graphics\Utility\GraphicsUtility.cpp" />

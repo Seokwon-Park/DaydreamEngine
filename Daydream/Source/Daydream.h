@@ -32,7 +32,6 @@
 #include "Daydream/Graphics/Core/RenderGraph/RenderGraph.h"
 #include "Daydream/Graphics/Core/RenderingInfo.h"
 #include "Daydream/Graphics/Core/SceneRenderer.h"
-#include "Daydream/Graphics/Core/DeferredSceneRenderer.h"
 #include "Daydream/Graphics/States/PipelineState/GraphicsPipelineState.h"
 
 #include "Daydream/Graphics/Camera/Camera.h"

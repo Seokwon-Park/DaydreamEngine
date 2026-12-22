@@ -90,6 +90,11 @@ project "Daydream"
 		"%{prj.name}/Vendor/xxHash/*.h",
         "%{prj.name}/Vendor/xxHash/*.c"
 	}
+	-- Unfinished and unused. Add it back together with compute passes.
+	removefiles
+	{
+		"%{prj.name}/Source/Daydream/Graphics/States/PipelineState/ComputePipelineState.*"
+	}
 	includedirs
 	{
 		"%{prj.name}/Source",
