@@ -29,7 +29,7 @@ namespace Daydream
 	//	//VulkanTexture2D(VulkanRenderDevice* _device, VkImage _image, VkFormat _format); // ForSwapchain
 	//	virtual ~VulkanTexture2D();
 
-	//	virtual void SetSampler(Shared<Sampler> _sampler) override;
+	//	virtual void SetSampler(SharedPtr<Sampler> _sampler) override;
 	//	virtual bool HasSampler() override { return textureSampler != nullptr; }
 
 	//	virtual void* GetImGuiHandle() override;

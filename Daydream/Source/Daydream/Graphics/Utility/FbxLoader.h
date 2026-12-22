@@ -11,7 +11,7 @@ namespace Daydream
 	{
 	public:
 		// Returns nullptr and logs why if the file can't be read.
-		static Shared<ModelData> LoadFromFile(const Path& _filePath);
+		static SharedPtr<ModelData> LoadFromFile(const Path& _filePath);
 	private:
 		FbxLoader() = default;
 	};

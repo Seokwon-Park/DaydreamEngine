@@ -231,7 +231,7 @@ namespace Daydream
 	VulkanGraphicsPipelineState::~VulkanGraphicsPipelineState()
 	{
 	}
-	//Shared<Material> VulkanPipelineState::CreateMaterial()
+	//SharedPtr<Material> VulkanPipelineState::CreateMaterial()
 	//{
 	//	return MakeShared<VulkanMaterial>(device, this);
 	//}

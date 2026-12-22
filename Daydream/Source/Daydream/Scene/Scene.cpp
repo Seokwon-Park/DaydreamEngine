@@ -260,7 +260,7 @@ namespace Daydream
 		//		AssetHandle meshHandle = _model->GetMeshes()[meshIndex];
 		//		AssetHandle materialHandle = _model->GetMaterials()[modelData->meshes[meshIndex].materialIndex];
 
-		//		Shared<Mesh> meshAsset = AssetManager::GetAsset<Mesh>(meshHandle);
+		//		SharedPtr<Mesh> meshAsset = AssetManager::GetAsset<Mesh>(meshHandle);
 
 		//		// 이름 결정: "노드이름_메쉬이름" 혹은 그냥 "메쉬이름"
 		//		String subName = meshAsset ? meshAsset->GetAssetName() : "SubMesh";

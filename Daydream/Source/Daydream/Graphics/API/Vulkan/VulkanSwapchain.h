@@ -34,8 +34,8 @@ namespace Daydream
 		//virtual void BeginRenderPass() override;
 		//virtual void EndRenderPass() override;
 
-		inline virtual TextureView* GetCurrentRenderTargetView() const { return backBufferRTVs[currentFrame].get(); };
-		inline virtual RenderCommandList* GetCurrentCommandList() const override { return commandLists[currentFrame].get(); }
+		inline virtual TextureView* GetCurrentRenderTargetView() const { return backBufferRTVs[currentFrame].Get(); };
+		inline virtual RenderCommandList* GetCurrentCommandList() const override { return commandLists[currentFrame].Get(); }
 
 
 		inline vk::Format GetFormat() const { return format; }
@@ -61,12 +61,12 @@ namespace Daydream
 		vk::Format format; // swapchain image format
 		vk::Extent2D extent;
 
-		Array<Shared<VulkanRenderCommandList>> commandLists;
+		Array<SharedPtr<VulkanRenderCommandList>> commandLists;
 		vk::CommandBuffer currentCommandBuffer;
 		vk::Fence currentFence;
 
-		Array<Shared<VulkanGPUTexture>> backBufferTextures;
-		Array<Shared<VulkanTextureView>> backBufferRTVs;
+		Array<SharedPtr<VulkanGPUTexture>> backBufferTextures;
+		Array<SharedPtr<VulkanTextureView>> backBufferRTVs;
 		
 
 		Array<vk::UniqueSemaphore> imageAvailableSemaphores;

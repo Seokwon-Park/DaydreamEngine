@@ -203,7 +203,7 @@ namespace Daydream
 	//		uavGpuHandle.ptr = 0;
 	//	}
 	//}
-	//void D3D12Texture2D::SetSampler(Shared<Sampler> _sampler)
+	//void D3D12Texture2D::SetSampler(SharedPtr<Sampler> _sampler)
 	//{
 	//	textureSampler = static_cast<D3D12Sampler*>(_sampler.get());
 	//}

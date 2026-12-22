@@ -11,10 +11,10 @@ namespace Daydream
 	}
 
 	template<typename To, typename From>
-	Shared<To> SharedCast(const Shared<From>& src)
+	SharedPtr<To> SharedCast(const SharedPtr<From>& src)
 	{
 		auto castedPtr = Cast<To*>(src.get());
-		return Shared<To>(src, castedPtr);
+		return SharedPtr<To>(src, castedPtr);
 	}
 
 	//Type to Type

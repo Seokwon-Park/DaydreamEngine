@@ -78,7 +78,7 @@ namespace Daydream
 		viewDesc.format = desc.format;
 		viewDesc.type = TextureViewType::RenderTarget;
 
-		backBufferRTV = MakeShared<OpenGLTextureView>(backBufferTexture.get(), viewDesc);
+		backBufferRTV = MakeShared<OpenGLTextureView>(backBufferTexture.Get(), viewDesc);
 
 		glNamedFramebufferTexture(blitFBO, GL_COLOR_ATTACHMENT0, backBufferRTV->GetTextureViewID(), 0);
 	}

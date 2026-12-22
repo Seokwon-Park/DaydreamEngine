@@ -62,7 +62,7 @@ namespace Daydream
 		public:
 			FbxReader(const Path& _filePath) : filePath(_filePath), directory(_filePath.GetParentPath()) {}
 
-			Shared<ModelData> Read()
+			SharedPtr<ModelData> Read()
 			{
 				String bytes;
 				if (!ModelUtility::ReadFile(filePath, bytes)) return Fail("can't open the file");
@@ -430,11 +430,11 @@ namespace Daydream
 			HashMap<Int64, Int32> materialIndices;
 			HashMap<Int64, Array<MeshPart>> geometryParts;
 			std::unordered_set<Int64> readNodes;
-			Shared<ModelData> model = MakeShared<ModelData>();
+			SharedPtr<ModelData> model = MakeShared<ModelData>();
 		};
 	}
 
-	Shared<ModelData> FbxLoader::LoadFromFile(const Path& _filePath)
+	SharedPtr<ModelData> FbxLoader::LoadFromFile(const Path& _filePath)
 	{
 		return FbxReader(_filePath).Read();
 	}

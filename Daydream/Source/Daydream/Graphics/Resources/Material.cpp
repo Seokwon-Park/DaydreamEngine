@@ -35,7 +35,7 @@ namespace Daydream
 		textures[_name].cache = AssetManager::GetAsset<Texture2D>(textures[_name].handle);
 	}
 
-	//void Material::SetTextureCube(const String& _name, Shared<TextureCube> _texture)
+	//void Material::SetTextureCube(const String& _name, SharedPtr<TextureCube> _texture)
 	//{
 	//	if (materialMap.find(_name) != materialMap.end())
 	//	{
@@ -43,7 +43,7 @@ namespace Daydream
 	//	}
 	//}
 
-	//void Material::SetConstantBuffer(const String& _name, Shared<ConstantBuffer> _constantBuffer)
+	//void Material::SetConstantBuffer(const String& _name, SharedPtr<ConstantBuffer> _constantBuffer)
 	//{
 	//	if (materialMap.find(_name) != materialMap.end())
 	//	{
@@ -51,11 +51,11 @@ namespace Daydream
 	//	}
 	//}
 
-	Shared<Material> Material::Create(const GraphicsPipelineState* _pipeline)
+	SharedPtr<Material> Material::Create(const GraphicsPipelineState* _pipeline)
 	{
 		return MakeShared<Material>(_pipeline->GetShaderPipeline());
 	}
-	Shared<Material> Material::Create(const ShaderPipeline* _shaderPipeline)
+	SharedPtr<Material> Material::Create(const ShaderPipeline* _shaderPipeline)
 	{
 		return MakeShared<Material>(_shaderPipeline);
 	}

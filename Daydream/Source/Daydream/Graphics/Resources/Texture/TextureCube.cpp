@@ -12,7 +12,7 @@ namespace Daydream
 	{
 	}
 
-	//Shared<TextureCube> TextureCube::Create(const Array<Path>& _paths, const TextureDesc& _desc)
+	//SharedPtr<TextureCube> TextureCube::Create(const Array<Path>& _paths, const TextureDesc& _desc)
 	//{
 	//	Array<const void*> imageDatas;
 	//	Array<ImageData> temp;
@@ -33,7 +33,7 @@ namespace Daydream
 	//	{
 	//		imageDatas.push_back(std::get<Array<UInt8>>(temp[i].data).data());
 	//	}
-	//	Shared<TextureCube> textureCube = Renderer::GetRenderDevice()->CreateTextureCube(imageDatas, finalDesc);
+	//	SharedPtr<TextureCube> textureCube = Renderer::GetRenderDevice()->CreateTextureCube(imageDatas, finalDesc);
 	//	for (int i = 0; i < 6; i++)
 	//	{
 	//		Path path = _paths[i];
@@ -42,11 +42,11 @@ namespace Daydream
 	//	return textureCube;
 	//}
 
-	//Shared<TextureCube> TextureCube::Create(const Array<Shared<Texture2D>>& _textures, const TextureDesc& _desc)
+	//SharedPtr<TextureCube> TextureCube::Create(const Array<SharedPtr<Texture2D>>& _textures, const TextureDesc& _desc)
 	//{
 	//	TextureDesc desc = _desc;
 	//	desc.type = TextureType::Texture2D;
-	//	Shared<GPUTexture> gpuTexture = Renderer::GetRenderDevice()->CreateGPUTexture(desc);
+	//	SharedPtr<GPUTexture> gpuTexture = Renderer::GetRenderDevice()->CreateGPUTexture(desc);
 	//	//textureCube->textures = _textures;
 	//	return textureCube;
 	//}
@@ -74,7 +74,7 @@ namespace Daydream
 		//textures.clear();
 	}
 
-	//void TextureCube::Update(UInt32 _faceIndex, Shared<Texture2D> _texture)
+	//void TextureCube::Update(UInt32 _faceIndex, SharedPtr<Texture2D> _texture)
 	//{
 	//	textures[_faceIndex] = _texture;
 	//	//textures[_faceIndex]->SetSampler(ResourceManager::GetResource<Sampler>("LinearClampToEdge"));

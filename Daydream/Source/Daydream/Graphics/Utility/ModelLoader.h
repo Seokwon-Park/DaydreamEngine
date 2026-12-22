@@ -8,7 +8,7 @@ namespace Daydream
 	{
 	public:
 		// Picks the loader by file extension. Returns nullptr and logs why if the file can't be read.
-		static Shared<ModelData> LoadFromFile(const Path& _filePath);
+		static SharedPtr<ModelData> LoadFromFile(const Path& _filePath);
 	private:
 		ModelLoader() = default;
 	};

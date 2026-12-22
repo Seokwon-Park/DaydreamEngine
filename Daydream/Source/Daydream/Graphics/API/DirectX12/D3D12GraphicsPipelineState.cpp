@@ -220,7 +220,7 @@ namespace Daydream
 		}
 		return itr->second;
 	}
-	//Shared<Material> D3D12PipelineState::CreateMaterial()
+	//SharedPtr<Material> D3D12PipelineState::CreateMaterial()
 	//{
 	//	return MakeShared<D3D12Material>(device, this);
 	//}

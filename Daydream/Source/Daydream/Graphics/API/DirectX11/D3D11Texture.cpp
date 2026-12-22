@@ -222,7 +222,7 @@ namespace Daydream
 	//}
 
 
-	//void D3D11Texture2D::SetSampler(Shared<Sampler> _sampler)
+	//void D3D11Texture2D::SetSampler(SharedPtr<Sampler> _sampler)
 	//{
 	//	textureSampler = static_cast<D3D11Sampler*>(_sampler.get());
 	//}

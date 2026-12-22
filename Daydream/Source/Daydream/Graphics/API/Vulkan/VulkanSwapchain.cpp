@@ -101,7 +101,7 @@ namespace Daydream
 	}
 	void VulkanSwapchain::CreateCommandLists()
 	{
-		commandLists = Array<Shared<VulkanRenderCommandList>>(imageCount, MakeUnique<VulkanRenderCommandList>(device));
+		commandLists = Array<SharedPtr<VulkanRenderCommandList>>(imageCount, MakeUnique<VulkanRenderCommandList>(device));
 	}
 
 	VulkanSwapchain::~VulkanSwapchain()
@@ -310,7 +310,7 @@ namespace Daydream
 		for (UInt32 i = 0; i < desc.imageCount; i++)
 		{
 			backBufferTextures[i] = MakeShared<VulkanGPUTexture>(device, textureDesc, swapchainImages[i]);
-			backBufferRTVs[i] = MakeShared<VulkanTextureView>(device, backBufferTextures[i].get(), viewDesc);
+			backBufferRTVs[i] = MakeShared<VulkanTextureView>(device, backBufferTextures[i].Get(), viewDesc);
 		}
 	}
 }

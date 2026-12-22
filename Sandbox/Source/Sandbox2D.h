@@ -22,22 +22,22 @@ namespace Daydream
 		UniquePtr<Texture2D> texture;
 		UniquePtr<Texture2D> texture2;
 
-		Shared<Shader> vs;
-		Shared<Shader> ps;
+		SharedPtr<Shader> vs;
+		SharedPtr<Shader> ps;
 
-		Shared<Shader> vs3d;
-		Shared<Shader> ps3d;
+		SharedPtr<Shader> vs3d;
+		SharedPtr<Shader> ps3d;
 
-		Shared<GraphicsPipelineState> pso;
-		Shared<GraphicsPipelineState> pso3d;
-		Shared<RenderGraphPass> renderPass;
+		SharedPtr<GraphicsPipelineState> pso;
+		SharedPtr<GraphicsPipelineState> pso3d;
+		SharedPtr<RenderGraphPass> renderPass;
 
-		Shared<Material> material;
-		Shared<Material> material3d;
-		Shared<Framebuffer> framebuffer;
+		SharedPtr<Material> material;
+		SharedPtr<Material> material3d;
+		SharedPtr<Framebuffer> framebuffer;
 
-		Shared<Mesh> mesh;
-		Shared<Model> model;
+		SharedPtr<Mesh> mesh;
+		SharedPtr<Model> model;
 
 		//OrthographicCamera camera = OrthographicCamera(-1.6f, 1.6f, -0.9f, 0.9f);
 		Matrix4x4 cameraPos;

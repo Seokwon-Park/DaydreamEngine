@@ -60,7 +60,7 @@ namespace Daydream
 	//	depthAttachment = nullptr;
 	//}
 
-	//Shared<Texture2D> VulkanFramebuffer::GetColorAttachmentTexture(UInt32 _index)
+	//SharedPtr<Texture2D> VulkanFramebuffer::GetColorAttachmentTexture(UInt32 _index)
 	//{
 	//	return colorAttachments[_index];
 	//}
@@ -160,7 +160,7 @@ namespace Daydream
 	//		textureDesc.format = colorAttachmentDesc.format;
 	//		textureDesc.textureUsage = TextureUsage::RenderTarget | TextureUsage::ShaderResource;
 
-	//		Shared<VulkanTexture2D> colorTexture = MakeShared<VulkanTexture2D>(device, textureDesc);
+	//		SharedPtr<VulkanTexture2D> colorTexture = MakeShared<VulkanTexture2D>(device, textureDesc);
 
 	//		
 	//		if (colorAttachmentDesc.type == AttachmentType::EntityHandle)
@@ -179,7 +179,7 @@ namespace Daydream
 	//		textureDesc.format = renderPassDesc.depthAttachment.format;
 	//		textureDesc.textureUsage = TextureUsage::DepthStencil | TextureUsage::ShaderResource;
 
-	//		Shared<VulkanTexture2D> depthTexture = MakeShared<VulkanTexture2D>(device, textureDesc);
+	//		SharedPtr<VulkanTexture2D> depthTexture = MakeShared<VulkanTexture2D>(device, textureDesc);
 
 	//		depthAttachment = depthTexture;
 	//		depthStencilView = depthTexture->GetImageView();

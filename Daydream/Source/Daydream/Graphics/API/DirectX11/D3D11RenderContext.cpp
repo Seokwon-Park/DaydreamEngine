@@ -114,7 +114,7 @@ namespace Daydream
 		device->GetContext()->IASetIndexBuffer(indexBuffer->GetID3D11Buffer(), DXGI_FORMAT_R32_UINT, offset);
 	}
 
-	//void D3D11RenderContext::SetTexture2D(const String& _name, Shared<Texture2D> _texture)
+	//void D3D11RenderContext::SetTexture2D(const String& _name, SharedPtr<Texture2D> _texture)
 	//{
 	//	RenderContext::SetTexture2D(_name, _texture);
 	//	const ShaderReflectionData* resourceInfo = activePipelineState->GetBindingInfo(_name);
@@ -122,7 +122,7 @@ namespace Daydream
 
 	//	//	DAYDREAM_CORE_ASSERT(device->GetAPI() == RendererAPIType::DirectX11, "Wrong API!");
 
-	//	Shared<D3D11Texture2D> d3d11Texture = static_pointer_cast<D3D11Texture2D>(_texture);
+	//	SharedPtr<D3D11Texture2D> d3d11Texture = static_pointer_cast<D3D11Texture2D>(_texture);
 	//	ID3D11ShaderResourceView* srv = d3d11Texture->GetSRV();
 	//	ID3D11SamplerState* sampler = d3d11Texture->GetSampler();
 	//	switch (resourceInfo->shaderType)
@@ -155,12 +155,12 @@ namespace Daydream
 	//	}
 	//}
 
-	//void D3D11RenderContext::SetTextureCube(const String& _name, Shared<TextureCube> _textureCube)
+	//void D3D11RenderContext::SetTextureCube(const String& _name, SharedPtr<TextureCube> _textureCube)
 	//{
 	//	const ShaderReflectionData* bindingInfo = activePipelineState->GetBindingInfo(_name);
 	//	if (bindingInfo == nullptr) return;
 	//	//DAYDREAM_CORE_ASSERT(device->GetAPI() == RendererAPIType::DirectX11, "Wrong API!");
-	//	Shared<D3D11TextureCube> d3d11Texture = static_pointer_cast<D3D11TextureCube>(_textureCube);
+	//	SharedPtr<D3D11TextureCube> d3d11Texture = static_pointer_cast<D3D11TextureCube>(_textureCube);
 	//	ID3D11ShaderResourceView* srv = d3d11Texture->GetSRV();
 	//	ID3D11SamplerState* sampler = d3d11Texture->GetSampler();
 	//	switch (bindingInfo->shaderType)

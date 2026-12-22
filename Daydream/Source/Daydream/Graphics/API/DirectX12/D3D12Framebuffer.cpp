@@ -90,7 +90,7 @@ namespace Daydream
 	//	device = nullptr;
 	//}
 
-	//Shared<Texture2D> D3D12Framebuffer::GetColorAttachmentTexture(UInt32 _index)
+	//SharedPtr<Texture2D> D3D12Framebuffer::GetColorAttachmentTexture(UInt32 _index)
 	//{
 	//	return colorAttachments[_index];
 	//}
@@ -114,7 +114,7 @@ namespace Daydream
 	//UInt32 D3D12Framebuffer::ReadEntityHandleFromPixel(Int32 _mouseX, Int32 _mouseY)
 	//{
 	//	// 2. Entity ID가 저장된 텍스처 찾기
-	//	Shared<D3D12Texture2D> targetTexture = entityTexture;
+	//	SharedPtr<D3D12Texture2D> targetTexture = entityTexture;
 	//	if (!targetTexture) return 0;
 
 	//	device->ExecuteSingleTimeCommands([&](ID3D12GraphicsCommandList* _commandList)
@@ -181,7 +181,7 @@ namespace Daydream
 	//		textureDesc.format = colorAttachmentDesc.format;
 	//		textureDesc.textureUsage = TextureUsage::RenderTarget | TextureUsage::ShaderResource;
 
-	//		Shared<D3D12Texture2D> colorTexture = MakeShared<D3D12Texture2D>(device, textureDesc);
+	//		SharedPtr<D3D12Texture2D> colorTexture = MakeShared<D3D12Texture2D>(device, textureDesc);
 	//		D3D12_RESOURCE_BARRIER barrier = {};
 	//		barrier.Type = D3D12_RESOURCE_BARRIER_TYPE_TRANSITION;
 	//		barrier.Flags = D3D12_RESOURCE_BARRIER_FLAG_NONE;
@@ -207,7 +207,7 @@ namespace Daydream
 	//		textureDesc.format = renderPassDesc.depthAttachment.format;
 	//		textureDesc.textureUsage = TextureUsage::DepthStencil | TextureUsage::ShaderResource;
 
-	//		Shared<D3D12Texture2D> depthTexture = MakeShared<D3D12Texture2D>(device, textureDesc);
+	//		SharedPtr<D3D12Texture2D> depthTexture = MakeShared<D3D12Texture2D>(device, textureDesc);
 	//		D3D12_RESOURCE_BARRIER barrier = {};
 	//		barrier.Type = D3D12_RESOURCE_BARRIER_TYPE_TRANSITION;
 	//		barrier.Flags = D3D12_RESOURCE_BARRIER_FLAG_NONE;

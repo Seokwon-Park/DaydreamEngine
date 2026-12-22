@@ -32,8 +32,8 @@ namespace Daydream
 	public:
 		ASSET_CLASS_TYPE(Model)
 		Model() = default;
-		Model(Shared<ModelData> _data);
-		//Model(Shared<Mesh> _mesh);
+		Model(SharedPtr<ModelData> _data);
+		//Model(SharedPtr<Mesh> _mesh);
 		~Model();
 		
 		void Load(const Path & _path);
@@ -43,8 +43,8 @@ namespace Daydream
 		const Array<AssetHandle>& GetMeshes() const { return meshes; }
 		const Array<AssetHandle>& GetMaterials() const { return materials; }
 		const NodeData& GetRootNode() const { return rootNode; }
-		static Shared<Model> Create(Shared<ModelData> _data);
-		//static Shared<Model> Create(Shared<Mesh> _mesh);
+		static SharedPtr<Model> Create(SharedPtr<ModelData> _data);
+		//static SharedPtr<Model> Create(SharedPtr<Mesh> _mesh);
 	private:
 		NodeData rootNode;
 		Array<AssetHandle> meshes;

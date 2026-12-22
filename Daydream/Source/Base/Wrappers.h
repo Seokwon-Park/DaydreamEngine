@@ -6,6 +6,7 @@
 #include <functional>
 
 #include "DreamSTL/UniquePtr.h"
+#include "DreamSTL/SharedPtr.h"
 
 namespace Daydream
 {
@@ -28,14 +29,9 @@ namespace Daydream
 	using DreamSTL::UniquePtr;
 	using DreamSTL::MakeUnique;
 
-	template<typename T>
-	using Shared = std::shared_ptr<T>;
-
-	template<typename T, typename ... Args>
-	constexpr Shared<T> MakeShared(Args&& ... _args)
-	{
-		return std::make_shared<T>(std::forward<Args>(_args)...);
-	}
+	// MakeShared로 만든 객체는 DeferredDestroy가 있어도 DeletionQueue를 거치지 않고 바로 삭제된다
+	using DreamSTL::SharedPtr;
+	using DreamSTL::MakeShared;
 
 	template<typename T>
 	using FunctionPtr = std::function<T>;

@@ -92,20 +92,20 @@ namespace Daydream
 		Array<UniquePtr<ConstantBuffer>> cubeFaceConstantBuffers;
 		Array<UniquePtr<ConstantBuffer>> roughnessConstantBuffers;
 
-		//Shared<Material> equirectangularMaterial;
-		//Array<Shared<Material>> equirectangularMaterials;
-		//Array<Shared<Material>> irradianceMaterials;
-		//Array<Shared<Material>> prefilterMaterials;
-		//Shared<Material> resizeMaterial;
+		//SharedPtr<Material> equirectangularMaterial;
+		//Array<SharedPtr<Material>> equirectangularMaterials;
+		//Array<SharedPtr<Material>> irradianceMaterials;
+		//Array<SharedPtr<Material>> prefilterMaterials;
+		//SharedPtr<Material> resizeMaterial;
 
-		//Shared<Framebuffer> captureFramebuffer;
-		//Shared<Framebuffer> resizeFramebuffer;
-		//Shared<Framebuffer> irradianceFramebuffer;
-		//Array<Shared<Framebuffer>> prefilterFramebuffers;
+		//SharedPtr<Framebuffer> captureFramebuffer;
+		//SharedPtr<Framebuffer> resizeFramebuffer;
+		//SharedPtr<Framebuffer> irradianceFramebuffer;
+		//Array<SharedPtr<Framebuffer>> prefilterFramebuffers;
 
-		//Shared<RenderPass> equirectangularRenderPass;
-		//Shared<RenderPass> resizeRenderPass;
-		//Shared<RenderPass> irradianceRenderPass;
+		//SharedPtr<RenderPass> equirectangularRenderPass;
+		//SharedPtr<RenderPass> resizeRenderPass;
+		//SharedPtr<RenderPass> irradianceRenderPass;
 
 		GraphicsPipelineState* equirectangularPSO = nullptr;
 		GraphicsPipelineState* irradiancePSO = nullptr;
@@ -116,7 +116,7 @@ namespace Daydream
 		Mesh* boxMesh = nullptr;
 		Mesh* quadMesh = nullptr;
 
-		Shared<Material> skyboxMaterial;
+		SharedPtr<Material> skyboxMaterial;
 
 		Texture2D* equirectangularTexture = nullptr; // 2D->Cube 원본 텍스쳐
 		Texture2D* equirectangularDropTarget; // dummy(No Texture)

@@ -10,7 +10,7 @@
 
 namespace Daydream
 {
-	Model::Model(Shared<ModelData> _data)
+	Model::Model(SharedPtr<ModelData> _data)
 	{
 		rootNode = _data->rootNode;
 	}
@@ -56,20 +56,20 @@ namespace Daydream
 		//		v.position.y = (v.position.y - cy) / dl;
 		//		v.position.z = (v.position.z - cz) / dl;
 		//	}
-		//	Shared<Mesh> mesh = Mesh::Create(meshData);
+		//	SharedPtr<Mesh> mesh = Mesh::Create(meshData);
 		//	meshes.push_back(mesh);
 		//}
 
 		//for (UInt32 i = 0; i < modelData.materials.size(); i++)
 		//{
-		//	//Shared<Material> newMat = Material::Create(ResourceManager::GetResource<PipelineState>("ForwardPSO"));
-		//	Shared<Material> newMat = Material::Create(ResourceManager::GetResource<PipelineState>("GBufferPSO"));
+		//	//SharedPtr<Material> newMat = Material::Create(ResourceManager::GetResource<PipelineState>("ForwardPSO"));
+		//	SharedPtr<Material> newMat = Material::Create(ResourceManager::GetResource<PipelineState>("GBufferPSO"));
 
-		//	Shared<Texture2D> diffuse = AssetManager::GetAssetByPath<Texture2D>("DefaultTexture");
-		//	Shared<Texture2D> normal = AssetManager::GetAssetByPath<Texture2D>("DefaultNormal");
-		//	Shared<Texture2D> roughness = AssetManager::GetAssetByPath<Texture2D>("DefaultRoughness");
-		//	Shared<Texture2D> metallic = AssetManager::GetAssetByPath<Texture2D>("DefaultMetallic");
-		//	Shared<Texture2D> ao = AssetManager::GetAssetByPath<Texture2D>("DefaultAO");
+		//	SharedPtr<Texture2D> diffuse = AssetManager::GetAssetByPath<Texture2D>("DefaultTexture");
+		//	SharedPtr<Texture2D> normal = AssetManager::GetAssetByPath<Texture2D>("DefaultNormal");
+		//	SharedPtr<Texture2D> roughness = AssetManager::GetAssetByPath<Texture2D>("DefaultRoughness");
+		//	SharedPtr<Texture2D> metallic = AssetManager::GetAssetByPath<Texture2D>("DefaultMetallic");
+		//	SharedPtr<Texture2D> ao = AssetManager::GetAssetByPath<Texture2D>("DefaultAO");
 		//	newMat->SetTexture2D("AlbedoTexture", diffuse);
 		//	newMat->SetTexture2D("NormalTexture", normal);
 		//	newMat->SetTexture2D("RoughnessTexture", roughness);
@@ -90,12 +90,12 @@ namespace Daydream
 		//}
 	}
 
-	Shared<Model> Model::Create(Shared<ModelData> _data)
+	SharedPtr<Model> Model::Create(SharedPtr<ModelData> _data)
 	{
 		return MakeShared<Model>(_data);
 	}
 
-	//Shared<Model> Model::Create(Shared<Mesh> _mesh)
+	//SharedPtr<Model> Model::Create(SharedPtr<Mesh> _mesh)
 	//{
 	//	return MakeShared<Model>(_mesh);
 	//}

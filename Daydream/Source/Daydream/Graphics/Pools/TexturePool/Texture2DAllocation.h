@@ -10,7 +10,7 @@ namespace Daydream
 		UniquePtr<Texture2D> texture;
 		UniquePtr<TextureView> renderTargetView;
 		UniquePtr<TextureView> depthStencilView;
-		//Shared<TextureView> shaderResourceView; // Color or Depth
+		//SharedPtr<TextureView> shaderResourceView; // Color or Depth
 		UniquePtr<TextureView> stencilShaderResourceView;
 	};
 }

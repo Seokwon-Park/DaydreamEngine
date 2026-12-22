@@ -11,7 +11,7 @@ namespace Daydream
 		D3D11GraphicsPipelineState(D3D11RenderDevice* _device, GraphicsPipelineStateDesc _desc);
 
 		void BindPipelineState() const;
-		//virtual Shared<Material> CreateMaterial() override;
+		//virtual SharedPtr<Material> CreateMaterial() override;
 	private:
 		D3D11RenderDevice* device;
 

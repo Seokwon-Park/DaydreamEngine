@@ -13,9 +13,9 @@ namespace Daydream
 	{
 	public:
 		static UniquePtr<Texture2D> LoadTexture2D(const AssetMetadata& _metaData);
-		static Shared<Model> LoadModel(const AssetMetadata& _metaData);
-		static Shared<ShaderFile> LoadShader(const AssetMetadata& _metaData);
-		static Shared<Material> LoadMaterial(const AssetMetadata& _metaData);
+		static SharedPtr<Model> LoadModel(const AssetMetadata& _metaData);
+		static SharedPtr<ShaderFile> LoadShader(const AssetMetadata& _metaData);
+		static SharedPtr<Material> LoadMaterial(const AssetMetadata& _metaData);
 	protected:
 
 	private:

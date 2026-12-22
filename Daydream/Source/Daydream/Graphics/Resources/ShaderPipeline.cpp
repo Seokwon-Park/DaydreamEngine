@@ -10,9 +10,9 @@ namespace Daydream
 		return shaders;
 	}
 
-	Shared<ShaderPipeline> ShaderPipeline::Create(const ShaderPipelineDesc& _desc)
+	SharedPtr<ShaderPipeline> ShaderPipeline::Create(const ShaderPipelineDesc& _desc)
 	{
-		Shared<ShaderPipeline> shaderPipeline = MakeShared<ShaderPipeline>(_desc);
+		SharedPtr<ShaderPipeline> shaderPipeline = MakeShared<ShaderPipeline>(_desc);
 
 		shaderPipeline->SetIOLayoutData();
 		shaderPipeline->CreateShaderBindingMap();
@@ -38,9 +38,9 @@ namespace Daydream
 	{
 		DAYDREAM_CORE_ASSERT(_desc.shader && _desc.shader->GetStage(ShaderType::Vertex), "VS can't be nullptr!");
 
-		for (const Shared<Shader>& stage : _desc.shader->GetStages())
+		for (const SharedPtr<Shader>& stage : _desc.shader->GetStages())
 		{
-			shaders.Add(stage.get());
+			shaders.Add(stage.Get());
 		}
 
 		rasterizerState = _desc.rasterizerState;

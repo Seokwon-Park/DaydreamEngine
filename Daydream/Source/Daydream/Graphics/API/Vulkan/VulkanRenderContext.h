@@ -21,15 +21,15 @@ namespace Daydream
 		virtual void BeginRendering(const RenderingInfo& _renderingInfo) override;
 		virtual void EndRendering(const RenderingInfo& _renderingInfo) override;
 
-		//virtual void BeginRenderPass(Shared<RenderPass> _renderPass, Shared<Framebuffer> _framebuffer) override;
-		//virtual void EndRenderPass(Shared<RenderPass> _renderPass) override;
+		//virtual void BeginRenderPass(SharedPtr<RenderPass> _renderPass, SharedPtr<Framebuffer> _framebuffer) override;
+		//virtual void EndRenderPass(SharedPtr<RenderPass> _renderPass) override;
 
 		virtual void BindPipelineState(const GraphicsPipelineState* _pipelineState) override;
 
 		virtual void BindVertexBuffer(const GPUBuffer* _vertexBuffer, UInt32 _stride) override;
 		virtual void BindIndexBuffer(const GPUBuffer* _indexBuffer) override;
 
-		/*virtual void SetTexture2D(const String& _name, Shared<Texture2D> _texture) override;
+		/*virtual void SetTexture2D(const String& _name, SharedPtr<Texture2D> _texture) override;
 		virtual void SetTextureCube(const String& _name, UniquePtr<TextureCube> _textureCube) override;*/
 		virtual void BindShaderResourceView(const String& _name, const TextureView* _textureView, const Sampler* _sampler) override;
 		virtual void BindConstantBuffer(const String& _name, const GPUBuffer* _buffer) override;

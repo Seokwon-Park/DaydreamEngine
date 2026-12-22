@@ -26,7 +26,7 @@ namespace Daydream
 
 		//BufferLayout inputLayout;
 		//InputLayoutDesc inputLayout;
-		//Shared<ResourceBindingLayout> resourceBindingLayout; // RootSignature/PipelineLayout
+		//SharedPtr<ResourceBindingLayout> resourceBindingLayout; // RootSignature/PipelineLayout
 		RasterizerStateDesc rasterizerState{};
 		DepthStencilStateDesc depthStencilState{};
 		BlendStateDesc blendState{};
@@ -46,7 +46,7 @@ namespace Daydream
 		// Returns nullptr if the pipeline has no such stage, e.g. the depth pass has no pixel shader.
 		Shader* GetShader(ShaderType _type) const;
 
-		static Shared<ShaderPipeline> Create(const ShaderPipelineDesc& _desc);
+		static SharedPtr<ShaderPipeline> Create(const ShaderPipelineDesc& _desc);
 
 		const Array<ShaderLayoutData>& GetInputLayoutData() const { return pipelineInputData; }
 		const Array<ShaderLayoutData>& GetOutputLayoutData() const { return pipelineOutputData; }

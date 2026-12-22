@@ -13,7 +13,7 @@ namespace Daydream
 	//	D3D12TextureCube(D3D12RenderDevice* _device, const TextureDesc& _desc);
 	//	virtual ~D3D12TextureCube();
 
-	//	virtual void SetSampler(Shared<Sampler> _sampler) override;
+	//	virtual void SetSampler(SharedPtr<Sampler> _sampler) override;
 	//	virtual bool HasSampler() override { return textureSampler != nullptr; }
 	//	virtual void GenerateMips() override;
 
@@ -53,7 +53,7 @@ namespace Daydream
 	//	D3D12_GPU_DESCRIPTOR_HANDLE uavGpuHandle = {};
 
 	//	DXGI_FORMAT format;
-	//	Shared<Material> resizeMaterial;
+	//	SharedPtr<Material> resizeMaterial;
 
 	//	Array<Matrix4x4> captureViewProjections;
 	//	Array<Matrix4x4> cubeFaceViewMatrices =
@@ -67,6 +67,6 @@ namespace Daydream
 	//	};
 	//	Matrix4x4 cubeFaceProjMatrix = Matrix4x4::CreatePerspectiveLH(Math::DegreeToRadian(90.0f), 1.0f, 0.1f, 10.0f);
 
-	//	Array<Shared<ConstantBuffer>> cubeFaceConstantBuffers;
+	//	Array<SharedPtr<ConstantBuffer>> cubeFaceConstantBuffers;
 	//};
 }

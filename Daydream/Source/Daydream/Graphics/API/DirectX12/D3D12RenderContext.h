@@ -27,8 +27,8 @@ namespace Daydream
 		virtual void BindVertexBuffer(const GPUBuffer* _vertexBuffer, UInt32 _stride) override;
 		virtual void BindIndexBuffer(const GPUBuffer* _indexBuffer) override;
 
-		//virtual void SetTexture2D(const String& _name, Shared<Texture2D> _texture) override;
-		//virtual void SetTextureCube(const String& _name, Shared<TextureCube> _textureCube) override;
+		//virtual void SetTexture2D(const String& _name, SharedPtr<Texture2D> _texture) override;
+		//virtual void SetTextureCube(const String& _name, SharedPtr<TextureCube> _textureCube) override;
 		virtual void BindShaderResourceView(const String& _name, const TextureView* _textureView, const Sampler* _sampler) override;
 		virtual void BindConstantBuffer(const String& _name, const GPUBuffer* _buffer) override;
 

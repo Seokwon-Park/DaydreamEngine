@@ -17,8 +17,8 @@ namespace Daydream
 
 	//	virtual ~VulkanFramebuffer() override;
 	//	
-	//	virtual Shared<Texture2D> GetColorAttachmentTexture(UInt32 _index) override;
-	//	virtual Shared<Texture2D> GetDepthAttachmentTexture() override { return depthAttachment; };
+	//	virtual SharedPtr<Texture2D> GetColorAttachmentTexture(UInt32 _index) override;
+	//	virtual SharedPtr<Texture2D> GetDepthAttachmentTexture() override { return depthAttachment; };
 	//	virtual inline bool HasDepthAttachment() override { return depthAttachment != nullptr; }
 	//	virtual void Recreate(UInt32 _newWidth, UInt32 _newHeight) override;
 	//	/*virtual UInt32 ReadEntityHandleFromPixel(Int32 _mouseX, Int32 _mouseY) override;*/
@@ -36,12 +36,12 @@ namespace Daydream
 	//	Array<vk::ImageView> attachmentImageViews; 
 	//	vk::ImageView depthStencilView;
 
-	//	Array<Shared<VulkanTexture2D>> colorAttachments;
-	//	Shared<VulkanTexture2D> depthAttachment;
+	//	Array<SharedPtr<VulkanTexture2D>> colorAttachments;
+	//	SharedPtr<VulkanTexture2D> depthAttachment;
 
-	//	Array<Shared<VulkanTexture2D>> oldAttachments;
+	//	Array<SharedPtr<VulkanTexture2D>> oldAttachments;
 
-	//	//Shared<VulkanTexture2D> entityTexture;
+	//	//SharedPtr<VulkanTexture2D> entityTexture;
 	//	//vma::UniqueBuffer stagingBuffer;
 	//	//vma::UniqueAllocation stagingBufferAllocation;
 

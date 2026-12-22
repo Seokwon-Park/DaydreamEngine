@@ -15,7 +15,7 @@ namespace Daydream
 			return shaderPipeline->GetShaderBindingInfo(_name);
 		}
 
-		static Shared<GraphicsPipelineState> Create(const GraphicsPipelineStateDesc& _desc);
+		static SharedPtr<GraphicsPipelineState> Create(const GraphicsPipelineStateDesc& _desc);
 	protected:
 		ComputePipelineStateDesc desc;
 		//rtv, dsv;

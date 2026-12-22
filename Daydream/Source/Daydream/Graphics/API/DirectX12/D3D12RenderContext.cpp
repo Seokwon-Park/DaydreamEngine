@@ -139,7 +139,7 @@ namespace Daydream
 
 		GetD3D12ActiveCommandList()->IASetIndexBuffer(&indexBufferView);
 	}
-	//void D3D12RenderContext::SetTexture2D(const String& _name, Shared<Texture2D> _texture)
+	//void D3D12RenderContext::SetTexture2D(const String& _name, SharedPtr<Texture2D> _texture)
 	//{
 	//	if (_texture == nullptr) return;
 	//	RenderContext::SetTexture2D(_name, _texture);
@@ -147,7 +147,7 @@ namespace Daydream
 	//	const ShaderReflectionData* resourceInfo = activePipelineState->GetBindingInfo(_name);
 	//	if (resourceInfo == nullptr) return;
 	//	DAYDREAM_CORE_ASSERT(device->GetAPI() == RendererAPIType::DirectX12, "Wrong API!");
-	//	Shared<D3D12Texture2D> d3d12Tex = SharedCast<D3D12Texture2D>(_texture);
+	//	SharedPtr<D3D12Texture2D> d3d12Tex = SharedCast<D3D12Texture2D>(_texture);
 	//	GetD3D12ActiveCommandList()->SetGraphicsRootDescriptorTable(d3d12PipelineState->GetDescriptorTableIndex(_name), d3d12Tex->GetSRVGPUHandle());
 	//	String samplerName = _name + "Sampler";
 	//	const ShaderReflectionData* samplerInfo = activePipelineState->GetBindingInfo(samplerName);
@@ -156,7 +156,7 @@ namespace Daydream
 	//		GetD3D12ActiveCommandList()->SetGraphicsRootDescriptorTable(d3d12PipelineState->GetDescriptorTableIndex(samplerName), d3d12Tex->GetSamplerHandle());
 	//	}
 	//}
-	//void D3D12RenderContext::SetTextureCube(const String& _name, Shared<TextureCube> _textureCube)
+	//void D3D12RenderContext::SetTextureCube(const String& _name, SharedPtr<TextureCube> _textureCube)
 	//{
 	//	if (_textureCube == nullptr) return;
 	//	D3D12PipelineState* d3d12PipelineState = Cast<D3D12PipelineState*>(activePipelineState.get());

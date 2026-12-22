@@ -137,7 +137,7 @@ namespace Daydream
 	{
 		return MakeUnique<D3D11RenderContext>(this);
 	}
-	Shared<RenderCommandList> D3D11RenderDevice::CreateRenderCommandList()
+	SharedPtr<RenderCommandList> D3D11RenderDevice::CreateRenderCommandList()
 	{
 		return MakeShared<RenderCommandList>();
 	}
@@ -154,7 +154,7 @@ namespace Daydream
 		D3D11GPUTexture* texture = Cast<D3D11GPUTexture*>(_texture->GetGPUTexture());
 		return MakeUnique<D3D11TextureView>(this, texture, _desc);
 	}
-	//Shared<VertexBuffer> D3D11RenderDevice::CreateDynamicVertexBuffer(UInt32 _size, UInt32 _stride, UInt32 _initialDataSize, const void* _initialData)
+	//SharedPtr<VertexBuffer> D3D11RenderDevice::CreateDynamicVertexBuffer(UInt32 _size, UInt32 _stride, UInt32 _initialDataSize, const void* _initialData)
 	//{
 	//	BufferDesc desc{};
 	//	desc.bufferUsage = BufferUsage::Vertex;
@@ -162,9 +162,9 @@ namespace Daydream
 	//	desc.size = _size;
 	//	desc.initialData = _initialData;
 
-	//	Shared<D3D11GPUBuffer> gpuBuffer = MakeShared<D3D11GPUBuffer>(this, desc);
+	//	SharedPtr<D3D11GPUBuffer> gpuBuffer = MakeShared<D3D11GPUBuffer>(this, desc);
 
-	//	Shared<VertexBuffer> vertexBuffer = MakeShared<VertexBuffer>(gpuBuffer, _stride);
+	//	SharedPtr<VertexBuffer> vertexBuffer = MakeShared<VertexBuffer>(gpuBuffer, _stride);
 	//	if (_initialData != nullptr)
 	//	{
 	//		vertexBuffer->UpdateData(_initialData, _initialDataSize);
@@ -172,7 +172,7 @@ namespace Daydream
 	//	return vertexBuffer;
 	//}
 
-	//Shared<VertexBuffer> D3D11RenderDevice::CreateStaticVertexBuffer(UInt32 _size, UInt32 _stride, const void* _initialData)
+	//SharedPtr<VertexBuffer> D3D11RenderDevice::CreateStaticVertexBuffer(UInt32 _size, UInt32 _stride, const void* _initialData)
 	//{
 	//	BufferDesc desc{};
 	//	desc.bufferUsage = BufferUsage::Vertex;
@@ -180,12 +180,12 @@ namespace Daydream
 	//	desc.size = _size;
 	//	desc.initialData = _initialData;
 
-	//	Shared<D3D11GPUBuffer> gpuBuffer = MakeShared<D3D11GPUBuffer>(this, desc);
+	//	SharedPtr<D3D11GPUBuffer> gpuBuffer = MakeShared<D3D11GPUBuffer>(this, desc);
 
 	//	return MakeShared<VertexBuffer>(gpuBuffer, _stride);
 	//}
 
-	//Shared<IndexBuffer> D3D11RenderDevice::CreateIndexBuffer(const UInt32* _indices, UInt32 _count)
+	//SharedPtr<IndexBuffer> D3D11RenderDevice::CreateIndexBuffer(const UInt32* _indices, UInt32 _count)
 	//{
 	//	BufferDesc desc{};
 	//	desc.bufferUsage = BufferUsage::Index;
@@ -193,29 +193,29 @@ namespace Daydream
 	//	desc.size = sizeof(UInt32) * _count;
 	//	desc.initialData = _indices;
 
-	//	Shared<D3D11GPUBuffer> gpuBuffer = MakeShared<D3D11GPUBuffer>(this, desc);
+	//	SharedPtr<D3D11GPUBuffer> gpuBuffer = MakeShared<D3D11GPUBuffer>(this, desc);
 
 	//	return  MakeShared<IndexBuffer>(gpuBuffer, _count);
 	//}
 
-	//Shared<ConstantBuffer> D3D11RenderDevice::CreateConstantBuffer(UInt32 _size)
+	//SharedPtr<ConstantBuffer> D3D11RenderDevice::CreateConstantBuffer(UInt32 _size)
 	//{
 	//	BufferDesc desc{};
 	//	desc.bufferUsage = BufferUsage::Constant;
 	//	desc.memoryUsage = MemoryUsage::Dynamic;
 	//	desc.size = _size;
 
-	//	Shared<D3D11GPUBuffer> gpuBuffer = MakeShared<D3D11GPUBuffer>(this, desc);
+	//	SharedPtr<D3D11GPUBuffer> gpuBuffer = MakeShared<D3D11GPUBuffer>(this, desc);
 
 	//	return MakeShared<ConstantBuffer>(gpuBuffer);
 	//}
 
-	//Shared<RenderPass> D3D11RenderDevice::CreateRenderPass(const RenderPassDesc& _desc)
+	//SharedPtr<RenderPass> D3D11RenderDevice::CreateRenderPass(const RenderPassDesc& _desc)
 	//{
 	//	return MakeShared<D3D11RenderPass>(this, _desc);
 	//}
 
-	//Shared<Framebuffer> D3D11RenderDevice::CreateFramebuffer(Shared<RenderPass> _renderPass, const FramebufferDesc& _desc)
+	//SharedPtr<Framebuffer> D3D11RenderDevice::CreateFramebuffer(SharedPtr<RenderPass> _renderPass, const FramebufferDesc& _desc)
 	//{
 	//	return _renderPass->CreateFramebuffer(_desc);
 	//}
@@ -225,7 +225,7 @@ namespace Daydream
 		return MakeUnique<D3D11GraphicsPipelineState>(this, _desc);
 	}
 
-	Shared<Shader> D3D11RenderDevice::CreateShader(const ShaderType& _type)
+	SharedPtr<Shader> D3D11RenderDevice::CreateShader(const ShaderType& _type)
 	{
 		switch (_type)
 		{
@@ -239,7 +239,7 @@ namespace Daydream
 		default:
 			break;
 		}
-		return Shared<Shader>();
+		return SharedPtr<Shader>();
 	}
 
 	UniquePtr<Swapchain> D3D11RenderDevice::CreateSwapchain(const DaydreamWindow& _window, const SwapchainDesc& _desc)
@@ -247,26 +247,26 @@ namespace Daydream
 		return MakeUnique<D3D11Swapchain>(this, _window, _desc);
 	}
 
-	//Shared<Texture2D> D3D11RenderDevice::CreateTexture2D(const void* _imageData, const TextureDesc& _desc)
+	//SharedPtr<Texture2D> D3D11RenderDevice::CreateTexture2D(const void* _imageData, const TextureDesc& _desc)
 	//{
 	//	//return MakeShared<D3D11Texture2D>(this, _path, _desc);
 	//	return MakeShared<D3D11Texture2D>(this, _desc, _imageData);
 	//}
 
-	//Shared<Texture2D> D3D11RenderDevice::CreateEmptyTexture2D(const TextureDesc& _desc)
+	//SharedPtr<Texture2D> D3D11RenderDevice::CreateEmptyTexture2D(const TextureDesc& _desc)
 	//{
 	//	return MakeShared<D3D11Texture2D>(this, _desc);
 	//}
 
-	//Shared<TextureCube> D3D11RenderDevice::CreateTextureCube(Array<const void*>& _imageDatas, const TextureDesc& _desc)
+	//SharedPtr<TextureCube> D3D11RenderDevice::CreateTextureCube(Array<const void*>& _imageDatas, const TextureDesc& _desc)
 	//{
 	//	return MakeShared<D3D11TextureCube>(this, _desc, _imageDatas);
 	//}
 
-	//Shared<TextureCube> D3D11RenderDevice::CreateTextureCube(const Array<Shared<Texture2D>>& _textures, const TextureDesc& _desc)
+	//SharedPtr<TextureCube> D3D11RenderDevice::CreateTextureCube(const Array<SharedPtr<Texture2D>>& _textures, const TextureDesc& _desc)
 	//{
 	//	Array<const void*> dummy;
-	//	Shared<D3D11TextureCube> textureCube = MakeShared<D3D11TextureCube>(this, _desc, dummy);
+	//	SharedPtr<D3D11TextureCube> textureCube = MakeShared<D3D11TextureCube>(this, _desc, dummy);
 	//	for (int i = 0; i < _textures.size(); ++i)
 	//	{
 	//		CopyTextureToCubemapFace(
@@ -278,7 +278,7 @@ namespace Daydream
 	//	return textureCube;
 	//}
 
-	//Shared<TextureCube> D3D11RenderDevice::CreateEmptyTextureCube(const TextureDesc& _desc)
+	//SharedPtr<TextureCube> D3D11RenderDevice::CreateEmptyTextureCube(const TextureDesc& _desc)
 	//{
 	//	Array<const void*> dummy;
 	//	auto textureCube = MakeShared<D3D11TextureCube>(this, _desc, dummy);

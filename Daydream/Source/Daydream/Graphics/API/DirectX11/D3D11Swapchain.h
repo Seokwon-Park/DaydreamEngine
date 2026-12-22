@@ -19,7 +19,7 @@ namespace Daydream
 		virtual void BeginFrame() override;
 		virtual void EndFrame() override;
 
-		virtual TextureView* GetCurrentRenderTargetView() const { return backBufferRTV.get(); };
+		virtual TextureView* GetCurrentRenderTargetView() const { return backBufferRTV.Get(); };
 		virtual RenderCommandList* GetCurrentCommandList() const { return nullptr; };
 
 		inline IDXGISwapChain* GetDXGISwapchain() { return swapchain.Get(); }
@@ -30,7 +30,7 @@ namespace Daydream
 		D3D11RenderDevice* device;
 		ComPtr<IDXGISwapChain> swapchain;
 
-		Shared<D3D11GPUTexture> backBufferTexture;
-		Shared<D3D11TextureView> backBufferRTV;
+		SharedPtr<D3D11GPUTexture> backBufferTexture;
+		SharedPtr<D3D11TextureView> backBufferRTV;
 	};
 }

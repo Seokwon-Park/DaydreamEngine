@@ -269,7 +269,7 @@ namespace Daydream
 		return MakeUnique<D3D12RenderContext>(this);
 	}
 
-	Shared<RenderCommandList> D3D12RenderDevice::CreateRenderCommandList()
+	SharedPtr<RenderCommandList> D3D12RenderDevice::CreateRenderCommandList()
 	{
 		return MakeShared<D3D12RenderCommandList>(this);
 	}
@@ -290,7 +290,7 @@ namespace Daydream
 		return MakeUnique<D3D12TextureView>(this, texture, _desc);
 	}
 
-	//Shared<VertexBuffer> D3D12RenderDevice::CreateDynamicVertexBuffer(UInt32 _size, UInt32 _stride, UInt32 _initialDataSize, const void* _initialData)
+	//SharedPtr<VertexBuffer> D3D12RenderDevice::CreateDynamicVertexBuffer(UInt32 _size, UInt32 _stride, UInt32 _initialDataSize, const void* _initialData)
 	//{
 	//	BufferDesc desc{};
 	//	desc.bufferUsage = BufferUsage::Vertex;
@@ -298,9 +298,9 @@ namespace Daydream
 	//	desc.size = _size;
 	//	desc.initialData = _initialData;
 
-	//	Shared<D3D12GPUBuffer> gpuBuffer = MakeShared<D3D12GPUBuffer>(this, desc);
+	//	SharedPtr<D3D12GPUBuffer> gpuBuffer = MakeShared<D3D12GPUBuffer>(this, desc);
 
-	//	Shared<VertexBuffer> vertexBuffer = MakeShared<VertexBuffer>(gpuBuffer, _stride);
+	//	SharedPtr<VertexBuffer> vertexBuffer = MakeShared<VertexBuffer>(gpuBuffer, _stride);
 	//	if (_initialData != nullptr)
 	//	{
 	//		vertexBuffer->UpdateData(_initialData, _initialDataSize);
@@ -308,14 +308,14 @@ namespace Daydream
 	//	return vertexBuffer;
 	//}
 
-	//Shared<VertexBuffer> D3D12RenderDevice::CreateStaticVertexBuffer(UInt32 _size, UInt32 _stride, const void* _initialData)
+	//SharedPtr<VertexBuffer> D3D12RenderDevice::CreateStaticVertexBuffer(UInt32 _size, UInt32 _stride, const void* _initialData)
 	//{
 	//	BufferDesc desc{};
 	//	desc.bufferUsage = BufferUsage::Vertex;
 	//	desc.memoryUsage = MemoryUsage::Static;
 	//	desc.size = _size;
 
-	//	Shared<D3D12GPUBuffer> vertexBuffer = MakeShared<D3D12GPUBuffer>(this, MemoryUsage::Static, _size, _stride);
+	//	SharedPtr<D3D12GPUBuffer> vertexBuffer = MakeShared<D3D12GPUBuffer>(this, MemoryUsage::Static, _size, _stride);
 
 	//	auto uploadBuffer = CreateBuffer(_size, D3D12_HEAP_TYPE_UPLOAD, D3D12_RESOURCE_STATE_GENERIC_READ);
 
@@ -340,7 +340,7 @@ namespace Daydream
 	//}
 
 
-	//Shared<IndexBuffer> Daydream::D3D12RenderDevice::CreateIndexBuffer(const UInt32* _indices, UInt32 _count)
+	//SharedPtr<IndexBuffer> Daydream::D3D12RenderDevice::CreateIndexBuffer(const UInt32* _indices, UInt32 _count)
 	//{
 	//	auto indexBuffer = MakeShared<D3D12IndexBuffer>(this, _count);
 
@@ -367,17 +367,17 @@ namespace Daydream
 	//	return indexBuffer;
 	//}
 
-	//Shared<ConstantBuffer> D3D12RenderDevice::CreateConstantBuffer(UInt32 _size)
+	//SharedPtr<ConstantBuffer> D3D12RenderDevice::CreateConstantBuffer(UInt32 _size)
 	//{
 	//	return MakeShared<D3D12ConstantBuffer>(this, _size);
 	//}
 
-	//Shared<RenderPass> D3D12RenderDevice::CreateRenderPass(const RenderPassDesc& _desc)
+	//SharedPtr<RenderPass> D3D12RenderDevice::CreateRenderPass(const RenderPassDesc& _desc)
 	//{
 	//	return MakeShared<D3D12RenderPass>(this, _desc);
 	//}
 
-	//Shared<Framebuffer> D3D12RenderDevice::CreateFramebuffer(Shared<RenderPass> _renderPass, const FramebufferDesc& _desc)
+	//SharedPtr<Framebuffer> D3D12RenderDevice::CreateFramebuffer(SharedPtr<RenderPass> _renderPass, const FramebufferDesc& _desc)
 	//{
 	//	return _renderPass->CreateFramebuffer(_desc);
 	//}
@@ -387,7 +387,7 @@ namespace Daydream
 		return MakeUnique<D3D12GraphicsPipelineState>(this, _desc);
 	}
 
-	Shared<Shader> D3D12RenderDevice::CreateShader(const ShaderType& _type)
+	SharedPtr<Shader> D3D12RenderDevice::CreateShader(const ShaderType& _type)
 	{
 		return MakeShared<D3D12Shader>(this, _type);
 	}
@@ -397,9 +397,9 @@ namespace Daydream
 		return MakeUnique<D3D12Swapchain>(this, _window, _desc);
 	}
 
-	//Shared<Texture2D> D3D12RenderDevice::CreateTexture2D(const void* _imageData, const TextureDesc& _desc)
+	//SharedPtr<Texture2D> D3D12RenderDevice::CreateTexture2D(const void* _imageData, const TextureDesc& _desc)
 	//{
-	//	Shared<D3D12Texture2D> texture = MakeShared<D3D12Texture2D>(this, _desc);
+	//	SharedPtr<D3D12Texture2D> texture = MakeShared<D3D12Texture2D>(this, _desc);
 
 	//	if (_imageData != nullptr)
 	//	{
@@ -451,9 +451,9 @@ namespace Daydream
 	//	return texture;
 	//}
 
-	//Shared<Texture2D> D3D12RenderDevice::CreateEmptyTexture2D(const TextureDesc& _desc)
+	//SharedPtr<Texture2D> D3D12RenderDevice::CreateEmptyTexture2D(const TextureDesc& _desc)
 	//{
-	//	Shared<D3D12Texture2D> texture = MakeShared<D3D12Texture2D>(this, _desc);
+	//	SharedPtr<D3D12Texture2D> texture = MakeShared<D3D12Texture2D>(this, _desc);
 
 	//	D3D12_RESOURCE_BARRIER barrier = {};
 	//	barrier.Type = D3D12_RESOURCE_BARRIER_TYPE_TRANSITION;
@@ -466,7 +466,7 @@ namespace Daydream
 	//	return texture;
 	//}
 
-	//Shared<TextureCube> D3D12RenderDevice::CreateTextureCube(Array<const void*>& _imagePixels, const TextureDesc& _desc)
+	//SharedPtr<TextureCube> D3D12RenderDevice::CreateTextureCube(Array<const void*>& _imagePixels, const TextureDesc& _desc)
 	//{
 	//	auto texture = MakeShared<D3D12TextureCube>(this, _desc);
 
@@ -513,7 +513,7 @@ namespace Daydream
 	//	return texture;
 	//}
 
-	//Shared<TextureCube> D3D12RenderDevice::CreateEmptyTextureCube(const TextureDesc& _desc)
+	//SharedPtr<TextureCube> D3D12RenderDevice::CreateEmptyTextureCube(const TextureDesc& _desc)
 	//{
 	//	auto textureCube = MakeShared<D3D12TextureCube>(this, _desc);
 

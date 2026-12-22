@@ -60,10 +60,10 @@ namespace Daydream
 			auto itr = instance->loadedAssetCache.find(_uuid);
 			if (itr != instance->loadedAssetCache.end())
 			{
-				return Cast<AssetType*>(itr->second.get());
+				return Cast<AssetType*>(itr->second.Get());
 			}
 
-			Shared<Asset> newAsset = instance->LoadAssetCache(_uuid);
+			SharedPtr<Asset> newAsset = instance->LoadAssetCache(_uuid);
 
 			if (newAsset == nullptr)
 			{
@@ -73,7 +73,7 @@ namespace Daydream
 			newAsset->SetAssetHandle(_uuid);
 			instance->loadedAssetCache[_uuid] = std::move(newAsset);
 
-			return Cast<AssetType*>(instance->loadedAssetCache[_uuid].get());
+			return Cast<AssetType*>(instance->loadedAssetCache[_uuid].Get());
 		}
 
 		template<typename AssetType>
@@ -96,7 +96,7 @@ namespace Daydream
 			instance->RegisterAsset(_assetMetadata);
 		}
 
-		inline static void AddLoadedAsset(AssetHandle _handle, Shared<Asset> _asset)
+		inline static void AddLoadedAsset(AssetHandle _handle, SharedPtr<Asset> _asset)
 		{
 			instance->loadedAssetCache[_handle] = _asset;
 		}
@@ -120,7 +120,7 @@ namespace Daydream
 		void ProcessFile(const Path& _filePath, AssetType _assetType);
 		void RegisterAsset(const AssetMetadata& _metadata);
 		AssetMetadata LoadMetadata(const Path& _path);
-		Shared<Asset> LoadAssetCache(AssetHandle _uuid);
+		SharedPtr<Asset> LoadAssetCache(AssetHandle _uuid);
 		void CreateMetaDataFileInternal(const AssetMetadata& _metadata);
 
 		inline AssetType StringToAssetType(String _typeString)
@@ -130,7 +130,7 @@ namespace Daydream
 
 		HashMap<AssetHandle, AssetMetadata> assetRegistry;
 		HashMap<String, AssetHandle> assetPathMap;
-		HashMap<AssetHandle, Shared<Asset>> loadedAssetCache;
+		HashMap<AssetHandle, SharedPtr<Asset>> loadedAssetCache;
 
 		inline static AssetManager* instance = nullptr;
 

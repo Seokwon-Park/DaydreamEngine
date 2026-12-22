@@ -22,7 +22,7 @@ namespace Daydream
 //		OpenGLTexture2D(const TextureDesc& _desc, const void* _initialData = nullptr);
 //		virtual ~OpenGLTexture2D() override;
 //
-//		virtual void SetSampler(Shared<Sampler> _sampler) override;
+//		virtual void SetSampler(SharedPtr<Sampler> _sampler) override;
 //		virtual bool HasSampler() override { return textureSampler != nullptr; }
 //
 //		virtual void* GetImGuiHandle() { return  reinterpret_cast<void*>(static_cast<UInt64>(textureID)); }

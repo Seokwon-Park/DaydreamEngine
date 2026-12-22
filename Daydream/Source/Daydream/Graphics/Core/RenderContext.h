@@ -95,11 +95,11 @@ namespace Daydream
 		virtual void SetActiveCommandList(RenderCommandList * _commandList) {};
 		RenderCommandList* GetActiveCommandList() const { return activeCommandList; }
 
-		inline void CaptureResource(Shared<GPUResource> _resource)
+		inline void CaptureResource(SharedPtr<GPUResource> _resource)
 		{
 			capturedResources.Add(_resource);
 		}
-		inline Array<Shared<GPUResource>> GetCapturedResources()
+		inline Array<SharedPtr<GPUResource>> GetCapturedResources()
 		{
 			return std::move(capturedResources);
 		}
@@ -107,7 +107,7 @@ namespace Daydream
 		const GraphicsPipelineState* currentGraphicsPipelineState;
 		RenderCommandList* activeCommandList;
 
-		Array<Shared<GPUResource>> capturedResources;
+		Array<SharedPtr<GPUResource>> capturedResources;
 
 	private:
 	};

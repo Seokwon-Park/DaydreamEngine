@@ -70,7 +70,7 @@ namespace Daydream
 		return MakeUnique<OpenGLRenderContext>();
 	}
 
-	Shared<RenderCommandList> OpenGLRenderDevice::CreateRenderCommandList()
+	SharedPtr<RenderCommandList> OpenGLRenderDevice::CreateRenderCommandList()
 	{
 		return MakeUnique<RenderCommandList>();
 	}
@@ -91,7 +91,7 @@ namespace Daydream
 		return MakeUnique<OpenGLTextureView>(texture, _desc);
 	}
 
-	//Shared<VertexBuffer> OpenGLRenderDevice::CreateDynamicVertexBuffer(UInt32 _size, UInt32 _stride, UInt32 _initialDataSize, const void* _initialData)
+	//SharedPtr<VertexBuffer> OpenGLRenderDevice::CreateDynamicVertexBuffer(UInt32 _size, UInt32 _stride, UInt32 _initialDataSize, const void* _initialData)
 	//{
 	//	BufferDesc desc{};
 	//	desc.bufferUsage = BufferUsage::Vertex;
@@ -99,9 +99,9 @@ namespace Daydream
 	//	desc.size = _size;
 	//	desc.initialData = _initialData;
 
-	//	Shared<D3D11GPUBuffer> gpuBuffer = MakeShared<D3D11GPUBuffer>(this, desc);
+	//	SharedPtr<D3D11GPUBuffer> gpuBuffer = MakeShared<D3D11GPUBuffer>(this, desc);
 
-	//	Shared<VertexBuffer> vertexBuffer = MakeShared<VertexBuffer>(gpuBuffer, _stride);
+	//	SharedPtr<VertexBuffer> vertexBuffer = MakeShared<VertexBuffer>(gpuBuffer, _stride);
 	//	if (_initialData != nullptr)
 	//	{
 	//		vertexBuffer->UpdateData(_initialData, _initialDataSize);
@@ -109,27 +109,27 @@ namespace Daydream
 	//	return vertexBuffer;
 	//}
 
-	//Shared<VertexBuffer> OpenGLRenderDevice::CreateStaticVertexBuffer(UInt32 _size, UInt32 _stride, const void* _initialData)
+	//SharedPtr<VertexBuffer> OpenGLRenderDevice::CreateStaticVertexBuffer(UInt32 _size, UInt32 _stride, const void* _initialData)
 	//{
 	//	return MakeShared<OpenGLVertexBuffer>(_size, _stride, _initialData);
 	//}
 
-	//Shared<IndexBuffer> Daydream::OpenGLRenderDevice::CreateIndexBuffer(const UInt32* _indices, UInt32 _count)
+	//SharedPtr<IndexBuffer> Daydream::OpenGLRenderDevice::CreateIndexBuffer(const UInt32* _indices, UInt32 _count)
 	//{
 	//	return MakeShared<OpenGLIndexBuffer>(_indices, _count);
 	//}
 
-	/*Shared<ConstantBuffer> OpenGLRenderDevice::CreateConstantBuffer(UInt32 _size)
+	/*SharedPtr<ConstantBuffer> OpenGLRenderDevice::CreateConstantBuffer(UInt32 _size)
 	{
 		return MakeShared<OpenGLConstantBuffer>(_size);
 	}*/
 
-	//Shared<RenderPass> OpenGLRenderDevice::CreateRenderPass(const RenderPassDesc& _desc)
+	//SharedPtr<RenderPass> OpenGLRenderDevice::CreateRenderPass(const RenderPassDesc& _desc)
 	//{
 	//	return MakeShared<OpenGLRenderPass>(_desc);
 	//}
 
-	//Shared<Framebuffer> OpenGLRenderDevice::CreateFramebuffer(Shared<RenderPass> _renderPass, const FramebufferDesc& _desc)
+	//SharedPtr<Framebuffer> OpenGLRenderDevice::CreateFramebuffer(SharedPtr<RenderPass> _renderPass, const FramebufferDesc& _desc)
 	//{
 	//	return _renderPass->CreateFramebuffer(_desc);
 	//}
@@ -139,7 +139,7 @@ namespace Daydream
 		return MakeUnique<OpenGLGraphicsPipelineState>(_desc);
 	}
 
-	Shared<Shader> OpenGLRenderDevice::CreateShader(const ShaderType& _type)
+	SharedPtr<Shader> OpenGLRenderDevice::CreateShader(const ShaderType& _type)
 	{
 		return MakeShared<OpenGLShader>(_type);
 	}
@@ -150,7 +150,7 @@ namespace Daydream
 		return MakeUnique<OpenGLSwapchain>(_window, _desc);
 	}
 
-	/*Shared<Texture2D> OpenGLRenderDevice::CreateEmptyTexture2D(const TextureDesc& _desc)
+	/*SharedPtr<Texture2D> OpenGLRenderDevice::CreateEmptyTexture2D(const TextureDesc& _desc)
 	{
 		return MakeShared<OpenGLTexture2D>(_desc);
 	}
@@ -168,7 +168,7 @@ namespace Daydream
 	UniquePtr<TextureCube> OpenGLRenderDevice::CreateTextureCube(const Array<UniquePtr<Texture2D>>& _textures, const TextureDesc& _desc)
 	{
 		Array<const void*> dummy;
-		Shared<OpenGLTextureCube> textureCube = MakeShared<OpenGLTextureCube>(_desc, dummy);
+		SharedPtr<OpenGLTextureCube> textureCube = MakeShared<OpenGLTextureCube>(_desc, dummy);
 
 		for (int i = 0; i < 6; i++)
 		{
@@ -196,7 +196,7 @@ namespace Daydream
 		return MakeUnique<OpenGLImGuiRenderer>(this);
 	}
 
-	//void OpenGLRenderDevice::CopyTexture2D(Shared<Texture2D> _src, Shared<Texture2D> _dst)
+	//void OpenGLRenderDevice::CopyTexture2D(SharedPtr<Texture2D> _src, SharedPtr<Texture2D> _dst)
 	//{
 	//	OpenGLTexture2D* src = static_cast<OpenGLTexture2D*>(_src.get());
 	//	OpenGLTexture2D* dst = static_cast<OpenGLTexture2D*>(_dst.get());

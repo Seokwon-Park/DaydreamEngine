@@ -122,7 +122,7 @@ namespace Daydream
 
 		glBindFramebuffer(GL_FRAMEBUFFER, 0);
 	}
-	//void OpenGLRenderContext::BeginRenderPass(Shared<RenderPass> _renderPass, Shared<Framebuffer> _framebuffer)
+	//void OpenGLRenderContext::BeginRenderPass(SharedPtr<RenderPass> _renderPass, SharedPtr<Framebuffer> _framebuffer)
 	//{
 	//	OpenGLFramebuffer* currentFramebuffer = Cast<OpenGLFramebuffer*>(_framebuffer.get());
 	//	//if (currentFramebuffer->IsSwapchainBuffer() == true)
@@ -151,7 +151,7 @@ namespace Daydream
 	//	glClear(GL_COLOR_BUFFER_BIT);
 	//	//}
 	//}
-	//void OpenGLRenderContext::EndRenderPass(Shared<RenderPass> _renderPass)
+	//void OpenGLRenderContext::EndRenderPass(SharedPtr<RenderPass> _renderPass)
 	//{
 	//	glBindFramebuffer(GL_FRAMEBUFFER, 0);
 	//}
@@ -190,7 +190,7 @@ namespace Daydream
 		glBindSampler(bindingInfo->binding, glSampler->GetSamplerID());
 
 	}
-	/*void OpenGLRenderContext::SetTexture2D(const String& _name, Shared<Texture2D> _texture)
+	/*void OpenGLRenderContext::SetTexture2D(const String& _name, SharedPtr<Texture2D> _texture)
 	{
 		RenderContext::SetTexture2D(_name, _texture);
 

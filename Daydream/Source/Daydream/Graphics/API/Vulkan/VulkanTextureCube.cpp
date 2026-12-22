@@ -65,7 +65,7 @@ namespace Daydream
 
 	//}
 
-	//void VulkanTextureCube::SetSampler(Shared<Sampler> _sampler)
+	//void VulkanTextureCube::SetSampler(SharedPtr<Sampler> _sampler)
 	//{
 	//	textureSampler = static_cast<VulkanSampler*>(_sampler.get());
 	//}

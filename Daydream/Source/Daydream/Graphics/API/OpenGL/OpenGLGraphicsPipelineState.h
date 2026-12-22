@@ -13,7 +13,7 @@ namespace Daydream
 
 		void BindPipelineState() const;
 
-		//virtual Shared<Material> CreateMaterial() override;
+		//virtual SharedPtr<Material> CreateMaterial() override;
 	private:
 		GLuint inputLayoutID;
 		GLuint pipeline;

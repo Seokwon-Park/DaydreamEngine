@@ -153,7 +153,7 @@ namespace Daydream
 		return MakeUnique<VulkanRenderContext>(this);
 	}
 
-	Shared<RenderCommandList> VulkanRenderDevice::CreateRenderCommandList()
+	SharedPtr<RenderCommandList> VulkanRenderDevice::CreateRenderCommandList()
 	{
 		return MakeShared<VulkanRenderCommandList>(this);
 	}
@@ -174,7 +174,7 @@ namespace Daydream
 		return MakeUnique<VulkanTextureView>(this, texture, _desc);
 	}
 
-	//Shared<VertexBuffer> VulkanRenderDevice::CreateDynamicVertexBuffer(UInt32 _size, UInt32 _stride, UInt32 _initialDataSize, const void* _initialData)
+	//SharedPtr<VertexBuffer> VulkanRenderDevice::CreateDynamicVertexBuffer(UInt32 _size, UInt32 _stride, UInt32 _initialDataSize, const void* _initialData)
 	//{
 	//	BufferDesc desc{};
 	//	desc.bufferUsage = BufferUsage::Vertex;
@@ -182,9 +182,9 @@ namespace Daydream
 	//	desc.size = _size;
 	//	desc.initialData = _initialData;
 
-	//	Shared<VulkanGPUBuffer> gpuBuffer = MakeShared<VulkanGPUBuffer>(this, desc);
+	//	SharedPtr<VulkanGPUBuffer> gpuBuffer = MakeShared<VulkanGPUBuffer>(this, desc);
 
-	//	Shared<VertexBuffer> vertexBuffer = MakeShared<VertexBuffer>(gpuBuffer, _stride);
+	//	SharedPtr<VertexBuffer> vertexBuffer = MakeShared<VertexBuffer>(gpuBuffer, _stride);
 	//	if (_initialData)
 	//	{
 	//		vertexBuffer->SetData(_initialData, _initialDataSize);
@@ -192,7 +192,7 @@ namespace Daydream
 	//	return vertexBuffer;
 	//}
 
-	//Shared<VertexBuffer> VulkanRenderDevice::CreateStaticVertexBuffer(UInt32 _size, UInt32 _stride, const void* _initialData)
+	//SharedPtr<VertexBuffer> VulkanRenderDevice::CreateStaticVertexBuffer(UInt32 _size, UInt32 _stride, const void* _initialData)
 	//{
 	//	auto vertexBuffer = MakeShared<VulkanVertexBuffer>(this, MemoryUsage::Static, _size);
 
@@ -210,7 +210,7 @@ namespace Daydream
 	//	return vertexBuffer;
 	//}
 
-	//Shared<IndexBuffer> VulkanRenderDevice::CreateIndexBuffer(const UInt32* _indices, UInt32 _count)
+	//SharedPtr<IndexBuffer> VulkanRenderDevice::CreateIndexBuffer(const UInt32* _indices, UInt32 _count)
 	//{
 	//	auto indexBuffer = MakeShared<VulkanIndexBuffer>(this, _count);
 
@@ -230,18 +230,18 @@ namespace Daydream
 	//	return indexBuffer;
 	//}
 
-	//Shared<ConstantBuffer> VulkanRenderDevice::CreateConstantBuffer(UInt32 _size)
+	//SharedPtr<ConstantBuffer> VulkanRenderDevice::CreateConstantBuffer(UInt32 _size)
 	//{
 	//	return MakeShared<VulkanConstantBuffer>(this, _size);
 	//}
 
 
-	//Shared<RenderPass> VulkanRenderDevice::CreateRenderPass(const RenderPassDesc& _desc)
+	//SharedPtr<RenderPass> VulkanRenderDevice::CreateRenderPass(const RenderPassDesc& _desc)
 	//{
 	//	return MakeShared<VulkanRenderPass>(this, _desc);
 	//}
 
-	//Shared<Framebuffer> VulkanRenderDevice::CreateFramebuffer(Shared<RenderPass> _renderPass, const FramebufferDesc& _desc)
+	//SharedPtr<Framebuffer> VulkanRenderDevice::CreateFramebuffer(SharedPtr<RenderPass> _renderPass, const FramebufferDesc& _desc)
 	//{
 	//	return _renderPass->CreateFramebuffer(_desc);
 	//}
@@ -251,7 +251,7 @@ namespace Daydream
 		return MakeUnique<VulkanGraphicsPipelineState>(this, _desc);
 	}
 
-	Shared<Shader> VulkanRenderDevice::CreateShader(const ShaderType& _type)
+	SharedPtr<Shader> VulkanRenderDevice::CreateShader(const ShaderType& _type)
 	{
 		return MakeShared<VulkanShader>(this, _type);
 	}
@@ -261,7 +261,7 @@ namespace Daydream
 		return MakeUnique<VulkanSwapchain>(this, _window, _desc);
 	}
 
-	//Shared<Texture2D> VulkanRenderDevice::CreateTexture2D(const void* _imageData, const TextureDesc& _desc)
+	//SharedPtr<Texture2D> VulkanRenderDevice::CreateTexture2D(const void* _imageData, const TextureDesc& _desc)
 	//{
 	//	auto texture = MakeShared<VulkanTexture2D>(this, _desc);
 
@@ -311,7 +311,7 @@ namespace Daydream
 	//	return texture;
 	//}
 
-	//Shared<Texture2D> VulkanRenderDevice::CreateEmptyTexture2D(const TextureDesc& _desc)
+	//SharedPtr<Texture2D> VulkanRenderDevice::CreateEmptyTexture2D(const TextureDesc& _desc)
 	//{
 	//	auto texture = MakeShared<VulkanTexture2D>(this, _desc);
 
@@ -332,9 +332,9 @@ namespace Daydream
 	//	return texture;
 	//}
 
-	//Shared<TextureCube> VulkanRenderDevice::CreateTextureCube(Array<const void*>& _imagePixels, const TextureDesc& _desc)
+	//SharedPtr<TextureCube> VulkanRenderDevice::CreateTextureCube(Array<const void*>& _imagePixels, const TextureDesc& _desc)
 	//{
-	//	Shared<VulkanTextureCube> textureCube = MakeShared<VulkanTextureCube>(this, _desc);
+	//	SharedPtr<VulkanTextureCube> textureCube = MakeShared<VulkanTextureCube>(this, _desc);
 
 	//	UInt32 imageSize = _desc.width * _desc.height * GraphicsUtility::GetRenderFormatSize(_desc.format);
 	//	UInt32 bufferSize = imageSize * 6;
@@ -386,7 +386,7 @@ namespace Daydream
 	//	return textureCube;
 	//}
 
-	//Shared<TextureCube> VulkanRenderDevice::CreateEmptyTextureCube(const TextureDesc& _desc)
+	//SharedPtr<TextureCube> VulkanRenderDevice::CreateEmptyTextureCube(const TextureDesc& _desc)
 	//{
 	//	auto textureCube = MakeShared<VulkanTextureCube>(this, _desc);
 
@@ -417,7 +417,7 @@ namespace Daydream
 		return MakeUnique<VulkanImGuiRenderer>(this);
 	}
 
-	//void VulkanRenderDevice::CopyTexture2D(Shared<Texture2D> _src, Shared<Texture2D> _dst)
+	//void VulkanRenderDevice::CopyTexture2D(SharedPtr<Texture2D> _src, SharedPtr<Texture2D> _dst)
 	//{
 	//	vk::ImageMemoryBarrier barriers[2] = {};
 

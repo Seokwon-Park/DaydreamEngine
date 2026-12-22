@@ -39,7 +39,7 @@ namespace Daydream
 		public:
 			GltfReader(const Path& _filePath) : filePath(_filePath), directory(_filePath.GetParentPath()) {}
 
-			Shared<ModelData> Read()
+			SharedPtr<ModelData> Read()
 			{
 				String text;
 				if (!ModelUtility::ReadFile(filePath, text)) return Fail("can't open the file");
@@ -462,11 +462,11 @@ namespace Daydream
 			Array<String> buffers;
 			Array<Array<PrimitiveRef>> meshPrimitives; // per glTF mesh
 			Array<bool> isNodeRead;
-			Shared<ModelData> model = MakeShared<ModelData>();
+			SharedPtr<ModelData> model = MakeShared<ModelData>();
 		};
 	}
 
-	Shared<ModelData> GltfLoader::LoadFromFile(const Path& _filePath)
+	SharedPtr<ModelData> GltfLoader::LoadFromFile(const Path& _filePath)
 	{
 		return GltfReader(_filePath).Read();
 	}

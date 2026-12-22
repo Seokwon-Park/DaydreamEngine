@@ -50,7 +50,7 @@ namespace Daydream
 		//activeScene->CreateGameEntityFromModel(AssetManager::GetAssetHandleByPath("Asset/Model/cerberusgun/scene.gltf"));
 
 		ModelRendererComponent* component = entity->AddComponent<ModelRendererComponent>();
-		component->SetModel(model.get());
+		component->SetModel(model.Get());
 
 		//ModelRendererComponent* component2 = entity2->AddComponent<ModelRendererComponent>();
 		//component2->SetModel(AssetManager::GetAssetByPath<Model>("Asset/Model/cerberusgun/scene.gltf"));
@@ -315,7 +315,7 @@ namespace Daydream
 
 		ImGui::Image((ImTextureID)sceneRenderer->GetResult()->GetDefaultSRV()->GetUIHandle(), ImVec2{ viewportSize.x,viewportSize.y });
 
-		//Shared<Texture2D> viewportTexture = nullptr;
+		//SharedPtr<Texture2D> viewportTexture = nullptr;
 		//switch (viewIndex)
 		//{
 		//case 0:

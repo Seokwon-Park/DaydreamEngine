@@ -122,7 +122,7 @@ namespace Daydream
 
 	//}
 
-	//void D3D12TextureCube::SetSampler(Shared<Sampler> _sampler)
+	//void D3D12TextureCube::SetSampler(SharedPtr<Sampler> _sampler)
 	//{
 	//	textureSampler = static_cast<D3D12Sampler*>(_sampler.get());
 	//}

@@ -10,8 +10,8 @@ namespace Daydream
 	//	UInt32 width = 0;
 	//	UInt32 height = 0;
 
-	//	Array<Shared<TextureView>> colorAttachments;
-	//	Shared<TextureView> depthAttachment = nullptr;
+	//	Array<SharedPtr<TextureView>> colorAttachments;
+	//	SharedPtr<TextureView> depthAttachment = nullptr;
 
 	//	bool isSwapchainBuffer = false;
 	//	String debugName = "Framebuffer"; 
@@ -26,8 +26,8 @@ namespace Daydream
 	//	virtual ~Framebuffer() = default;
 
 	//	inline UInt64 GetColorAttachmentSize() { return colorAttachments.size(); };
-	//	inline Shared<Texture2D> GetColorAttachment(UInt32 _index) {};
-	//	inline Shared<Texture2D> GetDepthAttachment() {};
+	//	inline SharedPtr<Texture2D> GetColorAttachment(UInt32 _index) {};
+	//	inline SharedPtr<Texture2D> GetDepthAttachment() {};
 	//	bool HasDepthAttachment() { return depthAttachment != nullptr; }
 	//	//virtual void Recreate(UInt32 _newWidth, UInt32 _newHeight) = 0;
 
@@ -36,13 +36,13 @@ namespace Daydream
 	//	//	return ReadEntityHandleFromPixel(_mousePos.first, _mousePos.second);
 	//	//}
 	//	//virtual UInt32 ReadEntityHandleFromPixel(Int32 _mouseX, Int32 _mouseY) { return 0; };
-	//	////virtual Shared<Texture2D> GetDepthAttachemntTexture(UInt32 _index) = 0;
+	//	////virtual SharedPtr<Texture2D> GetDepthAttachemntTexture(UInt32 _index) = 0;
 
 	//	//bool IsSwapchainBuffer() const { return isSwapchainBuffer; }
 
 	//	UInt32 GetWidth() { return width; }
 	//	UInt32 GetHeight() { return height; }
-	//	static Shared<Framebuffer> Create(Shared<RenderPass> _renderPass, const FramebufferDesc& _desc);
+	//	static SharedPtr<Framebuffer> Create(SharedPtr<RenderPass> _renderPass, const FramebufferDesc& _desc);
 	//protected:
 	//	void SetSize(UInt32 _width, UInt32 _height);
 	//	RenderPass* renderPass;
@@ -51,8 +51,8 @@ namespace Daydream
 	//	UInt32 width;
 	//	UInt32 height;
 
-	//	Array<Shared<TextureView>> colorAttachments;
-	//	Shared<TextureView> depthAttachment;
+	//	Array<SharedPtr<TextureView>> colorAttachments;
+	//	SharedPtr<TextureView> depthAttachment;
 
 	//	UInt32 colorAttachmentCount = 0;
 	//private:

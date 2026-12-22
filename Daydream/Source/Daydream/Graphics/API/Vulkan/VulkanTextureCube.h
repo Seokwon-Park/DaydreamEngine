@@ -12,7 +12,7 @@ namespace Daydream
 	//	VulkanTextureCube(VulkanRenderDevice* _device, const TextureDesc& _desc);
 	//	virtual ~VulkanTextureCube();
 
-	//	virtual void SetSampler(Shared<Sampler> _sampler) override;
+	//	virtual void SetSampler(SharedPtr<Sampler> _sampler) override;
 	//	virtual bool HasSampler() override { return textureSampler != nullptr; }
 
 	//	virtual void GenerateMips() override {};

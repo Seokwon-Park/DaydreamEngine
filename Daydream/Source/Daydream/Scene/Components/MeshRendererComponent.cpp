@@ -37,8 +37,8 @@ namespace Daydream
 	//	//data.invTranspose.Transpose();
 	//	//worldMatrixConstantBuffer->Update(&data, sizeof(TransformConstantBufferData));
 
-	//	Shared<Mesh> mesh;
-	//	Shared<Material> material;
+	//	SharedPtr<Mesh> mesh;
+	//	SharedPtr<Material> material;
 	//	if (meshHandle.IsValid())
 	//		mesh = AssetManager::GetAsset<Mesh>(meshHandle);
 	//	if (materialHandle.IsValid())
@@ -98,7 +98,7 @@ namespace Daydream
 	//	//data.invTranspose.Transpose();
 	//	//worldMatrixConstantBuffer->Update(&data, sizeof(data));
 
-	//	Shared<Mesh> mesh;
+	//	SharedPtr<Mesh> mesh;
 	//	// 2. Mesh 순회 (Material Bind는 스킵!)				
 	//	if (meshHandle.IsValid())
 	//		mesh = AssetManager::GetAsset<Mesh>(meshHandle);
@@ -137,7 +137,7 @@ namespace Daydream
 	//	//data.invTranspose.Transpose();
 	//	//worldMatrixConstantBuffer->Update(&data, sizeof(data));
 
-	//	Shared<Mesh> mesh;
+	//	SharedPtr<Mesh> mesh;
 	//	// 2. Mesh 순회 (Material Bind는 스킵!)				
 	//	if (meshHandle.IsValid())
 	//		mesh = AssetManager::GetAsset<Mesh>(meshHandle);

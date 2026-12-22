@@ -30,7 +30,7 @@ namespace Daydream
 	//	//D3D11Texture2D(D3D11RenderDevice* _device, ComPtr<ID3D11Texture2D> _texture);
 	//	virtual ~D3D11Texture2D();
 
-	//	virtual void SetSampler(Shared<Sampler> _sampler) override;
+	//	virtual void SetSampler(SharedPtr<Sampler> _sampler) override;
 	//	virtual bool HasSampler() override { return textureSampler != nullptr; }
 
 	//	inline virtual void* GetImGuiHandle() { return views.srv.Get(); }

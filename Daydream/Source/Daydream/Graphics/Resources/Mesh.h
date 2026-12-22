@@ -71,9 +71,9 @@ namespace Daydream
 
 		void Bind();
 
-		static Shared<Mesh> Create();
-		static Shared<Mesh> Create(const MeshData& _meshData);
-		static Shared<Mesh> Create(UniquePtr<VertexBuffer> _vertexBuffer, UniquePtr<IndexBuffer> _indexBuffer);
+		static SharedPtr<Mesh> Create();
+		static SharedPtr<Mesh> Create(const MeshData& _meshData);
+		static SharedPtr<Mesh> Create(UniquePtr<VertexBuffer> _vertexBuffer, UniquePtr<IndexBuffer> _indexBuffer);
 	private:
 		UniquePtr<VertexBuffer> vertexBuffer;
 		UniquePtr<IndexBuffer> indexBuffer;

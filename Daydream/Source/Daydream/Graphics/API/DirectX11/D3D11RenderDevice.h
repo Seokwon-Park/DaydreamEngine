@@ -15,12 +15,12 @@ namespace Daydream
 		virtual void Shutdown() override;
 
 		virtual UniquePtr<RenderContext> CreateContext() override;
-		virtual Shared<RenderCommandList> CreateRenderCommandList() override;
+		virtual SharedPtr<RenderCommandList> CreateRenderCommandList() override;
 		virtual UniquePtr<GPUBuffer> CreateGPUBuffer(const BufferDesc& _desc) override;
 		virtual UniquePtr<GPUTexture> CreateGPUTexture(const TextureDesc& _desc) override;
 		virtual UniquePtr<TextureView> CreateTextureView(Texture* _texture, const TextureViewDesc& _desc) override;
 		virtual UniquePtr<GraphicsPipelineState> CreatePipelineState(const GraphicsPipelineStateDesc& _desc)override;
-		virtual Shared<Shader> CreateShader(const ShaderType& _type) override;
+		virtual SharedPtr<Shader> CreateShader(const ShaderType& _type) override;
 		virtual UniquePtr<Swapchain> CreateSwapchain(const DaydreamWindow& _window, const SwapchainDesc& _desc)override;
 		virtual UniquePtr<Sampler> CreateSampler(const SamplerDesc& _desc) override;
 		virtual UniquePtr<ImGuiRenderer> CreateImGuiRenderer() override;

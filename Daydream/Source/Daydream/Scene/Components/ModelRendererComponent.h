@@ -31,7 +31,7 @@ namespace Daydream
 		UniquePtr<ConstantBuffer> materialCB;
 		UniquePtr<ConstantBuffer> entityHandle;
 
-		Shared<Material> maskMaterial;
+		SharedPtr<Material> maskMaterial;
 
 	};
 }

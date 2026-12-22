@@ -59,7 +59,7 @@ namespace Daydream
 		return newTexture;
 	}
 
-	Shared<Model> AssetImporter::LoadModel(const AssetMetadata& _metaData)
+	SharedPtr<Model> AssetImporter::LoadModel(const AssetMetadata& _metaData)
 	{
 		Path modelPath = _metaData.filePath;
 
@@ -67,9 +67,9 @@ namespace Daydream
 		String extension = modelPath.GetExtensionString();
 		String metafilePathString = pathString + ".ddmeta";
 
-		Shared<ModelData> modelData = ModelLoader::LoadFromFile(modelPath);
+		SharedPtr<ModelData> modelData = ModelLoader::LoadFromFile(modelPath);
 		if (modelData == nullptr) return nullptr;
-		Shared<Model> newModel = Model::Create(modelData);
+		SharedPtr<Model> newModel = Model::Create(modelData);
 
 		YAML::Node metaNode = YAML::LoadFile(metafilePathString);
 		bool isGeneratingNewMeta = _metaData.subAssets.empty();
@@ -138,7 +138,7 @@ namespace Daydream
 				isMetaDirty = true;
 			}
 
-			Shared<Mesh> mesh = Mesh::Create(meshData);
+			SharedPtr<Mesh> mesh = Mesh::Create(meshData);
 			mesh->SetAssetHandle(meshHandle);
 			mesh->SetAssetName(meshName);
 			AssetManager::AddLoadedAsset(meshHandle, mesh);
@@ -185,7 +185,7 @@ namespace Daydream
 			}
 			else
 			{
-				Shared<Material> newMaterial = Material::Create(AssetManager::GetAsset<ShaderPipeline>(AssetDefaults::GBufferPipelineHandle));
+				SharedPtr<Material> newMaterial = Material::Create(AssetManager::GetAsset<ShaderPipeline>(AssetDefaults::GBufferPipelineHandle));
 				AssetHandle albedo = AssetManager::GetAssetHandleByPath(modelData->materials[i].albedoMapPath);
 				AssetHandle normal = AssetManager::GetAssetHandleByPath(modelData->materials[i].normalMapPath);
 				AssetHandle roughness = AssetManager::GetAssetHandleByPath(modelData->materials[i].roughnessMapPath);
@@ -264,14 +264,14 @@ namespace Daydream
 				fout.close();
 			}
 			newModel->AddMaterial(materialHandle);
-			//Shared<Material> newMat = Material::Create(ResourceManager::GetResource<PipelineState>("ForwardPSO"));
+			//SharedPtr<Material> newMat = Material::Create(ResourceManager::GetResource<PipelineState>("ForwardPSO"));
 			//materials.push_back(newMat);
 		}
 
 		return newModel;
 	}
 
-	Shared<ShaderFile> AssetImporter::LoadShader(const AssetMetadata& _metaData)
+	SharedPtr<ShaderFile> AssetImporter::LoadShader(const AssetMetadata& _metaData)
 	{
 		const Path& shaderPath = _metaData.filePath;
 		Path shaderCacheDir = shaderPath.GetParentPath() / "Cache";
@@ -293,7 +293,7 @@ namespace Daydream
 		return ShaderFile::Create(cache);
 	}
 
-	Shared<Material> AssetImporter::LoadMaterial(const AssetMetadata& _metaData)
+	SharedPtr<Material> AssetImporter::LoadMaterial(const AssetMetadata& _metaData)
 	{
 		Path materialPath = _metaData.filePath;
 
@@ -308,7 +308,7 @@ namespace Daydream
 			return nullptr;
 		}
 		YAML::Node matNode = metaNode["Material"];
-		Shared<Material> newMaterial;
+		SharedPtr<Material> newMaterial;
 		if (!matNode["ShaderPipeline"]) // when changed file form, this will rewrite new file
 		{
 			newMaterial = Material::Create(AssetManager::GetAsset<ShaderPipeline>(AssetDefaults::GBufferPipelineHandle));

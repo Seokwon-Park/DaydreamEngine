@@ -18,7 +18,7 @@ namespace Daydream
 
 	//	virtual void* GetNativeHandle() { return texture.Get(); };
 
-	//	virtual void SetSampler(Shared<Sampler> _sampler) override;
+	//	virtual void SetSampler(SharedPtr<Sampler> _sampler) override;
 	//	virtual bool HasSampler() override { return textureSampler != nullptr; }
 
 	//	inline ID3D11Texture2D* GetID3D11Texture2D() { return texture.Get(); }

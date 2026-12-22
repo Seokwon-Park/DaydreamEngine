@@ -71,7 +71,7 @@ namespace Daydream
 	//{
 	//	glDeleteTextures(1, &textureID);
 	//}
-	//void OpenGLTexture2D::SetSampler(Shared<Sampler> _sampler)
+	//void OpenGLTexture2D::SetSampler(SharedPtr<Sampler> _sampler)
 	//{
 	//	textureSampler = static_cast<OpenGLSampler*>(_sampler.get());
 	//}

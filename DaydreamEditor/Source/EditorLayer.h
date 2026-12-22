@@ -64,7 +64,7 @@ namespace Daydream
 		UniquePtr<VertexBuffer> cubeVBO;
 		UniquePtr<IndexBuffer> cubeIBO;
 
-		Shared<Sampler> sampler;
+		SharedPtr<Sampler> sampler;
 		UniquePtr<Texture2D> texture;
 
 		UniquePtr<ConstantBuffer> viewProjMat;
@@ -80,13 +80,13 @@ namespace Daydream
 		GraphicsPipelineState* equirectangleToCubePipeline;
 		GraphicsPipelineState* maskPSO;
 
-		Shared<Mesh> cubeMesh;
-		Shared<Model> model;
+		SharedPtr<Mesh> cubeMesh;
+		SharedPtr<Model> model;
 				
 		UniquePtr<Scene> activeScene;
 
 		UniquePtr<EditorCamera> editorCamera;
-		Shared<Project> currentProject;
+		SharedPtr<Project> currentProject;
 
 		UniquePtr<AssetManager> editorAssetManager;
 

@@ -220,7 +220,7 @@ namespace Daydream::UI
 		//		bool isSelected = (modelRef && modelRef->GetName() == modelName);
 		//		if (ImGui::Selectable(modelName.c_str(), isSelected))
 		//		{
-		//			// ResourceManager에서 바로 Shared<Model>을 받아 할당
+		//			// ResourceManager에서 바로 SharedPtr<Model>을 받아 할당
 		//			modelRef = ResourceManager::GetResource<Model>(modelName);
 		//		}
 		//		// ...
@@ -291,7 +291,7 @@ namespace Daydream::UI
 
 				// 5. 선택 가능한 항목 그리기 (Selectable)
 				// 클릭 시 true 반환 -> 선택된 것으로 처리
-				//Shared<Material> material = AssetManager::GetAsset<Material>(metadata.handle);
+				//SharedPtr<Material> material = AssetManager::GetAsset<Material>(metadata.handle);
 				if (ImGui::Selectable(metadata.name.c_str(), isSelected))
 				{
 					*_materialHandle = metadata.handle;

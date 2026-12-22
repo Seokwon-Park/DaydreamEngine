@@ -172,10 +172,10 @@ namespace Daydream
 	{
 		GetActiveCommandBuffer().endRendering();
 	}
-	//void VulkanRenderContext::BeginRenderPass(Shared<RenderPass> _renderPass, Shared<Framebuffer> _framebuffer)
+	//void VulkanRenderContext::BeginRenderPass(SharedPtr<RenderPass> _renderPass, SharedPtr<Framebuffer> _framebuffer)
 	//{
-	//	Shared<VulkanFramebuffer> currentFramebuffer = static_pointer_cast<VulkanFramebuffer>(_framebuffer);
-	//	Shared<VulkanRenderPass> renderPass = static_pointer_cast<VulkanRenderPass>(_renderPass);
+	//	SharedPtr<VulkanFramebuffer> currentFramebuffer = static_pointer_cast<VulkanFramebuffer>(_framebuffer);
+	//	SharedPtr<VulkanRenderPass> renderPass = static_pointer_cast<VulkanRenderPass>(_renderPass);
 
 	//	vk::RenderPassBeginInfo renderPassInfo{};
 	//	renderPassInfo.renderPass = renderPass->GetVkRenderPass();
@@ -206,7 +206,7 @@ namespace Daydream
 
 	//	GetActiveCommandBuffer().beginRenderPass(renderPassInfo, vk::SubpassContents::eInline);
 	//}
-	//void VulkanRenderContext::EndRenderPass(Shared<RenderPass> _renderPass)
+	//void VulkanRenderContext::EndRenderPass(SharedPtr<RenderPass> _renderPass)
 	//{
 	//	GetActiveCommandBuffer().endRenderPass();
 	//}
@@ -231,15 +231,15 @@ namespace Daydream
 		GetActiveCommandBuffer().bindIndexBuffer(indexBuffer->GetVkBuffer(), 0, vk::IndexType::eUint32);
 	}
 
-	//void VulkanRenderContext::SetTexture2D(const String& _name, Shared<Texture2D> _texture)
+	//void VulkanRenderContext::SetTexture2D(const String& _name, SharedPtr<Texture2D> _texture)
 	//{
 	//	if (_texture == nullptr) return;
 	//	RenderContext::SetTexture2D(_name, _texture);
 	//	const ShaderReflectionData* resourceInfo = activePipelineState->GetBindingInfo(_name);
 	//	if (resourceInfo == nullptr) return;
 
-	//	Shared<VulkanTexture2D> vulkanTexture = Cast<VulkanTexture2D>(_texture);
-	//	Shared<VulkanPipelineState> vulkanPSO = Cast<VulkanPipelineState>(activePipelineState);
+	//	SharedPtr<VulkanTexture2D> vulkanTexture = Cast<VulkanTexture2D>(_texture);
+	//	SharedPtr<VulkanPipelineState> vulkanPSO = Cast<VulkanPipelineState>(activePipelineState);
 
 	//	vk::DescriptorImageInfo imageInfo{};
 	//	imageInfo.imageLayout = vk::ImageLayout::eShaderReadOnlyOptimal;
@@ -261,14 +261,14 @@ namespace Daydream
 	//		&writeSet
 	//	);
 	//}
-	//void VulkanRenderContext::SetTextureCube(const String& _name, Shared<TextureCube> _textureCube)
+	//void VulkanRenderContext::SetTextureCube(const String& _name, SharedPtr<TextureCube> _textureCube)
 	//{
 	//	if (_textureCube == nullptr) return;
 	//	const ShaderReflectionData* resourceInfo = activePipelineState->GetBindingInfo(_name);
 	//	if (resourceInfo == nullptr) return;
 
-	//	Shared<VulkanTextureCube> vulkanTexture = std::static_pointer_cast<VulkanTextureCube>(_textureCube);
-	//	Shared<VulkanPipelineState> vulkanPSO = std::static_pointer_cast<VulkanPipelineState>(activePipelineState);
+	//	SharedPtr<VulkanTextureCube> vulkanTexture = std::static_pointer_cast<VulkanTextureCube>(_textureCube);
+	//	SharedPtr<VulkanPipelineState> vulkanPSO = std::static_pointer_cast<VulkanPipelineState>(activePipelineState);
 
 	//	vk::DescriptorImageInfo imageInfo{};
 	//	imageInfo.imageLayout = vk::ImageLayout::eShaderReadOnlyOptimal;

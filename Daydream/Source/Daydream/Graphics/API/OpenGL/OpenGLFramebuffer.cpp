@@ -64,11 +64,11 @@ namespace Daydream
 	//	depthAttachment = nullptr;
 	//	glDeleteFramebuffers(1, &framebufferID);
 	//}
-	//Shared<Texture2D> OpenGLFramebuffer::GetColorAttachmentTexture(UInt32 _index)
+	//SharedPtr<Texture2D> OpenGLFramebuffer::GetColorAttachmentTexture(UInt32 _index)
 	//{
 	//	return colorAttachments[_index];
 	//}
-	//Shared<Texture2D> OpenGLFramebuffer::GetDepthAttachmentTexture()
+	//SharedPtr<Texture2D> OpenGLFramebuffer::GetDepthAttachmentTexture()
 	//{
 	//	if (HasDepthAttachment())
 	//	{
@@ -111,7 +111,7 @@ namespace Daydream
 	//		textureDesc.format = colorAttachmentDesc.format;
 	//		textureDesc.textureUsage = TextureUsage::RenderTarget | TextureUsage::ShaderResource;
 
-	//		Shared<OpenGLTexture2D> colorTexture = MakeShared<OpenGLTexture2D>(textureDesc);
+	//		SharedPtr<OpenGLTexture2D> colorTexture = MakeShared<OpenGLTexture2D>(textureDesc);
 	//		if (colorAttachmentDesc.type == AttachmentType::EntityHandle)
 	//		{
 	//			entityTexture = colorTexture;
@@ -127,7 +127,7 @@ namespace Daydream
 	//		textureDesc.format = renderPassDesc.depthAttachment.format;
 	//		textureDesc.textureUsage = TextureUsage::DepthStencil;
 
-	//		Shared<OpenGLTexture2D> depthTexture = MakeShared<OpenGLTexture2D>(textureDesc);
+	//		SharedPtr<OpenGLTexture2D> depthTexture = MakeShared<OpenGLTexture2D>(textureDesc);
 	//		depthAttachment = depthTexture;
 	//	}
 	//}

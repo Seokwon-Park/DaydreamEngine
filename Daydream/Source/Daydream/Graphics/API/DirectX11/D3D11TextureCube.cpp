@@ -90,7 +90,7 @@ namespace Daydream
 	//{
 	//}
 
-	//void D3D11TextureCube::SetSampler(Shared<Sampler> _sampler)
+	//void D3D11TextureCube::SetSampler(SharedPtr<Sampler> _sampler)
 	//{
 	//	auto sampler = static_pointer_cast<D3D11Sampler>(_sampler);
 	//	textureSampler = sampler.get();

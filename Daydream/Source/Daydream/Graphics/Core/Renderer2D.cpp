@@ -23,9 +23,9 @@
 //		const UInt32 maxIndices = maxQuads * 6;
 //		const UInt32 maxTextureSlots= 32;
 //
-//		Shared<VertexBuffer> quadVertexBuffer;
-//		Shared<IndexBuffer> quadIndexBuffer;
-//		Shared<Texture2D> whiteTexture;
+//		SharedPtr<VertexBuffer> quadVertexBuffer;
+//		SharedPtr<IndexBuffer> quadIndexBuffer;
+//		SharedPtr<Texture2D> whiteTexture;
 //
 //		UInt32 quadIndexCount = 0;
 //		QuadVertex* quadVertexBufferBase = nullptr;

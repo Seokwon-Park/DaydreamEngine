@@ -178,7 +178,7 @@ namespace Daydream
 		const Array<ShaderLayoutData>& GetShaderOutputData() const { return output; }
 		const Array<ShaderReflectionData>& GetShaderReflectionData() const { return reflection; }
 
-		static Shared<Shader> Create(const ShaderType& _type);
+		static SharedPtr<Shader> Create(const ShaderType& _type);
 	protected:
 		virtual bool CreateNativeShader(const Array<UInt8>& _bytecode) = 0;
 
@@ -196,11 +196,11 @@ namespace Daydream
 
 		// Returns nullptr if the file has no such stage.
 		Shader* GetStage(ShaderType _type) const;
-		const Array<Shared<Shader>>& GetStages() const { return stages; }
+		const Array<SharedPtr<Shader>>& GetStages() const { return stages; }
 
 		// Returns nullptr if a stage can't be created.
-		static Shared<ShaderFile> Create(const ShaderCache& _cache);
+		static SharedPtr<ShaderFile> Create(const ShaderCache& _cache);
 	private:
-		Array<Shared<Shader>> stages;
+		Array<SharedPtr<Shader>> stages;
 	};
 }

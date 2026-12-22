@@ -187,7 +187,7 @@ namespace Daydream
 		glBindVertexArray(inputLayoutID);
 		glBindProgramPipeline(pipeline);
 	}
-	//Shared<Material> OpenGLPipelineState::CreateMaterial()
+	//SharedPtr<Material> OpenGLPipelineState::CreateMaterial()
 	//{
 	//	return MakeShared<OpenGLMaterial>(this);
 	//}

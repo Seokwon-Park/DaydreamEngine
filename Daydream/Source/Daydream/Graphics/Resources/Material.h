@@ -58,15 +58,15 @@ namespace Daydream
 		~Material();
 
 		void SetTextureBinding(const String& _name, AssetHandle _textureHandle);
-		//void SetTextureCube(const String& _name, Shared<TextureCube> _textureCube);
-		//void SetConstantBuffer(const String& _name, Shared<ConstantBuffer> _constantBuffer);
+		//void SetTextureCube(const String& _name, SharedPtr<TextureCube> _textureCube);
+		//void SetConstantBuffer(const String& _name, SharedPtr<ConstantBuffer> _constantBuffer);
 
 		inline const HashMap<String, TextureBinding>& GetTextureBindings() const { return textures; }
-		//inline const HashMap<String, Shared<TextureCube>>& GetAllTextureCube() { return textureCubes; }
-		//inline const HashMap<String, Shared<ConstantBuffer>>& GetAllConstantBuffer() { return cbuffers; }
+		//inline const HashMap<String, SharedPtr<TextureCube>>& GetAllTextureCube() { return textureCubes; }
+		//inline const HashMap<String, SharedPtr<ConstantBuffer>>& GetAllConstantBuffer() { return cbuffers; }
 
-		static Shared<Material> Create(const GraphicsPipelineState* _pipeline);
-		static Shared<Material> Create(const ShaderPipeline* _shaderPipeline);
+		static SharedPtr<Material> Create(const GraphicsPipelineState* _pipeline);
+		static SharedPtr<Material> Create(const ShaderPipeline* _shaderPipeline);
 
 	protected:
 		bool isOverrideRS = false;

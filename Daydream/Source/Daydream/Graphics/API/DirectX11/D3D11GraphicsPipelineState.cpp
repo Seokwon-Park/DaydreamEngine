@@ -93,7 +93,7 @@ namespace Daydream
 		device->GetContext()->IASetPrimitiveTopology(D3D11_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
 		device->GetContext()->RSSetState(rasterizer.Get());
 	}
-	//Shared<Material> D3D11PipelineState::CreateMaterial()
+	//SharedPtr<Material> D3D11PipelineState::CreateMaterial()
 	//{
 	//	return MakeShared<D3D11Material>(device, this);
 	//}

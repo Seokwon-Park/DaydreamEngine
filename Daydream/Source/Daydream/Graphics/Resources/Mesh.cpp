@@ -30,17 +30,17 @@ namespace Daydream
 	{
 
 	}
-	Shared<Mesh> Mesh::Create()
+	SharedPtr<Mesh> Mesh::Create()
 	{
 		return MakeShared<Mesh>();
 	}
 
-	Shared<Mesh> Mesh::Create(const MeshData& _meshData)
+	SharedPtr<Mesh> Mesh::Create(const MeshData& _meshData)
 	{
 		return MakeShared<Mesh>(_meshData);
 	}
 
-	Shared<Mesh> Mesh::Create(UniquePtr<VertexBuffer> _vertexBuffer, UniquePtr<IndexBuffer> _indexBuffer)
+	SharedPtr<Mesh> Mesh::Create(UniquePtr<VertexBuffer> _vertexBuffer, UniquePtr<IndexBuffer> _indexBuffer)
 	{
 		return MakeShared<Mesh>(std::move(_vertexBuffer), std::move(_indexBuffer));
 	}

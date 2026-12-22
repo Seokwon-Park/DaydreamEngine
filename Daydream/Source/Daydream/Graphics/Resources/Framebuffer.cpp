@@ -34,7 +34,7 @@ namespace Daydream
 	//	height = _height;
 	//}
 
-	//Shared<Framebuffer> Framebuffer::Create(Shared<RenderPass> _renderPass, const FramebufferDesc& _desc)
+	//SharedPtr<Framebuffer> Framebuffer::Create(SharedPtr<RenderPass> _renderPass, const FramebufferDesc& _desc)
 	//{
 	//	return Renderer::GetRenderDevice()->CreateFramebuffer(_renderPass, _desc);
 	//}

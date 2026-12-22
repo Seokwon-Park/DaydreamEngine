@@ -21,7 +21,7 @@ namespace Daydream
 		virtual void BeginFrame() override;
 		virtual void EndFrame() override;
 
-		virtual TextureView* GetCurrentRenderTargetView() const { return backBufferRTV.get(); };
+		virtual TextureView* GetCurrentRenderTargetView() const { return backBufferRTV.Get(); };
 		virtual RenderCommandList* GetCurrentCommandList() const { return nullptr; };
 
 	private:
@@ -30,8 +30,8 @@ namespace Daydream
 		GLFWwindow* window;
 
 		UInt32 blitFBO;
-		Shared<OpenGLGPUTexture> backBufferTexture;
-		Shared<OpenGLTextureView> backBufferRTV;
+		SharedPtr<OpenGLGPUTexture> backBufferTexture;
+		SharedPtr<OpenGLTextureView> backBufferRTV;
 
 	};
 }

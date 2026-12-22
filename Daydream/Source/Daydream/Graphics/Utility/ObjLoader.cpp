@@ -105,7 +105,7 @@ namespace Daydream
 		public:
 			ObjReader(const Path& _filePath) : filePath(_filePath), directory(_filePath.GetParentPath()) {}
 
-			Shared<ModelData> Read()
+			SharedPtr<ModelData> Read()
 			{
 				String text;
 				if (!ModelUtility::ReadFile(filePath, text)) return Fail("can't open the file");
@@ -438,11 +438,11 @@ namespace Daydream
 			bool isFlat = false;
 
 			HashMap<String, Int32> materialIndices;
-			Shared<ModelData> model = MakeShared<ModelData>();
+			SharedPtr<ModelData> model = MakeShared<ModelData>();
 		};
 	}
 
-	Shared<ModelData> ObjLoader::LoadFromFile(const Path& _filePath)
+	SharedPtr<ModelData> ObjLoader::LoadFromFile(const Path& _filePath)
 	{
 		return ObjReader(_filePath).Read();
 	}

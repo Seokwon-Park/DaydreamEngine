@@ -176,7 +176,7 @@ namespace Daydream
 			//if (phase != _phase) continue;
 		}
 
-		//	Shared<Asset> newAsset = instance->LoadAssetCache(metadata.handle);
+		//	SharedPtr<Asset> newAsset = instance->LoadAssetCache(metadata.handle);
 		//	newAsset->SetAssetHandle(metadata.handle);
 
 		//	if (newAsset == nullptr)
@@ -283,7 +283,7 @@ namespace Daydream
 		return metadata;
 	}
 
-	Shared<Asset> AssetManager::LoadAssetCache(AssetHandle _uuid)
+	SharedPtr<Asset> AssetManager::LoadAssetCache(AssetHandle _uuid)
 	{
 		// 1. 메타데이터 레지스트리에서 애셋 정보 찾기
 		auto itr = assetRegistry.find(_uuid);
@@ -299,7 +299,7 @@ namespace Daydream
 		DAYDREAM_CORE_INFO(metadata.handle.ToString());
 
 		// 2. 메타데이터의 'Type'에 따라 적절한 임포터 호출
-		Shared<Asset> loadedAsset = nullptr;
+		SharedPtr<Asset> loadedAsset = nullptr;
 		switch (metadata.type)
 		{
 		case AssetType::Texture2D:
@@ -333,7 +333,7 @@ namespace Daydream
 		loadedAssetCache[_uuid] = loadedAsset;
 		loadedAsset->SetAssetName(metadata.name);
 
-		// 4. 로드된 애셋(Shared<Asset>) 반환
+		// 4. 로드된 애셋(SharedPtr<Asset>) 반환
 		return loadedAsset;
 	}
 

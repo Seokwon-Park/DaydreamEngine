@@ -31,7 +31,7 @@ namespace Daydream
 		//		{
 		//			if (extension == supportedExtension)
 		//			{
-		//				Shared<Model> model = Model::Create();
+		//				SharedPtr<Model> model = Model::Create();
 		//				model->Load(pathString);
 		//				registry[pathString] = model;
 		//				break;

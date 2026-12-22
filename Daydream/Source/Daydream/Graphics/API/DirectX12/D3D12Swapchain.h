@@ -23,8 +23,8 @@ namespace Daydream
 		virtual void BeginFrame() override;
 		virtual void EndFrame() override;
 
-		virtual TextureView* GetCurrentRenderTargetView() const { return backBufferRTVs[frameIndex].get(); };
-		virtual RenderCommandList* GetCurrentCommandList() const { return commandLists[frameIndex].get(); };
+		virtual TextureView* GetCurrentRenderTargetView() const { return backBufferRTVs[frameIndex].Get(); };
+		virtual RenderCommandList* GetCurrentCommandList() const { return commandLists[frameIndex].Get(); };
 
 		void WaitForGPU();
 		void MoveToNextFrame();
@@ -35,13 +35,13 @@ namespace Daydream
 	private:
 		D3D12RenderDevice* device;
 		ComPtr<IDXGISwapChain3> swapchain;
-		Array<Shared<D3D12RenderCommandList>> commandLists;
+		Array<SharedPtr<D3D12RenderCommandList>> commandLists;
 		ID3D12GraphicsCommandList* currentCommandList;
 		//Array<ComPtr<ID3D12GraphicsCommandList>> commandLists;
 		//Array<ComPtr<ID3D12CommandAllocator>> commandAllocators;
 
-		Array<Shared<D3D12GPUTexture>> backBufferTextures;
-		Array<Shared<D3D12TextureView>> backBufferRTVs;
+		Array<SharedPtr<D3D12GPUTexture>> backBufferTextures;
+		Array<SharedPtr<D3D12TextureView>> backBufferRTVs;
 
 		Int32 frameIndex = 0;
 		UInt32 bufferCount = 0;

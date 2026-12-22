@@ -20,26 +20,26 @@ namespace Daydream
 		return CreateNativeShader(_result.bytecode);
 	}
 
-	Shared<Shader> Shader::Create(const ShaderType& _type)
+	SharedPtr<Shader> Shader::Create(const ShaderType& _type)
 	{
 		return Renderer::GetRenderDevice()->CreateShader(_type);
 	}
 
 	Shader* ShaderFile::GetStage(ShaderType _type) const
 	{
-		for (const Shared<Shader>& stage : stages)
+		for (const SharedPtr<Shader>& stage : stages)
 		{
-			if (stage->GetType() == _type) return stage.get();
+			if (stage->GetType() == _type) return stage.Get();
 		}
 		return nullptr;
 	}
 
-	Shared<ShaderFile> ShaderFile::Create(const ShaderCache& _cache)
+	SharedPtr<ShaderFile> ShaderFile::Create(const ShaderCache& _cache)
 	{
-		Shared<ShaderFile> file = MakeShared<ShaderFile>();
+		SharedPtr<ShaderFile> file = MakeShared<ShaderFile>();
 		for (const ShaderCompileResult& result : _cache.stages)
 		{
-			Shared<Shader> stage = Shader::Create(result.type);
+			SharedPtr<Shader> stage = Shader::Create(result.type);
 			if (stage == nullptr || !stage->Load(result)) return nullptr;
 			file->stages.Add(stage);
 		}
