@@ -19,16 +19,12 @@ namespace Daydream
 		void GenerateDefault();
 		void Update();
 
-		void GenerateHDRCubemap(Texture2D* _texture);
-		void GenerateIrradianceCubemap();
-		void GeneratePrefilterCubemap();
-		void GenerateBRDF();
-		void UpdateSkyboxFace(UInt32 _faceIndex, Texture2D* _texture);
+		// Changes the sky to a 2:1 panorama texture, together with the light that comes from it.
+		// Can be called anywhere in a frame. The new sky is made at the start of the next frame.
+		void SetEnvironment(Texture2D* _texture);
+		inline Texture2D* GetEnvironment() const { return equirectangularTexture; }
 
-		inline void SetSkyboxResolution(UInt32 _value) { skyboxResolution = _value; }
-		inline void SetDiffuseResolution(UInt32 _value) { diffuseResolution = _value; }
-		inline void SetSpecularResolution(UInt32 _value) { specularResolution = _value; }
-		inline UInt32 GetPrefilterMipLevel() const { return (UInt32)std::log2(specularResolution); }
+		inline UInt32 GetPrefilterMipLevels() const { return prefilterMipLevels; }
 
 		inline TextureView* GetSkyboxFaceSRV(UInt32 _faceIndex)
 		{
@@ -72,6 +68,11 @@ namespace Daydream
 			return prefilterTextureCube.Get();
 		}
 	private:
+		void GenerateEnvironment();
+		void GenerateSkyboxCubemap();
+		void GenerateIrradianceCubemap();
+		void GeneratePrefilterCubemap();
+		void GenerateBRDF();
 
 		UInt32 skyboxMipLevels = 0;
 		UInt32 prefilterMipLevels = 0;
@@ -117,7 +118,7 @@ namespace Daydream
 
 		Shared<Material> skyboxMaterial;
 
-		Texture2D* equirectangularTexture; // 2D->Cube 원본 텍스쳐
+		Texture2D* equirectangularTexture = nullptr; // 2D->Cube 원본 텍스쳐
 		Texture2D* equirectangularDropTarget; // dummy(No Texture)
 		UniquePtr<TextureView> equirectangularSRV; // 2D->Cube 원본 텍스쳐뷰
 

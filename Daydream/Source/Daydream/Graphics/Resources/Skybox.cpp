@@ -234,28 +234,45 @@ namespace Daydream
 
 	void Skybox::GenerateDefault()
 	{
-		Renderer::TransitionTextureState(skyboxTextureCube.Get(), ResourceState::RenderTarget);
-		Renderer::TransitionTextureState(irradianceTextureCube.Get(), ResourceState::RenderTarget);
-		Renderer::TransitionTextureState(prefilterTextureCube.Get(), ResourceState::RenderTarget);
-		Renderer::TransitionTextureState(BRDFTexture.Get(), ResourceState::RenderTarget);
-
 		for (int i = 0; i < 6; i++)
 		{
 			Renderer::UpdateConstantBuffer(cubeFaceConstantBuffers[i].Get(), skyboxCaptureViewProjection[i]);
 		}
 
-		GenerateHDRCubemap(equirectangularTexture);
+		// The BRDF table does not depend on the sky, so it is made only once.
+		Renderer::TransitionTextureState(BRDFTexture.Get(), ResourceState::RenderTarget);
+		GenerateBRDF();
+		Renderer::TransitionTextureState(BRDFTexture.Get(), ResourceState::ShaderResource);
 
+		GenerateEnvironment();
+	}
+
+	void Skybox::SetEnvironment(Texture2D* _texture)
+	{
+		if (_texture == nullptr) return;
+
+		// A texture that was just loaded reaches the GPU at the start of the next frame too, so nothing may use it before that.
+		Renderer::EnqueuePreFrameCommand([this, _texture]()
+			{
+				equirectangularTexture = _texture;
+				GenerateEnvironment();
+			});
+	}
+
+	void Skybox::GenerateEnvironment()
+	{
+		Renderer::TransitionTextureState(skyboxTextureCube.Get(), ResourceState::RenderTarget);
+		GenerateSkyboxCubemap();
 		Renderer::TransitionTextureState(skyboxTextureCube.Get(), ResourceState::ShaderResource);
 
-		GenerateBRDF();
+		// Both read the sky cubemap.
+		Renderer::TransitionTextureState(irradianceTextureCube.Get(), ResourceState::RenderTarget);
 		GenerateIrradianceCubemap();
-		GeneratePrefilterCubemap();
-
-
 		Renderer::TransitionTextureState(irradianceTextureCube.Get(), ResourceState::ShaderResource);
+
+		Renderer::TransitionTextureState(prefilterTextureCube.Get(), ResourceState::RenderTarget);
+		GeneratePrefilterCubemap();
 		Renderer::TransitionTextureState(prefilterTextureCube.Get(), ResourceState::ShaderResource);
-		Renderer::TransitionTextureState(BRDFTexture.Get(), ResourceState::ShaderResource);
 	}
 
 	void Skybox::Update()
@@ -267,11 +284,8 @@ namespace Daydream
 		//}
 	}
 
-	void Skybox::GenerateHDRCubemap(Texture2D* _texture)
+	void Skybox::GenerateSkyboxCubemap()
 	{
-		boxMesh->GetIndexCount();
-		equirectangularTexture = _texture;
-
 		for (int i = 0; i < 6; i++)
 		{
 			RenderingInfo renderingInfo{};
@@ -379,22 +393,5 @@ namespace Daydream
 		Renderer::BindMesh(quadMesh);
 		Renderer::DrawIndexed(quadMesh->GetIndexCount());
 		Renderer::EndRendering(renderingInfo);
-	}
-
-	void Skybox::UpdateSkyboxFace(UInt32 _faceIndex, Texture2D* _texture)
-	{
-		//Renderer::BeginRenderPass(resizeRenderPass, resizeFramebuffer);
-		//Renderer::BindPipelineState(resizePSO);
-		//Renderer::SetTexture2D("Texture", _texture);
-		//Renderer::BindMesh(quadMesh);
-		//Renderer::DrawIndexed(quadMesh->GetIndexCount());
-		//Renderer::EndRenderPass(resizeRenderPass);
-
-		////Renderer::CopyTexture2D(resizeFramebuffer->GetColorAttachmentTexture(0), resizeResultTexture);
-		//Renderer::CopyTextureToCubemapFace(skyboxTextureCube, _faceIndex, resizeResultTexture, 0);
-		//skyboxTextureCube->Update(_faceIndex, resizeResultTexture);
-		////oldTextures.push_back(resizeResultTexture);
-
-		//Renderer::GenerateMips(skyboxTextureCube);
 	}
 }
