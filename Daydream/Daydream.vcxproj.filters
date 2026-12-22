@@ -2363,6 +2363,9 @@
     <ClCompile Include="Source\Daydream\Graphics\Core\RenderGraph\RenderGraph.cpp">
       <Filter>Source\Daydream\Graphics\Core\RenderGraph</Filter>
     </ClCompile>
+    <ClCompile Include="Source\Daydream\Graphics\Core\RenderGraph\RenderGraphBlackboard.cpp">
+      <Filter>Source\Daydream\Graphics\Core\RenderGraph</Filter>
+    </ClCompile>
     <ClCompile Include="Source\Daydream\Graphics\Core\RenderGraph\RenderGraphDrawList.cpp">
       <Filter>Source\Daydream\Graphics\Core\RenderGraph</Filter>
     </ClCompile>

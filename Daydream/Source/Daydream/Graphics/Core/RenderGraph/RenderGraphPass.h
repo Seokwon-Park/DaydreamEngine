@@ -2,6 +2,7 @@
 
 #include "RenderGraphTypes.h"
 #include "RenderGraphDrawList.h"
+#include "RenderGraphBlackboard.h"
 #include "RenderGraphResource.h"
 #include "Daydream/Graphics/States/PipelineState/GraphicsPipelineState.h"
 
@@ -12,6 +13,8 @@ namespace Daydream
 		// Render target formats can stay empty: the graph knows them from the writes.
 		GraphicsPipelineStateDesc psoDesc;
 		RenderGraphDrawList drawList;
+		// Values only this pass sees, e.g. the skybox's "Camera" without translation.
+		RenderGraphBlackboard overrides;
 	};
 
 	class RenderGraphPass

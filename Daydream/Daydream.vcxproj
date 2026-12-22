@@ -842,6 +842,7 @@
     <ClCompile Include="Source\Daydream\Graphics\Core\RenderContext.cpp" />
     <ClCompile Include="Source\Daydream\Graphics\Core\RenderDevice.cpp" />
     <ClCompile Include="Source\Daydream\Graphics\Core\RenderGraph\RenderGraph.cpp" />
+    <ClCompile Include="Source\Daydream\Graphics\Core\RenderGraph\RenderGraphBlackboard.cpp" />
     <ClCompile Include="Source\Daydream\Graphics\Core\RenderGraph\RenderGraphDrawList.cpp" />
     <ClCompile Include="Source\Daydream\Graphics\Core\RenderGraph\RenderGraphPass.cpp" />
     <ClCompile Include="Source\Daydream\Graphics\Core\RenderGraph\RenderGraphResource.cpp" />

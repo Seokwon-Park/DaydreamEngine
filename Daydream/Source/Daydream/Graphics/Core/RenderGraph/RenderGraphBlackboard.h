@@ -18,10 +18,18 @@ namespace Daydream
 			SetConstant(_name, &_data, sizeof(T));
 		}
 		void SetConstant(const String& _name, const void* _data, UInt32 _size);
-		void SetTexture(const String& _name, const TextureView* _srv, const Sampler* _sampler = nullptr);
+		// Uses the texture's own sampler.
+		void SetTexture(const String& _name, const Texture* _texture);
+		// For reading a texture with a sampler other than its own.
+		void SetTexture(const String& _name, const TextureView* _srv, const Sampler* _sampler);
 		void Clear();
 
-		void BindFor(const ShaderPipeline* _pipeline) const;
+		bool HasConstant(const String& _name) const { return constants.contains(_name); }
+		bool HasTexture(const String& _name) const { return textures.contains(_name); }
+
+		// Binds every constant and texture the pipeline's shaders ask for by name.
+		// A name found in _overrides wins. Names found in neither are skipped.
+		void BindFor(const ShaderPipeline* _pipeline, const RenderGraphBlackboard* _overrides = nullptr) const;
 	private:
 		HashMap<String, Array<UInt8>> constants;
 		HashMap<String, Pair<const TextureView*, const Sampler*>> textures;
