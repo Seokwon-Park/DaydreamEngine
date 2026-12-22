@@ -364,24 +364,12 @@ namespace Daydream
 		{
 			newMaterial = Material::Create(AssetManager::GetAsset<ShaderPipeline>(AssetDefaults::GBufferPipelineHandle));
 
-			YAML::Emitter out;
-			out << YAML::BeginMap;
-			out << YAML::Key << "Material";
-			out << YAML::BeginMap;
-			out << YAML::Key << "ShaderPipeline" << YAML::Value << "GBufferPipeline";
-
-			out << YAML::Key << "Textures";
-			out << YAML::BeginMap;
-			for (const auto& [name, textureBinding] : newMaterial->GetTextureBindings())
-			{
-				out << YAML::Key << name << YAML::Value << textureBinding.cache->GetAssetHandle().ToString();
-			}
-			out << YAML::EndMap;
-			out << YAML::EndMap;
-			out << YAML::EndMap;
+			// Only the pipeline entry changes. The textures stay as they are.
+			matNode.remove("PSO");
+			matNode["ShaderPipeline"] = "GBufferPipeline";
 
 			std::ofstream fout(materialPath.ToString());
-			fout << out.c_str();
+			fout << metaNode;
 			fout.close();
 		}
 		else
