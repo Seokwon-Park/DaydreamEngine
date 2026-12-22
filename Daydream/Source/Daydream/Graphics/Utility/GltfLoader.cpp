@@ -13,25 +13,25 @@ namespace Daydream
 		// UVs start at the top left in glTF as in the engine.
 		Vector3 ToLeftHanded(const Float32* _xyz) { return ModelUtility::ToLeftHanded(Vector3(_xyz[0], _xyz[1], _xyz[2])); }
 
-		// glTF names files in UTF-8 and writes some characters as %20.
-		Path DecodeUri(const String& _uri)
+		// Some characters are written as %20.
+		String DecodeUri(const String& _uri)
 		{
-			std::u8string decoded;
+			String decoded;
 			for (UInt64 i = 0; i < _uri.size(); i++)
 			{
 				UInt32 code = 0;
 				const char* hex = _uri.data() + i + 1;
 				if (_uri[i] == '%' && i + 2 < _uri.size() && std::from_chars(hex, hex + 2, code, 16).ptr == hex + 2)
 				{
-					decoded += static_cast<char8_t>(code);
+					decoded += static_cast<char>(code);
 					i += 2;
 				}
 				else
 				{
-					decoded += static_cast<char8_t>(_uri[i]);
+					decoded += _uri[i];
 				}
 			}
-			return Path(std::filesystem::path(decoded));
+			return decoded;
 		}
 
 		class GltfReader
@@ -84,7 +84,7 @@ namespace Daydream
 						Fail("embedded buffers are not supported");
 						return false;
 					}
-					if (!ModelUtility::ReadFile(directory / DecodeUri(uri), buffers[i]))
+					if (!ModelUtility::ReadFile(directory / ModelUtility::ToPath(DecodeUri(uri)), buffers[i]))
 					{
 						Fail("can't open " + uri);
 						return false;
@@ -316,7 +316,10 @@ namespace Daydream
 					Warn("embedded textures are not supported");
 					return "";
 				}
-				return (directory / DecodeUri(uri)).ToGenericString();
+
+				const String path = ModelUtility::FindTexture(directory, DecodeUri(uri));
+				if (path.empty()) Warn("can't find the texture " + uri);
+				return path;
 			}
 
 			void ReadMaterials()

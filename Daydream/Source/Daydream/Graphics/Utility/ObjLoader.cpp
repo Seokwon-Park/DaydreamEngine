@@ -1,0 +1,443 @@
+#include "DaydreamPCH.h"
+#include "ObjLoader.h"
+
+#include "MeshBuilder.h"
+#include "ModelUtility.h"
+
+#include <charconv>
+
+namespace Daydream
+{
+	namespace
+	{
+		constexpr StringView spaces = " \t\r\v\f";
+
+		void SkipSpaces(StringView& _text)
+		{
+			_text.remove_prefix(std::min(_text.find_first_not_of(spaces), _text.size()));
+		}
+
+		// Takes the next word off the front. Empty at the end of the line
+		StringView TakeWord(StringView& _text)
+		{
+			SkipSpaces(_text);
+			const StringView word = _text.substr(0, _text.find_first_of(spaces));
+			_text.remove_prefix(word.size());
+			return word;
+		}
+
+		// Names can have spaces in them, so they go to the end of the line.
+		String TakeRest(StringView _text)
+		{
+			SkipSpaces(_text);
+			return String(_text.substr(0, _text.find_last_not_of(spaces) + 1));
+		}
+
+		bool ParseFloat(StringView _word, Float32& _outValue)
+		{
+			if (_word.starts_with('+')) _word.remove_prefix(1);
+			const char* end = _word.data() + _word.size();
+			const auto [parsedEnd, error] = std::from_chars(_word.data(), end, _outValue);
+
+			// Too small for a float is fine, that's zero.
+			if (error == std::errc::result_out_of_range && _word.find_first_of("eE") != StringView::npos && _word.find("-", 1) != StringView::npos) _outValue = 0.0f;
+			else if (error != std::errc()) return false;
+			return parsedEnd == end && std::isfinite(_outValue);
+		}
+
+		// OBJ and MTL files: one statement per line, a keyword and then its values
+		class StatementReader
+		{
+		public:
+			explicit StatementReader(StringView _text) : text(_text)
+			{
+				if (text.starts_with("\xEF\xBB\xBF")) text.remove_prefix(3); // UTF-8 BOM
+			}
+
+			// Skips empty lines and comments. Returns false at the end of the file.
+			bool Next(StringView& _outKeyword, StringView& _outValues)
+			{
+				while (!text.empty())
+				{
+					_outValues = TakeLine();
+					_outKeyword = TakeWord(_outValues);
+					if (!_outKeyword.empty() && !_outKeyword.starts_with('#')) return true;
+				}
+				return false;
+			}
+
+			UInt32 GetLine() const { return line; }
+
+		private:
+			StringView TakeLine()
+			{
+				StringView result = TakeRawLine();
+				if (!result.ends_with('\\')) return result;
+
+				// A backslash at the end means that the next line belongs to this one.
+				joined.clear();
+				while (result.ends_with('\\'))
+				{
+					joined += result.substr(0, result.size() - 1);
+					joined += ' ';
+					result = TakeRawLine();
+				}
+				joined += result;
+				return joined;
+			}
+
+			StringView TakeRawLine()
+			{
+				line++;
+				StringView result = text.substr(0, text.find('\n'));
+				text.remove_prefix(std::min(result.size() + 1, text.size()));
+				if (result.ends_with('\r')) result.remove_suffix(1);
+				return result;
+			}
+
+			StringView text;
+			String joined;
+			UInt32 line = 0;
+		};
+
+		class ObjReader
+		{
+		public:
+			ObjReader(const Path& _filePath) : filePath(_filePath), directory(_filePath.GetParentPath()) {}
+
+			Shared<ModelData> Read()
+			{
+				String text;
+				if (!ModelUtility::ReadFile(filePath, text)) return Fail("can't open the file");
+				if (!ReadStatements(text)) return nullptr;
+
+				BuildModel();
+				if (model->meshes.empty()) return Fail("there are no polygons in it");
+				return model;
+			}
+
+		private:
+			// The polygons of an object that have the same material
+			struct ObjectPart
+			{
+				String materialName;
+				MeshBuilder builder;
+			};
+
+			struct Object
+			{
+				String name;
+				Array<ObjectPart> parts;
+			};
+
+			std::nullptr_t Fail(const String& _message)
+			{
+				DAYDREAM_CORE_ERROR("[OBJ] {}: {}", filePath.ToGenericString(), _message);
+				return nullptr;
+			}
+
+			void Warn(const String& _message)
+			{
+				DAYDREAM_CORE_WARN("[OBJ] {}: {}", filePath.ToGenericString(), _message);
+			}
+
+			bool ReadStatements(const String& _text)
+			{
+				// Groups are used for objects in files without any.
+				const bool hasObjects = _text.starts_with("o ") || _text.find("\no ") != String::npos;
+
+				StatementReader reader(_text);
+				StringView keyword, values;
+				while (reader.Next(keyword, values))
+				{
+					bool isGood = true;
+					if (keyword == "v") isGood = ReadFloats(values, 3, 3, positions);
+					else if (keyword == "vt") isGood = ReadFloats(values, 1, 2, uvs);
+					else if (keyword == "vn") isGood = ReadFloats(values, 3, 3, normals);
+					else if (keyword == "f") isGood = ReadPolygon(values);
+					else if (keyword == "o" || (keyword == "g" && !hasObjects)) StartObject(TakeRest(values));
+					else if (keyword == "usemtl")
+					{
+						materialName = TakeRest(values);
+						currentPart = nullptr;
+					}
+					else if (keyword == "mtllib") ReadMaterials(TakeRest(values));
+					else if (keyword == "s")
+					{
+						const StringView group = TakeWord(values);
+						isFlat = group == "off" || group == "0";
+					}
+
+					if (!isGood)
+					{
+						Fail("line " + std::to_string(reader.GetLine()) + " is broken");
+						return false;
+					}
+				}
+				return true;
+			}
+
+			// Adds _count numbers to _outValues. The ones after the first _required are zero if they are missing.
+			static bool ReadFloats(StringView _values, UInt32 _required, UInt32 _count, Array<Float32>& _outValues)
+			{
+				for (UInt32 i = 0; i < _count; i++)
+				{
+					const StringView word = TakeWord(_values);
+					Float32& value = _outValues.emplace_back(0.0f);
+					if (word.empty() && i >= _required) continue;
+					if (!ParseFloat(word, value)) return false;
+				}
+				return true;
+			}
+
+			// Indices start at 1. Negative ones count back from the last value so far.
+			// An empty word means there is no index.
+			static bool ReadIndex(StringView _word, UInt64 _count, Int64& _outIndex)
+			{
+				_outIndex = -1;
+				if (_word.empty()) return true;
+
+				Int64 index = 0;
+				const char* end = _word.data() + _word.size();
+				const auto [parsedEnd, error] = std::from_chars(_word.data(), end, index);
+				if (error != std::errc() || parsedEnd != end) return false;
+
+				const Int64 count = static_cast<Int64>(_count);
+				if (index == 0 || index > count || index < -count) return false;
+				_outIndex = index > 0 ? index - 1 : count + index;
+				return true;
+			}
+
+			// Each corner is position, position/uv, position//normal or position/uv/normal.
+			bool ReadPolygon(StringView _values)
+			{
+				polygon.clear();
+				bool hasNormals = true;
+				for (StringView word = TakeWord(_values); !word.empty() && !word.starts_with('#'); word = TakeWord(_values))
+				{
+					StringView words[3];
+					for (StringView& part : words)
+					{
+						part = word.substr(0, word.find('/'));
+						word.remove_prefix(std::min(part.size() + 1, word.size()));
+					}
+
+					Int64 position = -1, uv = -1, normal = -1;
+					if (!word.empty() || words[0].empty() ||
+						!ReadIndex(words[0], positions.size() / 3, position) ||
+						!ReadIndex(words[1], uvs.size() / 2, uv) ||
+						!ReadIndex(words[2], normals.size() / 3, normal)) return false;
+
+					MeshBuilder::Corner& corner = polygon.emplace_back();
+					corner.point = static_cast<UInt32>(position);
+					corner.vertex.position = GetVector(positions, position);
+					if (normal >= 0) corner.vertex.normal = GetVector(normals, normal);
+					else hasNormals = false;
+
+					// v starts at the bottom in OBJ and at the top in the engine.
+					if (uv >= 0) corner.vertex.texCoord = Vector2(uvs[uv * 2], 1.0f - uvs[uv * 2 + 1]);
+				}
+
+				if (!hasNormals && isFlat) SetFlatNormals();
+				GetCurrentPart().AddPolygon(polygon);
+				return true;
+			}
+
+			static Vector3 GetVector(const Array<Float32>& _values, Int64 _index)
+			{
+				return ModelUtility::ToLeftHanded(Vector3(_values[_index * 3], _values[_index * 3 + 1], _values[_index * 3 + 2]));
+			}
+
+			// Without this the normals would be made smooth later.
+			void SetFlatNormals()
+			{
+				Vector3 normal;
+				for (UInt64 i = 1; i + 1 < polygon.size(); i++)
+				{
+					const Vector3& first = polygon[0].vertex.position;
+					normal += Vector3::Cross(polygon[i + 1].vertex.position - first, polygon[i].vertex.position - first);
+				}
+				if (normal.Length() == 0.0f) return;
+				for (MeshBuilder::Corner& corner : polygon) corner.vertex.normal = normal.Normalized();
+			}
+
+			void StartObject(const String& _name)
+			{
+				// Files can come back to an object they had before.
+				const auto [found, isNew] = objectIndices.try_emplace(_name, objects.size());
+				if (isNew) objects.emplace_back().name = _name;
+				currentObject = found->second;
+				currentPart = nullptr;
+			}
+
+			MeshBuilder& GetCurrentPart()
+			{
+				if (currentPart != nullptr) return *currentPart;
+				if (objects.empty()) StartObject("");
+
+				Array<ObjectPart>& parts = objects[currentObject].parts;
+				auto found = std::find_if(parts.begin(), parts.end(), [&](const ObjectPart& _part) { return _part.materialName == materialName; });
+				if (found == parts.end())
+				{
+					parts.emplace_back().materialName = materialName;
+					found = parts.end() - 1;
+				}
+				currentPart = &found->builder;
+				return *currentPart;
+			}
+
+			void ReadMaterials(const String& _names)
+			{
+				// Usually this is one name that may have spaces, but it can also be several.
+				String text;
+				if (ModelUtility::ReadFile(directory / ModelUtility::ToPath(_names), text))
+				{
+					ReadMaterialFile(text);
+					return;
+				}
+
+				StringView names = _names;
+				for (StringView name = TakeWord(names); !name.empty(); name = TakeWord(names))
+				{
+					if (ModelUtility::ReadFile(directory / ModelUtility::ToPath(String(name)), text)) ReadMaterialFile(text);
+					else Warn("can't open the material file " + String(name));
+				}
+			}
+
+			void ReadMaterialFile(const String& _text)
+			{
+				MaterialData unused;
+				MaterialData* material = &unused;
+
+				StatementReader reader(_text);
+				StringView keyword, values;
+				while (reader.Next(keyword, values))
+				{
+					if (keyword == "newmtl")
+					{
+						const String name = TakeRest(values);
+						const bool isNew = materialIndices.try_emplace(name, static_cast<Int32>(model->materials.size())).second;
+						material = isNew ? &model->materials.emplace_back() : &unused;
+						material->name = name;
+					}
+					else if (keyword == "Kd")
+					{
+						Array<Float32> color;
+						if (ReadFloats(values, 3, 3, color)) material->diffuseColor = Vector3(color[0], color[1], color[2]);
+					}
+					else if (keyword == "map_Kd") ReadTexture(values, material->albedoMapPath);
+					else if (keyword == "map_Pr") ReadTexture(values, material->roughnessMapPath);
+					else if (keyword == "map_Pm") ReadTexture(values, material->metallicMapPath);
+					else if (keyword == "norm") ReadTexture(values, material->normalMapPath);
+					else if (keyword == "map_Bump" || keyword == "map_bump" || keyword == "bump")
+					{
+						// Meant for height maps, but exporters write normal maps here.
+						if (material->normalMapPath.empty()) ReadTexture(values, material->normalMapPath);
+					}
+				}
+			}
+
+			// Options like "-bm 1.0" can come before the file name.
+			void ReadTexture(StringView _values, String& _outPath)
+			{
+				while (true)
+				{
+					SkipSpaces(_values);
+					if (!_values.starts_with('-')) break;
+
+					const StringView option = TakeWord(_values);
+					if (option == "-o" || option == "-s" || option == "-t")
+					{
+						// One to three numbers
+						for (UInt32 i = 0; i < 3; i++)
+						{
+							StringView rest = _values;
+							Float32 number = 0.0f;
+							if (!ParseFloat(TakeWord(rest), number)) break;
+							_values = rest;
+						}
+					}
+					else
+					{
+						TakeWord(_values);
+						if (option == "-mm") TakeWord(_values);
+					}
+				}
+
+				const String name = TakeRest(_values);
+				_outPath = ModelUtility::FindTexture(directory, name);
+				if (_outPath.empty()) Warn("can't find the texture " + name);
+			}
+
+			Int32 FindMaterial(const String& _name)
+			{
+				if (_name.empty()) return -1;
+				const auto [found, isMissing] = materialIndices.try_emplace(_name, -1);
+				if (isMissing) Warn("there is no material " + _name);
+				return found->second;
+			}
+
+			void BuildModel()
+			{
+				NodeData& root = model->rootNode;
+				for (Object& object : objects)
+				{
+					std::erase_if(object.parts, [](const ObjectPart& _part) { return _part.builder.mesh.indices.empty(); });
+				}
+				std::erase_if(objects, [](const Object& _object) { return _object.parts.empty(); });
+
+				if (objects.size() == 1)
+				{
+					AddObject(objects[0], root);
+					return;
+				}
+				root.name = filePath.GetFileNameWithoutExt();
+				for (Object& object : objects) AddObject(object, root.children.emplace_back());
+			}
+
+			void AddObject(Object& _object, NodeData& _outNode)
+			{
+				_outNode.name = _object.name.empty() ? filePath.GetFileNameWithoutExt() : _object.name;
+				for (UInt64 i = 0; i < _object.parts.size(); i++)
+				{
+					ObjectPart& part = _object.parts[i];
+					part.builder.mesh.name = i == 0 ? _outNode.name : _outNode.name + "-" + std::to_string(i);
+
+					// A node holds one mesh, so each part gets a child of its own.
+					NodeData* node = &_outNode;
+					if (_object.parts.size() > 1)
+					{
+						node = &_outNode.children.emplace_back();
+						node->name = _outNode.name + "_Mesh_" + std::to_string(i);
+					}
+					node->meshIndex = static_cast<Int32>(model->meshes.size());
+					node->materialIndex = FindMaterial(part.materialName);
+					model->meshes.push_back(std::move(part.builder.mesh));
+				}
+			}
+
+			Path filePath;
+			Path directory;
+
+			Array<Float32> positions;
+			Array<Float32> uvs;
+			Array<Float32> normals;
+			Array<MeshBuilder::Corner> polygon;
+
+			Array<Object> objects;
+			HashMap<String, UInt64> objectIndices;
+			UInt64 currentObject = 0;
+			MeshBuilder* currentPart = nullptr; // nullptr after the object or material changed
+			String materialName;
+			bool isFlat = false;
+
+			HashMap<String, Int32> materialIndices;
+			Shared<ModelData> model = MakeShared<ModelData>();
+		};
+	}
+
+	Shared<ModelData> ObjLoader::LoadFromFile(const Path& _filePath)
+	{
+		return ObjReader(_filePath).Read();
+	}
+}

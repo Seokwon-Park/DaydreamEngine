@@ -82,12 +82,62 @@ namespace Daydream
 
 	bool ModelUtility::ReadFile(const Path& _path, String& _outBytes)
 	{
-		if (!FileSystem::IsFile(_path)) return false;
-		_outBytes.resize(std::filesystem::file_size(_path));
+		// Paths from broken files can be anything, so this must not throw.
+		std::error_code error;
+		if (!std::filesystem::is_regular_file(_path, error)) return false;
+		const UInt64 size = std::filesystem::file_size(_path, error);
+		if (error) return false;
+
+		_outBytes.resize(size);
 		FileReader reader(_path);
 		if (!reader.IsOpened()) return false;
 		reader.Read(_outBytes.data(), _outBytes.size());
 		return true;
+	}
+
+	Path ModelUtility::ToPath(const String& _name)
+	{
+		try
+		{
+			return Path(std::filesystem::path(std::u8string(_name.begin(), _name.end())));
+		}
+		catch (const std::system_error&)
+		{
+		}
+
+		try
+		{
+			return Path(_name);
+		}
+		catch (const std::system_error&)
+		{
+			return Path();
+		}
+	}
+
+	String ModelUtility::FindTexture(const Path& _directory, const String& _name)
+	{
+		if (_name.empty()) return "";
+
+		// Paths throw if a name can't be converted.
+		try
+		{
+			const std::filesystem::path name = ToPath(_name);
+			const std::filesystem::path directory = _directory.IsEmpty() ? Path(".") : _directory;
+			for (const std::filesystem::path& candidate : { name, name.filename() })
+			{
+				if (!std::filesystem::is_regular_file(directory / candidate)) continue;
+
+				// Assets are looked up by path, with upper and lower case as on the disk.
+				// There is no relative path to another drive.
+				const std::filesystem::path relative = std::filesystem::relative(std::filesystem::canonical(directory / candidate), directory);
+				if (!relative.empty()) return (_directory / Path(relative)).ToGenericString();
+			}
+		}
+		catch (const std::system_error&)
+		{
+		}
+		return "";
 	}
 
 	Matrix4x4 ModelUtility::ToLeftHanded(const Matrix4x4& _matrix)

@@ -278,9 +278,11 @@
     <ClInclude Include="Source\Daydream\Graphics\Utility\GltfLoader.h" />
     <ClInclude Include="Source\Daydream\Graphics\Utility\GraphicsUtility.h" />
     <ClInclude Include="Source\Daydream\Graphics\Utility\ImageLoader.h" />
+    <ClInclude Include="Source\Daydream\Graphics\Utility\MeshBuilder.h" />
     <ClInclude Include="Source\Daydream\Graphics\Utility\MeshGenerator.h" />
     <ClInclude Include="Source\Daydream\Graphics\Utility\ModelLoader.h" />
     <ClInclude Include="Source\Daydream\Graphics\Utility\ModelUtility.h" />
+    <ClInclude Include="Source\Daydream\Graphics\Utility\ObjLoader.h" />
     <ClInclude Include="Source\Daydream\Graphics\Utility\ShaderCompileHelper.h" />
     <ClInclude Include="Source\Daydream\ImGui\ImGuiLayer.h" />
     <ClInclude Include="Source\Daydream\ImGui\ImGuiRenderer.h" />
@@ -887,9 +889,11 @@
     <ClCompile Include="Source\Daydream\Graphics\Utility\GltfLoader.cpp" />
     <ClCompile Include="Source\Daydream\Graphics\Utility\GraphicsUtility.cpp" />
     <ClCompile Include="Source\Daydream\Graphics\Utility\ImageLoader.cpp" />
+    <ClCompile Include="Source\Daydream\Graphics\Utility\MeshBuilder.cpp" />
     <ClCompile Include="Source\Daydream\Graphics\Utility\MeshGenerator.cpp" />
     <ClCompile Include="Source\Daydream\Graphics\Utility\ModelLoader.cpp" />
     <ClCompile Include="Source\Daydream\Graphics\Utility\ModelUtility.cpp" />
+    <ClCompile Include="Source\Daydream\Graphics\Utility\ObjLoader.cpp" />
     <ClCompile Include="Source\Daydream\Graphics\Utility\ShaderCompileHelper.cpp" />
     <ClCompile Include="Source\Daydream\ImGui\ImGuiBackends.cpp" />
     <ClCompile Include="Source\Daydream\ImGui\ImGuiLayer.cpp" />

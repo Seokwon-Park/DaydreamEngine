@@ -4,6 +4,7 @@
 #include "FbxLoader.h"
 #include "GltfLoader.h"
 #include "ModelUtility.h"
+#include "ObjLoader.h"
 
 namespace Daydream
 {
@@ -17,6 +18,7 @@ namespace Daydream
 		Shared<ModelData> model;
 		if (extension == ".gltf") model = GltfLoader::LoadFromFile(_filePath);
 		else if (extension == ".fbx") model = FbxLoader::LoadFromFile(_filePath);
+		else if (extension == ".obj") model = ObjLoader::LoadFromFile(_filePath);
 		else DAYDREAM_CORE_ERROR("There is no model loader for {} files", extension);
 
 		if (model != nullptr) ModelUtility::FillMissing(*model);

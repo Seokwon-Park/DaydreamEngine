@@ -675,6 +675,9 @@
     <ClInclude Include="Source\Daydream\Graphics\Utility\ImageLoader.h">
       <Filter>Source\Daydream\Graphics\Utility</Filter>
     </ClInclude>
+    <ClInclude Include="Source\Daydream\Graphics\Utility\MeshBuilder.h">
+      <Filter>Source\Daydream\Graphics\Utility</Filter>
+    </ClInclude>
     <ClInclude Include="Source\Daydream\Graphics\Utility\MeshGenerator.h">
       <Filter>Source\Daydream\Graphics\Utility</Filter>
     </ClInclude>
@@ -682,6 +685,9 @@
       <Filter>Source\Daydream\Graphics\Utility</Filter>
     </ClInclude>
     <ClInclude Include="Source\Daydream\Graphics\Utility\ModelUtility.h">
+      <Filter>Source\Daydream\Graphics\Utility</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Daydream\Graphics\Utility\ObjLoader.h">
       <Filter>Source\Daydream\Graphics\Utility</Filter>
     </ClInclude>
     <ClInclude Include="Source\Daydream\Graphics\Utility\ShaderCompileHelper.h">
@@ -2498,6 +2504,9 @@
     <ClCompile Include="Source\Daydream\Graphics\Utility\ImageLoader.cpp">
       <Filter>Source\Daydream\Graphics\Utility</Filter>
     </ClCompile>
+    <ClCompile Include="Source\Daydream\Graphics\Utility\MeshBuilder.cpp">
+      <Filter>Source\Daydream\Graphics\Utility</Filter>
+    </ClCompile>
     <ClCompile Include="Source\Daydream\Graphics\Utility\MeshGenerator.cpp">
       <Filter>Source\Daydream\Graphics\Utility</Filter>
     </ClCompile>
@@ -2505,6 +2514,9 @@
       <Filter>Source\Daydream\Graphics\Utility</Filter>
     </ClCompile>
     <ClCompile Include="Source\Daydream\Graphics\Utility\ModelUtility.cpp">
+      <Filter>Source\Daydream\Graphics\Utility</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Daydream\Graphics\Utility\ObjLoader.cpp">
       <Filter>Source\Daydream\Graphics\Utility</Filter>
     </ClCompile>
     <ClCompile Include="Source\Daydream\Graphics\Utility\ShaderCompileHelper.cpp">

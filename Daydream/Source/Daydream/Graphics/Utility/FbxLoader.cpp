@@ -2,6 +2,7 @@
 #include "FbxLoader.h"
 
 #include "FbxFile.h"
+#include "MeshBuilder.h"
 #include "ModelUtility.h"
 
 #include <unordered_set>
@@ -15,55 +16,6 @@ namespace Daydream
 		{
 			const String& name = _object.GetValue(1).AsString();
 			return name.substr(0, name.find('\0'));
-		}
-
-		// Cuts a polygon into triangles by cutting off one corner at a time.
-		// _outCorners gets three indices into _points per triangle, in the order the polygon goes.
-		void Triangulate(const Array<Vector3>& _points, Array<UInt32>& _outCorners)
-		{
-			_outCorners.clear();
-
-			Vector3 normal;
-			for (UInt64 i = 1; i + 1 < _points.size(); i++)
-			{
-				normal += Vector3::Cross(_points[i] - _points[0], _points[i + 1] - _points[0]);
-			}
-
-			Array<UInt32> left(_points.size());
-			for (UInt32 i = 0; i < left.size(); i++) left[i] = i;
-
-			auto isLeftTurn = [&](UInt32 _a, UInt32 _b, UInt32 _c)
-			{
-				return Vector3::Dot(Vector3::Cross(_points[_b] - _points[_a], _points[_c] - _points[_b]), normal) > 0.0f;
-			};
-			auto canCut = [&](UInt64 _corner)
-			{
-				const UInt32 a = left[(_corner + left.size() - 1) % left.size()];
-				const UInt32 b = left[_corner];
-				const UInt32 c = left[(_corner + 1) % left.size()];
-				if (!isLeftTurn(a, b, c)) return false;
-				return std::none_of(left.begin(), left.end(), [&](UInt32 _point)
-				{
-					return _point != a && _point != b && _point != c && isLeftTurn(a, b, _point) && isLeftTurn(b, c, _point) && isLeftTurn(c, a, _point);
-				});
-			};
-
-			while (left.size() > 3)
-			{
-				// If the polygon crosses itself or has no area there may be nothing to cut. Then any corner will do.
-				UInt64 corner = 1;
-				for (UInt64 i = 0; i < left.size(); i++)
-				{
-					if (canCut((i + 1) % left.size()))
-					{
-						corner = (i + 1) % left.size();
-						break;
-					}
-				}
-				_outCorners.insert(_outCorners.end(), { left[(corner + left.size() - 1) % left.size()], left[corner], left[(corner + 1) % left.size()] });
-				left.erase(left.begin() + corner);
-			}
-			_outCorners.insert(_outCorners.end(), left.begin(), left.end());
 		}
 
 		// Normals, UVs or materials of a mesh. There may be one per corner, per point, per polygon or for everything.
@@ -217,19 +169,9 @@ namespace Daydream
 				{
 					if (connection.property != _property || connection.object->name != "Texture") continue;
 
-					// The path from the file, or else just a file of that name next to the model
 					const String& name = connection.object->Find("RelativeFilename").GetValue(0).AsString();
-					const std::filesystem::path relative(std::u8string(name.begin(), name.end()));
-					for (const std::filesystem::path& candidate : { relative, relative.filename() })
-					{
-						std::error_code error;
-						const std::filesystem::path real = std::filesystem::canonical(directory / Path(candidate), error);
-						if (candidate.empty() || error) continue;
-
-						// Assets are looked up by path with upper and lower case as on the disk.
-						const std::filesystem::path realRelative = std::filesystem::relative(real, directory, error);
-						return (directory / Path(error ? candidate : realRelative)).ToGenericString();
-					}
+					const String path = ModelUtility::FindTexture(directory, name);
+					if (!path.empty()) return path;
 					Warn("can't find the texture " + name + " of material " + GetObjectName(_material));
 				}
 				return "";
@@ -262,23 +204,9 @@ namespace Daydream
 				const FbxLayer uvs(_geometry, "LayerElementUV", "UV", "UVIndex");
 				const FbxLayer materials(_geometry, "LayerElementMaterial", "Materials", "");
 
-				// Corners of the same part with the same point, normal and UV share a vertex.
-				// The vertices made from each point form a list.
-				struct PointVertex
-				{
-					UInt32 part;
-					UInt32 vertex;
-					UInt32 next;
-				};
-				Array<PointVertex> pointVertices;
-				Array<UInt32> firstPointVertex(points.size() / 3, UINT32_MAX);
-
-				Array<MeshData> meshes;
+				Array<MeshBuilder> meshes;
 				HashMap<Int64, UInt32> partOfSlot;
-
-				Array<Vector3> polygonPoints;
-				Array<UInt32> polygonVertices;
-				Array<UInt32> triangles;
+				Array<MeshBuilder::Corner> polygon;
 
 				UInt64 polygonIndex = 0;
 				UInt64 polygonStart = 0;
@@ -293,25 +221,23 @@ namespace Daydream
 					const UInt32 part = found->second;
 					if (isNew)
 					{
-						meshes.emplace_back().name = part == 0 ? name : name + "-" + std::to_string(part);
+						meshes.emplace_back().mesh.name = part == 0 ? name : name + "-" + std::to_string(part);
 						_outParts.push_back({ -1, slot });
 					}
-					MeshData& mesh = meshes[part];
-
-					polygonPoints.clear();
-					polygonVertices.clear();
+					polygon.clear();
 					for (UInt64 corner = polygonStart; corner <= end; corner++)
 					{
 						const UInt64 point = corner == end ? -(corners[corner] + 1) : corners[corner];
-						if (point >= firstPointVertex.size())
+						if (point >= points.size() / 3)
 						{
 							Fail("mesh " + name + " has a bad index");
 							return false;
 						}
 
-						Vertex vertex{};
-						const Vector3 position(static_cast<Float32>(points[point * 3]), static_cast<Float32>(points[point * 3 + 1]), static_cast<Float32>(points[point * 3 + 2]));
-						vertex.position = ModelUtility::ToLeftHanded(position);
+						MeshBuilder::Corner& newCorner = polygon.emplace_back();
+						newCorner.point = static_cast<UInt32>(point);
+						Vertex& vertex = newCorner.vertex;
+						vertex.position = ModelUtility::ToLeftHanded(Vector3(static_cast<Float32>(points[point * 3]), static_cast<Float32>(points[point * 3 + 1]), static_cast<Float32>(points[point * 3 + 2])));
 						if (const Float64* normal = normals.Get(corner, point, polygonIndex, 3))
 						{
 							vertex.normal = ModelUtility::ToLeftHanded(Vector3(static_cast<Float32>(normal[0]), static_cast<Float32>(normal[1]), static_cast<Float32>(normal[2])));
@@ -321,37 +247,8 @@ namespace Daydream
 							// v starts at the bottom in FBX and at the top in the engine.
 							vertex.texCoord = Vector2(static_cast<Float32>(uv[0]), static_cast<Float32>(1.0 - uv[1]));
 						}
-
-						UInt32 current = firstPointVertex[point];
-						while (current != UINT32_MAX)
-						{
-							const PointVertex& other = pointVertices[current];
-							if (other.part == part && mesh.vertices[other.vertex].normal == vertex.normal && mesh.vertices[other.vertex].texCoord == vertex.texCoord) break;
-							current = other.next;
-						}
-						if (current == UINT32_MAX)
-						{
-							current = static_cast<UInt32>(pointVertices.size());
-							pointVertices.push_back({ part, static_cast<UInt32>(mesh.vertices.size()), firstPointVertex[point] });
-							firstPointVertex[point] = current;
-							mesh.vertices.push_back(vertex);
-						}
-
-						polygonPoints.push_back(position);
-						polygonVertices.push_back(pointVertices[current].vertex);
 					}
-
-					// Two corners are a line.
-					if (polygonPoints.size() >= 3)
-					{
-						Triangulate(polygonPoints, triangles);
-						for (UInt64 i = 0; i < triangles.size(); i += 3)
-						{
-							mesh.indices.push_back(polygonVertices[triangles[i]]);
-							mesh.indices.push_back(polygonVertices[triangles[i + 2]]);
-							mesh.indices.push_back(polygonVertices[triangles[i + 1]]);
-						}
-					}
+					meshes[part].AddPolygon(polygon);
 					polygonStart = end + 1;
 					polygonIndex++;
 				}
@@ -365,7 +262,7 @@ namespace Daydream
 				for (UInt64 i = 0; i < meshes.size(); i++)
 				{
 					_outParts[i].meshIndex = static_cast<Int32>(model->meshes.size());
-					model->meshes.push_back(std::move(meshes[i]));
+					model->meshes.push_back(std::move(meshes[i].mesh));
 				}
 				return true;
 			}
