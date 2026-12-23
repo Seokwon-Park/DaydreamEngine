@@ -3,8 +3,6 @@
 
 #include "ImGuizmo.h"
 
-#include "ReverieGUI/ReverieGUI.h"
-
 #include "Daydream/Scene/Components/LightComponent.h"
 //#include "Daydream/Scene/Components/ModelRendererComponent.h"
 #include "Daydream/Scene/Components/MeshRendererComponent.h"
@@ -253,21 +251,9 @@ namespace Daydream
 
 	void EditorLayer::OnGuiRender(Reverie::Context& _gui)
 	{
-		// 패널을 옮기기 전에 연결이 잘 됐는지 보는 창
-		if (const Reverie::WindowScope window(_gui, "ReverieGUI", { .rect = { 60, 80, 300, 180 } }); window)
+		for (UIPanel* panel : editorPanels)
 		{
-			char text[64];
-			std::snprintf(text, sizeof(text), "FPS: %.1f", ImGui::GetIO().Framerate);
-			Reverie::Text(_gui, text);
-			static int clicks = 0;
-			static std::string typed;
-			if (Reverie::Button(_gui, "버튼"))
-			{
-				++clicks;
-			}
-			std::snprintf(text, sizeof(text), "누른 횟수: %d", clicks);
-			Reverie::Text(_gui, text);
-			(void)Reverie::InputText(_gui, "입력", typed);
+			panel->OnGuiRender(_gui);
 		}
 	}
 

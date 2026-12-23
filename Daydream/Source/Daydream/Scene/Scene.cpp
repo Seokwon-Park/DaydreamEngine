@@ -94,12 +94,9 @@ namespace Daydream
 			DestroyEntity(childHandle); 
 		}
 
-		// 만약 부모가 있으면 이관계도 처리
-		if (!entity->HasParent())
-		{
-			// 부모가 없었다면 최상위 객체였으므로 루트 목록에서 제거
-			RemoveFromRootEntity(_handle);
-		}
+		// 부모의 자식 목록과 트랜스폼에 지워진 엔티티가 남지 않게 부모에서 떼어 루트로 옮긴 뒤 루트 목록에서 제거
+		entity->RemoveParent();
+		RemoveFromRootEntity(_handle);
 
 		UInt32 index = _handle.GetIndex();
 
