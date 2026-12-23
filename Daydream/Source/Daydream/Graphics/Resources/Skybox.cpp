@@ -86,10 +86,8 @@ namespace Daydream
 		skyboxTextureCube = TextureCube::Create(textureDesc);
 
 		TextureViewDesc rtvDesc{};
-		TextureViewDesc srvDesc{};
 		TextureViewDesc dsvDesc{};
 		skyboxFaceRTVs.Resize(6);
-		skyboxFaceSRVs.Resize(6);
 		for (UInt32 i = 0; i < 6; i++)
 		{
 			rtvDesc.type = TextureViewType::RenderTarget;
@@ -98,13 +96,6 @@ namespace Daydream
 			rtvDesc.baseLayer = i;
 			rtvDesc.layerCount = 1;
 			skyboxFaceRTVs[i] = TextureView::Create(skyboxTextureCube.Get(), rtvDesc);
-
-			srvDesc.type = TextureViewType::ShaderResource;
-			srvDesc.baseMip = 0;
-			srvDesc.mipLevels = 1;
-			srvDesc.baseLayer = i;
-			srvDesc.layerCount = 1;
-			skyboxFaceSRVs[i] = TextureView::Create(skyboxTextureCube.Get(), srvDesc);
 		}
 
 		//////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -119,7 +110,6 @@ namespace Daydream
 		irradianceTextureCube = TextureCube::Create(textureDesc);
 
 		irradianceRTVs.Resize(6);
-		irradianceSRVs.Resize(6);
 		for (UInt32 i = 0; i < 6; i++)
 		{
 			rtvDesc.type = TextureViewType::RenderTarget;
@@ -129,13 +119,6 @@ namespace Daydream
 			rtvDesc.layerCount = 1;
 
 			irradianceRTVs[i] = TextureView::Create(irradianceTextureCube.Get(), rtvDesc);
-
-			srvDesc.type = TextureViewType::ShaderResource;
-			srvDesc.baseMip = 0;
-			srvDesc.mipLevels = 1;
-			srvDesc.baseLayer = i;
-			srvDesc.layerCount = 1;
-			irradianceSRVs[i] = TextureView::Create(irradianceTextureCube.Get(), srvDesc);
 		}
 
 		//////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -154,7 +137,6 @@ namespace Daydream
 
 
 		prefilterRTVs.Resize(6 * prefilterMipLevels);
-		prefilterSRVs.Resize(6 * prefilterMipLevels);
 		for (UInt32 mip = 0; mip < prefilterMipLevels; mip++)
 		{
 			for (UInt32 face = 0; face < 6; face++)
@@ -169,13 +151,6 @@ namespace Daydream
 				rtvDesc.layerCount = 1;
 
 				prefilterRTVs[index] = TextureView::Create(prefilterTextureCube.Get(), rtvDesc);
-
-				srvDesc.type = TextureViewType::ShaderResource;
-				srvDesc.baseMip = mip;
-				srvDesc.mipLevels = 1;
-				srvDesc.baseLayer = face;
-				srvDesc.layerCount = 1;
-				prefilterSRVs[index] = TextureView::Create(prefilterTextureCube.Get(), srvDesc);
 			}
 		}
 
@@ -204,13 +179,6 @@ namespace Daydream
 		rtvDesc.layerCount = 1;
 		BRDFRTV = TextureView::Create(BRDFTexture.Get(), rtvDesc);
 
-		srvDesc.type = TextureViewType::ShaderResource;
-		srvDesc.baseMip = 0;
-		srvDesc.mipLevels = 1;
-		srvDesc.baseLayer = 0;
-		srvDesc.layerCount = 1;
-		BRDFSRV = TextureView::Create(BRDFTexture.Get(), srvDesc);
-
 
 		//////////////////////////////////////Create Resize Texture
 
@@ -230,6 +198,7 @@ namespace Daydream
 		resizeRTV = TextureView::Create(resizeTexture.Get(), rtvDesc);
 
 		equirectangularTexture = AssetManager::GetAssetByPath<Texture2D>("Resource/skybox.hdr");
+		requestedTexture = equirectangularTexture;
 	}
 
 	void Skybox::GenerateDefault()
@@ -249,7 +218,8 @@ namespace Daydream
 
 	void Skybox::SetEnvironment(Texture2D* _texture)
 	{
-		if (_texture == nullptr) return;
+		if (_texture == nullptr || _texture == requestedTexture) return;
+		requestedTexture = _texture;
 
 		// A texture that was just loaded reaches the GPU at the start of the next frame too, so nothing may use it before that.
 		Renderer::EnqueuePreFrameCommand([this, _texture]()

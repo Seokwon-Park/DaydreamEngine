@@ -1,5 +1,10 @@
 #include "Common/CubemapVertex.hlsli"
 
+cbuffer Sky : register(b2)
+{
+    float skyIntensity;
+};
+
 struct PSOutput
 {
     float4 color : SV_Target0;
@@ -14,7 +19,7 @@ PSOutput PSMain(VSOutput input)
 {
     PSOutput output = (PSOutput) 0;
     
-    float3 color = TextureCubemap.SampleLevel(TextureCubemapSampler, input.worldPosition, 0.0).rgb;
+    float3 color = TextureCubemap.SampleLevel(TextureCubemapSampler, input.worldPosition, 0.0).rgb * skyIntensity;
     float gamma = 2.2;
     color = color / (color + float3(1.0, 1.0, 1.0)); // Reinhard Tonemapping
     color = pow(color, float3(1.0 / gamma, 1.0 / gamma, 1.0 / gamma)); // Gamma Correction

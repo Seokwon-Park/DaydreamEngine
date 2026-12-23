@@ -6,6 +6,7 @@
 #include "Daydream/Scene/Components/LightComponent.h"
 //#include "Daydream/Scene/Components/ModelRendererComponent.h"
 #include "Daydream/Scene/Components/MeshRendererComponent.h"
+#include "Daydream/Scene/Components/SkyComponent.h"
 
 namespace Daydream
 {
@@ -62,6 +63,9 @@ namespace Daydream
 		////////////////////////Light////////////////////////////
 		auto lightEntity = activeScene->GetEntity(activeScene->CreateGameEntity("Directional Light"));
 		lightEntity->AddComponent<LightComponent>();
+
+		auto skyEntity = activeScene->GetEntity(activeScene->CreateGameEntity("Sky"));
+		skyEntity->AddComponent<SkyComponent>();
 		//lightBuffer = Daydream::ConstantBuffer::Create(sizeof(LightData));
 
 		//material3d->SetConstantBuffer("Lights", lightBuffer);
@@ -71,8 +75,6 @@ namespace Daydream
 		sceneHierarchyPanel = MakeUnique<SceneHierarchyPanel>();
 		sceneHierarchyPanel->SetCurrentContext(activeScene.Get());
 		assetBrowserPanel = MakeUnique<AssetBrowserPanel>();
-		skyboxPanel = MakeUnique<SkyboxPanel>();
-		skyboxPanel->SetSkybox(activeScene->GetSkybox());
 
 		editorPanels.Add(consolePanel.Get());
 		editorPanels.Add(viewportPanel.Get());
@@ -321,7 +323,6 @@ namespace Daydream
 			(void)Reverie::MenuItem(_gui, "RenderGraphEditor", { .enabled = false });
 			Reverie::Separator(_gui);
 			if (Reverie::MenuItem(_gui, "Test", { .checked = isTestOpen })) isTestOpen = !isTestOpen;
-			if (Reverie::MenuItem(_gui, "Skybox (ImGui)", { .checked = isSkyboxOpen })) isSkyboxOpen = !isSkyboxOpen;
 			if (Reverie::MenuItem(_gui, "ImGui Demo", { .checked = isImGuiDemoOpen })) isImGuiDemoOpen = !isImGuiDemoOpen;
 			Reverie::Separator(_gui);
 			if (Reverie::MenuItem(_gui, "Reset Layout")) SetDefaultDockLayout(_gui);
@@ -351,11 +352,6 @@ namespace Daydream
 		// 메인 창은 ReverieGUI가 다 덮으므로, 아직 ImGui로 그리는 것은 별도의 OS 창에 띄운다
 		ImGuiWindowClass separateWindow;
 		separateWindow.ViewportFlagsOverrideSet = ImGuiViewportFlags_NoAutoMerge;
-		if (isSkyboxOpen)
-		{
-			ImGui::SetNextWindowClass(&separateWindow);
-			skyboxPanel->OnImGuiRender();
-		}
 		if (isImGuiDemoOpen)
 		{
 			ImGui::SetNextWindowClass(&separateWindow);
@@ -369,7 +365,6 @@ namespace Daydream
 		//propertyPanel = nullptr;
 		//sceneHierarchyPanel = nullptr;
 		//assetBrowserPanel = nullptr;
-		//skyboxPanel = nullptr;
 		//viewportFramebuffer = nullptr;
 	}
 

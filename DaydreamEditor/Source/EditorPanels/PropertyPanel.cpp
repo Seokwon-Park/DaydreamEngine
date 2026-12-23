@@ -1,4 +1,5 @@
 #include "PropertyPanel.h"
+#include "AssetBrowserPanel.h"
 
 #include <algorithm>
 #include <array>
@@ -24,6 +25,14 @@ namespace Daydream
 		std::string_view ToView(const String& _text)
 		{
 			return { _text.CStr(), _text.Size() };
+		}
+
+		// 변수 이름을 첫 글자만 크게 해서 보여 준다
+		std::string ToLabel(const String& _name)
+		{
+			std::string label(ToView(_name));
+			if (!label.empty() && label[0] >= 'a' && label[0] <= 'z') label[0] -= 'a' - 'A';
+			return label;
 		}
 
 		void DrawLabel(Reverie::Context& _gui, std::string_view _label)
@@ -155,7 +164,7 @@ namespace Daydream
 			return isChanged;
 		}
 
-		bool DrawAsset(Reverie::Context& _gui, std::string_view _label, AssetHandle& _handle, const Array<AssetMetadata>& _assets)
+		bool DrawAsset(Reverie::Context& _gui, std::string_view _label, AssetHandle& _handle, const Array<AssetMetadata>& _assets, AssetType _type)
 		{
 			int index = -1;
 			for (UInt32 i = 0; i < _assets.Size() && index < 0; ++i)
@@ -171,10 +180,19 @@ namespace Daydream
 					const String& name = _assets[static_cast<UInt32>(_index)].name;
 					return name.IsEmpty() ? std::string_view("(Unnamed)") : ToView(name);
 				};
-			if (!Reverie::Combo(_gui, _label, index, static_cast<int>(_assets.Size()), getName, { .hint = "None" })) return false;
+			const bool isChosen = Reverie::Combo(_gui, _label, index, static_cast<int>(_assets.Size()), getName, { .hint = "None" });
+			if (isChosen)
+			{
+				_handle = _assets[static_cast<UInt32>(index)].handle;
+			}
 
-			_handle = _assets[static_cast<UInt32>(index)].handle;
-			return true;
+			// 에셋 브라우저에서 끌어다 놓아도 된다
+			const auto dropped = Reverie::DropTarget<AssetDrag>(_gui, [_type](const AssetDrag& _drag) { return _drag.type == _type; });
+			if (dropped)
+			{
+				_handle = dropped->handle;
+			}
+			return isChosen || dropped;
 		}
 	}
 
@@ -248,14 +266,14 @@ namespace Daydream
 	{
 		switch (_field.type)
 		{
-		case FieldType::Float:     return Reverie::DragFloat(_gui, ToView(_field.name), *static_cast<Float32*>(_field.data));
-		case FieldType::Vector3:   return DrawVector3(_gui, ToView(_field.name), *static_cast<Vector3*>(_field.data));
+		case FieldType::Float:     return Reverie::DragFloat(_gui, ToLabel(_field.name), *static_cast<Float32*>(_field.data));
+		case FieldType::Vector3:   return DrawVector3(_gui, ToLabel(_field.name), *static_cast<Vector3*>(_field.data));
 		case FieldType::Transform: return DrawTransform(_gui, *static_cast<Transform*>(_field.data));
 		case FieldType::Light:     return DrawLight(_gui, *static_cast<Light*>(_field.data));
 		case FieldType::PBRValue:  return DrawMaterialValues(_gui, *static_cast<MaterialConstantBufferData*>(_field.data));
-		case FieldType::Mesh:      return DrawAsset(_gui, "Mesh", *static_cast<AssetHandle*>(_field.data), meshes);
-		case FieldType::Material:  return DrawAsset(_gui, "Material", *static_cast<AssetHandle*>(_field.data), materials);
-		case FieldType::Texture:   Reverie::Text(_gui, ToView(_field.name)); return false;
+		case FieldType::Mesh:      return DrawAsset(_gui, "Mesh", *static_cast<AssetHandle*>(_field.data), meshes, AssetType::Mesh);
+		case FieldType::Material:  return DrawAsset(_gui, "Material", *static_cast<AssetHandle*>(_field.data), materials, AssetType::Material);
+		case FieldType::Texture:   return DrawAsset(_gui, ToLabel(_field.name), *static_cast<AssetHandle*>(_field.data), textures, AssetType::Texture2D);
 		default:                   return false;   // String과 ModelPtr는 아직 고칠 수 없다
 		}
 	}
@@ -304,5 +322,7 @@ namespace Daydream
 		std::sort(meshes.begin(), meshes.end(), isBefore);
 		materials = AssetManager::GetAssetsByType(AssetType::Material);
 		std::sort(materials.begin(), materials.end(), isBefore);
+		textures = AssetManager::GetAssetsByType(AssetType::Texture2D);
+		std::sort(textures.begin(), textures.end(), isBefore);
 	}
 }

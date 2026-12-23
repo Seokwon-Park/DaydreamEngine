@@ -21,35 +21,8 @@ namespace Daydream
 
 		// Changes the sky to a 2:1 panorama texture, together with the light that comes from it.
 		// Can be called anywhere in a frame. The new sky is made at the start of the next frame.
+		// Does nothing if it is already the sky, so it can be called every frame.
 		void SetEnvironment(Texture2D* _texture);
-		inline Texture2D* GetEnvironment() const { return equirectangularTexture; }
-
-		inline UInt32 GetPrefilterMipLevels() const { return prefilterMipLevels; }
-
-		inline TextureView* GetSkyboxFaceSRV(UInt32 _faceIndex)
-		{
-			DAYDREAM_ASSERT(_faceIndex < 6, "{} < 6", _faceIndex);
-			return skyboxFaceSRVs[_faceIndex].Get();
-		}
-
-		inline TextureView* GetIrradianceFaceSRV(UInt32 _faceIndex)
-		{
-			DAYDREAM_ASSERT(_faceIndex < 6, "{} < 6", _faceIndex);
-			return irradianceSRVs[_faceIndex].Get();
-		}
-
-		inline TextureView* GetPrefilterFaceSRV(UInt32 _faceIndex, UInt32 _mipLevel)
-		{
-			UInt32 index = prefilterMipLevels * _faceIndex + _mipLevel;
-			DAYDREAM_ASSERT(index < prefilterMipLevels * 6, "{} < {}", index, prefilterMipLevels * 6);
-
-			return prefilterSRVs[index].Get();
-		}
-
-		inline TextureView* GetBRDFSRV()
-		{
-			return BRDFSRV.Get();
-		}
 
 		inline Texture2D* GetBRDFTexture()
 		{
@@ -119,6 +92,7 @@ namespace Daydream
 		SharedPtr<Material> skyboxMaterial;
 
 		Texture2D* equirectangularTexture = nullptr; // 2D->Cube 원본 텍스쳐
+		Texture2D* requestedTexture = nullptr; // the last one given to SetEnvironment
 		Texture2D* equirectangularDropTarget; // dummy(No Texture)
 		UniquePtr<TextureView> equirectangularSRV; // 2D->Cube 원본 텍스쳐뷰
 
@@ -128,20 +102,16 @@ namespace Daydream
 
 		UniquePtr<TextureCube> skyboxTextureCube;
 		Array<UniquePtr<TextureView>> skyboxFaceRTVs;
-		Array<UniquePtr<TextureView>> skyboxFaceSRVs;
 
 		UniquePtr<TextureCube> irradianceTextureCube;
 		UniquePtr<TextureView> irradianceDSV;
 		Array<UniquePtr<TextureView>> irradianceRTVs;
-		Array<UniquePtr<TextureView>> irradianceSRVs;
 
 		UniquePtr<TextureCube> prefilterTextureCube;
 		Array<UniquePtr<TextureView>> prefilterRTVs;
-		Array<UniquePtr<TextureView>> prefilterSRVs;
 
 		UniquePtr<Texture2D> BRDFTexture;
 		UniquePtr<TextureView> BRDFRTV;
-		UniquePtr<TextureView> BRDFSRV;
 
 		UniquePtr<Texture2D> resizeTexture;
 		UniquePtr<TextureView> resizeRTV;

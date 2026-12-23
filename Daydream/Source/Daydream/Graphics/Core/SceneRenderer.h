@@ -28,7 +28,8 @@ namespace Daydream
         SpotLight spotLights[4] = {}; // 최대 32개 라이트
         Vector3 eyePos; 
         UInt32 dirLightCount = 0;
-        Vector2 padding1;
+        Float32 skyIntensity = 0.0f;
+        Float32 padding1 = 0.0f;
         UInt32 pointLightCount = 0;
         UInt32 spotLightCount = 0;
     };
@@ -51,6 +52,7 @@ namespace Daydream
         inline RenderGraph* GetRenderGraph() const { return renderGraph.Get(); }
     protected:
         RenderGraphDrawList CreateDrawListFromScene(Scene* _scene, const CameraData& _cameraData);
+        void PrepareSky(Scene* _scene);
         void PrepareLighting(Scene* _scene, const CameraData& _cameraData);
         void ValidateResultTexture(UInt32 width, UInt32 height);
 
