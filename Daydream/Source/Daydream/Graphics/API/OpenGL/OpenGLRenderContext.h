@@ -2,6 +2,8 @@
 
 #include "Daydream/Graphics/Core/RenderContext.h"
 
+#include "glad/glad.h"
+
 namespace Daydream
 {
 	class OpenGLRenderDevice;
@@ -18,6 +20,9 @@ namespace Daydream
 
 		virtual void EnableThreadedRendering() override;
 		virtual void DisableThreadedRendering() override;
+
+		virtual void PublishResources() override;
+		virtual void AcquireResources() override;
 
 		virtual void BeginRendering(const RenderingInfo& _renderingInfo) override;
 		virtual void EndRendering(const RenderingInfo& _renderingInfo) override;
@@ -45,6 +50,9 @@ namespace Daydream
 	private:
 		OpenGLRenderDevice* device;
 		UInt32 framebufferID;
+
+		std::mutex publishedFencesMutex;
+		Array<GLsync> publishedFences;
 	};
 }
 

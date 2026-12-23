@@ -34,6 +34,24 @@ namespace Daydream
 	void OpenGLRenderContext::DisableThreadedRendering()
 	{
 	}
+	void OpenGLRenderContext::PublishResources()
+	{
+		GLsync fence = glFenceSync(GL_SYNC_GPU_COMMANDS_COMPLETE, 0);
+		glFlush(); // 펜스가 GPU로 가지 않으면 다른 컨텍스트에서 끝없이 기다릴 수 있다
+
+		std::lock_guard<std::mutex> lock(publishedFencesMutex);
+		publishedFences.Add(fence);
+	}
+	void OpenGLRenderContext::AcquireResources()
+	{
+		std::lock_guard<std::mutex> lock(publishedFencesMutex);
+		for (GLsync fence : publishedFences)
+		{
+			glWaitSync(fence, 0, GL_TIMEOUT_IGNORED); // CPU는 멈추지 않고 GPU만 순서를 지킨다
+			glDeleteSync(fence);
+		}
+		publishedFences.Clear();
+	}
 	void OpenGLRenderContext::BeginRendering(const RenderingInfo& _renderingInfo)
 	{
 		Array<GLenum> drawBuffers;

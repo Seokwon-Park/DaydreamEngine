@@ -2,6 +2,7 @@
 
 namespace Daydream
 {
+	// 메인 스레드가 할당하고 렌더 스레드가 되돌려 주므로 잠그고 쓴다
 	class DescriptorHeapAllocator
 	{
 	public:
@@ -36,6 +37,7 @@ namespace Daydream
 
 		void Alloc(D3D12_CPU_DESCRIPTOR_HANDLE* _outCpuDescriptorHandle)
 		{
+			std::lock_guard<std::mutex> lock(mutex);
 			DAYDREAM_CORE_ASSERT(freeIndices.Size() > 0, "Descriptor heap is full!");
 			UInt64 idx = freeIndices.Last();
 			freeIndices.Pop();
@@ -44,6 +46,7 @@ namespace Daydream
 
 		void Alloc(D3D12_CPU_DESCRIPTOR_HANDLE* _outCpuDescriptorHandle, D3D12_GPU_DESCRIPTOR_HANDLE* _outGpuDescriptorHandle)
 		{
+			std::lock_guard<std::mutex> lock(mutex);
 			DAYDREAM_CORE_ASSERT(freeIndices.Size() > 0, "Descriptor heap is full!");
 			DAYDREAM_CORE_ASSERT(heapType != D3D12_DESCRIPTOR_HEAP_TYPE_RTV, "");
 			UInt64 idx = freeIndices.Last();
@@ -53,6 +56,7 @@ namespace Daydream
 		}
 		void Free(D3D12_CPU_DESCRIPTOR_HANDLE _outCpuDescriptorHandle)
 		{
+			std::lock_guard<std::mutex> lock(mutex);
 			freeIndices.Add(GetIndex(_outCpuDescriptorHandle));
 		}
 		void Free(D3D12_CPU_DESCRIPTOR_HANDLE _outCpuDescriptorHandle, D3D12_GPU_DESCRIPTOR_HANDLE _outGpuDescriptorHandle)
@@ -60,6 +64,7 @@ namespace Daydream
 			int cpuIndex = (int)((_outCpuDescriptorHandle.ptr - heapStartCpu.ptr) / heapHandleIncrement);
 			int gpuIndex = (int)((_outGpuDescriptorHandle.ptr - heapStartGpu.ptr) / heapHandleIncrement);
 			DAYDREAM_CORE_ASSERT(cpuIndex == gpuIndex, "");
+			std::lock_guard<std::mutex> lock(mutex);
 			freeIndices.Add(cpuIndex);
 		}
 
@@ -68,6 +73,7 @@ namespace Daydream
 		void Retire(D3D12_CPU_DESCRIPTOR_HANDLE _cpuHandle)
 		{
 			if (_cpuHandle.ptr == 0) return;
+			std::lock_guard<std::mutex> lock(mutex);
 			retiredDescriptors.Add({ GetIndex(_cpuHandle), 0 });
 		}
 
@@ -75,6 +81,7 @@ namespace Daydream
 		// _completedValue: the fence value that the GPU has already reached.
 		void ReclaimRetired(UInt64 _submittedValue, UInt64 _completedValue)
 		{
+			std::lock_guard<std::mutex> lock(mutex);
 			size_t remaining = 0;
 			for (RetiredDescriptor& retired : retiredDescriptors)
 			{
@@ -105,6 +112,7 @@ namespace Daydream
 		D3D12_GPU_DESCRIPTOR_HANDLE heapStartGpu;
 		UInt64                    heapHandleIncrement;
 		UInt32                    numDescriptors = 0;
+		std::mutex						mutex;
 		Array<UInt32>					freeIndices;
 		Array<RetiredDescriptor>		retiredDescriptors;
 	};

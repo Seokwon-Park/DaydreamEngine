@@ -34,7 +34,7 @@ namespace Daydream
 		//virtual void BeginRenderPass() override;
 		//virtual void EndRenderPass() override;
 
-		inline virtual TextureView* GetCurrentRenderTargetView() const { return backBufferRTVs[currentFrame].Get(); };
+		inline virtual TextureView* GetCurrentRenderTargetView() const { return backBufferRTVs[imageIndex].Get(); };
 		inline virtual RenderCommandList* GetCurrentCommandList() const override { return commandLists[currentFrame].Get(); }
 
 
@@ -46,6 +46,7 @@ namespace Daydream
 		void CreateSwapchain();
 		void CreateCommandLists();
 		void ResizeSwapchain();
+		vk::Result AcquireImage();
 		void CreateBackBufferView();
 
 		vk::SurfaceFormatKHR ChooseSwapSurfaceFormat(const Array<vk::SurfaceFormatKHR>& _availableFormats, RenderFormat _desiredFormat);
@@ -74,6 +75,9 @@ namespace Daydream
 		Array<vk::UniqueFence> inFlightFences;
 		Array<vk::Image> swapchainImages;
 		UInt32 imageCount = 0;
+
+		// 최소화된 창은 크기가 0이라 스왑체인을 만들 수 없다. 그동안은 보이지 않는 작은 이미지에 그리고 화면에 내지 않는다
+		bool canPresent = false;
 
 		UInt32 currentFrame = 0;
 		UInt32 imageIndex = 0;

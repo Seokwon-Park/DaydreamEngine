@@ -11,6 +11,15 @@ namespace Daydream
 	OpenGLGraphicsPipelineState::OpenGLGraphicsPipelineState(GraphicsPipelineStateDesc _desc)
 		:GraphicsPipelineState(_desc)
 	{
+	}
+
+	OpenGLGraphicsPipelineState::~OpenGLGraphicsPipelineState()
+	{
+
+	}
+
+	void OpenGLGraphicsPipelineState::CreateObjects() const
+	{
 		glCreateVertexArrays(1, &inputLayoutID);
 		//for (const BufferElement& element : layout)
 		UInt32 offset = 0;
@@ -68,13 +77,14 @@ namespace Daydream
 			DAYDREAM_CORE_ERROR("pipeline validation failed!\n {0}", infoLog);
 		}
 	}
-	OpenGLGraphicsPipelineState::~OpenGLGraphicsPipelineState()
-	{
-
-	}
 
 	void OpenGLGraphicsPipelineState::BindPipelineState() const
 	{
+		if (pipeline == 0)
+		{
+			CreateObjects();
+		}
+
 		///////////////////////////////// Rasterizer State //////////////////////////////////////////////////
 		const RasterizerStateDesc& rsDesc = desc.rasterizerState;
 		// Fill Mode (Solid vs Wireframe)

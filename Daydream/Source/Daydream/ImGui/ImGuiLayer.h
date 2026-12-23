@@ -34,8 +34,8 @@ namespace Daydream
 	private:
 		void SetDarkThemeColors();
 		
-		inline static std::mutex imguiRenderMutex;
-
+		// 렌더 스레드가 처리해야 할 폰트 텍스처 변경이 이번 프레임에 있는지
+		bool hasPendingTextures = false;
 		bool isBlockEvents = true;
 	};
 }

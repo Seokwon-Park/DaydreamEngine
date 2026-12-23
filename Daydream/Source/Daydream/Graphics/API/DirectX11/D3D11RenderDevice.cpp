@@ -14,6 +14,8 @@
 
 #include "Daydream/Graphics/Utility/GraphicsUtility.h"
 
+#include <d3d11_4.h>
+
 namespace Daydream
 {
 	D3D11RenderDevice::D3D11RenderDevice()
@@ -75,6 +77,13 @@ namespace Daydream
 		if (FAILED(hr))
 		{
 			DAYDREAM_CORE_ERROR("Failed to Create m_D3DDevice!");
+		}
+
+		// 렌더 스레드가 그리는 동안 메인 스레드도 버퍼에 데이터를 쓰므로 컨텍스트가 스스로 잠그게 한다
+		ComPtr<ID3D11Multithread> multithread;
+		if (SUCCEEDED(deviceContext.As(&multithread)))
+		{
+			multithread->SetMultithreadProtected(TRUE);
 		}
 
 		device->QueryInterface(IID_PPV_ARGS(dxgiDevice.GetAddressOf()));

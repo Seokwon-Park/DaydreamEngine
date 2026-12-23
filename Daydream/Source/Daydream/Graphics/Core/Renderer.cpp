@@ -30,6 +30,9 @@ namespace Daydream
 		texturePool = MakeUnique<Texture2DPool>();
 		pools.Add(texturePool.Get());
 		uploadBufferPool = MakeUnique<UploadBufferPool>();
+		// 업로드 버퍼는 메인 스레드가 바로 쓰므로 GPU가 다 읽은 뒤에 다시 내줘야 한다.
+		// 복사는 다음 프레임에 기록되고(+1), 렌더 스레드는 메인 스레드보다, GPU는 렌더 스레드보다 늦다
+		uploadBufferPool->Setup(1 + MaxCommandListsInFlight + MaxFramesInFlight, 100);
 		pools.Add(uploadBufferPool.Get());
 		constantBufferPool = MakeUnique<ConstantBufferPool>();
 		pools.Add(constantBufferPool.Get());
@@ -87,11 +90,8 @@ namespace Daydream
 	{
 		//Renderer2D::Shutdown();
 		ShaderCompileHelper::Shutdown();
-		if (useRenderThread)
-		{
-			renderThread->Stop();
-			renderThread = nullptr;
-		}
+		EnableRenderThread(false);
+		renderThread = nullptr;
 
 		pools.Clear();
 		texturePool = nullptr;
@@ -141,24 +141,35 @@ namespace Daydream
 	{
 		//renderContext->SetViewport(0, 0, _width, _height);
 		Swapchain* swapchain = windowSwapchainMap[_window].Get();
-		swapchain->ResizeSwapchain(_width, _height);
+		// 렌더 스레드가 앞 프레임을 그리는 동안 크기가 바뀌지 않도록 명령으로 보낸다
+		EnqueueCommand([swapchain, _width, _height]()
+			{
+				swapchain->ResizeSwapchain(_width, _height);
+			});
 	}
 
 	void Renderer::EnableRenderThread(bool _enabled)
 	{
+		if (renderThread)
+		{
+			if (_enabled)
+			{
+				renderThread->Start();
+			}
+			else
+			{
+				// 제출한 명령을 모두 실행한 뒤에 멈춘다
+				renderThread->Stop();
+			}
+		}
 		useRenderThread = _enabled;
-		if (!renderThread)
-		{
-			return;
-		}
+	}
 
-		if (useRenderThread)
+	void Renderer::WaitForRenderThread()
+	{
+		if (useRenderThread && renderThread)
 		{
-			renderThread->Start();
-		}
-		else
-		{
-			renderThread->Stop();
+			renderThread->WaitIdle();
 		}
 	}
 
@@ -169,6 +180,7 @@ namespace Daydream
 		EnqueueCommand([swapchain, frame]()
 			{
 				swapchain->BeginFrame();
+				renderContext->AcquireResources();
 				// 방금 (frame - MaxFramesInFlight)번 프레임까지 GPU 작업이 끝난 것을 확인했다
 				DeletionQueue::Flush(frame);
 				renderContext->SetActiveCommandList(swapchain->GetCurrentCommandList());
@@ -299,23 +311,21 @@ namespace Daydream
 
 	void Renderer::BindMesh(const Mesh* _mesh)
 	{
-		EnqueueCommand([_mesh]()
+		// 메시는 실행되기 전에 삭제될 수 있지만, 버퍼는 DeletionQueue가 GPU가 다 쓸 때까지 살려 둔다
+		EnqueueCommand([vertexBuffer = _mesh->GetVertexBuffer(), indexBuffer = _mesh->GetIndexBuffer()]()
 			{
-				renderContext->BindVertexBuffer(_mesh->GetVertexBuffer()->GetGPUBuffer(), _mesh->GetVertexBuffer()->GetStride());
-				renderContext->BindIndexBuffer(_mesh->GetIndexBuffer()->GetGPUBuffer());
+				renderContext->BindVertexBuffer(vertexBuffer->GetGPUBuffer(), vertexBuffer->GetStride());
+				renderContext->BindIndexBuffer(indexBuffer->GetGPUBuffer());
 			});
 	}
 
 	void Renderer::BindMaterial(const Material* _material)
 	{
-		EnqueueCommand([_material]()
-			{
-				const auto& textureInfo = _material->GetTextureBindings();
-				for (const auto& [name, texture] : textureInfo)
-				{
-					renderContext->BindShaderResourceView(name, texture.cache->GetDefaultSRV(), texture.cache->GetSampler());
-				}
-			});
+		// 에디터가 머티리얼을 바꾸는 동안 렌더 스레드가 읽지 않도록 여기서 텍스처를 꺼내 둔다
+		for (const auto& [name, texture] : _material->GetTextureBindings())
+		{
+			BindShaderResourceView(name, texture.cache);
+		}
 	}
 
 	void Renderer::DrawIndexed(UInt32 _indexCount)
@@ -468,11 +478,18 @@ namespace Daydream
 			// memory_order_release는 이 시점 이전의 모든 메모리 기록이 다른 스레드에게 확실히 보이도록 보장
 			commandQueueBusyFlags[submittedQueueIndex].store(true, std::memory_order_release);
 
+			// 메인 스레드가 만든 리소스를 렌더 스레드에서 쓸 수 있게 한다
+			renderContext->PublishResources();
+
 			// 렌더스레드에 비동기 실행 요청 + 작업이 끝나면 실행할 함수
 			renderThread->Submit(submittedQueue, [submittedQueueIndex]()
 				{
 					// [렌더 스레드에서 실행됨] 작업이 끝났으므로 큐 상태를 '사용 가능(false)'으로 변경
-					commandQueueBusyFlags[submittedQueueIndex].store(false, std::memory_order_release);
+					// 메인 스레드가 신호를 놓치지 않도록 잠근 상태에서 바꾼다
+					{
+						std::lock_guard<std::mutex> lock(commandQueueStateMutex);
+						commandQueueBusyFlags[submittedQueueIndex].store(false, std::memory_order_release);
+					}
 					// wait하고 있을 commandQueueStateCV에게 작업이 끝났음을 알림
 					commandQueueStateCV.notify_all();
 				});

@@ -37,7 +37,11 @@ namespace Daydream
 
 		if (workerThread.joinable())
 		{
-			workerThread.request_stop();
+			{
+				// 잠그지 않으면 워커가 조건을 확인한 뒤 잠들기 직전에 신호가 지나가서 깨어나지 못할 수 있다
+				std::lock_guard<std::mutex> lock(queueMutex);
+				workerThread.request_stop();
+			}
 			queueCV.notify_all();
 			workerThread.join();
 		}
@@ -109,8 +113,11 @@ namespace Daydream
 					queueToExecute.onComplete();
 				}
 
-				// 카운터 감소
-				--inFlightCount;
+				// 카운터 감소. WaitIdle이 신호를 놓치지 않도록 잠근 상태에서 바꾼다
+				{
+					std::lock_guard<std::mutex> lock(idleMutex);
+					--inFlightCount;
+				}
 
 				// 메인스레드한테 일끝났다고 알리기
 				idleCV.notify_all();

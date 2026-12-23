@@ -59,6 +59,10 @@ namespace Daydream
 		virtual void EnableThreadedRendering() {};
 		virtual void DisableThreadedRendering() {};
 
+		// 메인 스레드에서 만들거나 고친 리소스를 렌더 스레드에 넘긴다. 스레드마다 컨텍스트가 다른 OpenGL에서만 할 일이 있다
+		virtual void PublishResources() {};   // 메인 스레드에서, 명령을 제출하기 직전
+		virtual void AcquireResources() {};   // 명령을 실행하는 스레드에서, 프레임을 시작할 때
+
 		virtual void BeginRendering(const RenderingInfo& _renderingInfo) {};
 		virtual void EndRendering(const RenderingInfo& _renderingInfo) {};
 

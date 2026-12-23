@@ -53,6 +53,7 @@ namespace Daydream
 		static void WaitGPUIdle();
 
 		static bool CreateSwapchain(DaydreamWindow& _window);
+		static const Swapchain* GetSwapchain(DaydreamWindow* _window) { return windowSwapchainMap[_window].Get(); }
 		static void OnSwapchainResize(DaydreamWindow* _window, UInt32 _width, UInt32 _height);
 
 		static void BeginFrame(DaydreamWindow* _window);
@@ -60,6 +61,10 @@ namespace Daydream
 		static void BeginRendering(DaydreamWindow* _window, Color _clearColor);
 
 		static void EnableRenderThread(bool _enabled);
+
+		// 제출한 명령을 렌더 스레드가 모두 실행할 때까지 기다린다.
+		// 메인 스레드가 그래픽 장치를 직접 써야 할 때만 부를 것. 렌더 스레드가 꺼져 있으면 바로 돌아온다
+		static void WaitForRenderThread();
 		static bool IsRenderThreadEnabled() { return useRenderThread; }
 
 		static void BeginRendering(const RenderingInfo& _renderingInfo);
@@ -152,7 +157,7 @@ namespace Daydream
 		////////////////////////////////////////////////////////////////// 
 		// RenderThread
 		////////////////////////////////////////////////////////////////// 
-		inline static bool useRenderThread = 0;
+		inline static bool useRenderThread = true;
 
 		inline static Queue<RenderCommand> singleTimeCommandQueue;
 		inline static Array<UniquePtr<RenderCommandQueue>> commandQueues;

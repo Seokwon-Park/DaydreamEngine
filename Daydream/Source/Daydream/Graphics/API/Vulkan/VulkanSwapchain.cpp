@@ -73,6 +73,16 @@ namespace Daydream
 			imageCount = SwapchainSupport.capabilities.maxImageCount;
 		}
 
+		canPresent = extent.width > 0 && extent.height > 0;
+
+		// 창 크기는 메인 스레드에서 그사이 또 바뀌었을 수 있다. 이미지보다 넓게 그리면 GPU가 멈출 수 있으므로 실제 크기에 맞춘다
+		desc.width = canPresent ? extent.width : 1;
+		desc.height = canPresent ? extent.height : 1;
+		if (!canPresent)
+		{
+			return;
+		}
+
 		vk::SwapchainCreateInfoKHR createInfo{};
 		createInfo.surface = *surface;
 		createInfo.minImageCount = imageCount;
@@ -115,6 +125,12 @@ namespace Daydream
 	{
 		//EndFrame();
 
+		if (!canPresent)
+		{
+			currentFrame = (currentFrame + 1) % imageCount;
+			return;
+		}
+
 		vk::PresentInfoKHR presentInfo{};
 		presentInfo.waitSemaphoreCount = 1;
 		presentInfo.pWaitSemaphores = &renderFinishedSemaphores[currentFrame].get();
@@ -138,20 +154,21 @@ namespace Daydream
 
 	void VulkanSwapchain::BeginFrame()
 	{
-		if (isSwapchainResized)
+		if (isSwapchainResized || !canPresent)
 		{
 			ResizeSwapchain();
 			isSwapchainResized = false;
 		}
 
 		//이미지를 GPU에 요청. 사용가능한 이미지의 인덱스를 imageIndex로 전달하고 imageAvailableSemaphore에 신호를 전달하라는 명령
-		vk::Result result = device->GetDevice().acquireNextImageKHR(swapchain.get(), UINT64_MAX, imageAvailableSemaphores[currentFrame].get(), VK_NULL_HANDLE, &imageIndex);
+		vk::Result result = AcquireImage();
 
-		//if (result == vk::Result::eErrorOutOfDateKHR)
-		//{
-		//	ResizeSwapchain();
-		//	return; 
-		//}
+		// 그리는 사이에 창 크기가 바뀌면 이미지를 받지 못하므로, 새로 만들고 다시 요청한다
+		if (result == vk::Result::eErrorOutOfDateKHR)
+		{
+			ResizeSwapchain();
+			result = AcquireImage();
+		}
 		DAYDREAM_CORE_ASSERT(result == vk::Result::eSuccess || result == vk::Result::eSuboptimalKHR, "Failed to acquire swapchain image!");
 
 		currentCommandBuffer = commandLists[currentFrame]->GetVkCommandBuffer();
@@ -181,6 +198,16 @@ namespace Daydream
 			1, &barrier
 		);
 
+	}
+
+	vk::Result VulkanSwapchain::AcquireImage()
+	{
+		if (!canPresent)
+		{
+			imageIndex = 0;
+			return vk::Result::eSuccess;
+		}
+		return device->GetDevice().acquireNextImageKHR(swapchain.get(), UINT64_MAX, imageAvailableSemaphores[currentFrame].get(), VK_NULL_HANDLE, &imageIndex);
 	}
 
 	void VulkanSwapchain::EndFrame()
@@ -215,7 +242,7 @@ namespace Daydream
 		vk::SubmitInfo submitInfo{};
 
 		vk::PipelineStageFlags waitStages[] = { vk::PipelineStageFlagBits::eColorAttachmentOutput };
-		submitInfo.waitSemaphoreCount = 1;
+		submitInfo.waitSemaphoreCount = canPresent ? 1 : 0; // 화면에 내지 않으면 기다리거나 알릴 상대가 없다
 		//이 세마포어들에 신호가 다 와야 Submit을 한다.
 		submitInfo.pWaitSemaphores = &imageAvailableSemaphores[currentFrame].get();
 		submitInfo.pWaitDstStageMask = waitStages;
@@ -225,7 +252,7 @@ namespace Daydream
 
 		//렌더링이 끝나면 여기다가 신호를 보내라.
 		//VkSemaphore signalSemaphores[] = { renderFinishedSemaphore };
-		submitInfo.signalSemaphoreCount = 1;
+		submitInfo.signalSemaphoreCount = canPresent ? 1 : 0;
 		submitInfo.pSignalSemaphores = &renderFinishedSemaphores[currentFrame].get();
 
 		vk::Result result = device->GetGraphicsQueue().submit(1, &submitInfo, fence);
@@ -241,7 +268,6 @@ namespace Daydream
 		swapchainImages.Clear();
 		swapchain.reset();
 		CreateSwapchain();
-		swapchainImages = ToArray(device->GetDevice().getSwapchainImagesKHR(swapchain.get()));
 
 		CreateBackBufferView();
 	}
@@ -304,6 +330,13 @@ namespace Daydream
 		TextureViewDesc viewDesc;
 		viewDesc.format = desc.format;
 		viewDesc.type = TextureViewType::RenderTarget;
+
+		if (!canPresent)
+		{
+			backBufferTextures.Add(MakeShared<VulkanGPUTexture>(device, textureDesc));
+			backBufferRTVs.Add(MakeShared<VulkanTextureView>(device, backBufferTextures[0].Get(), viewDesc));
+			return;
+		}
 
 		backBufferTextures.Resize(desc.imageCount);
 		backBufferRTVs.Resize(desc.imageCount);

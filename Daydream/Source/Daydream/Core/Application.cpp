@@ -152,8 +152,8 @@ namespace Daydream
 			//	DAYDREAM_CORE_TRACE("KEY UP TEST");
 			//}
 			Renderer::EndFrame(GetMainWindowPtr());
-			imGuiLayer->UpdateImGuiWindows();
 			Renderer::Submit();
+			imGuiLayer->UpdateImGuiWindows();
 
 			mainWindow->OnUpdateInputState();
 			mainWindow->OnUpdate();
@@ -164,6 +164,9 @@ namespace Daydream
 	}
 	bool Application::Exit()
 	{
+		// 렌더 스레드가 아직 그리는 중일 수 있으므로, 쓰고 있는 것을 지우기 전에 먼저 멈춘다
+		Renderer::EnableRenderThread(false);
+
 		ComponentRegistry::Shutdown();
 		layerStack.Release();
 		Renderer::WaitGPUIdle();

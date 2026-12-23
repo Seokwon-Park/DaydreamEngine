@@ -2,6 +2,7 @@
 #include "ImGuiLayer.h"
 
 #include "imgui.h"
+#include "imgui_internal.h"
 #include "ImGuizmo.h"
 #include "backends/imgui_impl_glfw.h"
 
@@ -48,6 +49,29 @@ namespace Daydream
 			}
 			//IM_FREE(_drawData->CmdLists.Data);
 			IM_DELETE(_drawData);
+		}
+
+		// 만들거나 고치거나 지워야 할 텍스처가 있는지. 처음 보는 글자가 나올 때만 생긴다
+		bool HasPendingTextures(const ImDrawData* _drawData)
+		{
+			for (const ImTextureData* texture : *_drawData->Textures)
+			{
+				if (texture->Status != ImTextureStatus_OK && texture->Status != ImTextureStatus_Destroyed) return true;
+			}
+			return false;
+		}
+
+		// 메인 창 밖으로 끌어낸 패널이 있는지. 이번에 만들 창과 지울 창도 포함한다
+		bool HasDetachedWindows()
+		{
+			if (ImGui::GetPlatformIO().Viewports.Size > 1) return true;
+
+			const ImGuiContext& context = *ImGui::GetCurrentContext();
+			for (int i = 1; i < context.Viewports.Size; i++)
+			{
+				if (context.Viewports[i]->PlatformWindowCreated) return true;
+			}
+			return false;
 		}
 	}
 
@@ -114,8 +138,19 @@ namespace Daydream
 
 		ImGui::Render();
 		ImDrawData* clonedDrawData = CloneDrawData(ImGui::GetDrawData());
-		Renderer::EnqueueCommand([clonedDrawData]() {
-			std::lock_guard<std::mutex> lock(imguiRenderMutex);
+
+		// 텍스처 목록은 복사본이 아니라 ImGui가 다음 프레임에 고치는 원본이다. 처리할 것이 없으면 렌더 스레드가 보지 않게 한다
+		hasPendingTextures = HasPendingTextures(clonedDrawData);
+		if (!hasPendingTextures)
+		{
+			clonedDrawData->Textures = nullptr;
+		}
+
+		const Swapchain* swapchain = Renderer::GetSwapchain(Application::GetInstance().GetMainWindowPtr());
+		Renderer::EnqueueCommand([clonedDrawData, swapchain]() {
+			// UI를 만든 뒤에 창이 작아졌으면 화면 밖으로 나가는 부분을 잘라 낸다
+			clonedDrawData->DisplaySize.x = std::min(clonedDrawData->DisplaySize.x, swapchain->GetWidth() / clonedDrawData->FramebufferScale.x);
+			clonedDrawData->DisplaySize.y = std::min(clonedDrawData->DisplaySize.y, swapchain->GetHeight() / clonedDrawData->FramebufferScale.y);
 			Renderer::GetImGuiRenderer()->RenderDrawData(Renderer::GetActiveCommandList(), clonedDrawData);
 			DestroyClonedDrawData(clonedDrawData);
 			});
@@ -123,12 +158,15 @@ namespace Daydream
 
 	void ImGuiLayer::UpdateImGuiWindows()
 	{
-		ImGui::UpdatePlatformWindows();
+		// 메인 창 밖의 패널은 메인 스레드가 직접 그리고, 폰트 텍스처는 다음 프레임에 ImGui가 고칠 수 있다.
+		// 둘 다 렌더 스레드와 동시에 건드리면 안 되므로 방금 제출한 프레임이 끝날 때까지 기다린다
+		if (hasPendingTextures || HasDetachedWindows())
 		{
-			// [메인 스레드] 렌더 스레드가 메인 뷰포트를 다 그릴 때까지 여기서 잠깐 대기!
-			std::lock_guard<std::mutex> lock(imguiRenderMutex);
-			ImGui::RenderPlatformWindowsDefault();
+			Renderer::WaitForRenderThread();
 		}
+
+		ImGui::UpdatePlatformWindows();
+		ImGui::RenderPlatformWindowsDefault();
 	}
 
 	void ImGuiLayer::SetDarkThemeColors()

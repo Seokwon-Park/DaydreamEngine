@@ -51,6 +51,7 @@ namespace Daydream
 		if(isSwapchainResized)
 		{
 			CreateBackBufferView();
+			isSwapchainResized = false;
 		}
 	}
 	void OpenGLSwapchain::EndFrame()
