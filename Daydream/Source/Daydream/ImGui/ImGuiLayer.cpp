@@ -154,7 +154,7 @@ namespace Daydream
 		//io.DisplaySize = ImVec2(static_cast<Float32>(app.GetMainWindow().GetWidth()), static_cast<Float32>(app.GetMainWindow().GetHeight()));
 
 		ImGui::Render();
-		ImDrawData* clonedDrawData = CloneDrawData(ImGui::GetDrawData());
+		clonedDrawData = CloneDrawData(ImGui::GetDrawData());
 
 		// 텍스처 목록은 복사본이 아니라 ImGui가 다음 프레임에 고치는 원본이다. 처리할 것이 없으면 렌더 스레드가 보지 않게 한다
 		hasPendingTextures = HasPendingTextures(clonedDrawData);
@@ -162,9 +162,12 @@ namespace Daydream
 		{
 			clonedDrawData->Textures = nullptr;
 		}
+	}
 
+	void ImGuiLayer::RenderImGui()
+	{
 		const Swapchain* swapchain = Renderer::GetSwapchain(Application::GetInstance().GetMainWindowPtr());
-		Renderer::EnqueueCommand([clonedDrawData, swapchain]() {
+		Renderer::EnqueueCommand([clonedDrawData = std::exchange(clonedDrawData, nullptr), swapchain]() {
 			// UI를 만든 뒤에 창이 작아졌으면 화면 밖으로 나가는 부분을 잘라 낸다
 			clonedDrawData->DisplaySize.x = std::min(clonedDrawData->DisplaySize.x, swapchain->GetWidth() / clonedDrawData->FramebufferScale.x);
 			clonedDrawData->DisplaySize.y = std::min(clonedDrawData->DisplaySize.y, swapchain->GetHeight() / clonedDrawData->FramebufferScale.y);

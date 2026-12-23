@@ -53,6 +53,9 @@ workspace "Daydream"
 	IncludeDir["xxHash"] = "Daydream/Vendor/xxHash"
 	IncludeDir["ReverieGUI"] = "Daydream/Vendor/ReverieGUI/Include"
 	IncludeDir["ReverieOpenGL"] = "Daydream/Vendor/ReverieGUI/Backends/Renderer/OpenGL"
+	IncludeDir["ReverieDX11"] = "Daydream/Vendor/ReverieGUI/Backends/Renderer/DX11"
+	IncludeDir["ReverieDX12"] = "Daydream/Vendor/ReverieGUI/Backends/Renderer/DX12"
+	IncludeDir["ReverieVulkan"] = "Daydream/Vendor/ReverieGUI/Backends/Renderer/Vulkan"
 	IncludeDir["ReverieWin32"] = "Daydream/Vendor/ReverieGUI/Backends/Platform/Win32"
 
 	include "Daydream/Vendor/glfw"
@@ -127,6 +130,9 @@ project "Daydream"
 		"%{IncludeDir.xxHash}",
 		"%{IncludeDir.ReverieGUI}",
 		"%{IncludeDir.ReverieOpenGL}",
+		"%{IncludeDir.ReverieDX11}",
+		"%{IncludeDir.ReverieDX12}",
+		"%{IncludeDir.ReverieVulkan}",
 		"%{IncludeDir.ReverieWin32}",
 		"$(VULKAN_SDK)/Include",
 	}
@@ -144,6 +150,9 @@ project "Daydream"
 		"nfd-extended",
 		"ReverieGUI",
 		"ReverieGUI.OpenGL",
+		"ReverieGUI.DX11",
+		"ReverieGUI.DX12",
+		"ReverieGUI.Vulkan",
 		"ReverieGUI.Win32",
 		"vulkan-1.lib",
 		"dxcompiler.lib",

@@ -30,8 +30,6 @@ namespace Daydream
 
 	void GuiLayer::OnAttach()
 	{
-		if (Renderer::GetGuiRenderer() == nullptr) return;
-
 		context = MakeUnique<Reverie::Context>();
 		if (context->AddFont(ReadBinaryFile("Asset/Font/NotoSansKR-Regular.ttf"), 18.0f) == nullptr)
 		{
@@ -62,11 +60,21 @@ namespace Daydream
 
 		// 다음 프레임을 만드는 동안 렌더 스레드가 그릴 수 있게 복사해서 넘긴다
 		const Swapchain* swapchain = Renderer::GetSwapchain(Application::GetInstance().GetMainWindowPtr());
-		Renderer::EnqueueCommand([snapshot = MakeUnique<Reverie::DrawDataSnapshot>(context->GetDrawData()), swapchain]()
+		snapshot = MakeUnique<Reverie::DrawDataSnapshot>(context->GetDrawData());
+		Renderer::EnqueueCommand([drawing = snapshot.Get(), swapchain]()
 			{
 				// UI를 만든 뒤에 창의 크기가 바뀌었으면 실제로 그릴 화면에 맞춘다
-				snapshot->SetDisplaySize({ static_cast<Float32>(swapchain->GetWidth()), static_cast<Float32>(swapchain->GetHeight()) });
-				Renderer::GetGuiRenderer()->Render(Renderer::GetActiveCommandList(), snapshot->Get());
+				drawing->SetDisplaySize({ static_cast<Float32>(swapchain->GetWidth()), static_cast<Float32>(swapchain->GetHeight()) });
+				Renderer::GetGuiRenderer()->Prepare(Renderer::GetActiveCommandList(), drawing->Get());
+			});
+	}
+
+	void GuiLayer::RenderGui()
+	{
+		// 앞에서 보낸 Prepare가 같은 그림을 쓰므로, 다 그린 뒤에 지워지도록 여기서 넘긴다
+		Renderer::EnqueueCommand([drawing = std::move(snapshot)]()
+			{
+				Renderer::GetGuiRenderer()->Render(Renderer::GetActiveCommandList(), drawing->Get());
 			});
 	}
 

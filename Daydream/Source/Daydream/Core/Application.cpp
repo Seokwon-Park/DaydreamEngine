@@ -121,19 +121,19 @@ namespace Daydream
 			{
 				layer->OnUpdate(deltaTime);
 			}
-			Renderer::BeginRendering(GetMainWindowPtr(), Color::Blue);
 			imGuiLayer->SetMouseEnabled(!guiLayer->OwnsMouse());
 			imGuiLayer->BeginImGui();
 			for (Layer* layer : layerStack)
 				layer->OnImGuiRender();
 			imGuiLayer->EndImGui();
-			if (guiLayer->IsAvailable())
-			{
-				Reverie::Context& gui = guiLayer->BeginGui(deltaTime);
-				for (Layer* layer : layerStack)
-					layer->OnGuiRender(gui);
-				guiLayer->EndGui();
-			}
+			Reverie::Context& gui = guiLayer->BeginGui(deltaTime);
+			for (Layer* layer : layerStack)
+				layer->OnGuiRender(gui);
+			guiLayer->EndGui();
+
+			Renderer::BeginRendering(GetMainWindowPtr(), Color::Blue);
+			imGuiLayer->RenderImGui();
+			guiLayer->RenderGui();
 			Renderer::EndRendering(RenderingInfo());
 			//Renderer::EndSwapchainRenderPass(mainWindow->GetSwapchain());
 			//auto [x, y] = Input::GetMousePosition();

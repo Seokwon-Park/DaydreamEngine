@@ -26,6 +26,8 @@ namespace Daydream
 		
 		void BeginImGui();
 		void EndImGui();
+		// EndImGui에서 만든 그림을 그린다. 렌더 타겟을 연 뒤에 부른다
+		void RenderImGui();
 		void UpdateImGuiWindows();
 
 		// ReverieGUI가 마우스를 쓰는 동안 끈다. 끄면 커서 모양도 바꾸지 않는다. BeginImGui 전에 부른다
@@ -40,6 +42,7 @@ namespace Daydream
 	private:
 		void SetDarkThemeColors();
 		
+		ImDrawData* clonedDrawData = nullptr; // EndImGui와 RenderImGui 사이에만 있다
 		// 렌더 스레드가 처리해야 할 폰트 텍스처 변경이 이번 프레임에 있는지
 		bool hasPendingTextures = false;
 		bool isBlockEvents = true;

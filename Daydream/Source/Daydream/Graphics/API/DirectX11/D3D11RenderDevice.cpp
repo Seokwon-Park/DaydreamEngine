@@ -7,6 +7,7 @@
 #include "D3D11VertexShader.h"
 #include "D3D11GraphicsPipelineState.h"
 #include "D3D11ImGuiRenderer.h"
+#include "D3D11GuiRenderer.h"
 #include "D3D11Texture.h"
 #include "D3D11TextureCube.h"
 #include "D3D11TextureView.h"
@@ -302,5 +303,10 @@ namespace Daydream
 	UniquePtr<ImGuiRenderer> D3D11RenderDevice::CreateImGuiRenderer()
 	{
 		return MakeUnique<D3D11ImGuiRenderer>(this);
+	}
+
+	UniquePtr<GuiRenderer> D3D11RenderDevice::CreateGuiRenderer()
+	{
+		return MakeUnique<D3D11GuiRenderer>(this);
 	}
 }

@@ -1,7 +1,7 @@
 #pragma once
 #include "Daydream/Core/Layer.h"
 
-namespace Reverie { class Context; }
+namespace Reverie { class Context; class DrawDataSnapshot; }
 
 namespace Daydream
 {
@@ -17,17 +17,17 @@ namespace Daydream
 
 		void OnAttach() override;
 
-		// 이 API로 그릴 수 있는지. false면 BeginGui와 EndGui를 부르지 않는다
-		bool IsAvailable() const { return context != nullptr; }
-
 		// BeginGui와 EndGui 사이에서 모든 레이어의 OnGuiRender를 부른다
 		Reverie::Context& BeginGui(Float32 _deltaTime);
 		void EndGui();
+		// EndGui에서 만든 그림을 그린다. EndGui는 렌더 타겟을 열기 전에, 이것은 연 뒤에 부른다
+		void RenderGui();
 
 		// 마우스가 이 UI의 창 위에 있거나 여기서 누르고 있는지. true인 동안 ImGui는 마우스를 쓰지 않는다
 		bool OwnsMouse() const;
 	private:
 		UniquePtr<Reverie::Context> context;
 		UniquePtr<WindowsGuiInput> input; // context를 쓰므로 먼저 지워져야 한다
+		UniquePtr<Reverie::DrawDataSnapshot> snapshot; // EndGui와 RenderGui 사이에만 있다
 	};
 }

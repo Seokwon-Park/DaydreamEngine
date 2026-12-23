@@ -6,6 +6,7 @@
 #include "D3D12Swapchain.h"
 #include "D3D12GraphicsPipelineState.h"
 #include "D3D12ImGuiRenderer.h"
+#include "D3D12GuiRenderer.h"
 #include "D3D12Texture.h"
 #include "D3D12TextureView.h"
 #include "D3D12TextureCube.h"
@@ -537,6 +538,11 @@ namespace Daydream
 	UniquePtr<ImGuiRenderer> D3D12RenderDevice::CreateImGuiRenderer()
 	{
 		return MakeUnique<D3D12ImGuiRenderer>(this);
+	}
+
+	UniquePtr<GuiRenderer> D3D12RenderDevice::CreateGuiRenderer()
+	{
+		return MakeUnique<D3D12GuiRenderer>(this);
 	}
 
 	UInt32 D3D12RenderDevice::GetAlignedRowPitch(UInt32 _width, RenderFormat _format) const

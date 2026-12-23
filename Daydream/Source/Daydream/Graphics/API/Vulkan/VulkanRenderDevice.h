@@ -66,6 +66,7 @@ namespace Daydream
 		//virtual SharedPtr<TextureCube> CreateEmptyTextureCube(const TextureDesc& _desc) override;
 		virtual UniquePtr<Sampler> CreateSampler(const SamplerDesc& _desc)override;
 		virtual UniquePtr<ImGuiRenderer> CreateImGuiRenderer() override;
+		virtual UniquePtr<GuiRenderer> CreateGuiRenderer() override;
 
 		vk::Instance GetInstance() const { return instance.get(); }
 		vk::PhysicalDevice GetPhysicalDevice() const { return physicalDevice; }

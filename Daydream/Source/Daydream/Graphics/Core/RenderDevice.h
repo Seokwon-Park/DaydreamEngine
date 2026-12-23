@@ -81,8 +81,7 @@ namespace Daydream
 		//virtual SharedPtr<TextureCube> CreateEmptyTextureCube(const TextureDesc& _desc) = 0;
 		virtual UniquePtr<Sampler> CreateSampler(const SamplerDesc& _desc) = 0;
 		virtual UniquePtr<ImGuiRenderer> CreateImGuiRenderer() = 0;
-		// 아직 ReverieGUI를 연결하지 않은 API는 nullptr
-		virtual UniquePtr<GuiRenderer> CreateGuiRenderer() { return nullptr; }
+		virtual UniquePtr<GuiRenderer> CreateGuiRenderer() = 0;
 
 		virtual UInt32 GetAlignedRowPitch(UInt32 _width, RenderFormat _format) const;
 

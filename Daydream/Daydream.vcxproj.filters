@@ -351,6 +351,9 @@
     <ClInclude Include="Source\Daydream\Graphics\API\DirectX11\D3D11GraphicsPipelineState.h">
       <Filter>Source\Daydream\Graphics\API\DirectX11</Filter>
     </ClInclude>
+    <ClInclude Include="Source\Daydream\Graphics\API\DirectX11\D3D11GuiRenderer.h">
+      <Filter>Source\Daydream\Graphics\API\DirectX11</Filter>
+    </ClInclude>
     <ClInclude Include="Source\Daydream\Graphics\API\DirectX11\D3D11ImGuiRenderer.h">
       <Filter>Source\Daydream\Graphics\API\DirectX11</Filter>
     </ClInclude>
@@ -391,6 +394,9 @@
       <Filter>Source\Daydream\Graphics\API\DirectX12</Filter>
     </ClInclude>
     <ClInclude Include="Source\Daydream\Graphics\API\DirectX12\D3D12GraphicsPipelineState.h">
+      <Filter>Source\Daydream\Graphics\API\DirectX12</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Daydream\Graphics\API\DirectX12\D3D12GuiRenderer.h">
       <Filter>Source\Daydream\Graphics\API\DirectX12</Filter>
     </ClInclude>
     <ClInclude Include="Source\Daydream\Graphics\API\DirectX12\D3D12HeapAllocator.h">
@@ -484,6 +490,9 @@
       <Filter>Source\Daydream\Graphics\API\Vulkan</Filter>
     </ClInclude>
     <ClInclude Include="Source\Daydream\Graphics\API\Vulkan\VulkanGraphicsPipelineState.h">
+      <Filter>Source\Daydream\Graphics\API\Vulkan</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Daydream\Graphics\API\Vulkan\VulkanGuiRenderer.h">
       <Filter>Source\Daydream\Graphics\API\Vulkan</Filter>
     </ClInclude>
     <ClInclude Include="Source\Daydream\Graphics\API\Vulkan\VulkanImGuiRenderer.h">
@@ -2321,6 +2330,9 @@
     <ClCompile Include="Source\Daydream\Graphics\API\DirectX11\D3D11GraphicsPipelineState.cpp">
       <Filter>Source\Daydream\Graphics\API\DirectX11</Filter>
     </ClCompile>
+    <ClCompile Include="Source\Daydream\Graphics\API\DirectX11\D3D11GuiRenderer.cpp">
+      <Filter>Source\Daydream\Graphics\API\DirectX11</Filter>
+    </ClCompile>
     <ClCompile Include="Source\Daydream\Graphics\API\DirectX11\D3D11ImGuiRenderer.cpp">
       <Filter>Source\Daydream\Graphics\API\DirectX11</Filter>
     </ClCompile>
@@ -2364,6 +2376,9 @@
       <Filter>Source\Daydream\Graphics\API\DirectX12</Filter>
     </ClCompile>
     <ClCompile Include="Source\Daydream\Graphics\API\DirectX12\D3D12GraphicsPipelineState.cpp">
+      <Filter>Source\Daydream\Graphics\API\DirectX12</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Daydream\Graphics\API\DirectX12\D3D12GuiRenderer.cpp">
       <Filter>Source\Daydream\Graphics\API\DirectX12</Filter>
     </ClCompile>
     <ClCompile Include="Source\Daydream\Graphics\API\DirectX12\D3D12HeapAllocator.cpp">
@@ -2457,6 +2472,9 @@
       <Filter>Source\Daydream\Graphics\API\Vulkan</Filter>
     </ClCompile>
     <ClCompile Include="Source\Daydream\Graphics\API\Vulkan\VulkanGraphicsPipelineState.cpp">
+      <Filter>Source\Daydream\Graphics\API\Vulkan</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Daydream\Graphics\API\Vulkan\VulkanGuiRenderer.cpp">
       <Filter>Source\Daydream\Graphics\API\Vulkan</Filter>
     </ClCompile>
     <ClCompile Include="Source\Daydream\Graphics\API\Vulkan\VulkanImGuiRenderer.cpp">
