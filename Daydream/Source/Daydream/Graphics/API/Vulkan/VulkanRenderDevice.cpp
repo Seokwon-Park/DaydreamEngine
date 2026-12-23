@@ -7,7 +7,6 @@
 #include "VulkanGraphicsPipelineState.h"
 #include "VulkanShader.h"
 #include "VulkanSwapchain.h"
-#include "VulkanImGuiRenderer.h"
 #include "VulkanGuiRenderer.h"
 #include "VulkanTexture.h"
 #include "VulkanTextureView.h"
@@ -19,7 +18,6 @@
 #include "GLFW/glfw3.h"
 #include "GLFW/glfw3native.h"
 
-#include "backends/imgui_impl_vulkan.h"
 
 namespace vk
 {
@@ -118,26 +116,6 @@ namespace Daydream
 		poolCreateInfo.queueFamilyIndex = queueFamilyIndices.graphicsFamily.value();
 
 		commandPool = device->createCommandPoolUnique(poolCreateInfo, nullptr);
-
-		{
-			Array<vk::DescriptorPoolSize> poolSizes =
-			{
-				{ vk::DescriptorType::eCombinedImageSampler , IMGUI_IMPL_VULKAN_MINIMUM_SAMPLER_POOL_SIZE },
-				{ vk::DescriptorType::eCombinedImageSampler , 1024 },
-				{ vk::DescriptorType::eSampler, IMGUI_IMPL_VULKAN_MINIMUM_SAMPLER_POOL_SIZE },
-				{ vk::DescriptorType::eUniformBuffer , 256 },
-			};
-
-
-			vk::DescriptorPoolCreateInfo poolInfo = {};
-			poolInfo.flags = vk::DescriptorPoolCreateFlagBits::eFreeDescriptorSet | vk::DescriptorPoolCreateFlagBits::eUpdateAfterBind;
-			poolInfo.maxSets = 0;
-			for (vk::DescriptorPoolSize& poolSize : poolSizes)
-				poolInfo.maxSets += poolSize.descriptorCount;
-			poolInfo.poolSizeCount = (uint32_t)poolSizes.Size();
-			poolInfo.pPoolSizes = poolSizes.Data();
-			descriptorPool = device->createDescriptorPoolUnique(poolInfo, nullptr);
-		}
 
 		vma::AllocatorCreateInfo allocatorInfo;
 		allocatorInfo.physicalDevice = physicalDevice; // vk::PhysicalDevice
@@ -434,11 +412,6 @@ namespace Daydream
 	UniquePtr<Sampler> VulkanRenderDevice::CreateSampler(const SamplerDesc& _desc)
 	{
 		return MakeUnique<VulkanSampler>(this, _desc);
-	}
-
-	UniquePtr<ImGuiRenderer> VulkanRenderDevice::CreateImGuiRenderer()
-	{
-		return MakeUnique<VulkanImGuiRenderer>(this);
 	}
 
 	UniquePtr<GuiRenderer> VulkanRenderDevice::CreateGuiRenderer()

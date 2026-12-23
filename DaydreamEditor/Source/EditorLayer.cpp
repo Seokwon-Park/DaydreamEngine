@@ -1,5 +1,4 @@
 #include "EditorLayer.h"
-#include "imgui/imgui.h"
 
 #include "ReverieGUI/ReverieGUI.h"
 
@@ -81,9 +80,6 @@ namespace Daydream
 		editorPanels.Add(propertyPanel.Get());
 		editorPanels.Add(sceneHierarchyPanel.Get());
 		editorPanels.Add(assetBrowserPanel.Get());
-
-		// 메인 창에는 ImGui 창이 없으므로 메인 창의 키 입력을 ImGui가 막지 않게 한다
-		Application::GetInstance().GetImGuiLayer()->BlockEvents(false);
 	}
 
 	void EditorLayer::OnUpdate(Float32 _deltaTime)
@@ -323,7 +319,6 @@ namespace Daydream
 			(void)Reverie::MenuItem(_gui, "RenderGraphEditor", { .enabled = false });
 			Reverie::Separator(_gui);
 			if (Reverie::MenuItem(_gui, "Test", { .checked = isTestOpen })) isTestOpen = !isTestOpen;
-			if (Reverie::MenuItem(_gui, "ImGui Demo", { .checked = isImGuiDemoOpen })) isImGuiDemoOpen = !isImGuiDemoOpen;
 			Reverie::Separator(_gui);
 			if (Reverie::MenuItem(_gui, "Reset Layout")) SetDefaultDockLayout(_gui);
 		}
@@ -345,18 +340,6 @@ namespace Daydream
 		const Reverie::Size height = Reverie::Size::Fixed(viewportPanel->GetSize().y / 3.0f);
 		Reverie::Image(_gui, AssetManager::GetAssetByPath<Texture2D>("Resource/skybox.hdr")->GetDefaultSRV()->GetGuiTextureId(), width, height);
 		Reverie::Image(_gui, sceneRenderer->GetShadowMapView()->GetGuiTextureId(), width, height);
-	}
-
-	void EditorLayer::OnImGuiRender()
-	{
-		// 메인 창은 ReverieGUI가 다 덮으므로, 아직 ImGui로 그리는 것은 별도의 OS 창에 띄운다
-		ImGuiWindowClass separateWindow;
-		separateWindow.ViewportFlagsOverrideSet = ImGuiViewportFlags_NoAutoMerge;
-		if (isImGuiDemoOpen)
-		{
-			ImGui::SetNextWindowClass(&separateWindow);
-			ImGui::ShowDemoWindow(&isImGuiDemoOpen);
-		}
 	}
 
 	void EditorLayer::OnDetach()

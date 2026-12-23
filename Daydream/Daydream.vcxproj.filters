@@ -100,9 +100,6 @@
     <Filter Include="Source\Daydream\Gui">
       <UniqueIdentifier>{C0B920DB-2C1B-FEE8-B588-449B21E934A8}</UniqueIdentifier>
     </Filter>
-    <Filter Include="Source\Daydream\ImGui">
-      <UniqueIdentifier>{96765526-02E3-1021-CBD6-A87E37023389}</UniqueIdentifier>
-    </Filter>
     <Filter Include="Source\Daydream\Project">
       <UniqueIdentifier>{B2B0DC3A-1EE8-24D2-27F2-88F593A84BCB}</UniqueIdentifier>
     </Filter>
@@ -154,9 +151,6 @@
     <Filter Include="Vendor\DreamSTL\Include\DreamSTL">
       <UniqueIdentifier>{FCFA907A-E84B-7CBC-11B0-6A7EFD5F0F26}</UniqueIdentifier>
     </Filter>
-    <Filter Include="Vendor\ImGuizmo">
-      <UniqueIdentifier>{530792E3-BF92-FFA7-C8A3-829C34AE5BA8}</UniqueIdentifier>
-    </Filter>
     <Filter Include="Vendor\VulkanMemoryAllocator">
       <UniqueIdentifier>{AD23688B-99DE-5737-4296-D0812E30A2C7}</UniqueIdentifier>
     </Filter>
@@ -177,9 +171,6 @@
     </Filter>
     <Filter Include="Vendor\glm\glm\gtx">
       <UniqueIdentifier>{9362E3A8-7F46-A4FE-E8A6-9E51D4A98E80}</UniqueIdentifier>
-    </Filter>
-    <Filter Include="Vendor\imgui-node-editor">
-      <UniqueIdentifier>{04850263-F0A9-51E3-19F5-367305795001}</UniqueIdentifier>
     </Filter>
     <Filter Include="Vendor\stb">
       <UniqueIdentifier>{6BAF7327-5767-B574-C06E-8ED0AC455065}</UniqueIdentifier>
@@ -366,9 +357,6 @@
     <ClInclude Include="Source\Daydream\Graphics\API\DirectX11\D3D11GuiRenderer.h">
       <Filter>Source\Daydream\Graphics\API\DirectX11</Filter>
     </ClInclude>
-    <ClInclude Include="Source\Daydream\Graphics\API\DirectX11\D3D11ImGuiRenderer.h">
-      <Filter>Source\Daydream\Graphics\API\DirectX11</Filter>
-    </ClInclude>
     <ClInclude Include="Source\Daydream\Graphics\API\DirectX11\D3D11RenderContext.h">
       <Filter>Source\Daydream\Graphics\API\DirectX11</Filter>
     </ClInclude>
@@ -412,9 +400,6 @@
       <Filter>Source\Daydream\Graphics\API\DirectX12</Filter>
     </ClInclude>
     <ClInclude Include="Source\Daydream\Graphics\API\DirectX12\D3D12HeapAllocator.h">
-      <Filter>Source\Daydream\Graphics\API\DirectX12</Filter>
-    </ClInclude>
-    <ClInclude Include="Source\Daydream\Graphics\API\DirectX12\D3D12ImGuiRenderer.h">
       <Filter>Source\Daydream\Graphics\API\DirectX12</Filter>
     </ClInclude>
     <ClInclude Include="Source\Daydream\Graphics\API\DirectX12\D3D12RenderCommandList.h">
@@ -465,9 +450,6 @@
     <ClInclude Include="Source\Daydream\Graphics\API\OpenGL\OpenGLGuiRenderer.h">
       <Filter>Source\Daydream\Graphics\API\OpenGL</Filter>
     </ClInclude>
-    <ClInclude Include="Source\Daydream\Graphics\API\OpenGL\OpenGLImGuiRenderer.h">
-      <Filter>Source\Daydream\Graphics\API\OpenGL</Filter>
-    </ClInclude>
     <ClInclude Include="Source\Daydream\Graphics\API\OpenGL\OpenGLRenderContext.h">
       <Filter>Source\Daydream\Graphics\API\OpenGL</Filter>
     </ClInclude>
@@ -505,9 +487,6 @@
       <Filter>Source\Daydream\Graphics\API\Vulkan</Filter>
     </ClInclude>
     <ClInclude Include="Source\Daydream\Graphics\API\Vulkan\VulkanGuiRenderer.h">
-      <Filter>Source\Daydream\Graphics\API\Vulkan</Filter>
-    </ClInclude>
-    <ClInclude Include="Source\Daydream\Graphics\API\Vulkan\VulkanImGuiRenderer.h">
       <Filter>Source\Daydream\Graphics\API\Vulkan</Filter>
     </ClInclude>
     <ClInclude Include="Source\Daydream\Graphics\API\Vulkan\VulkanRenderCommandList.h">
@@ -744,12 +723,6 @@
     <ClInclude Include="Source\Daydream\Gui\GuiRenderer.h">
       <Filter>Source\Daydream\Gui</Filter>
     </ClInclude>
-    <ClInclude Include="Source\Daydream\ImGui\ImGuiLayer.h">
-      <Filter>Source\Daydream\ImGui</Filter>
-    </ClInclude>
-    <ClInclude Include="Source\Daydream\ImGui\ImGuiRenderer.h">
-      <Filter>Source\Daydream\ImGui</Filter>
-    </ClInclude>
     <ClInclude Include="Source\Daydream\Project\Project.h">
       <Filter>Source\Daydream\Project</Filter>
     </ClInclude>
@@ -977,9 +950,6 @@
     </ClInclude>
     <ClInclude Include="Vendor\DreamSTL\Include\DreamSTL\UniquePtr.inl">
       <Filter>Vendor\DreamSTL\Include\DreamSTL</Filter>
-    </ClInclude>
-    <ClInclude Include="Vendor\ImGuizmo\ImGuizmo.h">
-      <Filter>Vendor\ImGuizmo</Filter>
     </ClInclude>
     <ClInclude Include="Vendor\glm\glm\common.hpp">
       <Filter>Vendor\glm\glm</Filter>
@@ -2238,33 +2208,6 @@
     <ClInclude Include="Vendor\glm\glm\vector_relational.hpp">
       <Filter>Vendor\glm\glm</Filter>
     </ClInclude>
-    <ClInclude Include="Vendor\imgui-node-editor\crude_json.h">
-      <Filter>Vendor\imgui-node-editor</Filter>
-    </ClInclude>
-    <ClInclude Include="Vendor\imgui-node-editor\imgui_bezier_math.h">
-      <Filter>Vendor\imgui-node-editor</Filter>
-    </ClInclude>
-    <ClInclude Include="Vendor\imgui-node-editor\imgui_bezier_math.inl">
-      <Filter>Vendor\imgui-node-editor</Filter>
-    </ClInclude>
-    <ClInclude Include="Vendor\imgui-node-editor\imgui_canvas.h">
-      <Filter>Vendor\imgui-node-editor</Filter>
-    </ClInclude>
-    <ClInclude Include="Vendor\imgui-node-editor\imgui_extra_math.h">
-      <Filter>Vendor\imgui-node-editor</Filter>
-    </ClInclude>
-    <ClInclude Include="Vendor\imgui-node-editor\imgui_extra_math.inl">
-      <Filter>Vendor\imgui-node-editor</Filter>
-    </ClInclude>
-    <ClInclude Include="Vendor\imgui-node-editor\imgui_node_editor.h">
-      <Filter>Vendor\imgui-node-editor</Filter>
-    </ClInclude>
-    <ClInclude Include="Vendor\imgui-node-editor\imgui_node_editor_internal.h">
-      <Filter>Vendor\imgui-node-editor</Filter>
-    </ClInclude>
-    <ClInclude Include="Vendor\imgui-node-editor\imgui_node_editor_internal.inl">
-      <Filter>Vendor\imgui-node-editor</Filter>
-    </ClInclude>
     <ClInclude Include="Vendor\stb\stb_image.h">
       <Filter>Vendor\stb</Filter>
     </ClInclude>
@@ -2369,9 +2312,6 @@
     <ClCompile Include="Source\Daydream\Graphics\API\DirectX11\D3D11GuiRenderer.cpp">
       <Filter>Source\Daydream\Graphics\API\DirectX11</Filter>
     </ClCompile>
-    <ClCompile Include="Source\Daydream\Graphics\API\DirectX11\D3D11ImGuiRenderer.cpp">
-      <Filter>Source\Daydream\Graphics\API\DirectX11</Filter>
-    </ClCompile>
     <ClCompile Include="Source\Daydream\Graphics\API\DirectX11\D3D11PixelShader.cpp">
       <Filter>Source\Daydream\Graphics\API\DirectX11</Filter>
     </ClCompile>
@@ -2418,9 +2358,6 @@
       <Filter>Source\Daydream\Graphics\API\DirectX12</Filter>
     </ClCompile>
     <ClCompile Include="Source\Daydream\Graphics\API\DirectX12\D3D12HeapAllocator.cpp">
-      <Filter>Source\Daydream\Graphics\API\DirectX12</Filter>
-    </ClCompile>
-    <ClCompile Include="Source\Daydream\Graphics\API\DirectX12\D3D12ImGuiRenderer.cpp">
       <Filter>Source\Daydream\Graphics\API\DirectX12</Filter>
     </ClCompile>
     <ClCompile Include="Source\Daydream\Graphics\API\DirectX12\D3D12RenderCommandList.cpp">
@@ -2471,9 +2408,6 @@
     <ClCompile Include="Source\Daydream\Graphics\API\OpenGL\OpenGLGuiRenderer.cpp">
       <Filter>Source\Daydream\Graphics\API\OpenGL</Filter>
     </ClCompile>
-    <ClCompile Include="Source\Daydream\Graphics\API\OpenGL\OpenGLImGuiRenderer.cpp">
-      <Filter>Source\Daydream\Graphics\API\OpenGL</Filter>
-    </ClCompile>
     <ClCompile Include="Source\Daydream\Graphics\API\OpenGL\OpenGLRenderContext.cpp">
       <Filter>Source\Daydream\Graphics\API\OpenGL</Filter>
     </ClCompile>
@@ -2511,9 +2445,6 @@
       <Filter>Source\Daydream\Graphics\API\Vulkan</Filter>
     </ClCompile>
     <ClCompile Include="Source\Daydream\Graphics\API\Vulkan\VulkanGuiRenderer.cpp">
-      <Filter>Source\Daydream\Graphics\API\Vulkan</Filter>
-    </ClCompile>
-    <ClCompile Include="Source\Daydream\Graphics\API\Vulkan\VulkanImGuiRenderer.cpp">
       <Filter>Source\Daydream\Graphics\API\Vulkan</Filter>
     </ClCompile>
     <ClCompile Include="Source\Daydream\Graphics\API\Vulkan\VulkanRenderCommandList.cpp">
@@ -2717,15 +2648,6 @@
     <ClCompile Include="Source\Daydream\Gui\GuiLayer.cpp">
       <Filter>Source\Daydream\Gui</Filter>
     </ClCompile>
-    <ClCompile Include="Source\Daydream\ImGui\ImGuiBackends.cpp">
-      <Filter>Source\Daydream\ImGui</Filter>
-    </ClCompile>
-    <ClCompile Include="Source\Daydream\ImGui\ImGuiLayer.cpp">
-      <Filter>Source\Daydream\ImGui</Filter>
-    </ClCompile>
-    <ClCompile Include="Source\Daydream\ImGui\ImGuiRenderer.cpp">
-      <Filter>Source\Daydream\ImGui</Filter>
-    </ClCompile>
     <ClCompile Include="Source\Daydream\Project\Project.cpp">
       <Filter>Source\Daydream\Project</Filter>
     </ClCompile>
@@ -2792,23 +2714,8 @@
     <ClCompile Include="Vendor\D3D12MemoryAllocator\D3D12MemAlloc.cpp">
       <Filter>Vendor\D3D12MemoryAllocator</Filter>
     </ClCompile>
-    <ClCompile Include="Vendor\ImGuizmo\ImGuizmo.cpp">
-      <Filter>Vendor\ImGuizmo</Filter>
-    </ClCompile>
     <ClCompile Include="Vendor\VulkanMemoryAllocator\vk_mem_alloc.cpp">
       <Filter>Vendor\VulkanMemoryAllocator</Filter>
-    </ClCompile>
-    <ClCompile Include="Vendor\imgui-node-editor\crude_json.cpp">
-      <Filter>Vendor\imgui-node-editor</Filter>
-    </ClCompile>
-    <ClCompile Include="Vendor\imgui-node-editor\imgui_canvas.cpp">
-      <Filter>Vendor\imgui-node-editor</Filter>
-    </ClCompile>
-    <ClCompile Include="Vendor\imgui-node-editor\imgui_node_editor.cpp">
-      <Filter>Vendor\imgui-node-editor</Filter>
-    </ClCompile>
-    <ClCompile Include="Vendor\imgui-node-editor\imgui_node_editor_api.cpp">
-      <Filter>Vendor\imgui-node-editor</Filter>
     </ClCompile>
     <ClCompile Include="Vendor\stb\stb_image.cpp">
       <Filter>Vendor\stb</Filter>

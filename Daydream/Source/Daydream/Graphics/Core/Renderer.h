@@ -4,6 +4,7 @@
 #include "RenderCommandQueue.h"
 #include "RenderThread.h"
 
+#include "Daydream/Core/Window.h"
 #include "Daydream/Graphics/Core/RenderDevice.h"
 #include "Daydream/Graphics/Core/RenderContext.h"
 #include "Daydream/Graphics/Core/Swapchain.h"
@@ -133,7 +134,6 @@ namespace Daydream
 
 		inline static UInt32 GetCurrentLoop() { return currentLoop; }
 
-		inline static ImGuiRenderer* GetImGuiRenderer() { return imguiRenderer.Get(); }
 		inline static GuiRenderer* GetGuiRenderer() { return guiRenderer.Get(); } // 연결하지 않은 API면 nullptr
 
 		//static Renderer& Get() { return *instance; }
@@ -152,7 +152,6 @@ namespace Daydream
 
 		inline static UniquePtr<RenderDevice> renderDevice = nullptr;
 		inline static UniquePtr<RenderContext> renderContext = nullptr;
-		inline static UniquePtr<ImGuiRenderer> imguiRenderer = nullptr;
 		inline static UniquePtr<GuiRenderer> guiRenderer = nullptr;
 		inline static UniquePtr<Skybox> skybox = nullptr;
 

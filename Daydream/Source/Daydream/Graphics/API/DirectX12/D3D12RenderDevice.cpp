@@ -5,7 +5,6 @@
 #include "D3D12Shader.h"
 #include "D3D12Swapchain.h"
 #include "D3D12GraphicsPipelineState.h"
-#include "D3D12ImGuiRenderer.h"
 #include "D3D12GuiRenderer.h"
 #include "D3D12Texture.h"
 #include "D3D12TextureView.h"
@@ -523,11 +522,6 @@ namespace Daydream
 	UniquePtr<Sampler> D3D12RenderDevice::CreateSampler(const SamplerDesc& _desc)
 	{
 		return MakeUnique<D3D12Sampler>(this, _desc);
-	}
-
-	UniquePtr<ImGuiRenderer> D3D12RenderDevice::CreateImGuiRenderer()
-	{
-		return MakeUnique<D3D12ImGuiRenderer>(this);
 	}
 
 	UniquePtr<GuiRenderer> D3D12RenderDevice::CreateGuiRenderer()

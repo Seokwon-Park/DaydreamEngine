@@ -5,7 +5,6 @@
 #include "Input.h"
 #include "KeyCodes.h"
 #include "Base/IO/FileSystem.h"
-#include "Daydream/ImGui/ImGuiLayer.h"
 #include "Daydream/Gui/GuiLayer.h"
 #include "Daydream/Asset/AssetManager.h"
 #include "Daydream/Graphics/Core/Renderer.h"
@@ -28,7 +27,6 @@ namespace Daydream
 		prop.height = 720;
 		prop.title = _specification.Name;
 
-		imGuiLayer = nullptr;
 		guiLayer = nullptr;
 		mainThreadID = std::this_thread::get_id();
 
@@ -104,8 +102,6 @@ namespace Daydream
 		AssetManager::LoadAssets(LoadPhase::Early);// 셰이더 때문에 renderer초기화 이후로 미룸
 
 
-		imGuiLayer = new ImGuiLayer();
-		AttachOverlay(imGuiLayer);
 		guiLayer = new GuiLayer();
 		AttachOverlay(guiLayer);
 
@@ -129,18 +125,12 @@ namespace Daydream
 			{
 				layer->OnUpdate(deltaTime);
 			}
-			imGuiLayer->SetMouseEnabled(!guiLayer->OwnsMouse());
-			imGuiLayer->BeginImGui();
-			for (Layer* layer : layerStack)
-				layer->OnImGuiRender();
-			imGuiLayer->EndImGui();
 			Reverie::Context& gui = guiLayer->BeginGui(deltaTime);
 			for (Layer* layer : layerStack)
 				layer->OnGuiRender(gui);
 			guiLayer->EndGui();
 
 			Renderer::BeginRendering(GetMainWindowPtr(), Color::Blue);
-			imGuiLayer->RenderImGui();
 			guiLayer->RenderGui();
 			Renderer::EndRendering(RenderingInfo());
 			//Renderer::EndSwapchainRenderPass(mainWindow->GetSwapchain());
@@ -174,7 +164,6 @@ namespace Daydream
 			Renderer::EndFrame(GetMainWindowPtr());
 			guiLayer->RenderDetachedWindows();
 			Renderer::Submit();
-			imGuiLayer->UpdateImGuiWindows();
 
 			mainWindow->OnUpdateInputState();
 			mainWindow->OnUpdate();

@@ -32,8 +32,6 @@ namespace Daydream
 	//	virtual void SetSampler(SharedPtr<Sampler> _sampler) override;
 	//	virtual bool HasSampler() override { return textureSampler != nullptr; }
 
-	//	virtual inline void* GetImGuiHandle() { return reinterpret_cast<void*>(GetSRVGPUHandle().ptr); }
-
 	//	// 뷰 생성 및 캐싱
 	//	inline ID3D12Resource* GetID3D12Resource() { return texture.Get(); }
 	//	inline D3D12_CPU_DESCRIPTOR_HANDLE GetSRVCPUHandle() const { return srvCpuHandle; }

@@ -8,7 +8,6 @@
 #include "Daydream/Event/KeyEvent.h"
 #include "Daydream/Event/ApplicationEvent.h"
 
-#include "Daydream/ImGui/ImGuiLayer.h"
 
 int main(int argc, char** argv);
 
@@ -52,8 +51,6 @@ namespace Daydream
 
 		void ReadConfig(const String& _fileName);
 
-		ImGuiLayer* GetImGuiLayer() { return imGuiLayer; }
-
 		void RequestExit() { isRunning = false; }   // 이번 프레임을 마치고 끝낸다
 	protected:
 		virtual bool Init();
@@ -81,7 +78,6 @@ namespace Daydream
 		WindowDesc prop;
 
 		//Layers
-		ImGuiLayer* imGuiLayer;
 		GuiLayer* guiLayer;
 		LayerStack layerStack;
 

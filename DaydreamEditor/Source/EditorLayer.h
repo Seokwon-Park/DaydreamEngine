@@ -31,7 +31,6 @@ namespace Daydream
 
 		virtual void OnAttach() override;
 		virtual void OnUpdate(Float32 _deltaTime) override;
-		virtual void OnImGuiRender() override;
 		virtual void OnGuiRender(Reverie::Context& _gui) override;
 		virtual void OnDetach() override;
 		virtual void OnEvent(Event& _event) override;
@@ -44,7 +43,6 @@ namespace Daydream
 
 		bool isDockLayoutSet = false;
 		bool isTestOpen = true;
-		bool isImGuiDemoOpen = false;
 		Float32 smoothedFrameTime = 0.0f;
 
 		UniquePtr<SceneRenderer> sceneRenderer;

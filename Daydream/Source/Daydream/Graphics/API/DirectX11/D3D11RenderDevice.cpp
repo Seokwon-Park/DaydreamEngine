@@ -6,7 +6,6 @@
 #include "D3D11Shader.h"
 #include "D3D11VertexShader.h"
 #include "D3D11GraphicsPipelineState.h"
-#include "D3D11ImGuiRenderer.h"
 #include "D3D11GuiRenderer.h"
 #include "D3D11Texture.h"
 #include "D3D11TextureCube.h"
@@ -305,11 +304,6 @@ namespace Daydream
 	UniquePtr<Sampler> D3D11RenderDevice::CreateSampler(const SamplerDesc& _desc)
 	{
 		return MakeUnique<D3D11Sampler>(this, _desc);
-	}
-
-	UniquePtr<ImGuiRenderer> D3D11RenderDevice::CreateImGuiRenderer()
-	{
-		return MakeUnique<D3D11ImGuiRenderer>(this);
 	}
 
 	UniquePtr<GuiRenderer> D3D11RenderDevice::CreateGuiRenderer()

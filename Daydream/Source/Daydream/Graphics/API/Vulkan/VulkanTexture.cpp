@@ -74,25 +74,9 @@ namespace Daydream
 	//}
 
 
-	//VulkanTexture2D::~VulkanTexture2D()
-	//{
-	//	if (ImGuiDescriptorSet != VK_NULL_HANDLE)
-	//	{
-	//		ImGui_ImplVulkan_RemoveTexture(ImGuiDescriptorSet);
-	//		ImGuiDescriptorSet = VK_NULL_HANDLE;
-	//	}
-	//}
-
 	//void VulkanTexture2D::SetSampler(SharedPtr<Sampler> _sampler)
 	//{
 	//	textureSampler = static_cast<VulkanSampler*>(_sampler.get());
-	//}
-
-	//void* VulkanTexture2D::GetImGuiHandle()
-	//{
-	//	if (ImGuiDescriptorSet != VK_NULL_HANDLE) return ImGuiDescriptorSet;
-	//	auto imguiSampler = static_cast<VulkanSampler*>(ResourceManager::GetResource<Sampler>("LinearRepeat").get());
-	//	return ImGuiDescriptorSet = ImGui_ImplVulkan_AddTexture(imguiSampler->GetSampler(), srv.get(), VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL);
 	//}
 
 }

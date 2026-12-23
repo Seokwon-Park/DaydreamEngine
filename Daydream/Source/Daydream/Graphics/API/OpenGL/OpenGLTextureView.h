@@ -11,7 +11,7 @@ namespace Daydream
 		OpenGLTextureView(OpenGLGPUTexture* _texture, const TextureViewDesc& _desc);
 		~OpenGLTextureView() override = default;
 
-		virtual void* GetUIHandle() const override { return reinterpret_cast<void*>(static_cast<UInt64>(textureViewID)); }
+		virtual UInt64 GetGuiTextureId() const override { return textureViewID; }
 
 		UInt32 GetTextureViewID() const { return textureViewID; }
 

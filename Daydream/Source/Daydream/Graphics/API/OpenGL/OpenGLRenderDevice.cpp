@@ -10,7 +10,6 @@
 #include "OpenGLRenderDevice.h"
 #include "OpenGLRenderContext.h"
 #include "OpenGLGraphicsPipelineState.h"
-#include "OpenGLImGuiRenderer.h"
 #include "OpenGLGuiRenderer.h"
 
 #include "glad/glad.h"
@@ -220,11 +219,6 @@ namespace Daydream
 	UniquePtr<Sampler> OpenGLRenderDevice::CreateSampler(const SamplerDesc& _desc)
 	{
 		return  MakeUnique<OpenGLSampler>(_desc);
-	}
-
-	UniquePtr<ImGuiRenderer> OpenGLRenderDevice::CreateImGuiRenderer()
-	{
-		return MakeUnique<OpenGLImGuiRenderer>(this);
 	}
 
 	UniquePtr<GuiRenderer> OpenGLRenderDevice::CreateGuiRenderer()

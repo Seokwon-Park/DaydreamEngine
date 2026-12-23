@@ -200,8 +200,7 @@ namespace Daydream
 
 	void SceneHierarchyPanel::HandleDeleteKey(const Reverie::Context& _gui)
 	{
-		// 다른 패널을 옮길 때까지는 ImGui에서 글자를 고치는 중인지도 봐야 한다
-		if (_gui.WantsTextInput() || ImGui::GetIO().WantTextInput) return;
+		if (_gui.WantsTextInput()) return;
 
 		const bool isPressed = std::ranges::any_of(_gui.GetInput().keyboard, [](const Reverie::KeyboardEvent& _event)
 			{

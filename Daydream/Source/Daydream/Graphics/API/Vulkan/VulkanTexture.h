@@ -32,8 +32,6 @@ namespace Daydream
 	//	virtual void SetSampler(SharedPtr<Sampler> _sampler) override;
 	//	virtual bool HasSampler() override { return textureSampler != nullptr; }
 
-	//	virtual void* GetImGuiHandle() override;
-
 	//	vk::Image GetVkImage() { return textureImage.get(); }
 	//	vk::ImageView GetImageView() { return srv.get(); }
 	//	vk::Sampler GetSampler() { return textureSampler->GetSampler(); }
@@ -50,8 +48,6 @@ namespace Daydream
 	//	vk::UniqueImageView srv;
 	//	vk::UniqueImageView dsv;
 
-	//	//ImGui Image용
-	//	VkDescriptorSet ImGuiDescriptorSet = VK_NULL_HANDLE;
 	//};
 }
 

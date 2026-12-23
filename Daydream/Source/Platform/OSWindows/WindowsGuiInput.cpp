@@ -44,14 +44,9 @@ namespace Daydream
 		}
 	}
 
-	void WindowsGuiInput::Update(bool _imGuiWantsText)
+	void WindowsGuiInput::Update()
 	{
-		platform->Update(static_cast<HWND>(windowHandle), _imGuiWantsText);
-	}
-
-	bool WindowsGuiInput::OwnsMouse() const
-	{
-		return platform->OwnsMouse();
+		platform->Update(static_cast<HWND>(windowHandle));
 	}
 
 	std::span<const Reverie::Win32DetachedWindow> WindowsGuiInput::GetDetachedWindows() const

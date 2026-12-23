@@ -1,7 +1,6 @@
 #pragma once
 
 #include "Daydream/Enum/RendererEnums.h"
-#include "Daydream/ImGui/ImGuiRenderer.h"
 #include "Daydream/Gui/GuiRenderer.h"
 
 namespace Daydream
@@ -35,7 +34,6 @@ namespace Daydream
 	class Texture2D;
 	class TextureCube;
 	class Sampler;
-	class ImGuiRenderer;
 	class VertexArray;
 	class BufferLayout;
 	class Material;
@@ -81,7 +79,6 @@ namespace Daydream
 		//virtual SharedPtr<TextureCube> CreateTextureCube(const Array<SharedPtr<Texture2D>>& _textures, const TextureDesc& _desc) { return nullptr; };
 		//virtual SharedPtr<TextureCube> CreateEmptyTextureCube(const TextureDesc& _desc) = 0;
 		virtual UniquePtr<Sampler> CreateSampler(const SamplerDesc& _desc) = 0;
-		virtual UniquePtr<ImGuiRenderer> CreateImGuiRenderer() = 0;
 		virtual UniquePtr<GuiRenderer> CreateGuiRenderer() = 0;
 
 		virtual UInt32 GetAlignedRowPitch(UInt32 _width, RenderFormat _format) const;

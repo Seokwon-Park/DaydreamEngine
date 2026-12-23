@@ -13,7 +13,7 @@ namespace Daydream
 		VulkanTextureView(VulkanRenderDevice* _device, VulkanGPUTexture* _texture, const TextureViewDesc& _desc);
 		~VulkanTextureView() override = default;
 
-		virtual void* GetUIHandle() const { return imageView.get(); }
+		virtual UInt64 GetGuiTextureId() const override { return reinterpret_cast<UInt64>(static_cast<VkImageView>(imageView.get())); }
 
 		vk::ImageView GetVkImageView() const { return imageView.get(); }
 	private:

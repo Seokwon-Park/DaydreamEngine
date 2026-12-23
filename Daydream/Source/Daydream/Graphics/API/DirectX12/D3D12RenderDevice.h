@@ -26,7 +26,6 @@ namespace Daydream
 		virtual SharedPtr<Shader> CreateShader(const ShaderType& _type) override;
 		virtual UniquePtr<Swapchain> CreateSwapchain(void* _osWindow, const SwapchainDesc& _desc)override;
 		virtual UniquePtr<Sampler> CreateSampler(const SamplerDesc& _desc) override;
-		virtual UniquePtr<ImGuiRenderer> CreateImGuiRenderer() override;
 		virtual UniquePtr<GuiRenderer> CreateGuiRenderer() override;
 
 		virtual UInt32 GetAlignedRowPitch(UInt32 _width, RenderFormat _format) const override; 

@@ -1,6 +1,5 @@
 #include "Sandbox2D.h"
 
-#include "imgui/imgui.h"
 
 static Daydream::Renderer2D r2d;
 
@@ -214,19 +213,6 @@ namespace Daydream
 		////ps->Bind();
 		//////Daydream::Matrix4x4 transform = Daydream::Math::Translate(Daydream::Matrix4x4(), Daydream::Vector4(1.0f, 1.0f, 0.0f));
 		//////transform.Transpose();
-	}
-
-	void Sandbox2D::OnImGuiRender()
-	{
-		//ImGui::ShowDemoWindow();
-
-		//ImGui::Begin("ImGui texture Image Test(Engine Viewport)");
-		//ImGui::Image((ImTextureID)texture->GetImGuiHandle(), ImVec2(texture->GetWidth(), texture->GetHeight()));
-		//ImGui::Image((ImTextureID)framebuffer->GetColorAttachmentTexture(0)->GetImGuiHandle(), ImVec2(framebuffer->GetWidth(), framebuffer->GetHeight()));
-		////ImGui::Image((ImTextureID)(ID3D11ShaderResourceView*)texture->GetNativeHandle(), ImVec2(texture->GetWidth(), texture->GetHeight()));
-		////ImGui::Image((ImTextureID)static_cast<unsigned long long>(reinterpret_cast<uintptr_t>(texture->GetNativeHandle())), ImVec2(texture->GetWidth() * 2, texture->GetHeight() * 2));
-		////ImGui::Image((ImTextureID)(texture->GetNativeHandle()), ImVec2(texture->GetWidth() * 2, texture->GetHeight() * 2));
-		//ImGui::End();
 	}
 }
 

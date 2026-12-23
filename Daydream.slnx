@@ -28,12 +28,6 @@
     <Platform Solution="Debug|x64" Project="x64" />
     <Platform Solution="Release|x64" Project="x64" />
   </Project>
-  <Project Path="Daydream\Vendor\imgui\ImGui.vcxproj" Id="C0FF640D-2C14-8DBE-F595-301E616989EF">
-    <BuildType Solution="Debug|x64" Project="Debug" />
-    <BuildType Solution="Release|x64" Project="Release" />
-    <Platform Solution="Debug|x64" Project="x64" />
-    <Platform Solution="Release|x64" Project="x64" />
-  </Project>
   <Project Path="Daydream\Vendor\nfd-extended\nfd-extended.vcxproj" Id="BB3D63F3-A7A0-F297-5026-2B4E3C68BE1A">
     <BuildType Solution="Debug|x64" Project="Debug" />
     <BuildType Solution="Release|x64" Project="Release" />

@@ -1,7 +1,6 @@
 #include <Daydream.h>
 #include "Daydream/Core/EntryPoint.h"
 
-#include "imgui/imgui.h"
 
 #include "Sandbox2D.h"
 
