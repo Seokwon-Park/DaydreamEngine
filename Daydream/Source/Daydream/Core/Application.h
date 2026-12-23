@@ -28,8 +28,8 @@ namespace Daydream
 
 	struct ApplicationSpecification
 	{
-		std::string Name = "Daydream Application";
-		std::string WorkingDirectory = "";
+		String Name = "Daydream Application";
+		String WorkingDirectory = "";
 		UInt32 width = 1280;
 		UInt32 height = 720;
 		RendererAPIType rendererAPI = RendererAPIType::OpenGL;

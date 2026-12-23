@@ -104,13 +104,13 @@ namespace Daydream
 		wcstombs_s(NULL, videoCardDescription, 128, adapterDescription.Description, 128);
 
 		// Version
-		std::string major, minor, release, build;
-		major = std::to_string(HIWORD(driverVersion.HighPart));
-		minor = std::to_string(LOWORD(driverVersion.HighPart));
-		release = std::to_string(HIWORD(driverVersion.LowPart));
-		build = std::to_string(LOWORD(driverVersion.LowPart));
+		String major, minor, release, build;
+		major = ToString(HIWORD(driverVersion.HighPart));
+		minor = ToString(LOWORD(driverVersion.HighPart));
+		release = ToString(HIWORD(driverVersion.LowPart));
+		build = ToString(LOWORD(driverVersion.LowPart));
 
-		std::string version;
+		String version;
 		version = major + "." + minor + "." + release + "." + build;
 
 		//dxgiFactory->Release();

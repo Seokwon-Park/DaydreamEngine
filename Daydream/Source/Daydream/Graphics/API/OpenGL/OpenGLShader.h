@@ -22,7 +22,7 @@ namespace Daydream
 
 		//virtual void SetMat4(const std::string& _name, const Matrix4x4& _value) override;
 	private:
-		void Compile(const std::string& _src);
+		void Compile(const String& _src);
 	private:
 		GLuint shaderProgramID;
 	};

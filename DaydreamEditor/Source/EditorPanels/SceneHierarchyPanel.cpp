@@ -217,7 +217,7 @@ namespace Daydream
 		float windowWidth = ImGui::GetContentRegionAvail().x;
 		if (windowWidth < 50.0f) windowWidth = 200.0f;
 
-		std::string buttonID = "##drop_zone_" + std::to_string(_parentHandle.GetID()) + "_" + std::to_string(_insertIndex);
+		String buttonID = "##drop_zone_" + ToString(_parentHandle.GetID()) + "_" + ToString(_insertIndex);
 		ImGui::InvisibleButton(buttonID.c_str(), ImVec2(windowWidth, dropZoneHeight));
 
 		ImVec2 rectMin = ImGui::GetItemRectMin();

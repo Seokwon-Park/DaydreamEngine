@@ -38,7 +38,7 @@ namespace Daydream::UI
 			Vector2 buttonSize = { lineHeight + 2.0f , lineHeight };
 
 			ImGui::SameLine();
-			std::string dragID = "##" + _label;
+			String dragID = "##" + _label;
 			isValueChanged |= ImGui::DragFloat(dragID.c_str(), &_value, _speed, _minValue, _maxValue, "%.2f");
 
 			ImGui::PopStyleVar();
@@ -69,7 +69,7 @@ namespace Daydream::UI
 
 		// 드래그 슬라이더
 		ImGui::SameLine();
-		std::string dragID = "##" + _label;
+		String dragID = "##" + _label;
 		isValueChanged |= ImGui::DragFloat(dragID.c_str(), &_value, _speed, _minValue, _maxValue, "%.2f");
 
 		return isValueChanged;

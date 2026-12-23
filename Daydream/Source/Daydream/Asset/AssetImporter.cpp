@@ -17,14 +17,14 @@ namespace Daydream
 	{
 		bool IsSRGBTexture(const String& _path)
 		{
-			if (_path.find("_n.") != std::string::npos ||
-				_path.find("_N.") != std::string::npos ||
-				_path.find("_normal.") != std::string::npos ||
-				_path.find("_Normal.") != std::string::npos ||
-				_path.find("metal") != std::string::npos ||    // metallic, metalness 등
-				_path.find("rough") != std::string::npos ||    // roughness
-				_path.find("ao.") != std::string::npos ||      // ambient occlusion
-				_path.find("height.") != std::string::npos)    // height map
+			if (_path.find("_n.") != String::npos ||
+				_path.find("_N.") != String::npos ||
+				_path.find("_normal.") != String::npos ||
+				_path.find("_Normal.") != String::npos ||
+				_path.find("metal") != String::npos ||    // metallic, metalness 등
+				_path.find("rough") != String::npos ||    // roughness
+				_path.find("ao.") != String::npos ||      // ambient occlusion
+				_path.find("height.") != String::npos)    // height map
 			{
 				return false;
 			}
@@ -102,7 +102,7 @@ namespace Daydream
 			String meshName = meshData.name;
 			if (meshName.empty())
 			{
-				meshName = "Unnamed_" + std::to_string(i);
+				meshName = "Unnamed_" + ToString(i);
 			}
 
 
@@ -163,7 +163,7 @@ namespace Daydream
 			String materialName = materialData.name;
 			if (materialName.empty())
 			{
-				materialName = "Unnamed_" + std::to_string(i);
+				materialName = "Unnamed_" + ToString(i);
 			}
 
 			Path matFilePath = matDir / (materialName + ".ddmat");

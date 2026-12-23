@@ -14,11 +14,9 @@ namespace Daydream
 		inline String GetWindowName() const { return name; }
 		inline UInt32 GetWidth() const { return width; }
 		inline UInt32 GetHeight() const { return height; }
-		std::string ToString() const override
+		String ToString() const override
 		{
-			std::stringstream ss;
-			ss << "WindowResizeEvent: " << width << ", " << height;
-			return ss.str();
+			return "WindowResizeEvent: " + Daydream::ToString(width) + ", " + Daydream::ToString(height);
 		}
 		EVENT_CLASS_TYPE(WindowResize)
 			EVENT_CLASS_CATEGORY(EventCategoryApplication)
@@ -41,11 +39,9 @@ namespace Daydream
 		}
 		inline bool GetIsFocused() { return isFocused; }
 		inline String GetWindowName() { return name; }
-		std::string ToString() const override
+		String ToString() const override
 		{
-			std::stringstream ss;
-			ss << "WindowFocused";
-			return ss.str();
+			return "WindowFocused";
 		}
 		EVENT_CLASS_TYPE(WindowFocus)
 			EVENT_CLASS_CATEGORY(EventCategoryApplication)

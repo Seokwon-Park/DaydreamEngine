@@ -220,7 +220,7 @@ namespace Daydream
 					const UInt32 part = found->GetValue();
 					if (isNew)
 					{
-						meshes.Emplace().mesh.name = part == 0 ? name : name + "-" + std::to_string(part);
+						meshes.Emplace().mesh.name = part == 0 ? name : name + "-" + ToString(part);
 						_outParts.Add({ -1, slot });
 					}
 					polygon.Clear();
@@ -415,7 +415,7 @@ namespace Daydream
 				for (const MeshPart& part : parts->GetValue())
 				{
 					NodeData& child = _outNode.children.Emplace();
-					child.name = _outNode.name + "_Mesh_" + std::to_string(_outNode.children.Size() - 1);
+					child.name = _outNode.name + "_Mesh_" + ToString(_outNode.children.Size() - 1);
 					child.transform = Transform::Decompose(ModelUtility::ToLeftHanded(geometricMatrix));
 					setMesh(child, part);
 				}

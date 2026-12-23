@@ -17,7 +17,7 @@ namespace Daydream
 	{
 	}
 
-	std::string AssetHandle::ToString() const
+	String AssetHandle::ToString() const
 	{
 		return uuids::to_string(uuid);
 	}

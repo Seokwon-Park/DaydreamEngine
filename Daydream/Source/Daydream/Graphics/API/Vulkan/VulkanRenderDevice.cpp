@@ -967,7 +967,7 @@ namespace Daydream
 		UInt32 extensionCount = 0;
 		Array<vk::ExtensionProperties> availableExtensions = ToArray(_physicalDevice.enumerateDeviceExtensionProperties());
 
-		std::set<std::string> requiredExtensions(deviceExtensions.begin(), deviceExtensions.end());
+		std::set<String> requiredExtensions(deviceExtensions.begin(), deviceExtensions.end());
 
 		for (const vk::ExtensionProperties& extension : availableExtensions)
 		{

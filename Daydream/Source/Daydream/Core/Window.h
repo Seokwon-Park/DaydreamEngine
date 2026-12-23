@@ -12,7 +12,7 @@ namespace Daydream
 		UInt32 width;
 		UInt32 height;
 
-		WindowDesc(const std::string& _title = "Daydream Engine",
+		WindowDesc(const String& _title = "Daydream Engine",
 			UInt32 _width = 1280,
 			UInt32 _height = 720)
 			:title(_title), width(_width), height(_height)

@@ -25,7 +25,7 @@ namespace Daydream
 		bool Fail(const char* _message)
 		{
 			const UInt64 line = 1 + std::count(text.begin(), text.begin() + position, '\n');
-			error = String(_message) + " (line " + std::to_string(line) + ")";
+			error = String(_message) + " (line " + ToString(line) + ")";
 			return false;
 		}
 

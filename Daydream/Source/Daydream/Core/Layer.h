@@ -7,7 +7,7 @@ namespace Daydream
 	class Layer
 	{
 	public:
-		Layer(const std::string& _name = "LayerName");
+		Layer(const String& _name = "LayerName");
 		virtual ~Layer();
 
 		virtual void OnAttach() {}
@@ -16,9 +16,9 @@ namespace Daydream
 		virtual void OnImGuiRender() {}
 		virtual void OnEvent(Event& _event) {}
 
-		inline const std::string& GetName() const { return debugName; }
+		inline const String& GetName() const { return debugName; }
 	protected:
-		std::string debugName;
+		String debugName;
 	};
 }
 

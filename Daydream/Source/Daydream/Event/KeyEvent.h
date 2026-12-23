@@ -20,11 +20,9 @@ namespace Daydream
 		KeyPressedEvent(int _keyCode, int _reapeatCount)
 			: KeyEvent(_keyCode), repeatCount(_reapeatCount) {}
 		inline Int32 GetRepeatCount() const { return repeatCount; }
-		std::string ToString() const override
+		String ToString() const override
 		{
-			std::stringstream ss;
-			ss << "KeyPressedEvent: " << keyCode << " (" << repeatCount << " repeats)";
-			return ss.str();
+			return "KeyPressedEvent: " + Daydream::ToString(keyCode) + " (" + Daydream::ToString(repeatCount) + " repeats)";
 		}
 		EVENT_CLASS_TYPE(KeyPressed)
 	private:
@@ -36,11 +34,9 @@ namespace Daydream
 	public:
 		KeyReleasedEvent(int _keyCode)
 			: KeyEvent(_keyCode) {}
-		std::string ToString()const override
+		String ToString()const override
 		{
-			std::stringstream ss;
-			ss << "KeyReleasedEvent: " << keyCode;
-			return ss.str();
+			return "KeyReleasedEvent: " + Daydream::ToString(keyCode);
 		}
 		EVENT_CLASS_TYPE(KeyReleased)
 	};
@@ -52,11 +48,9 @@ namespace Daydream
 			: KeyEvent(_keyCode) {
 		}
 
-		std::string ToString() const override
+		String ToString() const override
 		{
-			std::stringstream ss;
-			ss << "KeyPressedEvent: " << keyCode;
-			return ss.str();
+			return "KeyPressedEvent: " + Daydream::ToString(keyCode);
 		}
 
 		EVENT_CLASS_TYPE(KeyTyped)

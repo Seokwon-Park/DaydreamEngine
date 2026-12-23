@@ -170,7 +170,7 @@ namespace Daydream
 
 					if (!isGood)
 					{
-						Fail("line " + std::to_string(reader.GetLine()) + " is broken");
+						Fail("line " + ToString(reader.GetLine()) + " is broken");
 						return false;
 					}
 				}
@@ -407,14 +407,14 @@ namespace Daydream
 				for (UInt32 i = 0; i < _object.parts.Size(); i++)
 				{
 					ObjectPart& part = _object.parts[i];
-					part.builder.mesh.name = i == 0 ? _outNode.name : _outNode.name + "-" + std::to_string(i);
+					part.builder.mesh.name = i == 0 ? _outNode.name : _outNode.name + "-" + ToString(i);
 
 					// A node holds one mesh, so each part gets a child of its own.
 					NodeData* node = &_outNode;
 					if (_object.parts.Size() > 1)
 					{
 						node = &_outNode.children.Emplace();
-						node->name = _outNode.name + "_Mesh_" + std::to_string(i);
+						node->name = _outNode.name + "_Mesh_" + ToString(i);
 					}
 					node->meshIndex = static_cast<Int32>(model->meshes.Size());
 					node->materialIndex = FindMaterial(part.materialName);

@@ -58,7 +58,7 @@ namespace Daydream
 		std::ifstream file(_fileName.data());
 		DAYDREAM_CORE_ASSERT(!file.is_open(), "Cannot Open Configuration File!");
 
-		std::string line;
+		String line;
 
 		/*while (std::getline(file, line)) {
 			if (line.find("API=") != std::string::npos) {

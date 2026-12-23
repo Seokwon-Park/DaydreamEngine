@@ -123,13 +123,13 @@ namespace Daydream
 		}
 
 		// True if _source has "_name(" as a whole word.
-		bool HasFunction(std::string_view _source, const String& _name)
+		bool HasFunction(StringView _source, const String& _name)
 		{
-			for (size_t i = _source.find(_name); i != std::string_view::npos; i = _source.find(_name, i + 1))
+			for (size_t i = _source.find(_name); i != StringView::npos; i = _source.find(_name, i + 1))
 			{
 				const bool isWordStart = i == 0 || !(std::isalnum((unsigned char)_source[i - 1]) || _source[i - 1] == '_');
 				const size_t next = _source.find_first_not_of(" \t\r\n", i + _name.size());
-				if (isWordStart && next != std::string_view::npos && _source[next] == '(') return true;
+				if (isWordStart && next != StringView::npos && _source[next] == '(') return true;
 			}
 			return false;
 		}
@@ -679,7 +679,7 @@ namespace Daydream
 		result->GetOutput(DXC_OUT_HLSL, IID_PPV_ARGS(&preprocessed), nullptr);
 		if (!preprocessed) return stages;
 
-		const std::string_view source(preprocessed->GetStringPointer(), preprocessed->GetStringLength());
+		const StringView source(preprocessed->GetStringPointer(), preprocessed->GetStringLength());
 		for (ShaderType type : { ShaderType::Vertex, ShaderType::Hull, ShaderType::Domain, ShaderType::Geometry, ShaderType::Pixel, ShaderType::Compute })
 		{
 			if (HasFunction(source, GraphicsUtility::GetShaderEntryPointName(type))) stages.Add(type);

@@ -16,6 +16,6 @@ namespace Daydream
 	private:
 		WindowManager() {};
 		inline static WindowManager* instance = nullptr;
-		HashMap<std::string, DaydreamWindow*> windows;
+		HashMap<String, DaydreamWindow*> windows;
 	};
 }

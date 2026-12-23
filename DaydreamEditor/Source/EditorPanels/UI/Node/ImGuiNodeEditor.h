@@ -60,8 +60,8 @@ namespace Daydream
 		NodeType type;
 		ImVec2 size;
 
-		std::string State;
-		std::string SavedState;
+		String State;
+		String SavedState;
 
 		Node(int _id, const char* _name, ImColor _color = ImColor(255, 255, 255)) :
 			id(_id), name(_name), color(_color), type(NodeType::Blueprint), size(0, 0)

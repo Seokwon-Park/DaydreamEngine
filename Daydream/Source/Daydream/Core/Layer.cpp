@@ -3,7 +3,7 @@
 
 namespace Daydream
 {
-	Layer::Layer(const std::string& _name)
+	Layer::Layer(const String& _name)
 	{
 
 	}

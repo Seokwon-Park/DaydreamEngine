@@ -62,8 +62,8 @@ namespace Daydream
 				{
 					ImGui::TableNextColumn();
 
-					std::string pathString = path.ToString();
-					std::string filenameString = path.GetFileName();
+					String pathString = path.ToString();
+					String filenameString = path.GetFileName();
 
 					ImGui::PushID(pathString.c_str()); // 각 위젯에 고유 ID 부여
 

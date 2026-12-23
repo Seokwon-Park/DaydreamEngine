@@ -51,6 +51,6 @@ namespace Daydream
 		Platform::GLContext* glContext = nullptr; // 모든 창을 이 컨텍스트 하나로 그린다
 		Platform::GLContext* sharedContext = nullptr;
 
-		std::string version = "#version 450";
+		String version = "#version 450";
 	};
 }

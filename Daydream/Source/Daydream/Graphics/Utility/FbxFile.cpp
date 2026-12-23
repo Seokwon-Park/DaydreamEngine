@@ -25,7 +25,7 @@ namespace Daydream
 				position = headerSize - sizeof(UInt32);
 				UInt32 version = 0;
 				Read(version);
-				if (version < 7000 || version >= 8000) return Fail("version " + std::to_string(version) + " is not supported, only 7.x");
+				if (version < 7000 || version >= 8000) return Fail("version " + ToString(version) + " is not supported, only 7.x");
 				hasLongHeaders = version >= 7500;
 
 				bool isEnd = false;
@@ -47,7 +47,7 @@ namespace Daydream
 				return false;
 			}
 
-			bool FailBroken() { return Fail("the file is broken near byte " + std::to_string(position)); }
+			bool FailBroken() { return Fail("the file is broken near byte " + ToString(position)); }
 
 			template<typename T>
 			bool Read(T& _outValue)

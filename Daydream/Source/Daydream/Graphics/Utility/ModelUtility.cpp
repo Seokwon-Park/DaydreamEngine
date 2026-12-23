@@ -163,7 +163,7 @@ namespace Daydream
 
 			// .ddmeta files find meshes by name.
 			const String name = mesh.name;
-			while (nameCounts[mesh.name]++ > 0) mesh.name = name + "_" + std::to_string(nameCounts[name]);
+			while (nameCounts[mesh.name]++ > 0) mesh.name = name + "_" + ToString(nameCounts[name]);
 		}
 
 		const Int32 materialCount = static_cast<Int32>(_model.materials.Size());

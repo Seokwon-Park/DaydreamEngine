@@ -11,11 +11,9 @@ namespace Daydream
 			:mouseX(_mouseX), mouseY(_mouseY) {}
 		inline Float32 GetX() const { return mouseX; }
 		inline Float32 GetY() const { return mouseY; }
-		std::string ToString() const override
+		String ToString() const override
 		{
-			std::stringstream ss;
-			ss << "MouseMovedEvent: " << mouseX << ", " << mouseY;
-			return ss.str();
+			return "MouseMovedEvent: " + Daydream::ToString(mouseX) + ", " + Daydream::ToString(mouseY);
 		}
 		EVENT_CLASS_TYPE(MouseMoved)
 		EVENT_CLASS_CATEGORY(EventCategoryMouse | EventCategoryInput)
@@ -29,11 +27,9 @@ namespace Daydream
 			:mouseXOffset(_mouseXOffset), mouseYOffset(_mouseYOffset) {}
 		inline Float32 GetXOffset() const { return mouseXOffset; }
 		inline Float32 GetYOffset() const { return mouseYOffset; }
-		std::string ToString() const override
+		String ToString() const override
 		{
-			std::stringstream ss;
-			ss << "MouseScrollEvent: " << GetXOffset() << ", " << GetYOffset();
-			return ss.str();
+			return "MouseScrollEvent: " + Daydream::ToString(GetXOffset()) + ", " + Daydream::ToString(GetYOffset());
 		}
 		EVENT_CLASS_TYPE(MouseScrolled)
 		EVENT_CLASS_CATEGORY(EventCategoryMouse | EventCategoryInput)
@@ -55,11 +51,9 @@ namespace Daydream
 	public:
 		MouseButtonPressedEvent(int _mouseButton)
 			: MouseButtonEvent(_mouseButton) {}
-		std::string ToString() const override
+		String ToString() const override
 		{
-			std::stringstream ss;
-			ss << "MouseButtonPressedEvent: " << mouseButton;
-			return ss.str();
+			return "MouseButtonPressedEvent: " + Daydream::ToString(mouseButton);
 		}
 		EVENT_CLASS_TYPE(MouseButtonPressed)
 	};
@@ -68,11 +62,9 @@ namespace Daydream
 	public:
 		MouseButtonReleasedEvent(int _mouseButton)
 			: MouseButtonEvent(_mouseButton) {}
-		std::string ToString() const override
+		String ToString() const override
 		{
-			std::stringstream ss;
-			ss << "MouseButtonReleasedEvent: " << mouseButton;
-			return ss.str();
+			return "MouseButtonReleasedEvent: " + Daydream::ToString(mouseButton);
 		}
 		EVENT_CLASS_TYPE(MouseButtonReleased)
 	};

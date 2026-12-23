@@ -7,6 +7,7 @@
 #include "DreamSTL/UniquePtr.h"
 #include "DreamSTL/SharedPtr.h"
 #include "DreamSTL/Function.h"
+#include "DreamSTL/ToString.h"
 
 namespace Daydream
 {
@@ -23,6 +24,14 @@ namespace Daydream
 	using String = std::string;
 	using StringView = std::string_view;
 	using WideString = std::wstring;
+
+	// 정수와 실수를 문자열로 바꾼다. 실수는 다시 읽었을 때 같은 값이 되는 가장 짧은 표기다 (0.1f -> "0.1")
+	template <typename T>
+	String ToString(T _value)
+	{
+		const DreamSTL::String result = DreamSTL::ToString(_value);
+		return String(result.CStr(), result.Size());
+	}
 
 	// DreamSTL의 UniquePtr. 멤버 함수도 엔진처럼 PascalCase다: Get(), Reset(), Release()
 	// 버퍼, 텍스처, 텍스처 뷰는 DeferredDestroy가 있어서 삭제가 자동으로 DeletionQueue로 간다

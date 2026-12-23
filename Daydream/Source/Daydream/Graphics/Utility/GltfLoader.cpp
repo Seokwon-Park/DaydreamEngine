@@ -131,7 +131,7 @@ namespace Daydream
 				const UInt32 buffer = bufferView.Find("buffer").AsUInt(UINT32_MAX);
 				if (accessor.Has("sparse") || buffer >= buffers.Size())
 				{
-					Fail("accessor " + std::to_string(_accessor) + " is missing, sparse or has no data");
+					Fail("accessor " + ToString(_accessor) + " is missing, sparse or has no data");
 					return false;
 				}
 
@@ -150,7 +150,7 @@ namespace Daydream
 				if (elementSize == 0 || _outView.stride < elementSize ||
 					offset + length > viewLength || viewOffset + viewLength > buffers[buffer].size())
 				{
-					Fail("accessor " + std::to_string(_accessor) + " has a bad type or is outside its buffer");
+					Fail("accessor " + ToString(_accessor) + " has a bad type or is outside its buffer");
 					return false;
 				}
 
@@ -221,8 +221,8 @@ namespace Daydream
 					{
 						// .ddmeta files refer to meshes by name, so changing this breaks them.
 						String name = jsonMeshes.At(i).Find("name").AsString();
-						if (name.empty()) name = "Mesh_" + std::to_string(i);
-						if (primitives.GetSize() > 1) name += "-" + std::to_string(j);
+						if (name.empty()) name = "Mesh_" + ToString(i);
+						if (primitives.GetSize() > 1) name += "-" + ToString(j);
 
 						if (primitives.At(j).Find("mode").AsUInt(4) != 4)
 						{
@@ -404,7 +404,7 @@ namespace Daydream
 						for (UInt32 i = 0; i < primitives.Size(); i++)
 						{
 							NodeData& child = _outNode.children.Emplace();
-							child.name = _outNode.name + "_Mesh_" + std::to_string(i);
+							child.name = _outNode.name + "_Mesh_" + ToString(i);
 							child.meshIndex = primitives[i].mesh;
 							child.materialIndex = primitives[i].material;
 						}

@@ -129,7 +129,7 @@ namespace Daydream
                     std::transform(nameLower.begin(), nameLower.end(), nameLower.begin(), tolower);
 
                     // 검색어 필터링
-                    if (searchQuery[0] != '\0' && nameLower.find(searchQueryLower) == std::string::npos)
+                    if (searchQuery[0] != '\0' && nameLower.find(searchQueryLower) == String::npos)
                     {
                         continue; // 검색어와 일치하지 않으면 건너뜀
                     }

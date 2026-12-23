@@ -59,7 +59,7 @@ namespace Daydream
 
 		struct WindowData
 		{
-			std::string title;
+			String title;
 			UInt32 width = 0;
 			UInt32 height = 0;
 			bool isVSync;

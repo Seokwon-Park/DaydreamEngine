@@ -352,7 +352,7 @@ namespace Daydream
 		{
 			if (_pass.GetColorWrites()[slot].resource == UINT32_MAX)
 			{
-				fail("has nothing connected to shader output " + std::to_string(slot));
+				fail("has nothing connected to shader output " + ToString(slot));
 			}
 		}
 

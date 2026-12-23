@@ -50,7 +50,7 @@ namespace Daydream
 		virtual EventType GetEventType() const = 0;
 		virtual const char* GetName() const = 0;
 		virtual int GetCategoryFlags() const = 0;
-		virtual std::string ToString() const { return GetName(); }
+		virtual String ToString() const { return GetName(); }
 		//inline virtual std::string format_as(const Event& e) const { return e.ToString(); }
 		inline bool IsInCategory(EventCategory _category)
 		{
@@ -88,7 +88,7 @@ namespace Daydream
 		return _os << _event.ToString();
 	}
 
-	inline std::string format_as(const Event& _event) 
+	inline String format_as(const Event& _event) 
 	{
 		return _event.ToString();
 	}
