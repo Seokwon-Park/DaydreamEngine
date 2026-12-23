@@ -3,6 +3,7 @@
 #include <Daydream.h>
 #include "EditorPanels/SceneHierarchyPanel.h"
 #include "EditorPanels/ViewportPanel.h"
+#include "EditorPanels/ConsolePanel.h"
 #include "EditorPanels/PropertyPanel.h"
 #include "EditorPanels/AssetBrowserPanel.h"
 #include "EditorPanels/SkyboxPanel.h"
@@ -96,6 +97,7 @@ namespace Daydream
 		//Panels
 		Array<UIPanel*> editorPanels;
 
+		UniquePtr<ConsolePanel> consolePanel;
 		UniquePtr<ViewportPanel> viewportPanel;
 		UniquePtr<PropertyPanel> propertyPanel;
 		UniquePtr<SceneHierarchyPanel> sceneHierarchyPanel;

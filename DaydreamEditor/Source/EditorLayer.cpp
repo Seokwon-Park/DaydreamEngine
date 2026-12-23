@@ -12,6 +12,8 @@ namespace Daydream
 	EditorLayer::EditorLayer()
 		:Layer("Editor Layer")
 	{
+		// 엔진이 초기화되면서 남기는 로그부터 모은다
+		consolePanel = MakeUnique<ConsolePanel>();
 	}
 
 	void EditorLayer::OnAttach()
@@ -72,6 +74,7 @@ namespace Daydream
 		skyboxPanel = MakeUnique<SkyboxPanel>();
 		skyboxPanel->SetSkybox(activeScene->GetSkybox());
 
+		editorPanels.Add(consolePanel.Get());
 		editorPanels.Add(viewportPanel.Get());
 		editorPanels.Add(propertyPanel.Get());
 		editorPanels.Add(sceneHierarchyPanel.Get());
@@ -251,6 +254,7 @@ namespace Daydream
 
 	void EditorLayer::OnGuiRender(Reverie::Context& _gui)
 	{
+		propertyPanel->SetSelectedEntity(sceneHierarchyPanel->GetSelectedEntity());
 		for (UIPanel* panel : editorPanels)
 		{
 			panel->OnGuiRender(_gui);
@@ -482,15 +486,6 @@ namespace Daydream
 			ImGui::EndMainMenuBar();
 		}
 
-
-
-		// 예시: 콘솔/로그 패널
-		ImGui::Begin("Console");
-		ImGui::Text("Engine Logs and Messages");
-		ImGui::DragInt("test", &info.thickness);
-		// 엔진의 로그 메시지를 출력
-		ImGui::End();
-		propertyPanel->SetSelectedEntity(selectedEntity);
 		for (UIPanel* panel : editorPanels)
 		{
 			panel->OnImGuiRender();
