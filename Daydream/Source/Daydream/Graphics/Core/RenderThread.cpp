@@ -49,7 +49,7 @@ namespace Daydream
 
 		{
 			std::lock_guard<std::mutex> lock(queueMutex);
-			submitQueue.push({ _queue, _onComplete });
+			submitQueue.Enqueue({ _queue, _onComplete });
 			++inFlightCount;
 		}
 
@@ -82,11 +82,11 @@ namespace Daydream
 				// 3) isRunning이 false로 바뀌었을 때
 				queueCV.wait(lock, [this, _stopToken]()
 					{
-						return !submitQueue.empty() || _stopToken.stop_requested() || !isRunning.load();
+						return !submitQueue.IsEmpty() || _stopToken.stop_requested() || !isRunning.load();
 					});
 
 				// 깨어났는데 큐가 비어있다면, 이것은 일감 때문이 아니라 종료 요청
-				if (submitQueue.empty())
+				if (submitQueue.IsEmpty())
 				{
 					if (_stopToken.stop_requested() || !isRunning.load())
 					{
@@ -95,8 +95,7 @@ namespace Daydream
 					continue; // 만약의 가짜 깨어남이라면 다시 루프의 처음으로
 				}
 
-				queueToExecute = submitQueue.front();
-				submitQueue.pop();
+				queueToExecute = submitQueue.Dequeue();
 			}//mutex 해제
 
 			if (queueToExecute.queue)

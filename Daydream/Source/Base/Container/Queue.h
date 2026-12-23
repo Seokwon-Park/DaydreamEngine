@@ -1,9 +1,8 @@
 #pragma once
 
-#include <queue>
+#include "DreamSTL/Queue.h"
 
 namespace Daydream
 {
-	template<typename T>
-	using Queue = std::queue<T>;
+	using DreamSTL::Queue;
 }

@@ -448,10 +448,11 @@ namespace Daydream
 
 	void Renderer::ExecutePreFrameCommands()
 	{
-		while (!singleTimeCommandQueue.empty())
+		while (!singleTimeCommandQueue.IsEmpty())
 		{
-			singleTimeCommandQueue.front()();
-			singleTimeCommandQueue.pop();
+			// 실행 중에 같은 큐에 명령이 추가되면 큐 안의 명령이 옮겨질 수 있으므로 먼저 꺼낸다
+			RenderCommand command = singleTimeCommandQueue.Dequeue();
+			command();
 		}
 	}
 

@@ -261,21 +261,20 @@ namespace Daydream
 			//선행 작업이 없으면 추가
 			if (inDegree[i] == 0)
 			{
-				readyPasses.push(i);
+				readyPasses.Enqueue(i);
 			}
 		}
 
-		while (!readyPasses.empty())
+		while (!readyPasses.IsEmpty())
 		{
-			UInt32 passId = readyPasses.front();
-			readyPasses.pop();
+			UInt32 passId = readyPasses.Dequeue();
 			executionOrder.Add(passId);
 
 			for (UInt32 next : edges[passId])
 			{
 				if (--inDegree[next] == 0)
 				{
-					readyPasses.push(next);
+					readyPasses.Enqueue(next);
 				}
 			}
 		}

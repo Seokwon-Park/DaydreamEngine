@@ -34,10 +34,9 @@ namespace Daydream
 		Texture2DAllocation resource;
 
 		//렌더타겟 풀에서 key에 해당하는 렌더타겟 큐에 할당할 렌더타겟이 있으면 할당, 없으면 생성해서 리턴
-		if (!freeQueue[key].empty())
+		if (!freeQueue[key].IsEmpty())
 		{
-			resource = std::move(freeQueue[key].front().payload); // PoolItem.Payload
-			freeQueue[key].pop();
+			resource = freeQueue[key].Dequeue().payload; // PoolItem.Payload
 		}
 		else
 		{

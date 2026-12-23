@@ -33,7 +33,7 @@ namespace Daydream
 			returnItem.payload = std::move(_handle);
 			returnItem.lastUsedLoop = currentLoop;
 
-			pendingQueue.push(std::move(returnItem));
+			pendingQueue.Enqueue(std::move(returnItem));
 		}
 
 		void UpdatePoolState(UInt32 _currentLoop) override
@@ -43,12 +43,12 @@ namespace Daydream
 
 		void FlushInFlight() override
 		{
-			while (!pendingQueue.empty() && pendingQueue.front().lastUsedLoop + maxFramesInFlight <= currentLoop)
+			while (!pendingQueue.IsEmpty() && pendingQueue.First().lastUsedLoop + maxFramesInFlight <= currentLoop)
 			{
-				pendingQueue.front().lastUsedLoop = currentLoop;
-				TKey bucketKey = pendingQueue.front().key;
-				freeQueue[bucketKey].push(std::move(pendingQueue.front()));
-				pendingQueue.pop();
+				PooledItem item = pendingQueue.Dequeue();
+				item.lastUsedLoop = currentLoop;
+				TKey bucketKey = item.key;
+				freeQueue[bucketKey].Enqueue(std::move(item));
 			}
 		}
 
@@ -56,9 +56,9 @@ namespace Daydream
 		{
 			for (auto& [bucketKey, handles] : freeQueue)
 			{
-				while (!handles.empty() && handles.front().lastUsedLoop + removeLimit <= currentLoop)
+				while (!handles.IsEmpty() && handles.First().lastUsedLoop + removeLimit <= currentLoop)
 				{
-					handles.pop();
+					handles.Dequeue();
 				}
 			}
 		}

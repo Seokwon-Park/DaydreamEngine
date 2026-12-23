@@ -8,13 +8,13 @@ namespace Daydream
 	{
 	public:
 		RenderCommandQueue() {};
-		~RenderCommandQueue() { while (!renderCommandQueue.empty()) renderCommandQueue.pop(); };
+		~RenderCommandQueue() = default;
 
 		void AddRenderCommand(RenderCommand _command);
 		void Execute();
 	protected:
 
 	private:
-		Queue<FunctionPtr<void()>> renderCommandQueue;
+		Queue<RenderCommand> renderCommandQueue;
 	};
 }

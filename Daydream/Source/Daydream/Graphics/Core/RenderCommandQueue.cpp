@@ -5,15 +5,16 @@ namespace Daydream
 {
 	void RenderCommandQueue::AddRenderCommand(RenderCommand _command)
 	{
-		renderCommandQueue.push(_command);
+		renderCommandQueue.Enqueue(std::move(_command));
 	}
 
 	void RenderCommandQueue::Execute()
 	{
-		while(!renderCommandQueue.empty())
+		while(!renderCommandQueue.IsEmpty())
 		{
-			renderCommandQueue.front()();
-			renderCommandQueue.pop();
+			// 실행 중에 같은 큐에 명령이 추가되면 큐 안의 명령이 옮겨질 수 있으므로 먼저 꺼낸다
+			RenderCommand command = renderCommandQueue.Dequeue();
+			command();
 		}
 	}
 }

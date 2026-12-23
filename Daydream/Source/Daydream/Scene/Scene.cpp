@@ -31,10 +31,9 @@ namespace Daydream
 	{
 		UInt32 index = 0;
 
-		if (!freeIndices.empty()) // 남은 indices가 있으면
+		if (!freeIndices.IsEmpty()) // 남은 indices가 있으면
 		{
-			index = freeIndices.front();
-			freeIndices.pop();
+			index = freeIndices.Dequeue();
 			entityPool[index] = MakeUnique<GameEntity>();
 		}
 		else
@@ -114,7 +113,7 @@ namespace Daydream
 		generations[index]++;
 
 		// 4. 인덱스를 재사용 큐에 반환
-		freeIndices.push(index);
+		freeIndices.Enqueue(index);
 
 		// 5. 모든 특수 목록에서 제거
 		//removeHandleFromAllLists(_handle);

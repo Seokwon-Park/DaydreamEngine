@@ -13,10 +13,9 @@ namespace Daydream
 	UniquePtr<UploadBuffer> UploadBufferPool::RequestBuffer(UInt32 _size)
 	{
 		UniquePtr<UploadBuffer> buffer;
-		if (!freeQueue[_size].empty())
+		if (!freeQueue[_size].IsEmpty())
 		{
-			buffer = std::move(freeQueue[_size].front().payload);
-			freeQueue[_size].pop();
+			buffer = freeQueue[_size].Dequeue().payload;
 		}
 		else
 		{

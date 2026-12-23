@@ -14,10 +14,9 @@ namespace Daydream
 	UniquePtr<ConstantBuffer> ConstantBufferPool::RequestBuffer(UInt32 _size)
 	{
 		UniquePtr<ConstantBuffer> buffer;
-		if (!freeQueue[_size].empty())
+		if (!freeQueue[_size].IsEmpty())
 		{
-			buffer = std::move(freeQueue[_size].front().payload);
-			freeQueue[_size].pop();
+			buffer = freeQueue[_size].Dequeue().payload;
 		}
 		else
 		{

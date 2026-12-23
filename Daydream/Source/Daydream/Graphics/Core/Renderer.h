@@ -43,7 +43,7 @@ namespace Daydream
 		template<typename RenderFunction>
 		static void EnqueuePreFrameCommand(RenderFunction&& _command)
 		{
-			singleTimeCommandQueue.push(_command);
+			singleTimeCommandQueue.Enqueue(std::forward<RenderFunction>(_command));
 		}
 
 		static void Init(RendererAPIType _API);
