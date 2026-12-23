@@ -13,8 +13,7 @@ namespace Daydream
 			D3D12_DESCRIPTOR_HEAP_DESC desc = heap->GetDesc();
 			heapType = desc.Type;
 			heapStartCpu = heap->GetCPUDescriptorHandleForHeapStart();
-			if (heapType != D3D12_DESCRIPTOR_HEAP_TYPE_RTV &&
-				heapType != D3D12_DESCRIPTOR_HEAP_TYPE_DSV)
+			if (desc.Flags & D3D12_DESCRIPTOR_HEAP_FLAG_SHADER_VISIBLE)
 			{
 				heapStartGpu = heap->GetGPUDescriptorHandleForHeapStart();
 			}

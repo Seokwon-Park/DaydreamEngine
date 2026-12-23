@@ -59,6 +59,14 @@ namespace Daydream
 			heapAlloc = &_device->GetCBVSRVUAVHeapAlloc();
 			heapAlloc->Alloc(&cpuHandle, &gpuHandle);
 			device->CreateShaderResourceView(resource, &srvDesc, cpuHandle);
+
+			// 셰이더에서 보이는 힙의 디스크립터는 복사할 수 없어서 하나 더 만든다. UI는 2D 텍스처만 그린다
+			if (srvDesc.ViewDimension == D3D12_SRV_DIMENSION_TEXTURE2D)
+			{
+				guiHeapAlloc = &_device->GetGuiSRVHeapAlloc();
+				guiHeapAlloc->Alloc(&guiHandle);
+				device->CreateShaderResourceView(resource, &srvDesc, guiHandle);
+			}
 			break;
 		}
 		case TextureViewType::RenderTarget:
@@ -146,6 +154,7 @@ namespace Daydream
 	D3D12TextureView::~D3D12TextureView()
 	{
 		if (heapAlloc != nullptr) heapAlloc->Retire(cpuHandle);
+		if (guiHeapAlloc != nullptr) guiHeapAlloc->Retire(guiHandle);
 	}
 }
 

@@ -46,6 +46,7 @@ namespace Daydream
 		void BeginDockspace();
 
 		void UpdateViewportSize();
+		void HandleViewportDrop(Reverie::Context& _gui);
 
 		Pair<Int32, Int32> GetViewportMousePos();
 	private:
@@ -53,6 +54,7 @@ namespace Daydream
 		Vector2 viewportSize;
 		Vector2 viewportBounds[2];
 
+		bool isViewportVisible = false; // 다른 탭에 가려지지 않았다
 		bool isViewportHovered = false;
 		bool isViewportFocused = false;
 

@@ -18,6 +18,8 @@ namespace Daydream
 
 		virtual void* GetUIHandle() const override { return reinterpret_cast<void*>(GetGPUHandle().ptr); }
 
+		virtual UInt64 GetGuiTextureId() const override { return guiHandle.ptr; }
+
 		void SetCPUHandle(D3D12_CPU_DESCRIPTOR_HANDLE _cpuHandle) { cpuHandle = _cpuHandle; }
 		void SetGPUHandle(D3D12_GPU_DESCRIPTOR_HANDLE _gpuHandle) { gpuHandle = _gpuHandle; }
 
@@ -28,5 +30,8 @@ namespace Daydream
 		DescriptorHeapAllocator* heapAlloc = nullptr; // the heap of the descriptor
 		D3D12_CPU_DESCRIPTOR_HANDLE cpuHandle = {};
 		D3D12_GPU_DESCRIPTOR_HANDLE gpuHandle = {};
+
+		DescriptorHeapAllocator* guiHeapAlloc = nullptr;
+		D3D12_CPU_DESCRIPTOR_HANDLE guiHandle = {}; // ReverieGUI가 자기 힙으로 복사해 갈 SRV
 	};
 }

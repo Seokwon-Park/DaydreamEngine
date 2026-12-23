@@ -161,6 +161,11 @@ namespace Daydream
 			HRESULT hr = device->CreateDescriptorHeap(&desc, IID_PPV_ARGS(cbvSrvUavHeap.GetAddressOf()));
 			DAYDREAM_CORE_ASSERT(SUCCEEDED(hr), "Failed to create cbvSrvUav descriptor heap");
 			cbvSrvUavHeapAlloc.Create(device.Get(), cbvSrvUavHeap.Get());
+
+			desc.Flags = D3D12_DESCRIPTOR_HEAP_FLAG_NONE;
+			hr = device->CreateDescriptorHeap(&desc, IID_PPV_ARGS(guiSrvHeap.GetAddressOf()));
+			DAYDREAM_CORE_ASSERT(SUCCEEDED(hr), "Failed to create GUI SRV descriptor heap");
+			guiSrvHeapAlloc.Create(device.Get(), guiSrvHeap.Get());
 		}
 
 		{
@@ -262,6 +267,7 @@ namespace Daydream
 		dsvHeapAlloc.ReclaimRetired(deviceFenceValue, completedValue);
 		samplerHeapAlloc.ReclaimRetired(deviceFenceValue, completedValue);
 		cbvSrvUavHeapAlloc.ReclaimRetired(deviceFenceValue, completedValue);
+		guiSrvHeapAlloc.ReclaimRetired(deviceFenceValue, completedValue);
 	}
 
 

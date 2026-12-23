@@ -2,6 +2,7 @@
 #include "imgui/imgui.h"
 
 #include "ImGuizmo.h"
+#include "ReverieGUI/ReverieGUI.h"
 
 #include "Daydream/Scene/Components/LightComponent.h"
 //#include "Daydream/Scene/Components/ModelRendererComponent.h"
@@ -255,9 +256,26 @@ namespace Daydream
 	void EditorLayer::OnGuiRender(Reverie::Context& _gui)
 	{
 		propertyPanel->SetSelectedEntity(sceneHierarchyPanel->GetSelectedEntity());
+		HandleViewportDrop(_gui);
 		for (UIPanel* panel : editorPanels)
 		{
 			panel->OnGuiRender(_gui);
+		}
+	}
+
+	void EditorLayer::HandleViewportDrop(Reverie::Context& _gui)
+	{
+		// 뷰포트는 아직 ImGui 창이라서, 끄는 동안에만 그 자리에 받는 상자를 깐다. ReverieGUI의 창보다는 뒤에 있다
+		if (!isViewportVisible || Reverie::GetDragged<AssetDrag>(_gui) == nullptr) return;
+
+		const Reverie::WidgetId id = _gui.GetId("Viewport");
+		const ImVec2 origin = ImGui::GetMainViewport()->Pos; // ImGui의 좌표는 바탕 화면 기준이고 ReverieGUI의 좌표는 창 기준이다
+		_gui.BeginLayout("Viewport", { viewportBounds[0].x - origin.x, viewportBounds[0].y - origin.y, viewportBounds[1].x - viewportBounds[0].x, viewportBounds[1].y - viewportBounds[0].y });
+		const auto dropped = Reverie::DropTarget<AssetDrag>(_gui, id, [](const AssetDrag& _drag) { return _drag.type == AssetType::Model; });
+		_gui.EndLayout();
+		if (dropped)
+		{
+			activeScene->CreateGameEntityFromModel(dropped->handle);
 		}
 	}
 
@@ -314,7 +332,7 @@ namespace Daydream
 		//ImGui::End();
 
 		ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2{ 0, 0 }); // 뷰포트 창 패딩 제거
-		ImGui::Begin("Viewport", nullptr,
+		isViewportVisible = ImGui::Begin("Viewport", nullptr,
 			ImGuiWindowFlags_NoScrollbar |
 			ImGuiWindowFlags_NoScrollWithMouse // | ImGuiWindowFlags_NoTitleBar
 		);
@@ -368,21 +386,6 @@ namespace Daydream
 		//	break;
 		//}
 		//}
-		if (ImGui::BeginDragDropTarget())
-		{
-			if (const ImGuiPayload* payload = ImGui::AcceptDragDropPayload(AssetManager::AssetTypeToString(AssetType::Model).CStr()))
-			{
-				AssetHandle* pHandle = (AssetHandle*)payload->Data;
-				activeScene->CreateGameEntityFromModel(*pHandle);
-
-				//for (auto x : model->GetMeshes())
-				//{
-				//	DAYDREAM_CORE_INFO("{}", x.ToString());
-				//}
-			}
-			ImGui::EndDragDropTarget();
-		}
-
 		GameEntity* selectedEntity = sceneHierarchyPanel->GetSelectedEntity();
 
 		isGuizmoInteract = ImGuizmo::IsUsing() || ImGuizmo::IsOver();
