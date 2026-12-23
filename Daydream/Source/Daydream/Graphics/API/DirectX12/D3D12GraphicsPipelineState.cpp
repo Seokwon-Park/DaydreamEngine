@@ -16,7 +16,7 @@ namespace Daydream
 		for (const auto& info : shaderPipeline->GetInputLayoutData())
 		{
 			D3D12_INPUT_ELEMENT_DESC elementDesc;
-			elementDesc.SemanticName = info.name.c_str();
+			elementDesc.SemanticName = info.name.CStr();
 			elementDesc.SemanticIndex = info.location;
 			elementDesc.Format = GraphicsUtility::DirectX::ConvertToDXGIFormat(info.format);
 			elementDesc.InputSlot = 0;

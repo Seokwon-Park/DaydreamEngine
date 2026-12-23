@@ -90,7 +90,7 @@ namespace Daydream
 
 		// 검색 필터링
 		String name = _entity->GetName();
-		if (searchQuery[0] != '\0' && name.find(searchQuery) == String::npos)
+		if (searchQuery[0] != '\0' && !name.Contains(searchQuery))
 		{
 			return;
 		}
@@ -117,7 +117,7 @@ namespace Daydream
 			(void*)(intptr_t)_entity->GetHandle().GetID(),
 			flags,
 			"%s",
-			name.c_str()
+			name.CStr()
 		);
 
 		if (ImGui::IsItemClicked())
@@ -133,7 +133,7 @@ namespace Daydream
 			payload.isDragging = true;
 
 			ImGui::SetDragDropPayload("SCENE_HIERARCHY_ENTITY", &payload, sizeof(DragDropPayload));
-			ImGui::Text("Moving: %s", name.c_str());
+			ImGui::Text("Moving: %s", name.CStr());
 			ImGui::EndDragDropSource();
 		}
 
@@ -218,7 +218,7 @@ namespace Daydream
 		if (windowWidth < 50.0f) windowWidth = 200.0f;
 
 		String buttonID = "##drop_zone_" + ToString(_parentHandle.GetID()) + "_" + ToString(_insertIndex);
-		ImGui::InvisibleButton(buttonID.c_str(), ImVec2(windowWidth, dropZoneHeight));
+		ImGui::InvisibleButton(buttonID.CStr(), ImVec2(windowWidth, dropZoneHeight));
 
 		ImVec2 rectMin = ImGui::GetItemRectMin();
 		// ImVec2 rectMax = ImGui::GetItemRectMax(); // 라인만 그릴 거면 Max는 불필요

@@ -7,6 +7,21 @@
 #include <spdlog/spdlog.h>
 #include <spdlog/fmt/ostr.h>
 
+#include "DreamSTL/String.h"
+
+// 로그의 {}에 String과 StringView를 바로 넣을 수 있게 한다
+template <>
+struct fmt::formatter<DreamSTL::StringView> : fmt::formatter<fmt::string_view>
+{
+	auto format(DreamSTL::StringView _view, fmt::format_context& _context) const
+	{
+		return fmt::formatter<fmt::string_view>::format(fmt::string_view(_view.Data(), _view.Size()), _context);
+	}
+};
+
+template <>
+struct fmt::formatter<DreamSTL::String> : fmt::formatter<DreamSTL::StringView> {};
+
 namespace Daydream
 {
 	class Logger

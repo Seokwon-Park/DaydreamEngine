@@ -13,7 +13,7 @@ namespace Daydream
 		DAYDREAM_CORE_INFO("Load model {}", _filePath.ToGenericString());
 
 		String extension = _filePath.GetExtensionString();
-		std::transform(extension.begin(), extension.end(), extension.begin(), [](unsigned char _char) { return static_cast<char>(std::tolower(_char)); });
+		extension.ToLower();
 
 		SharedPtr<ModelData> model;
 		if (extension == ".gltf") model = GltfLoader::LoadFromFile(_filePath);

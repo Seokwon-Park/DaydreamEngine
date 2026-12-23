@@ -9,7 +9,7 @@
 
 
 #include "Daydream/Core/UUID.h"
-#include "yaml-cpp/yaml.h"
+#include "Base/IO/Yaml.h"
 
 namespace Daydream
 {
@@ -237,7 +237,7 @@ namespace Daydream
 
 	AssetMetadata AssetManager::LoadMetadata(const Path& _metafilePath)
 	{
-		YAML::Node metaNode = YAML::LoadFile(_metafilePath.ToString());
+		YAML::Node metaNode = YAML::LoadFile(_metafilePath.ToString().CStr());
 		if (!metaNode["Handle"])
 		{
 			return AssetMetadata(); // 유효하지 않음
@@ -628,7 +628,7 @@ namespace Daydream
 		out << YAML::Key << "Name" << YAML::Value << _metadata.name;
 		out << YAML::EndMap;
 
-		std::ofstream fout(metafilePath.ToString());
+		std::ofstream fout(metafilePath.ToString().CStr());
 		fout << out.c_str();
 		fout.close();
 	}

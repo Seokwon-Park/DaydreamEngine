@@ -12,11 +12,11 @@ namespace Daydream
 
 		bool ParseDocument(JsonValue& _outValue)
 		{
-			if (text.starts_with("\xEF\xBB\xBF")) position = 3; // UTF-8 BOM
+			if (text.StartsWith("\xEF\xBB\xBF")) position = 3; // UTF-8 BOM
 
 			if (!ParseValue(_outValue, 0)) return false;
 			SkipSpace();
-			return position == text.size() || Fail("unexpected text after the end");
+			return position == text.Size() || Fail("unexpected text after the end");
 		}
 
 	private:
@@ -29,7 +29,7 @@ namespace Daydream
 			return false;
 		}
 
-		char Peek() const { return position < text.size() ? text[position] : '\0'; }
+		char Peek() const { return position < text.Size() ? text[position] : '\0'; }
 
 		void SkipSpace()
 		{
@@ -46,8 +46,8 @@ namespace Daydream
 
 		bool ConsumeWord(StringView _word)
 		{
-			if (!text.substr(position).starts_with(_word)) return false;
-			position += _word.size();
+			if (!text.Substring(position).StartsWith(_word)) return false;
+			position += _word.Size();
 			return true;
 		}
 
@@ -110,22 +110,22 @@ namespace Daydream
 		bool ParseNumber(JsonValue& _outValue)
 		{
 			// from_chars also takes "inf" and "nan", which JSON doesn't have.
-			const char first = Peek() == '-' && position + 1 < text.size() ? text[position + 1] : Peek();
+			const char first = Peek() == '-' && position + 1 < text.Size() ? text[position + 1] : Peek();
 			if (first < '0' || first > '9') return Fail("expected a value");
 
-			const char* begin = text.data() + position;
-			const auto [end, errorCode] = std::from_chars(begin, text.data() + text.size(), _outValue.number);
+			const char* begin = text.Data() + position;
+			const auto [end, errorCode] = std::from_chars(begin, text.Data() + text.Size(), _outValue.number);
 			if (errorCode != std::errc()) return Fail("bad number");
 
 			_outValue.type = JsonValue::Type::Number;
-			position += end - begin;
+			position += static_cast<UInt32>(end - begin);
 			return true;
 		}
 
 		bool ParseString(String& _outString)
 		{
 			position++;
-			while (position < text.size())
+			while (position < text.Size())
 			{
 				const char current = text[position++];
 				if (current == '"') return true;
@@ -151,7 +151,7 @@ namespace Daydream
 					if (!ParseUnicode(_outString)) return Fail("bad \\u escape");
 					break;
 				default:
-					position = std::min(position, text.size());
+					position = std::min(position, text.Size());
 					return Fail("bad escape");
 				}
 			}
@@ -160,8 +160,8 @@ namespace Daydream
 
 		bool ParseHex4(UInt32& _outCode)
 		{
-			if (position + 4 > text.size()) return false;
-			const char* begin = text.data() + position;
+			if (position + 4 > text.Size()) return false;
+			const char* begin = text.Data() + position;
 			const auto [end, errorCode] = std::from_chars(begin, begin + 4, _outCode, 16);
 			position += 4;
 			return errorCode == std::errc() && end == begin + 4;
@@ -199,7 +199,7 @@ namespace Daydream
 
 		StringView text;
 		String& error;
-		UInt64 position = 0;
+		UInt32 position = 0;
 	};
 
 	namespace

@@ -21,7 +21,7 @@ namespace Daydream
 		ImGui::Image(skybox->GetEnvironment()->GetDefaultSRV()->GetUIHandle(), ImVec2{ 400,200 });
 		if (ImGui::BeginDragDropTarget())
 		{
-			if (const ImGuiPayload* payload = ImGui::AcceptDragDropPayload(AssetManager::AssetTypeToString(AssetType::Texture2D).c_str()))
+			if (const ImGuiPayload* payload = ImGui::AcceptDragDropPayload(AssetManager::AssetTypeToString(AssetType::Texture2D).CStr()))
 			{
 				AssetHandle handle = *(const AssetHandle*)payload->Data;
 				skybox->SetEnvironment(AssetManager::GetAsset<Texture2D>(handle));

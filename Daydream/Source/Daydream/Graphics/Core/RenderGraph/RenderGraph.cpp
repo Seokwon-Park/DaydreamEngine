@@ -86,7 +86,7 @@ namespace Daydream
 	void RenderGraph::Read(RenderGraphPassHandle _pass, RenderGraphResourceHandle _resource, const String& _bindName)
 	{
 		if (!IsValid(_pass, _resource)) return;
-		passes[_pass.id].AddRead({ _resource.id, _bindName.empty() ? resources[_resource.id].name : _bindName });
+		passes[_pass.id].AddRead({ _resource.id, _bindName.IsEmpty() ? resources[_resource.id].name : _bindName });
 	}
 
 	void RenderGraph::Write(RenderGraphPassHandle _pass, RenderGraphResourceHandle _resource, AttachmentLoadOp _loadOp, AttachmentStoreOp _storeOp)

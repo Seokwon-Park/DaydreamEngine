@@ -15,7 +15,7 @@ namespace Daydream
 		if (selectedEntity)
 		{
             char buffer[256];
-            strncpy(buffer, selectedEntity->GetName().c_str(), sizeof(buffer));
+            strncpy(buffer, selectedEntity->GetName().CStr(), sizeof(buffer));
             buffer[sizeof(buffer) - 1] = 0;
 
             ImGuiTableFlags flags = ImGuiTableFlags_BordersInnerV | ImGuiTableFlags_Resizable;
@@ -60,12 +60,12 @@ namespace Daydream
                 ImGuiTreeNodeFlags flags = ImGuiTreeNodeFlags_OpenOnArrow;
                 flags |= ImGuiTreeNodeFlags_SpanAvailWidth;
 
-                bool opened = ImGui::TreeNodeEx((void*)component, flags, "%s", name.c_str());
+                bool opened = ImGui::TreeNodeEx((void*)component, flags, "%s", name.CStr());
                 if (ImGui::BeginDragDropSource())
                 {
                     ImGui::SetDragDropPayload("PROPERTY_ITEM", &i, sizeof(size_t));
 
-                    ImGui::Text("%s", name.c_str());
+                    ImGui::Text("%s", name.CStr());
 
                     ImGui::EndDragDropSource();
                 }
@@ -122,14 +122,14 @@ namespace Daydream
                 for (const auto& [name, componentFunctions] : componentFactoryMap)
                 {
                     String searchQueryLower = searchQuery;
-                    std::transform(searchQueryLower.begin(), searchQueryLower.end(), searchQueryLower.begin(), tolower);
+                    searchQueryLower.ToLower();
 
                     // 2. 비교 대상인 컴포넌트 이름(name)도 소문자로 변환
                     String nameLower = name;
-                    std::transform(nameLower.begin(), nameLower.end(), nameLower.begin(), tolower);
+                    nameLower.ToLower();
 
                     // 검색어 필터링
-                    if (searchQuery[0] != '\0' && nameLower.find(searchQueryLower) == String::npos)
+                    if (searchQuery[0] != '\0' && !nameLower.Contains(searchQueryLower))
                     {
                         continue; // 검색어와 일치하지 않으면 건너뜀
                     }
@@ -140,7 +140,7 @@ namespace Daydream
                     }
 
                     // 목록에서 컴포넌트 이름을 클릭하면
-                    if (ImGui::Selectable(name.c_str()))
+                    if (ImGui::Selectable(name.CStr()))
                     {
                         componentFunctions.createFunc(selectedEntity);
 
@@ -165,13 +165,13 @@ namespace Daydream
             case FieldType::Float:
             {
                 float* data = static_cast<float*>(field.data);
-                ImGui::DragFloat(field.name.c_str(), data, 0.1f);
+                ImGui::DragFloat(field.name.CStr(), data, 0.1f);
                 break;
             }
             case FieldType::Vector3:
             {
                 float* data = static_cast<float*>(field.data);
-                ImGui::DragFloat3(field.name.c_str(), data, 0.1f);
+                ImGui::DragFloat3(field.name.CStr(), data, 0.1f);
                 break;
             }
             case FieldType::Transform:
@@ -185,7 +185,7 @@ namespace Daydream
             }
             case FieldType::Texture:
             {
-                ImGui::Text("%s", field.name.c_str());
+                ImGui::Text("%s", field.name.CStr());
                 ImGui::SameLine();
                 break;
             }

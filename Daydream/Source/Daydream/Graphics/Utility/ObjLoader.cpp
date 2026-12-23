@@ -14,15 +14,15 @@ namespace Daydream
 
 		void SkipSpaces(StringView& _text)
 		{
-			_text.remove_prefix(std::min(_text.find_first_not_of(spaces), _text.size()));
+			_text = _text.Substring(std::min(_text.FindNotAnyOf(spaces), _text.Size()));
 		}
 
 		// Takes the next word off the front. Empty at the end of the line
 		StringView TakeWord(StringView& _text)
 		{
 			SkipSpaces(_text);
-			const StringView word = _text.substr(0, _text.find_first_of(spaces));
-			_text.remove_prefix(word.size());
+			const StringView word = _text.Substring(0, _text.FindAnyOf(spaces));
+			_text = _text.Substring(word.Size());
 			return word;
 		}
 
@@ -30,17 +30,17 @@ namespace Daydream
 		String TakeRest(StringView _text)
 		{
 			SkipSpaces(_text);
-			return String(_text.substr(0, _text.find_last_not_of(spaces) + 1));
+			return _text.Substring(0, _text.FindLastNotAnyOf(spaces) + 1); // InvalidIndex + 1 is 0
 		}
 
 		bool ParseFloat(StringView _word, Float32& _outValue)
 		{
-			if (_word.starts_with('+')) _word.remove_prefix(1);
-			const char* end = _word.data() + _word.size();
-			const auto [parsedEnd, error] = std::from_chars(_word.data(), end, _outValue);
+			if (_word.StartsWith("+")) _word = _word.Substring(1);
+			const char* end = _word.Data() + _word.Size();
+			const auto [parsedEnd, error] = std::from_chars(_word.Data(), end, _outValue);
 
 			// Too small for a float is fine, that's zero.
-			if (error == std::errc::result_out_of_range && _word.find_first_of("eE") != StringView::npos && _word.find("-", 1) != StringView::npos) _outValue = 0.0f;
+			if (error == std::errc::result_out_of_range && _word.FindAnyOf("eE") != StringView::InvalidIndex && _word.Find("-", 1) != StringView::InvalidIndex) _outValue = 0.0f;
 			else if (error != std::errc()) return false;
 			return parsedEnd == end && std::isfinite(_outValue);
 		}
@@ -51,17 +51,17 @@ namespace Daydream
 		public:
 			explicit StatementReader(StringView _text) : text(_text)
 			{
-				if (text.starts_with("\xEF\xBB\xBF")) text.remove_prefix(3); // UTF-8 BOM
+				if (text.StartsWith("\xEF\xBB\xBF")) text = text.Substring(3); // UTF-8 BOM
 			}
 
 			// Skips empty lines and comments. Returns false at the end of the file.
 			bool Next(StringView& _outKeyword, StringView& _outValues)
 			{
-				while (!text.empty())
+				while (!text.IsEmpty())
 				{
 					_outValues = TakeLine();
 					_outKeyword = TakeWord(_outValues);
-					if (!_outKeyword.empty() && !_outKeyword.starts_with('#')) return true;
+					if (!_outKeyword.IsEmpty() && !_outKeyword.StartsWith("#")) return true;
 				}
 				return false;
 			}
@@ -72,13 +72,13 @@ namespace Daydream
 			StringView TakeLine()
 			{
 				StringView result = TakeRawLine();
-				if (!result.ends_with('\\')) return result;
+				if (!result.EndsWith("\\")) return result;
 
 				// A backslash at the end means that the next line belongs to this one.
-				joined.clear();
-				while (result.ends_with('\\'))
+				joined.Clear();
+				while (result.EndsWith("\\"))
 				{
-					joined += result.substr(0, result.size() - 1);
+					joined += result.Substring(0, result.Size() - 1);
 					joined += ' ';
 					result = TakeRawLine();
 				}
@@ -89,9 +89,9 @@ namespace Daydream
 			StringView TakeRawLine()
 			{
 				line++;
-				StringView result = text.substr(0, text.find('\n'));
-				text.remove_prefix(std::min(result.size() + 1, text.size()));
-				if (result.ends_with('\r')) result.remove_suffix(1);
+				StringView result = text.Substring(0, text.Find("\n"));
+				text = text.Substring(std::min(result.Size() + 1, text.Size()));
+				if (result.EndsWith("\r")) result = result.Left(result.Size() - 1);
 				return result;
 			}
 
@@ -144,7 +144,7 @@ namespace Daydream
 			bool ReadStatements(const String& _text)
 			{
 				// Groups are used for objects in files without any.
-				const bool hasObjects = _text.starts_with("o ") || _text.find("\no ") != String::npos;
+				const bool hasObjects = _text.StartsWith("o ") || _text.Contains("\no ");
 
 				StatementReader reader(_text);
 				StringView keyword, values;
@@ -184,7 +184,7 @@ namespace Daydream
 				{
 					const StringView word = TakeWord(_values);
 					Float32& value = _outValues.Emplace(0.0f);
-					if (word.empty() && i >= _required) continue;
+					if (word.IsEmpty() && i >= _required) continue;
 					if (!ParseFloat(word, value)) return false;
 				}
 				return true;
@@ -195,11 +195,11 @@ namespace Daydream
 			static bool ReadIndex(StringView _word, UInt64 _count, Int64& _outIndex)
 			{
 				_outIndex = -1;
-				if (_word.empty()) return true;
+				if (_word.IsEmpty()) return true;
 
 				Int64 index = 0;
-				const char* end = _word.data() + _word.size();
-				const auto [parsedEnd, error] = std::from_chars(_word.data(), end, index);
+				const char* end = _word.Data() + _word.Size();
+				const auto [parsedEnd, error] = std::from_chars(_word.Data(), end, index);
 				if (error != std::errc() || parsedEnd != end) return false;
 
 				const Int64 count = static_cast<Int64>(_count);
@@ -213,17 +213,17 @@ namespace Daydream
 			{
 				polygon.Clear();
 				bool hasNormals = true;
-				for (StringView word = TakeWord(_values); !word.empty() && !word.starts_with('#'); word = TakeWord(_values))
+				for (StringView word = TakeWord(_values); !word.IsEmpty() && !word.StartsWith("#"); word = TakeWord(_values))
 				{
 					StringView words[3];
 					for (StringView& part : words)
 					{
-						part = word.substr(0, word.find('/'));
-						word.remove_prefix(std::min(part.size() + 1, word.size()));
+						part = word.Substring(0, word.Find("/"));
+						word = word.Substring(std::min(part.Size() + 1, word.Size()));
 					}
 
 					Int64 position = -1, uv = -1, normal = -1;
-					if (!word.empty() || words[0].empty() ||
+					if (!word.IsEmpty() || words[0].IsEmpty() ||
 						!ReadIndex(words[0], positions.Size() / 3, position) ||
 						!ReadIndex(words[1], uvs.Size() / 2, uv) ||
 						!ReadIndex(words[2], normals.Size() / 3, normal)) return false;
@@ -297,9 +297,9 @@ namespace Daydream
 				}
 
 				StringView names = _names;
-				for (StringView name = TakeWord(names); !name.empty(); name = TakeWord(names))
+				for (StringView name = TakeWord(names); !name.IsEmpty(); name = TakeWord(names))
 				{
-					if (ModelUtility::ReadFile(directory / ModelUtility::ToPath(String(name)), text)) ReadMaterialFile(text);
+					if (ModelUtility::ReadFile(directory / ModelUtility::ToPath(name), text)) ReadMaterialFile(text);
 					else Warn("can't open the material file " + String(name));
 				}
 			}
@@ -332,7 +332,7 @@ namespace Daydream
 					else if (keyword == "map_Bump" || keyword == "map_bump" || keyword == "bump")
 					{
 						// Meant for height maps, but exporters write normal maps here.
-						if (material->normalMapPath.empty()) ReadTexture(values, material->normalMapPath);
+						if (material->normalMapPath.IsEmpty()) ReadTexture(values, material->normalMapPath);
 					}
 				}
 			}
@@ -343,7 +343,7 @@ namespace Daydream
 				while (true)
 				{
 					SkipSpaces(_values);
-					if (!_values.starts_with('-')) break;
+					if (!_values.StartsWith("-")) break;
 
 					const StringView option = TakeWord(_values);
 					if (option == "-o" || option == "-s" || option == "-t")
@@ -366,12 +366,12 @@ namespace Daydream
 
 				const String name = TakeRest(_values);
 				_outPath = ModelUtility::FindTexture(directory, name);
-				if (_outPath.empty()) Warn("can't find the texture " + name);
+				if (_outPath.IsEmpty()) Warn("can't find the texture " + name);
 			}
 
 			Int32 FindMaterial(const String& _name)
 			{
-				if (_name.empty()) return -1;
+				if (_name.IsEmpty()) return -1;
 				const auto [found, isMissing] = materialIndices.Emplace(_name, -1);
 				if (isMissing) Warn("there is no material " + _name);
 				return found->GetValue();
@@ -403,7 +403,7 @@ namespace Daydream
 
 			void AddObject(Object& _object, NodeData& _outNode)
 			{
-				_outNode.name = _object.name.empty() ? filePath.GetFileNameWithoutExt() : _object.name;
+				_outNode.name = _object.name.IsEmpty() ? filePath.GetFileNameWithoutExt() : _object.name;
 				for (UInt32 i = 0; i < _object.parts.Size(); i++)
 				{
 					ObjectPart& part = _object.parts[i];

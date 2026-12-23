@@ -35,7 +35,7 @@ namespace Daydream
 		inline void SetAssetName(String _name) { name = _name; }
 		inline const String& GetAssetName() const
 		{
-			if (name.empty())
+			if (name.IsEmpty())
 			{
 				DAYDREAM_CORE_INFO("No Name");
 			}

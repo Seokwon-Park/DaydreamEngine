@@ -13,8 +13,8 @@ namespace Daydream
 		Path() = default;
 		Path(const std::filesystem::path& _path) : path(_path) {}
 		Path(std::filesystem::path&& _path) : path(std::move(_path)) {}
-		Path(StringView _str) : path(_str) {}
-		Path(const String& _str) : path(_str) {}
+		Path(StringView _str) : path(ToStdView(_str)) {}
+		Path(const String& _str) : path(ToStdView(_str)) {}
 		Path(const char* _cstr) : path(_cstr) {}
 
 		Path(const Path& other) noexcept = default;
@@ -85,22 +85,22 @@ namespace Daydream
 			return !(*this == _other);
 		}
 
-		inline String ToString() const { return path.string(); }
+		inline String ToString() const { return Daydream::ToString(path.string()); }
 		inline WideString ToWString() const { return path.wstring(); }
 
 		// Get Path String always use '/'
-		inline String ToGenericString() const { return path.generic_string(); }
+		inline String ToGenericString() const { return Daydream::ToString(path.generic_string()); }
 
 		String GetFileName() const;
 		String GetDirectoryName() const;
-		inline String GetLastComponentName() const { return path.filename().string(); }
-		inline String GetFileNameWithoutExt() const { return path.stem().string(); }
+		inline String GetLastComponentName() const { return Daydream::ToString(path.filename().string()); }
+		inline String GetFileNameWithoutExt() const { return Daydream::ToString(path.stem().string()); }
 
 		inline Path GetParentPath() const { return path.parent_path(); }
 		inline void MoveToParent() { path = path.parent_path(); }
 
 		inline Path GetExtension() const { return path.extension(); }
-		inline String GetExtensionString() const { return path.extension().string(); }
+		inline String GetExtensionString() const { return Daydream::ToString(path.extension().string()); }
 		inline bool IsEmpty() const { return path.empty(); }
 
 		operator const std::filesystem::path&() const { return path; }

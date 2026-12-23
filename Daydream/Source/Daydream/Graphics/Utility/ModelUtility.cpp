@@ -88,10 +88,12 @@ namespace Daydream
 		const UInt64 size = std::filesystem::file_size(_path, error);
 		if (error) return false;
 
-		_outBytes.resize(size);
+		if (size >= String::InvalidIndex) return false;
+
+		_outBytes.Resize(static_cast<UInt32>(size));
 		FileReader reader(_path);
 		if (!reader.IsOpened()) return false;
-		reader.Read(_outBytes.data(), _outBytes.size());
+		reader.Read(_outBytes.Data(), _outBytes.Size());
 		return true;
 	}
 
@@ -117,7 +119,7 @@ namespace Daydream
 
 	String ModelUtility::FindTexture(const Path& _directory, const String& _name)
 	{
-		if (_name.empty()) return "";
+		if (_name.IsEmpty()) return "";
 
 		// Paths throw if a name can't be converted.
 		try

@@ -80,7 +80,7 @@ namespace Daydream
 	{
 		for (const auto& [name, data] : shaderBindingMap)
 		{
-			if (data.name.find("mat_") != String::npos)
+			if (data.name.Contains("mat_"))
 			{
 				materialMap.Add(data.name, data.shaderResourceType);
 			}

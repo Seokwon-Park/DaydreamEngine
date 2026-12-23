@@ -10,7 +10,7 @@ namespace Daydream
 
 	AssetHandle::AssetHandle(const String& _string)
 	{
-		uuid = uuids::uuid::from_string(_string).value();
+		uuid = uuids::uuid::from_string(ToStdView(_string)).value();
 	}
 
 	AssetHandle::AssetHandle(const uuids::uuid& _other)
@@ -19,7 +19,7 @@ namespace Daydream
 
 	String AssetHandle::ToString() const
 	{
-		return uuids::to_string(uuid);
+		return Daydream::ToString(uuids::to_string(uuid));
 	}
 
 	AssetHandle AssetHandle::StringToUUID(const String& _string) const

@@ -9,7 +9,7 @@
 
 #include "Daydream/Graphics/States/PipelineState/GraphicsPipelineState.h"
 #include "Daydream/Graphics/Resources/Texture/Texture2D.h"
-#include "yaml-cpp/yaml.h"
+#include "Base/IO/Yaml.h"
 
 namespace Daydream
 {
@@ -17,14 +17,14 @@ namespace Daydream
 	{
 		bool IsSRGBTexture(const String& _path)
 		{
-			if (_path.find("_n.") != String::npos ||
-				_path.find("_N.") != String::npos ||
-				_path.find("_normal.") != String::npos ||
-				_path.find("_Normal.") != String::npos ||
-				_path.find("metal") != String::npos ||    // metallic, metalness 등
-				_path.find("rough") != String::npos ||    // roughness
-				_path.find("ao.") != String::npos ||      // ambient occlusion
-				_path.find("height.") != String::npos)    // height map
+			if (_path.Contains("_n.") ||
+				_path.Contains("_N.") ||
+				_path.Contains("_normal.") ||
+				_path.Contains("_Normal.") ||
+				_path.Contains("metal") ||    // metallic, metalness 등
+				_path.Contains("rough") ||    // roughness
+				_path.Contains("ao.") ||      // ambient occlusion
+				_path.Contains("height."))    // height map
 			{
 				return false;
 			}
@@ -71,7 +71,7 @@ namespace Daydream
 		if (modelData == nullptr) return nullptr;
 		SharedPtr<Model> newModel = Model::Create(modelData);
 
-		YAML::Node metaNode = YAML::LoadFile(metafilePathString);
+		YAML::Node metaNode = YAML::LoadFile(metafilePathString.CStr());
 		bool isGeneratingNewMeta = _metaData.subAssets.IsEmpty();
 
 		if (!metaNode["SubAssets"])
@@ -100,7 +100,7 @@ namespace Daydream
 		{
 			auto& meshData = modelData->meshes[i];
 			String meshName = meshData.name;
-			if (meshName.empty())
+			if (meshName.IsEmpty())
 			{
 				meshName = "Unnamed_" + ToString(i);
 			}
@@ -115,7 +115,7 @@ namespace Daydream
 			}
 			else //없으면 
 			{
-				String pathMapKey = pathString + '#' + meshName; // 파일명이 중복될 수 있으므로
+				String pathMapKey = pathString + "#" + meshName; // 파일명이 중복될 수 있으므로
 
 				//Create Subasset Mesh Metadata
 				meshHandle = AssetHandle::Generate(); // 랜덤 UUID 생성
@@ -147,7 +147,7 @@ namespace Daydream
 
 		if (isMetaDirty)
 		{
-			std::ofstream fout(metafilePathString);
+			std::ofstream fout(metafilePathString.CStr());
 			fout << metaNode;
 			fout.close();
 		}
@@ -161,7 +161,7 @@ namespace Daydream
 			auto& materialData = modelData->materials[i];
 
 			String materialName = materialData.name;
-			if (materialName.empty())
+			if (materialName.IsEmpty())
 			{
 				materialName = "Unnamed_" + ToString(i);
 			}
@@ -259,7 +259,7 @@ namespace Daydream
 				out << YAML::EndMap;
 				out << YAML::EndMap;
 
-				std::ofstream fout(matFilePath.ToString());
+				std::ofstream fout(matFilePath.ToString().CStr());
 				fout << out.c_str();
 				fout.close();
 			}
@@ -301,7 +301,7 @@ namespace Daydream
 		String extension = materialPath.GetExtensionString();
 		String metafilePathString = pathString + ".ddmeta";
 
-		YAML::Node metaNode = YAML::LoadFile(pathString);
+		YAML::Node metaNode = YAML::LoadFile(pathString.CStr());
 		if (!metaNode["Material"])
 		{
 			//Error : is not material
@@ -317,7 +317,7 @@ namespace Daydream
 			matNode.remove("PSO");
 			matNode["ShaderPipeline"] = "GBufferPipeline";
 
-			std::ofstream fout(materialPath.ToString());
+			std::ofstream fout(materialPath.ToString().CStr());
 			fout << metaNode;
 			fout.close();
 		}

@@ -55,7 +55,7 @@ namespace Daydream
 
 	void Application::ReadConfig(const String& _fileName)
 	{
-		std::ifstream file(_fileName.data());
+		std::ifstream file(_fileName.CStr());
 		DAYDREAM_CORE_ASSERT(!file.is_open(), "Cannot Open Configuration File!");
 
 		String line;

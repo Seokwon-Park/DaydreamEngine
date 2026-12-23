@@ -14,7 +14,7 @@ namespace Daydream
 		String GetObjectName(const FbxNode& _object)
 		{
 			const String& name = _object.GetValue(1).AsString();
-			return name.substr(0, name.find('\0'));
+			return name.Substring(0, name.Find(StringView("\0", 1)));
 		}
 
 		// Normals, UVs or materials of a mesh. There may be one per corner, per point, per polygon or for everything.
@@ -131,7 +131,7 @@ namespace Daydream
 				if (found == connections.end()) return result;
 				for (const Connection& connection : found->GetValue())
 				{
-					if (connection.object->name == _type && connection.property.empty()) result.Add(connection.object);
+					if (connection.object->name == _type && connection.property.IsEmpty()) result.Add(connection.object);
 				}
 				return result;
 			}
@@ -170,7 +170,7 @@ namespace Daydream
 
 					const String& name = connection.object->Find("RelativeFilename").GetValue(0).AsString();
 					const String path = ModelUtility::FindTexture(directory, name);
-					if (!path.empty()) return path;
+					if (!path.IsEmpty()) return path;
 					Warn("can't find the texture " + name + " of material " + GetObjectName(_material));
 				}
 				return "";
@@ -195,7 +195,7 @@ namespace Daydream
 			bool ReadGeometry(const FbxNode& _geometry, const String& _nodeName, Array<MeshPart>& _outParts)
 			{
 				String name = GetObjectName(_geometry);
-				if (name.empty()) name = _nodeName;
+				if (name.IsEmpty()) name = _nodeName;
 
 				const Array<Float64> points = _geometry.Find("Vertices").GetValue(0).AsArray<Float64>();
 				const Array<Int64> corners = _geometry.Find("PolygonVertexIndex").GetValue(0).AsArray<Int64>();

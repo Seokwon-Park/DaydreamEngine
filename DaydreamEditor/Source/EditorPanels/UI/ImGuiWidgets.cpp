@@ -20,7 +20,7 @@ namespace Daydream::UI
 
 		bool isValueChanged = false;
 
-		if (ImGui::BeginTable(_label.c_str(), 2, flags)) // 고유 ID, 열 2개, 플래그
+		if (ImGui::BeginTable(_label.CStr(), 2, flags)) // 고유 ID, 열 2개, 플래그
 		{
 			// ImGuiTableColumnFlags_WidthFixed: 초기 너비 고정
 			// ImGuiTableColumnFlags_WidthStretch: 창 크기에 따라 너비 조절 (기본값)
@@ -29,7 +29,7 @@ namespace Daydream::UI
 
 			ImGui::TableNextRow();
 			ImGui::TableSetColumnIndex(0);
-			ImGui::Text(_label.c_str()); // 왼쪽 열: 레이블
+			ImGui::Text(_label.CStr()); // 왼쪽 열: 레이블
 
 			ImGui::TableSetColumnIndex(1);
 			// [컨트롤러 UI 코드] // 오른쪽 열: 컨트롤러
@@ -39,7 +39,7 @@ namespace Daydream::UI
 
 			ImGui::SameLine();
 			String dragID = "##" + _label;
-			isValueChanged |= ImGui::DragFloat(dragID.c_str(), &_value, _speed, _minValue, _maxValue, "%.2f");
+			isValueChanged |= ImGui::DragFloat(dragID.CStr(), &_value, _speed, _minValue, _maxValue, "%.2f");
 
 			ImGui::PopStyleVar();
 			ImGui::EndTable();
@@ -60,7 +60,7 @@ namespace Daydream::UI
 		ImGui::PushStyleColor(ImGuiCol_ButtonActive, ImVec4{ color.x - 0.1f, color.y - 0.1f, color.z - 0.1f, 1.0f });
 
 		// 굵은 폰트 적용
-		if (ImGui::Button(_label.c_str(), buttonSize))
+		if (ImGui::Button(_label.CStr(), buttonSize))
 		{
 			_value = _resetValue;
 			isValueChanged = true;
@@ -70,7 +70,7 @@ namespace Daydream::UI
 		// 드래그 슬라이더
 		ImGui::SameLine();
 		String dragID = "##" + _label;
-		isValueChanged |= ImGui::DragFloat(dragID.c_str(), &_value, _speed, _minValue, _maxValue, "%.2f");
+		isValueChanged |= ImGui::DragFloat(dragID.CStr(), &_value, _speed, _minValue, _maxValue, "%.2f");
 
 		return isValueChanged;
 
@@ -85,8 +85,8 @@ namespace Daydream::UI
 
 		bool isVectorChanged = false;
 
-		ImGui::PushID(_label.c_str());
-		if (ImGui::BeginTable(_label.c_str(), 2, flags)) // 고유 ID, 열 2개, 플래그
+		ImGui::PushID(_label.CStr());
+		if (ImGui::BeginTable(_label.CStr(), 2, flags)) // 고유 ID, 열 2개, 플래그
 		{
 			// ImGuiTableColumnFlags_WidthFixed: 초기 너비 고정
 			// ImGuiTableColumnFlags_WidthStretch: 창 크기에 따라 너비 조절 (기본값)
@@ -95,7 +95,7 @@ namespace Daydream::UI
 
 			ImGui::TableNextRow();
 			ImGui::TableSetColumnIndex(0);
-			ImGui::Text(_label.c_str()); // 왼쪽 열: 레이블
+			ImGui::Text(_label.CStr()); // 왼쪽 열: 레이블
 
 			ImGui::TableSetColumnIndex(1);
 			// [컨트롤러 UI 코드] // 오른쪽 열: 컨트롤러
@@ -141,17 +141,17 @@ namespace Daydream::UI
 	}
 	void DrawMaterialController(const String& _label, Material* _material)
 	{
-		ImGui::Text(_label.c_str());
+		ImGui::Text(_label.CStr());
 		ImGui::Separator();
 
 		for (auto& [name, textureBinding] : _material->GetTextureBindings())
 		{
-			ImGui::Text(name.c_str());
+			ImGui::Text(name.CStr());
 			if (textureBinding.cache != nullptr)
 				ImGui::Image(textureBinding.cache->GetDefaultSRV()->GetUIHandle(), ImVec2{100,100});
 			if (ImGui::BeginDragDropTarget())
 			{
-				if (const ImGuiPayload* payload = ImGui::AcceptDragDropPayload(AssetManager::AssetTypeToString(AssetType::Texture2D).c_str()))
+				if (const ImGuiPayload* payload = ImGui::AcceptDragDropPayload(AssetManager::AssetTypeToString(AssetType::Texture2D).CStr()))
 				{
 					AssetHandle* pHandle = (AssetHandle*)payload->Data;
 					AssetHandle handle = *pHandle;
@@ -164,7 +164,7 @@ namespace Daydream::UI
 	}
 	void DrawLightController(const String& _label, Light& _light)
 	{
-		ImGui::PushID(_label.c_str());
+		ImGui::PushID(_label.CStr());
 		const char* lightTypeNames[] = { "Directional", "Point", "Spot" };
 
 		int currentItem = _light.type;
@@ -203,7 +203,7 @@ namespace Daydream::UI
 	}
 	void DrawModelController(const String& _label, Model* _model)
 	{
-		ImGui::PushID(_label.c_str());
+		ImGui::PushID(_label.CStr());
 		//const auto& modelNames = ResourceManager::GetInstance().
 		//const char* currentItemName = (modelRef) ? modelRef->GetName().c_str() : "None";
 
@@ -241,11 +241,11 @@ namespace Daydream::UI
 	void DrawMeshController(const String& _label, AssetHandle* _meshHandle)
 	{
 		AssetMetadata metadata = AssetManager::GetAssetMetadata(*_meshHandle);
-		const char* previewValue = metadata.name.empty() ? "None" : metadata.name.c_str();
+		const char* previewValue = metadata.name.IsEmpty() ? "None" : metadata.name.CStr();
 
 		// 3. 콤보 박스 시작
 		// 첫 번째 인자: 라벨(ID), 두 번째 인자: 닫혀있을 때 보이는 텍스트
-		if (ImGui::BeginCombo(_label.c_str(), previewValue))
+		if (ImGui::BeginCombo(_label.CStr(), previewValue))
 		{
 			// 4. 목록 순회
 			for (auto& metadata : AssetManager::GetAssetsByType(AssetType::Mesh))
@@ -256,7 +256,7 @@ namespace Daydream::UI
 
 				// 5. 선택 가능한 항목 그리기 (Selectable)
 				// 클릭 시 true 반환 -> 선택된 것으로 처리
-				if (ImGui::Selectable(metadata.name.c_str(), isSelected))
+				if (ImGui::Selectable(metadata.name.CStr(), isSelected))
 				{
 					*_meshHandle = metadata.handle;
 				}
@@ -276,11 +276,11 @@ namespace Daydream::UI
 	void DrawMaterialController(const String& _label, AssetHandle* _materialHandle)
 	{
 		AssetMetadata metadata = AssetManager::GetAssetMetadata(*_materialHandle);
-		const char* previewValue = metadata.name.empty() ? "None" : metadata.name.c_str();
+		const char* previewValue = metadata.name.IsEmpty() ? "None" : metadata.name.CStr();
 
 		// 3. 콤보 박스 시작
 		// 첫 번째 인자: 라벨(ID), 두 번째 인자: 닫혀있을 때 보이는 텍스트
-		if (ImGui::BeginCombo(_label.c_str(), previewValue))
+		if (ImGui::BeginCombo(_label.CStr(), previewValue))
 		{
 			// 4. 목록 순회
 			for (auto& metadata : AssetManager::GetAssetsByType(AssetType::Material))
@@ -292,7 +292,7 @@ namespace Daydream::UI
 				// 5. 선택 가능한 항목 그리기 (Selectable)
 				// 클릭 시 true 반환 -> 선택된 것으로 처리
 				//SharedPtr<Material> material = AssetManager::GetAsset<Material>(metadata.handle);
-				if (ImGui::Selectable(metadata.name.c_str(), isSelected))
+				if (ImGui::Selectable(metadata.name.CStr(), isSelected))
 				{
 					*_materialHandle = metadata.handle;
 				}
@@ -320,7 +320,7 @@ namespace Daydream::UI
 
 	void DrawPBRController(const String& _label, MaterialConstantBufferData& _data)
 	{
-		ImGui::PushID(_label.c_str());
+		ImGui::PushID(_label.CStr());
 		CheckboxU32("use AlbedoMap", &_data.useAlbedoMap);
 		if (!_data.useAlbedoMap)
 		{
@@ -353,14 +353,14 @@ namespace Daydream::UI
 		ImGuiTableFlags flags = ImGuiTableFlags_BordersInnerV | ImGuiTableFlags_Resizable;
 		ImGuiColorEditFlags colorEditFlags = ImGuiColorEditFlags_NoInputs | ImGuiColorEditFlags_NoLabel | ImGuiColorEditFlags_Float;
 
-		if (ImGui::BeginTable(_label.c_str(), 2, flags))
+		if (ImGui::BeginTable(_label.CStr(), 2, flags))
 		{
 			ImGui::TableSetupColumn("Label", ImGuiTableColumnFlags_WidthFixed, _columnWidth);
 			ImGui::TableSetupColumn("Content", ImGuiTableColumnFlags_WidthStretch);
 
 			ImGui::TableNextRow();
 			ImGui::TableSetColumnIndex(0);
-			ImGui::Text(_label.c_str());
+			ImGui::Text(_label.CStr());
 
 			ImGui::TableSetColumnIndex(1);
 			ImGui::PushMultiItemsWidths(3, ImGui::CalcItemWidth());
@@ -439,7 +439,7 @@ namespace Daydream::UI
 				}
 
 				// [수정] ImGui::Button의 두 번째 인자로 계산된 너비를 전달 (높이는 0으로 두어 자동으로 설정)
-				if (ImGui::Button(_options[i].c_str(), ImVec2(buttonWidth, 0)))
+				if (ImGui::Button(_options[i].CStr(), ImVec2(buttonWidth, 0)))
 				{
 					*_selectedIndex = i;
 					valueChanged = true;
