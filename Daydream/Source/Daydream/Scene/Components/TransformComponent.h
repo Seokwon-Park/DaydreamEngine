@@ -25,7 +25,7 @@ namespace Daydream
 		inline void SetTransform(const Transform& _transform) 
 		{ 
 			transform = _transform; 
-			isDirty = true;
+			SetDirty();   // 자식의 월드 행렬도 바뀐다
 		}
 
 		inline void SetTransform(Vector3 _position, Vector3 _rotation, Vector3 _scale)
@@ -33,7 +33,7 @@ namespace Daydream
 			transform.position = _position;
 			transform.rotation = _rotation;
 			transform.scale = _scale;
-			isDirty = true;
+			SetDirty();   // 자식의 월드 행렬도 바뀐다
 		}
 		Vector3 GetPosition() const { return transform.position; }
 		Vector3 GetRotation() const { return transform.rotation; }
