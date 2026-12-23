@@ -26,7 +26,7 @@ namespace Daydream
 		Vector3 GetUp() const{return transform.GetUp();}
 		Vector3 GetRight() const{return Vector3::Cross(GetUp(), GetForward());}
 
-		inline void SetPosition(Vector3 _position);
+		void SetPosition(Vector3 _position);
 		inline Vector3 GetPosition() const { return transform.position; }
 
 		void UpdateAspectRatio(UInt32 _width, UInt32 _height);
