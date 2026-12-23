@@ -128,6 +128,8 @@ namespace Daydream
 			Reverie::Context& gui = guiLayer->BeginGui(deltaTime);
 			for (Layer* layer : layerStack)
 				layer->OnGuiRender(gui);
+			// 패널이 방금 불러온 텍스처도 이번 프레임에 그리므로, 그리기 전에 데이터를 올린다
+			Renderer::ExecutePreFrameCommands();
 			guiLayer->EndGui();
 
 			Renderer::BeginRendering(GetMainWindowPtr(), Color::Blue);
