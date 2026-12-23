@@ -34,6 +34,8 @@ jobs:
       - uses: actions/checkout@v5
       # 테스트에 필요한 서브모듈만 받는다
       - run: git submodule update --init --depth 1 Daydream/Vendor/DreamSTL Daydream/Vendor/DaydreamMath
+      # 임시: gcc 수정이 DreamSTL에 올라가면 이 단계와 DreamSTL.patch를 지운다
+      - run: git -C Daydream/Vendor/DreamSTL apply --ignore-whitespace ../../../Tests/IO/DreamSTL.patch
       - run: cmake -S Tests/IO -B Build/IOTests -DCMAKE_BUILD_TYPE=${{ matrix.config }}
       - run: cmake --build Build/IOTests --config ${{ matrix.config }} 2>&1 | tee build.log
         shell: bash
@@ -44,7 +46,7 @@ jobs:
         shell: bash
         run: |
           touch build.log test.log
-          errors=$(grep -hE "error|FAIL|    got|      at |SUMMARY" build.log test.log | grep -v "0 failed" | cut -c1-400 | head -20 | sed 's/%/%25/g' | awk '{printf "%s%%0A", $0}')
+          errors=$(grep -hE "error|FAIL|    got|      at |SUMMARY" build.log test.log | grep -v "0 failed" | cut -c1-400 | head -20 | sed 's/%/%25/g' | awk '{printf "%s%%0A", $0}' || true)
           if [ "${{ job.status }}" != "success" ]; then echo "::error::$errors"; fi
-          result=$(grep -hE "passed,|skipped:" test.log | awk '{printf "%s%%0A", $0}')
+          result=$(grep -hE "passed,|skipped:" test.log | awk '{printf "%s%%0A", $0}' || true)
           echo "::notice::$result"

@@ -1,0 +1,30 @@
+diff --git a/Include/DreamSTL/UniquePtr.h b/Include/DreamSTL/UniquePtr.h
+index 73a14be..d829375 100644
+--- a/Include/DreamSTL/UniquePtr.h
++++ b/Include/DreamSTL/UniquePtr.h
+@@ -43,9 +43,9 @@ namespace DreamSTL
+ 
+ 	public:
+ 		// 생성 / 소멸
+-		constexpr UniquePtr() noexcept requires CanDefaultDeleter {}
+-		constexpr UniquePtr(std::nullptr_t) noexcept requires CanDefaultDeleter {}
+-		explicit UniquePtr(Pointer _ptr) noexcept requires CanDefaultDeleter;
++		constexpr UniquePtr() noexcept requires (CanDefaultDeleter) {}
++		constexpr UniquePtr(std::nullptr_t) noexcept requires (CanDefaultDeleter) {}
++		explicit UniquePtr(Pointer _ptr) noexcept requires (CanDefaultDeleter);
+ 		UniquePtr(Pointer _ptr, Deleter _deleter) noexcept;
+ 
+ 		UniquePtr(const UniquePtr&) = delete;               // 복사 금지 (단독 소유)
+diff --git a/Include/DreamSTL/UniquePtr.inl b/Include/DreamSTL/UniquePtr.inl
+index f26520c..cae54e1 100644
+--- a/Include/DreamSTL/UniquePtr.inl
++++ b/Include/DreamSTL/UniquePtr.inl
+@@ -32,7 +32,7 @@ namespace DreamSTL
+ 	// ---------------------------------------------------------------- 생성 / 소멸
+ 
+ 	template<typename T, typename Deleter>
+-	inline UniquePtr<T, Deleter>::UniquePtr(Pointer _ptr) noexcept requires CanDefaultDeleter
++	inline UniquePtr<T, Deleter>::UniquePtr(Pointer _ptr) noexcept requires (CanDefaultDeleter)
+ 		: ptr(_ptr)
+ 	{
+ 	}
