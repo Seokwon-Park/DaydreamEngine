@@ -128,6 +128,23 @@ namespace Daydream
 		ImGui_ImplGlfw_NewFrame();
 		ImGui::NewFrame();
 		ImGuizmo::BeginFrame();
+		if (shouldReleaseFocus)
+		{
+			ImGui::SetWindowFocus(nullptr);
+			shouldReleaseFocus = false;
+		}
+	}
+
+	void ImGuiLayer::SetMouseEnabled(bool _enabled)
+	{
+		constexpr ImGuiConfigFlags mouseFlags = ImGuiConfigFlags_NoMouse | ImGuiConfigFlags_NoMouseCursorChange;
+		ImGuiIO& io = ImGui::GetIO();
+		io.ConfigFlags = _enabled ? (io.ConfigFlags & ~mouseFlags) : (io.ConfigFlags | mouseFlags);
+	}
+
+	bool ImGuiLayer::WantsTextInput() const
+	{
+		return ImGui::GetIO().WantTextInput;
 	}
 
 	void ImGuiLayer::EndImGui()

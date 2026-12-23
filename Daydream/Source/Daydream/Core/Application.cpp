@@ -122,6 +122,7 @@ namespace Daydream
 				layer->OnUpdate(deltaTime);
 			}
 			Renderer::BeginRendering(GetMainWindowPtr(), Color::Blue);
+			imGuiLayer->SetMouseEnabled(!guiLayer->OwnsMouse());
 			imGuiLayer->BeginImGui();
 			for (Layer* layer : layerStack)
 				layer->OnImGuiRender();

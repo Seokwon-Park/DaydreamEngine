@@ -259,8 +259,15 @@ namespace Daydream
 			char text[64];
 			std::snprintf(text, sizeof(text), "FPS: %.1f", ImGui::GetIO().Framerate);
 			Reverie::Text(_gui, text);
-			Reverie::TextWrapped(_gui, "엔진의 렌더 스레드에서 OpenGL로 그렸습니다.");
-			(void)Reverie::Button(_gui, "버튼");
+			static int clicks = 0;
+			static std::string typed;
+			if (Reverie::Button(_gui, "버튼"))
+			{
+				++clicks;
+			}
+			std::snprintf(text, sizeof(text), "누른 횟수: %d", clicks);
+			Reverie::Text(_gui, text);
+			(void)Reverie::InputText(_gui, "입력", typed);
 		}
 	}
 
