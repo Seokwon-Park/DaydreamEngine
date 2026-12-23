@@ -3,29 +3,54 @@
 #include "Base/Container/Array.h"
 #include "Path.h"
 
-
 namespace Daydream
 {
+	struct FileInfo
+	{
+		bool isDirectory = false;
+		UInt64 size = 0;            // 폴더는 0
+		UInt64 lastWriteTime = 0;   // 1601년부터 센 100나노초 단위. 모든 플랫폼이 같다
+	};
+
+	struct DirectoryEntry
+	{
+		Path path;
+		bool isDirectory = false;   // 폴더를 가리키는 심볼릭 링크도 true
+		bool isLink = false;
+	};
+
+	// 경로로 디스크를 다룬다. 예외를 던지지 않고, 실패하면 false나 빈 값을 돌려준다.
+	// Platform이라고 적힌 함수는 Platform/OS*/에 플랫폼마다 따로 구현되어 있다.
 	class FileSystem
 	{
 	public:
-		FileSystem();
-		~FileSystem();
+		// 없는 경로면 false. 심볼릭 링크는 가리키는 대상을 본다
+		static bool GetFileInfo(const Path& _path, FileInfo& _outInfo);      // Platform
 
+		static bool IsExist(const Path& _path);
+		static bool IsFile(const Path& _path);
+		static bool IsDirectory(const Path& _path);
+		static UInt64 GetFileLastWriteTime(const Path& _path);
+
+		// 폴더 바로 안의 항목들. 순서는 플랫폼마다 다르다
+		static bool ReadDirectory(const Path& _dirPath, Array<DirectoryEntry>& _outEntries);   // Platform
 		static Array<Path> GetDirectoryEntries(const Path& _dirPath);
+		// 링크로 연결된 폴더 안으로는 들어가지 않는다
 		static Array<Path> GetDirectoryEntriesRecursive(const Path& _dirPath);
+
+		// 없는 부모 폴더도 만든다. 끝났을 때 폴더가 있으면 true
 		static bool MakeDirectory(const Path& _dirPath);
+
+		static bool ReadWholeFile(const Path& _filePath, String& _outBytes);
 		static bool MakeTextFile(const Path& _filePath, StringView _text);
 
-		inline static String GetAbsolutePathString(const Path& _path) { return ToString(std::filesystem::absolute(_path).string()); }
-		inline static bool IsDirectory(const Path& _path) { return std::filesystem::is_directory(_path); }
-		inline static bool IsFile(const Path& _path) { return std::filesystem::is_regular_file(_path); }
-		inline static bool IsExist(const Path& _path) { return std::filesystem::exists(_path); }
-		// check A is newer than b
-		static UInt64 GetFileLastWriteTime(const Path& _path);
-	protected:
+		static Path GetAbsolutePath(const Path& _path);                      // Platform
+		// 디스크에 있는 이름 그대로의 절대 경로. 링크를 풀고 대소문자를 맞춘다. 없는 경로면 false
+		static bool GetRealPath(const Path& _path, Path& _outPath);          // Platform
+		// _base에서 _path로 가는 경로. 둘 다 있어야 하고, 드라이브가 다르면 false
+		static bool GetRelativePath(const Path& _path, const Path& _base, Path& _outPath);
 
 	private:
-
+		static bool MakeSingleDirectory(const Path& _dirPath);               // Platform
 	};
 }
