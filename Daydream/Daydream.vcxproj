@@ -62,7 +62,7 @@
       <PrecompiledHeaderFile>DaydreamPCH.h</PrecompiledHeaderFile>
       <WarningLevel>Level3</WarningLevel>
       <PreprocessorDefinitions>YAML_CPP_STATIC_DEFINE;GLM_FORCE_LEFT_HANDED;GLM_FORCE_DEPTH_ZERO_TO_ONE;DAYDREAM_PLATFORM_WINDOWS;GLFW_INCLUDE_NONE;DAYDREAM_DEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions>
-      <AdditionalIncludeDirectories>Source;Vendor\glfw\include;Vendor\glad\include;Vendor\imgui;Vendor\glm;Vendor\DaydreamMath;Vendor\DreamSTL\Include;Vendor\stb;Vendor\dxcompiler\include;Vendor\VulkanMemoryAllocator;Vendor\D3D12MemoryAllocator;Vendor\ImGuizmo;Vendor\imgui-node-editor;Vendor\stduuid\include;Vendor\yaml-cpp\include;Vendor\nfd-extended\src\include;Vendor\xxHash;$(VULKAN_SDK)\Include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>Source;Vendor\glfw\include;Vendor\glad\include;Vendor\imgui;Vendor\glm;Vendor\DaydreamMath;Vendor\DreamSTL\Include;Vendor\stb;Vendor\dxcompiler\include;Vendor\VulkanMemoryAllocator;Vendor\D3D12MemoryAllocator;Vendor\ImGuizmo;Vendor\imgui-node-editor;Vendor\stduuid\include;Vendor\yaml-cpp\include;Vendor\nfd-extended\src\include;Vendor\xxHash;Vendor\ReverieGUI\Include;Vendor\ReverieGUI\Backends\Renderer\OpenGL;Vendor\ReverieGUI\Backends\Renderer\DX11;Vendor\ReverieGUI\Backends\Renderer\DX12;Vendor\ReverieGUI\Backends\Renderer\Vulkan;Vendor\ReverieGUI\Backends\Platform\Win32;$(VULKAN_SDK)\Include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
       <DebugInformationFormat>EditAndContinue</DebugInformationFormat>
       <Optimization>Disabled</Optimization>
       <MinimalRebuild>false</MinimalRebuild>
@@ -89,7 +89,7 @@
       <PrecompiledHeaderFile>DaydreamPCH.h</PrecompiledHeaderFile>
       <WarningLevel>Level3</WarningLevel>
       <PreprocessorDefinitions>YAML_CPP_STATIC_DEFINE;GLM_FORCE_LEFT_HANDED;GLM_FORCE_DEPTH_ZERO_TO_ONE;DAYDREAM_PLATFORM_WINDOWS;GLFW_INCLUDE_NONE;DAYDREAM_RELEASE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
-      <AdditionalIncludeDirectories>Source;Vendor\glfw\include;Vendor\glad\include;Vendor\imgui;Vendor\glm;Vendor\DaydreamMath;Vendor\DreamSTL\Include;Vendor\stb;Vendor\dxcompiler\include;Vendor\VulkanMemoryAllocator;Vendor\D3D12MemoryAllocator;Vendor\ImGuizmo;Vendor\imgui-node-editor;Vendor\stduuid\include;Vendor\yaml-cpp\include;Vendor\nfd-extended\src\include;Vendor\xxHash;$(VULKAN_SDK)\Include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>Source;Vendor\glfw\include;Vendor\glad\include;Vendor\imgui;Vendor\glm;Vendor\DaydreamMath;Vendor\DreamSTL\Include;Vendor\stb;Vendor\dxcompiler\include;Vendor\VulkanMemoryAllocator;Vendor\D3D12MemoryAllocator;Vendor\ImGuizmo;Vendor\imgui-node-editor;Vendor\stduuid\include;Vendor\yaml-cpp\include;Vendor\nfd-extended\src\include;Vendor\xxHash;Vendor\ReverieGUI\Include;Vendor\ReverieGUI\Backends\Renderer\OpenGL;Vendor\ReverieGUI\Backends\Renderer\DX11;Vendor\ReverieGUI\Backends\Renderer\DX12;Vendor\ReverieGUI\Backends\Renderer\Vulkan;Vendor\ReverieGUI\Backends\Platform\Win32;$(VULKAN_SDK)\Include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
       <DebugInformationFormat>ProgramDatabase</DebugInformationFormat>
       <Optimization>MaxSpeed</Optimization>
       <FunctionLevelLinking>true</FunctionLevelLinking>
@@ -174,6 +174,7 @@
     <ClInclude Include="Source\Daydream\Graphics\API\DirectX11\D3D11Buffer.h" />
     <ClInclude Include="Source\Daydream\Graphics\API\DirectX11\D3D11Common.h" />
     <ClInclude Include="Source\Daydream\Graphics\API\DirectX11\D3D11GraphicsPipelineState.h" />
+    <ClInclude Include="Source\Daydream\Graphics\API\DirectX11\D3D11GuiRenderer.h" />
     <ClInclude Include="Source\Daydream\Graphics\API\DirectX11\D3D11ImGuiRenderer.h" />
     <ClInclude Include="Source\Daydream\Graphics\API\DirectX11\D3D11RenderContext.h" />
     <ClInclude Include="Source\Daydream\Graphics\API\DirectX11\D3D11RenderDevice.h" />
@@ -188,6 +189,7 @@
     <ClInclude Include="Source\Daydream\Graphics\API\DirectX12\D3D12Buffer.h" />
     <ClInclude Include="Source\Daydream\Graphics\API\DirectX12\D3D12Framebuffer.h" />
     <ClInclude Include="Source\Daydream\Graphics\API\DirectX12\D3D12GraphicsPipelineState.h" />
+    <ClInclude Include="Source\Daydream\Graphics\API\DirectX12\D3D12GuiRenderer.h" />
     <ClInclude Include="Source\Daydream\Graphics\API\DirectX12\D3D12HeapAllocator.h" />
     <ClInclude Include="Source\Daydream\Graphics\API\DirectX12\D3D12ImGuiRenderer.h" />
     <ClInclude Include="Source\Daydream\Graphics\API\DirectX12\D3D12RenderCommandList.h" />
@@ -205,6 +207,7 @@
     <ClInclude Include="Source\Daydream\Graphics\API\OpenGL\OpenGLBuffer.h" />
     <ClInclude Include="Source\Daydream\Graphics\API\OpenGL\OpenGLFramebuffer.h" />
     <ClInclude Include="Source\Daydream\Graphics\API\OpenGL\OpenGLGraphicsPipelineState.h" />
+    <ClInclude Include="Source\Daydream\Graphics\API\OpenGL\OpenGLGuiRenderer.h" />
     <ClInclude Include="Source\Daydream\Graphics\API\OpenGL\OpenGLImGuiRenderer.h" />
     <ClInclude Include="Source\Daydream\Graphics\API\OpenGL\OpenGLRenderContext.h" />
     <ClInclude Include="Source\Daydream\Graphics\API\OpenGL\OpenGLRenderDevice.h" />
@@ -218,6 +221,7 @@
     <ClInclude Include="Source\Daydream\Graphics\API\Vulkan\VulkanBuffer.h" />
     <ClInclude Include="Source\Daydream\Graphics\API\Vulkan\VulkanFramebuffer.h" />
     <ClInclude Include="Source\Daydream\Graphics\API\Vulkan\VulkanGraphicsPipelineState.h" />
+    <ClInclude Include="Source\Daydream\Graphics\API\Vulkan\VulkanGuiRenderer.h" />
     <ClInclude Include="Source\Daydream\Graphics\API\Vulkan\VulkanImGuiRenderer.h" />
     <ClInclude Include="Source\Daydream\Graphics\API\Vulkan\VulkanRenderCommandList.h" />
     <ClInclude Include="Source\Daydream\Graphics\API\Vulkan\VulkanRenderContext.h" />
@@ -295,6 +299,8 @@
     <ClInclude Include="Source\Daydream\Graphics\Utility\ModelUtility.h" />
     <ClInclude Include="Source\Daydream\Graphics\Utility\ObjLoader.h" />
     <ClInclude Include="Source\Daydream\Graphics\Utility\ShaderCompileHelper.h" />
+    <ClInclude Include="Source\Daydream\Gui\GuiLayer.h" />
+    <ClInclude Include="Source\Daydream\Gui\GuiRenderer.h" />
     <ClInclude Include="Source\Daydream\ImGui\ImGuiLayer.h" />
     <ClInclude Include="Source\Daydream\ImGui\ImGuiRenderer.h" />
     <ClInclude Include="Source\Daydream\Project\Project.h" />
@@ -315,6 +321,7 @@
     <ClInclude Include="Source\Platform\OSLinux\LinuxWindow.h" />
     <ClInclude Include="Source\Platform\OSMac\MacOSWindow.h" />
     <ClInclude Include="Source\Platform\OSWindows\WGLContext.h" />
+    <ClInclude Include="Source\Platform\OSWindows\WindowsGuiInput.h" />
     <ClInclude Include="Source\Platform\OSWindows\WindowsWindow.h" />
     <ClInclude Include="Vendor\DaydreamMath\DaydreamMath\BaseTypes.h" />
     <ClInclude Include="Vendor\DaydreamMath\DaydreamMath\DaydreamMath.h" />
@@ -835,6 +842,7 @@
     <ClCompile Include="Source\Daydream\Graphics\API\DirectX11\D3D11Buffer.cpp" />
     <ClCompile Include="Source\Daydream\Graphics\API\DirectX11\D3D11Common.cpp" />
     <ClCompile Include="Source\Daydream\Graphics\API\DirectX11\D3D11GraphicsPipelineState.cpp" />
+    <ClCompile Include="Source\Daydream\Graphics\API\DirectX11\D3D11GuiRenderer.cpp" />
     <ClCompile Include="Source\Daydream\Graphics\API\DirectX11\D3D11ImGuiRenderer.cpp" />
     <ClCompile Include="Source\Daydream\Graphics\API\DirectX11\D3D11PixelShader.cpp" />
     <ClCompile Include="Source\Daydream\Graphics\API\DirectX11\D3D11RenderContext.cpp" />
@@ -850,6 +858,7 @@
     <ClCompile Include="Source\Daydream\Graphics\API\DirectX12\D3D12Buffer.cpp" />
     <ClCompile Include="Source\Daydream\Graphics\API\DirectX12\D3D12Framebuffer.cpp" />
     <ClCompile Include="Source\Daydream\Graphics\API\DirectX12\D3D12GraphicsPipelineState.cpp" />
+    <ClCompile Include="Source\Daydream\Graphics\API\DirectX12\D3D12GuiRenderer.cpp" />
     <ClCompile Include="Source\Daydream\Graphics\API\DirectX12\D3D12HeapAllocator.cpp" />
     <ClCompile Include="Source\Daydream\Graphics\API\DirectX12\D3D12ImGuiRenderer.cpp" />
     <ClCompile Include="Source\Daydream\Graphics\API\DirectX12\D3D12RenderCommandList.cpp" />
@@ -867,6 +876,7 @@
     <ClCompile Include="Source\Daydream\Graphics\API\OpenGL\OpenGLBuffer.cpp" />
     <ClCompile Include="Source\Daydream\Graphics\API\OpenGL\OpenGLFramebuffer.cpp" />
     <ClCompile Include="Source\Daydream\Graphics\API\OpenGL\OpenGLGraphicsPipelineState.cpp" />
+    <ClCompile Include="Source\Daydream\Graphics\API\OpenGL\OpenGLGuiRenderer.cpp" />
     <ClCompile Include="Source\Daydream\Graphics\API\OpenGL\OpenGLImGuiRenderer.cpp" />
     <ClCompile Include="Source\Daydream\Graphics\API\OpenGL\OpenGLRenderContext.cpp" />
     <ClCompile Include="Source\Daydream\Graphics\API\OpenGL\OpenGLRenderDevice.cpp" />
@@ -880,6 +890,7 @@
     <ClCompile Include="Source\Daydream\Graphics\API\Vulkan\VulkanBuffer.cpp" />
     <ClCompile Include="Source\Daydream\Graphics\API\Vulkan\VulkanFramebuffer.cpp" />
     <ClCompile Include="Source\Daydream\Graphics\API\Vulkan\VulkanGraphicsPipelineState.cpp" />
+    <ClCompile Include="Source\Daydream\Graphics\API\Vulkan\VulkanGuiRenderer.cpp" />
     <ClCompile Include="Source\Daydream\Graphics\API\Vulkan\VulkanImGuiRenderer.cpp" />
     <ClCompile Include="Source\Daydream\Graphics\API\Vulkan\VulkanRenderCommandList.cpp" />
     <ClCompile Include="Source\Daydream\Graphics\API\Vulkan\VulkanRenderContext.cpp" />
@@ -947,6 +958,7 @@
     <ClCompile Include="Source\Daydream\Graphics\Utility\ModelUtility.cpp" />
     <ClCompile Include="Source\Daydream\Graphics\Utility\ObjLoader.cpp" />
     <ClCompile Include="Source\Daydream\Graphics\Utility\ShaderCompileHelper.cpp" />
+    <ClCompile Include="Source\Daydream\Gui\GuiLayer.cpp" />
     <ClCompile Include="Source\Daydream\ImGui\ImGuiBackends.cpp" />
     <ClCompile Include="Source\Daydream\ImGui\ImGuiLayer.cpp" />
     <ClCompile Include="Source\Daydream\ImGui\ImGuiRenderer.cpp" />
@@ -969,6 +981,7 @@
     <ClCompile Include="Source\Platform\OSPosix\PosixFileSystem.cpp" />
     <ClCompile Include="Source\Platform\OSWindows\WGLContext.cpp" />
     <ClCompile Include="Source\Platform\OSWindows\WindowsFileSystem.cpp" />
+    <ClCompile Include="Source\Platform\OSWindows\WindowsGuiInput.cpp" />
     <ClCompile Include="Source\Platform\OSWindows\WindowsPlatform.cpp" />
     <ClCompile Include="Source\Platform\OSWindows\WindowsWindow.cpp" />
     <ClCompile Include="Vendor\D3D12MemoryAllocator\D3D12MemAlloc.cpp" />
@@ -1008,6 +1021,24 @@
     </ProjectReference>
     <ProjectReference Include="Vendor\nfd-extended\nfd-extended.vcxproj">
       <Project>{BB3D63F3-A7A0-F297-5026-2B4E3C68BE1A}</Project>
+    </ProjectReference>
+    <ProjectReference Include="Vendor\ReverieGUI\ReverieGUI.vcxproj">
+      <Project>{3CC9CBCC-2881-0D1A-9188-E6757D5FA80A}</Project>
+    </ProjectReference>
+    <ProjectReference Include="Vendor\ReverieGUI\Backends\ReverieGUI.OpenGL.vcxproj">
+      <Project>{2FFA5FBF-9B10-5E55-E487-E97650DD2EDD}</Project>
+    </ProjectReference>
+    <ProjectReference Include="Vendor\ReverieGUI\Backends\ReverieGUI.DX11.vcxproj">
+      <Project>{881CEEEF-F4A7-5BB4-FDB8-DEA869C3B7B4}</Project>
+    </ProjectReference>
+    <ProjectReference Include="Vendor\ReverieGUI\Backends\ReverieGUI.DX12.vcxproj">
+      <Project>{891CEEEF-F5A7-5BB4-FEB8-DEA86AC3B7B4}</Project>
+    </ProjectReference>
+    <ProjectReference Include="Vendor\ReverieGUI\Backends\ReverieGUI.Vulkan.vcxproj">
+      <Project>{7B5E12D0-E774-1066-30EC-9B879C41E1ED}</Project>
+    </ProjectReference>
+    <ProjectReference Include="Vendor\ReverieGUI\Backends\ReverieGUI.Win32.vcxproj">
+      <Project>{7DD513EF-69CE-3241-9200-18C67E58124D}</Project>
     </ProjectReference>
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />

@@ -35,6 +35,8 @@ namespace Daydream
 		RendererAPIType rendererAPI = RendererAPIType::OpenGL;
 	};
 
+	class GuiLayer;
+
 	class DAYDREAM_API Application
 	{
 	public:
@@ -51,6 +53,8 @@ namespace Daydream
 		void ReadConfig(const String& _fileName);
 
 		ImGuiLayer* GetImGuiLayer() { return imGuiLayer; }
+
+		void RequestExit() { isRunning = false; }   // 이번 프레임을 마치고 끝낸다
 	protected:
 		virtual bool Init();
 		virtual bool Run();
@@ -78,6 +82,7 @@ namespace Daydream
 
 		//Layers
 		ImGuiLayer* imGuiLayer;
+		GuiLayer* guiLayer;
 		LayerStack layerStack;
 
 		TimeStep timeStep;

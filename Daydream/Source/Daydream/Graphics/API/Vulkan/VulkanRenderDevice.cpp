@@ -8,6 +8,7 @@
 #include "VulkanShader.h"
 #include "VulkanSwapchain.h"
 #include "VulkanImGuiRenderer.h"
+#include "VulkanGuiRenderer.h"
 #include "VulkanTexture.h"
 #include "VulkanTextureView.h"
 #include "VulkanTextureCube.h"
@@ -415,6 +416,11 @@ namespace Daydream
 	UniquePtr<ImGuiRenderer> VulkanRenderDevice::CreateImGuiRenderer()
 	{
 		return MakeUnique<VulkanImGuiRenderer>(this);
+	}
+
+	UniquePtr<GuiRenderer> VulkanRenderDevice::CreateGuiRenderer()
+	{
+		return MakeUnique<VulkanGuiRenderer>(this);
 	}
 
 	//void VulkanRenderDevice::CopyTexture2D(SharedPtr<Texture2D> _src, SharedPtr<Texture2D> _dst)

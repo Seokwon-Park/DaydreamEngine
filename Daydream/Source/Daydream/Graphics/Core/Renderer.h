@@ -129,6 +129,7 @@ namespace Daydream
 		inline static UInt32 GetCurrentLoop() { return currentLoop; }
 
 		inline static ImGuiRenderer* GetImGuiRenderer() { return imguiRenderer.Get(); }
+		inline static GuiRenderer* GetGuiRenderer() { return guiRenderer.Get(); } // 연결하지 않은 API면 nullptr
 
 		//static Renderer& Get() { return *instance; }
 		inline static RendererAPIType GetAPI() { return renderDevice->GetAPI(); }
@@ -147,6 +148,7 @@ namespace Daydream
 		inline static UniquePtr<RenderDevice> renderDevice = nullptr;
 		inline static UniquePtr<RenderContext> renderContext = nullptr;
 		inline static UniquePtr<ImGuiRenderer> imguiRenderer = nullptr;
+		inline static UniquePtr<GuiRenderer> guiRenderer = nullptr;
 		inline static UniquePtr<Skybox> skybox = nullptr;
 
 		inline static UniquePtr<Texture2DPool> texturePool;

@@ -83,6 +83,8 @@ namespace Daydream
 
 		glfwSetKeyCallback(glfwWindow, [](GLFWwindow* _window, int _key, int _scancode, int _action, int _mods)
 			{
+				if (_key == GLFW_KEY_UNKNOWN) return; // 한/영 키처럼 GLFW가 모르는 키. 번호가 -1이라 상태를 담을 곳이 없다
+
 				WindowData& data = *(WindowData*)glfwGetWindowUserPointer(_window);
 				switch (_action)
 				{

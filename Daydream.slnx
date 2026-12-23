@@ -40,6 +40,42 @@
     <Platform Solution="Debug|x64" Project="x64" />
     <Platform Solution="Release|x64" Project="x64" />
   </Project>
+  <Project Path="Daydream\Vendor\ReverieGUI\ReverieGUI.vcxproj" Id="3CC9CBCC-2881-0D1A-9188-E6757D5FA80A">
+    <BuildType Solution="Debug|x64" Project="Debug" />
+    <BuildType Solution="Release|x64" Project="Release" />
+    <Platform Solution="Debug|x64" Project="x64" />
+    <Platform Solution="Release|x64" Project="x64" />
+  </Project>
+  <Project Path="Daydream\Vendor\ReverieGUI\Backends\ReverieGUI.DX11.vcxproj" Id="881CEEEF-F4A7-5BB4-FDB8-DEA869C3B7B4">
+    <BuildType Solution="Debug|x64" Project="Debug" />
+    <BuildType Solution="Release|x64" Project="Release" />
+    <Platform Solution="Debug|x64" Project="x64" />
+    <Platform Solution="Release|x64" Project="x64" />
+  </Project>
+  <Project Path="Daydream\Vendor\ReverieGUI\Backends\ReverieGUI.DX12.vcxproj" Id="891CEEEF-F5A7-5BB4-FEB8-DEA86AC3B7B4">
+    <BuildType Solution="Debug|x64" Project="Debug" />
+    <BuildType Solution="Release|x64" Project="Release" />
+    <Platform Solution="Debug|x64" Project="x64" />
+    <Platform Solution="Release|x64" Project="x64" />
+  </Project>
+  <Project Path="Daydream\Vendor\ReverieGUI\Backends\ReverieGUI.OpenGL.vcxproj" Id="2FFA5FBF-9B10-5E55-E487-E97650DD2EDD">
+    <BuildType Solution="Debug|x64" Project="Debug" />
+    <BuildType Solution="Release|x64" Project="Release" />
+    <Platform Solution="Debug|x64" Project="x64" />
+    <Platform Solution="Release|x64" Project="x64" />
+  </Project>
+  <Project Path="Daydream\Vendor\ReverieGUI\Backends\ReverieGUI.Vulkan.vcxproj" Id="7B5E12D0-E774-1066-30EC-9B879C41E1ED">
+    <BuildType Solution="Debug|x64" Project="Debug" />
+    <BuildType Solution="Release|x64" Project="Release" />
+    <Platform Solution="Debug|x64" Project="x64" />
+    <Platform Solution="Release|x64" Project="x64" />
+  </Project>
+  <Project Path="Daydream\Vendor\ReverieGUI\Backends\ReverieGUI.Win32.vcxproj" Id="7DD513EF-69CE-3241-9200-18C67E58124D">
+    <BuildType Solution="Debug|x64" Project="Debug" />
+    <BuildType Solution="Release|x64" Project="Release" />
+    <Platform Solution="Debug|x64" Project="x64" />
+    <Platform Solution="Release|x64" Project="x64" />
+  </Project>
   <Project Path="Sandbox\Sandbox.vcxproj" Id="F4C124E3-60A1-A37E-69B9-2E55D5170AE0" DefaultStartup="true">
     <BuildType Solution="Debug|x64" Project="Debug" />
     <BuildType Solution="Release|x64" Project="Release" />

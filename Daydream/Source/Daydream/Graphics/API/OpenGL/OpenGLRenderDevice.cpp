@@ -11,6 +11,7 @@
 #include "OpenGLRenderContext.h"
 #include "OpenGLGraphicsPipelineState.h"
 #include "OpenGLImGuiRenderer.h"
+#include "OpenGLGuiRenderer.h"
 
 #include "glad/glad.h"
 #include "Daydream/Core/Platform.h"
@@ -212,6 +213,11 @@ namespace Daydream
 	UniquePtr<ImGuiRenderer> OpenGLRenderDevice::CreateImGuiRenderer()
 	{
 		return MakeUnique<OpenGLImGuiRenderer>(this);
+	}
+
+	UniquePtr<GuiRenderer> OpenGLRenderDevice::CreateGuiRenderer()
+	{
+		return MakeUnique<OpenGLGuiRenderer>(this);
 	}
 
 	//void OpenGLRenderDevice::CopyTexture2D(SharedPtr<Texture2D> _src, SharedPtr<Texture2D> _dst)

@@ -97,6 +97,9 @@
     <Filter Include="Source\Daydream\Graphics\Utility">
       <UniqueIdentifier>{6F8CF93D-5BDD-E47F-8441-D34170F177E9}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Source\Daydream\Gui">
+      <UniqueIdentifier>{C0B920DB-2C1B-FEE8-B588-449B21E934A8}</UniqueIdentifier>
+    </Filter>
     <Filter Include="Source\Daydream\ImGui">
       <UniqueIdentifier>{96765526-02E3-1021-CBD6-A87E37023389}</UniqueIdentifier>
     </Filter>
@@ -360,6 +363,9 @@
     <ClInclude Include="Source\Daydream\Graphics\API\DirectX11\D3D11GraphicsPipelineState.h">
       <Filter>Source\Daydream\Graphics\API\DirectX11</Filter>
     </ClInclude>
+    <ClInclude Include="Source\Daydream\Graphics\API\DirectX11\D3D11GuiRenderer.h">
+      <Filter>Source\Daydream\Graphics\API\DirectX11</Filter>
+    </ClInclude>
     <ClInclude Include="Source\Daydream\Graphics\API\DirectX11\D3D11ImGuiRenderer.h">
       <Filter>Source\Daydream\Graphics\API\DirectX11</Filter>
     </ClInclude>
@@ -400,6 +406,9 @@
       <Filter>Source\Daydream\Graphics\API\DirectX12</Filter>
     </ClInclude>
     <ClInclude Include="Source\Daydream\Graphics\API\DirectX12\D3D12GraphicsPipelineState.h">
+      <Filter>Source\Daydream\Graphics\API\DirectX12</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Daydream\Graphics\API\DirectX12\D3D12GuiRenderer.h">
       <Filter>Source\Daydream\Graphics\API\DirectX12</Filter>
     </ClInclude>
     <ClInclude Include="Source\Daydream\Graphics\API\DirectX12\D3D12HeapAllocator.h">
@@ -453,6 +462,9 @@
     <ClInclude Include="Source\Daydream\Graphics\API\OpenGL\OpenGLGraphicsPipelineState.h">
       <Filter>Source\Daydream\Graphics\API\OpenGL</Filter>
     </ClInclude>
+    <ClInclude Include="Source\Daydream\Graphics\API\OpenGL\OpenGLGuiRenderer.h">
+      <Filter>Source\Daydream\Graphics\API\OpenGL</Filter>
+    </ClInclude>
     <ClInclude Include="Source\Daydream\Graphics\API\OpenGL\OpenGLImGuiRenderer.h">
       <Filter>Source\Daydream\Graphics\API\OpenGL</Filter>
     </ClInclude>
@@ -490,6 +502,9 @@
       <Filter>Source\Daydream\Graphics\API\Vulkan</Filter>
     </ClInclude>
     <ClInclude Include="Source\Daydream\Graphics\API\Vulkan\VulkanGraphicsPipelineState.h">
+      <Filter>Source\Daydream\Graphics\API\Vulkan</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Daydream\Graphics\API\Vulkan\VulkanGuiRenderer.h">
       <Filter>Source\Daydream\Graphics\API\Vulkan</Filter>
     </ClInclude>
     <ClInclude Include="Source\Daydream\Graphics\API\Vulkan\VulkanImGuiRenderer.h">
@@ -723,6 +738,12 @@
     <ClInclude Include="Source\Daydream\Graphics\Utility\ShaderCompileHelper.h">
       <Filter>Source\Daydream\Graphics\Utility</Filter>
     </ClInclude>
+    <ClInclude Include="Source\Daydream\Gui\GuiLayer.h">
+      <Filter>Source\Daydream\Gui</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Daydream\Gui\GuiRenderer.h">
+      <Filter>Source\Daydream\Gui</Filter>
+    </ClInclude>
     <ClInclude Include="Source\Daydream\ImGui\ImGuiLayer.h">
       <Filter>Source\Daydream\ImGui</Filter>
     </ClInclude>
@@ -781,6 +802,9 @@
       <Filter>Source\Platform\OSMac</Filter>
     </ClInclude>
     <ClInclude Include="Source\Platform\OSWindows\WGLContext.h">
+      <Filter>Source\Platform\OSWindows</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Platform\OSWindows\WindowsGuiInput.h">
       <Filter>Source\Platform\OSWindows</Filter>
     </ClInclude>
     <ClInclude Include="Source\Platform\OSWindows\WindowsWindow.h">
@@ -2339,6 +2363,9 @@
     <ClCompile Include="Source\Daydream\Graphics\API\DirectX11\D3D11GraphicsPipelineState.cpp">
       <Filter>Source\Daydream\Graphics\API\DirectX11</Filter>
     </ClCompile>
+    <ClCompile Include="Source\Daydream\Graphics\API\DirectX11\D3D11GuiRenderer.cpp">
+      <Filter>Source\Daydream\Graphics\API\DirectX11</Filter>
+    </ClCompile>
     <ClCompile Include="Source\Daydream\Graphics\API\DirectX11\D3D11ImGuiRenderer.cpp">
       <Filter>Source\Daydream\Graphics\API\DirectX11</Filter>
     </ClCompile>
@@ -2382,6 +2409,9 @@
       <Filter>Source\Daydream\Graphics\API\DirectX12</Filter>
     </ClCompile>
     <ClCompile Include="Source\Daydream\Graphics\API\DirectX12\D3D12GraphicsPipelineState.cpp">
+      <Filter>Source\Daydream\Graphics\API\DirectX12</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Daydream\Graphics\API\DirectX12\D3D12GuiRenderer.cpp">
       <Filter>Source\Daydream\Graphics\API\DirectX12</Filter>
     </ClCompile>
     <ClCompile Include="Source\Daydream\Graphics\API\DirectX12\D3D12HeapAllocator.cpp">
@@ -2435,6 +2465,9 @@
     <ClCompile Include="Source\Daydream\Graphics\API\OpenGL\OpenGLGraphicsPipelineState.cpp">
       <Filter>Source\Daydream\Graphics\API\OpenGL</Filter>
     </ClCompile>
+    <ClCompile Include="Source\Daydream\Graphics\API\OpenGL\OpenGLGuiRenderer.cpp">
+      <Filter>Source\Daydream\Graphics\API\OpenGL</Filter>
+    </ClCompile>
     <ClCompile Include="Source\Daydream\Graphics\API\OpenGL\OpenGLImGuiRenderer.cpp">
       <Filter>Source\Daydream\Graphics\API\OpenGL</Filter>
     </ClCompile>
@@ -2472,6 +2505,9 @@
       <Filter>Source\Daydream\Graphics\API\Vulkan</Filter>
     </ClCompile>
     <ClCompile Include="Source\Daydream\Graphics\API\Vulkan\VulkanGraphicsPipelineState.cpp">
+      <Filter>Source\Daydream\Graphics\API\Vulkan</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Daydream\Graphics\API\Vulkan\VulkanGuiRenderer.cpp">
       <Filter>Source\Daydream\Graphics\API\Vulkan</Filter>
     </ClCompile>
     <ClCompile Include="Source\Daydream\Graphics\API\Vulkan\VulkanImGuiRenderer.cpp">
@@ -2675,6 +2711,9 @@
     <ClCompile Include="Source\Daydream\Graphics\Utility\ShaderCompileHelper.cpp">
       <Filter>Source\Daydream\Graphics\Utility</Filter>
     </ClCompile>
+    <ClCompile Include="Source\Daydream\Gui\GuiLayer.cpp">
+      <Filter>Source\Daydream\Gui</Filter>
+    </ClCompile>
     <ClCompile Include="Source\Daydream\ImGui\ImGuiBackends.cpp">
       <Filter>Source\Daydream\ImGui</Filter>
     </ClCompile>
@@ -2733,6 +2772,9 @@
       <Filter>Source\Platform\OSWindows</Filter>
     </ClCompile>
     <ClCompile Include="Source\Platform\OSWindows\WindowsFileSystem.cpp">
+      <Filter>Source\Platform\OSWindows</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Platform\OSWindows\WindowsGuiInput.cpp">
       <Filter>Source\Platform\OSWindows</Filter>
     </ClCompile>
     <ClCompile Include="Source\Platform\OSWindows\WindowsPlatform.cpp">

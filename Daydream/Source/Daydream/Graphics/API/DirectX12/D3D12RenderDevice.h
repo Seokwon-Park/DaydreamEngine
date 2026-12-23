@@ -27,6 +27,7 @@ namespace Daydream
 		virtual UniquePtr<Swapchain> CreateSwapchain(const DaydreamWindow& _window, const SwapchainDesc& _desc)override;
 		virtual UniquePtr<Sampler> CreateSampler(const SamplerDesc& _desc) override;
 		virtual UniquePtr<ImGuiRenderer> CreateImGuiRenderer() override;
+		virtual UniquePtr<GuiRenderer> CreateGuiRenderer() override;
 
 		virtual UInt32 GetAlignedRowPitch(UInt32 _width, RenderFormat _format) const override; 
 
@@ -44,6 +45,7 @@ namespace Daydream
 		DescriptorHeapAllocator& GetDSVHeapAlloc() { return dsvHeapAlloc; }
 		DescriptorHeapAllocator& GetSamplerHeapAlloc() { return samplerHeapAlloc; }
 		DescriptorHeapAllocator& GetCBVSRVUAVHeapAlloc() { return cbvSrvUavHeapAlloc; }
+		DescriptorHeapAllocator& GetGuiSRVHeapAlloc() { return guiSrvHeapAlloc; }
 		DynamicDescriptorHeapAllocator& GetDynamicSamplerHeapAlloc() { return dynamicSamplerHeapAlloc; }
 		DynamicDescriptorHeapAllocator& GetDynamicCBVSRVUAVHeapAlloc() { return dynamicCbvSrvUavHeapAlloc; }
 		IDXGIFactory7* GetFactory() const { return dxgiFactory.Get(); }
@@ -64,6 +66,7 @@ namespace Daydream
 		ComPtr<ID3D12DescriptorHeap> dsvHeap;
 		ComPtr<ID3D12DescriptorHeap> samplerHeap;
 		ComPtr<ID3D12DescriptorHeap> cbvSrvUavHeap;
+		ComPtr<ID3D12DescriptorHeap> guiSrvHeap; // 셰이더에서 보이지 않는다. ReverieGUI가 여기서 복사해 간다
 
 		ComPtr<ID3D12DescriptorHeap> dynamicSamplerHeap;
 		ComPtr<ID3D12DescriptorHeap> dynamicCbvSrvUavHeap;
@@ -75,6 +78,7 @@ namespace Daydream
 		DescriptorHeapAllocator dsvHeapAlloc;
 		DescriptorHeapAllocator samplerHeapAlloc;
 		DescriptorHeapAllocator cbvSrvUavHeapAlloc;
+		DescriptorHeapAllocator guiSrvHeapAlloc;
 
 		DynamicDescriptorHeapAllocator dynamicSamplerHeapAlloc;
 		DynamicDescriptorHeapAllocator dynamicCbvSrvUavHeapAlloc;

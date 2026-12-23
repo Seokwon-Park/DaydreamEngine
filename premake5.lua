@@ -51,12 +51,23 @@ workspace "Daydream"
 	IncludeDir["yaml"] = "Daydream/Vendor/yaml-cpp/include"
 	IncludeDir["nfd"] = "Daydream/Vendor/nfd-extended/src/include"
 	IncludeDir["xxHash"] = "Daydream/Vendor/xxHash"
+	IncludeDir["ReverieGUI"] = "Daydream/Vendor/ReverieGUI/Include"
+	IncludeDir["ReverieOpenGL"] = "Daydream/Vendor/ReverieGUI/Backends/Renderer/OpenGL"
+	IncludeDir["ReverieDX11"] = "Daydream/Vendor/ReverieGUI/Backends/Renderer/DX11"
+	IncludeDir["ReverieDX12"] = "Daydream/Vendor/ReverieGUI/Backends/Renderer/DX12"
+	IncludeDir["ReverieVulkan"] = "Daydream/Vendor/ReverieGUI/Backends/Renderer/Vulkan"
+	IncludeDir["ReverieWin32"] = "Daydream/Vendor/ReverieGUI/Backends/Platform/Win32"
 
 	include "Daydream/Vendor/glfw"
 	include "Daydream/Vendor/glad"
 	include "Daydream/Vendor/imgui"
 	include "Daydream/Vendor/yaml-cpp"
 	include "Daydream/Vendor/nfd-extended"
+
+	-- ReverieGUI must use the engine's DaydreamMath, not its own submodule.
+	RV_DAYDREAMMATH_DIR = path.getabsolute(IncludeDir["DaydreamMath"])
+	include "Daydream/Vendor/ReverieGUI"
+	include "Daydream/Vendor/ReverieGUI/Backends"
 		
 project "Daydream"
 	location "Daydream"
@@ -116,6 +127,12 @@ project "Daydream"
 		"%{IncludeDir.yaml}",
 		"%{IncludeDir.nfd}",
 		"%{IncludeDir.xxHash}",
+		"%{IncludeDir.ReverieGUI}",
+		"%{IncludeDir.ReverieOpenGL}",
+		"%{IncludeDir.ReverieDX11}",
+		"%{IncludeDir.ReverieDX12}",
+		"%{IncludeDir.ReverieVulkan}",
+		"%{IncludeDir.ReverieWin32}",
 		"$(VULKAN_SDK)/Include",
 	}
 	libdirs 
@@ -130,6 +147,12 @@ project "Daydream"
 		"ImGui",
 		"yaml-cpp",
 		"nfd-extended",
+		"ReverieGUI",
+		"ReverieGUI.OpenGL",
+		"ReverieGUI.DX11",
+		"ReverieGUI.DX12",
+		"ReverieGUI.Vulkan",
+		"ReverieGUI.Win32",
 		"vulkan-1.lib",
 		"dxcompiler.lib",
 		"dxil.lib",
@@ -279,6 +302,7 @@ project "DaydreamEditor"
 		"%{IncludeDir.ImGui}",
 		"%{IncludeDir.ImGuizmo}",
 		"%{IncludeDir.ImGuiNodeEditor}",
+		"%{IncludeDir.ReverieGUI}",
 		"%{IncludeDir.stduuid}",
 	}
 	links

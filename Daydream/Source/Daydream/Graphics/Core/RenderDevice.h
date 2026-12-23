@@ -2,6 +2,7 @@
 
 #include "Daydream/Enum/RendererEnums.h"
 #include "Daydream/ImGui/ImGuiRenderer.h"
+#include "Daydream/Gui/GuiRenderer.h"
 
 namespace Daydream
 {
@@ -80,6 +81,7 @@ namespace Daydream
 		//virtual SharedPtr<TextureCube> CreateEmptyTextureCube(const TextureDesc& _desc) = 0;
 		virtual UniquePtr<Sampler> CreateSampler(const SamplerDesc& _desc) = 0;
 		virtual UniquePtr<ImGuiRenderer> CreateImGuiRenderer() = 0;
+		virtual UniquePtr<GuiRenderer> CreateGuiRenderer() = 0;
 
 		virtual UInt32 GetAlignedRowPitch(UInt32 _width, RenderFormat _format) const;
 

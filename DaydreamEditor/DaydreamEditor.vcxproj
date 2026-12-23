@@ -63,7 +63,7 @@
       <PrecompiledHeader>NotUsing</PrecompiledHeader>
       <WarningLevel>Level3</WarningLevel>
       <PreprocessorDefinitions>DAYDREAM_PLATFORM_WINDOWS;DAYDREAM_DEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions>
-      <AdditionalIncludeDirectories>..\Daydream\Source;..\Daydream\Vendor;..\Daydream\Vendor\DaydreamMath;..\Daydream\Vendor\DreamSTL\Include;..\Daydream\Vendor\imgui;..\Daydream\Vendor\ImGuizmo;..\Daydream\Vendor\imgui-node-editor;..\Daydream\Vendor\stduuid\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>..\Daydream\Source;..\Daydream\Vendor;..\Daydream\Vendor\DaydreamMath;..\Daydream\Vendor\DreamSTL\Include;..\Daydream\Vendor\imgui;..\Daydream\Vendor\ImGuizmo;..\Daydream\Vendor\imgui-node-editor;..\Daydream\Vendor\ReverieGUI\Include;..\Daydream\Vendor\stduuid\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
       <DebugInformationFormat>EditAndContinue</DebugInformationFormat>
       <Optimization>Disabled</Optimization>
       <MinimalRebuild>false</MinimalRebuild>
@@ -89,7 +89,7 @@ copy /B /Y "..\Daydream\Vendor\dxcompiler\dxil.dll" "..\Build\Bin\Debug\$(Projec
       <PrecompiledHeader>NotUsing</PrecompiledHeader>
       <WarningLevel>Level3</WarningLevel>
       <PreprocessorDefinitions>DAYDREAM_PLATFORM_WINDOWS;DAYDREAM_RELEASE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
-      <AdditionalIncludeDirectories>..\Daydream\Source;..\Daydream\Vendor;..\Daydream\Vendor\DaydreamMath;..\Daydream\Vendor\DreamSTL\Include;..\Daydream\Vendor\imgui;..\Daydream\Vendor\ImGuizmo;..\Daydream\Vendor\imgui-node-editor;..\Daydream\Vendor\stduuid\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>..\Daydream\Source;..\Daydream\Vendor;..\Daydream\Vendor\DaydreamMath;..\Daydream\Vendor\DreamSTL\Include;..\Daydream\Vendor\imgui;..\Daydream\Vendor\ImGuizmo;..\Daydream\Vendor\imgui-node-editor;..\Daydream\Vendor\ReverieGUI\Include;..\Daydream\Vendor\stduuid\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
       <DebugInformationFormat>ProgramDatabase</DebugInformationFormat>
       <Optimization>MaxSpeed</Optimization>
       <FunctionLevelLinking>true</FunctionLevelLinking>
@@ -119,10 +119,11 @@ copy /B /Y "..\Daydream\Vendor\dxcompiler\dxil.dll" "..\Build\Bin\Release\$(Proj
     <ClInclude Include="Source\EditorCamera.h" />
     <ClInclude Include="Source\EditorLayer.h" />
     <ClInclude Include="Source\EditorPanels\AssetBrowserPanel.h" />
+    <ClInclude Include="Source\EditorPanels\ConsolePanel.h" />
     <ClInclude Include="Source\EditorPanels\PropertyPanel.h" />
     <ClInclude Include="Source\EditorPanels\SceneHierarchyPanel.h" />
     <ClInclude Include="Source\EditorPanels\SkyboxPanel.h" />
-    <ClInclude Include="Source\EditorPanels\UI\ImGuiWidgets.h" />
+    <ClInclude Include="Source\EditorPanels\TransformGizmo.h" />
     <ClInclude Include="Source\EditorPanels\UIPanel.h" />
     <ClInclude Include="Source\EditorPanels\ViewportPanel.h" />
   </ItemGroup>
@@ -131,10 +132,11 @@ copy /B /Y "..\Daydream\Vendor\dxcompiler\dxil.dll" "..\Build\Bin\Release\$(Proj
     <ClCompile Include="Source\EditorCamera.cpp" />
     <ClCompile Include="Source\EditorLayer.cpp" />
     <ClCompile Include="Source\EditorPanels\AssetBrowserPanel.cpp" />
+    <ClCompile Include="Source\EditorPanels\ConsolePanel.cpp" />
     <ClCompile Include="Source\EditorPanels\PropertyPanel.cpp" />
     <ClCompile Include="Source\EditorPanels\SceneHierarchyPanel.cpp" />
     <ClCompile Include="Source\EditorPanels\SkyboxPanel.cpp" />
-    <ClCompile Include="Source\EditorPanels\UI\ImGuiWidgets.cpp" />
+    <ClCompile Include="Source\EditorPanels\TransformGizmo.cpp" />
     <ClCompile Include="Source\EditorPanels\ViewportPanel.cpp" />
   </ItemGroup>
   <ItemGroup>

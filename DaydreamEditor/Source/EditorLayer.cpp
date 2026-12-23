@@ -1,7 +1,7 @@
 #include "EditorLayer.h"
 #include "imgui/imgui.h"
 
-#include "ImGuizmo.h"
+#include "ReverieGUI/ReverieGUI.h"
 
 #include "Daydream/Scene/Components/LightComponent.h"
 //#include "Daydream/Scene/Components/ModelRendererComponent.h"
@@ -12,6 +12,8 @@ namespace Daydream
 	EditorLayer::EditorLayer()
 		:Layer("Editor Layer")
 	{
+		// 엔진이 초기화되면서 남기는 로그부터 모은다
+		consolePanel = MakeUnique<ConsolePanel>();
 	}
 
 	void EditorLayer::OnAttach()
@@ -64,7 +66,7 @@ namespace Daydream
 
 		//material3d->SetConstantBuffer("Lights", lightBuffer);
 
-		viewportPanel = MakeUnique<ViewportPanel>();
+		viewportPanel = MakeUnique<ViewportPanel>(activeScene.Get(), editorCamera.Get(), sceneRenderer.Get());
 		propertyPanel = MakeUnique<PropertyPanel>();
 		sceneHierarchyPanel = MakeUnique<SceneHierarchyPanel>();
 		sceneHierarchyPanel->SetCurrentContext(activeScene.Get());
@@ -72,21 +74,29 @@ namespace Daydream
 		skyboxPanel = MakeUnique<SkyboxPanel>();
 		skyboxPanel->SetSkybox(activeScene->GetSkybox());
 
+		editorPanels.Add(consolePanel.Get());
 		editorPanels.Add(viewportPanel.Get());
 		editorPanels.Add(propertyPanel.Get());
 		editorPanels.Add(sceneHierarchyPanel.Get());
 		editorPanels.Add(assetBrowserPanel.Get());
-		editorPanels.Add(skyboxPanel.Get());
+
+		// 메인 창에는 ImGui 창이 없으므로 메인 창의 키 입력을 ImGui가 막지 않게 한다
+		Application::GetInstance().GetImGuiLayer()->BlockEvents(false);
 	}
 
 	void EditorLayer::OnUpdate(Float32 _deltaTime)
 	{
+		// 씬은 늘 같은 크기로 그려서 뷰포트에 맞춰 늘린다. 늘어난 만큼 넓게 그려야 찌그러지지 않는다
+		if (const Vector2 size = viewportPanel->GetSize(); size.x >= 1.0f && size.y >= 1.0f)
+		{
+			editorCamera->UpdateAspectRatio(static_cast<UInt32>(size.x), static_cast<UInt32>(size.y));
+		}
 		editorCamera->Update(_deltaTime);
 		sceneHierarchyPanel->Update();
 		//Matrix4x4 mat = editorCamera->GetViewProjectionMatrix();
 		//Renderer::UpdateConstantBuffer(viewProjMat, mat);
 
-		if (isViewControlled)
+		if (viewportPanel->IsControllingCamera())
 		{
 			editorCamera->ControlCameraView(_deltaTime);
 		}
@@ -249,496 +259,184 @@ namespace Daydream
 		//}
 	}
 
-	void EditorLayer::OnImGuiRender()
+	void EditorLayer::OnGuiRender(Reverie::Context& _gui)
 	{
-		BeginDockspace();
-
-		ImGui::Begin("Test");
-		ImGui::Text("FPS: %.1f", ImGui::GetIO().Framerate);
-
-		//ImGui::Image((ImTextureID)depthFramebuffer->GetDepthAttachmentTexture()->GetImGuiHandle(), ImVec2{ viewportSize.x / 3,viewportSize.y / 3 });
-
-		ImGui::Image((ImTextureID)AssetManager::GetAssetByPath<Texture2D>("Resource/skybox.hdr")->GetDefaultSRV()->GetUIHandle(), ImVec2{ viewportSize.x / 3,viewportSize.y / 3 });
-
-		ImGui::Image((ImTextureID)sceneRenderer->GetShadowMapView()->GetUIHandle(), ImVec2{ viewportSize.x / 3,viewportSize.y / 3 });
-
-
-		//for (int i = 0; i < 4; i++)
-		//{
-		//	auto t = gBufferFramebuffer->GetColorAttachmentTexture(i);
-		//	if (t)
-		//	{
-		//		ImGui::Image((ImTextureID)t->GetImGuiHandle(), ImVec2{ viewportSize.x / 3,viewportSize.y / 3 });
-		//	}
-		//}
-		ImGui::End();
-
-		//UI::DrawMaterialController("SkyboxTextures", materialcube.get());
-		//ImGui::BeginChild("CubemapTexture");
+		// 배치는 다음 프레임부터 적용되므로 그때부터 그린다
+		if (!isDockLayoutSet)
 		{
-			//// 그리드 레이아웃 계산
-			//float padding = 16.0f;
-			//float thumbnailSize = 80.0f;
-			//float cellSize = thumbnailSize + padding;
-			//float panelWidth = ImGui::GetContentRegionAvail().x;
-			//int columnCount = static_cast<int>(panelWidth / 200);
-			//if (columnCount < 1) columnCount = 1;
-			//// 테이블 기반 그리드 시작
-			//if (ImGui::BeginTable("TestTable", columnCount))
-			//{
-			//	if (!cubeTextures.empty())
-			//	{
-			//		for (int i = 0; i < 6; i++)
-			//		{
-			//			ImGui::TableNextColumn();
-						//ImGui::Image(cubeTextures[i]->GetImGuiHandle(), ImVec2{ 200, 200 });
-			//		}
-			//	}
-			//	ImGui::EndTable();
-			//}
+			SetDefaultDockLayout(_gui);
+			isDockLayoutSet = true;
+			return;
 		}
-		//ImGui::EndChild();
 
-		//ImGui::End();
-
-		ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2{ 0, 0 }); // 뷰포트 창 패딩 제거
-		ImGui::Begin("Viewport", nullptr,
-			ImGuiWindowFlags_NoScrollbar |
-			ImGuiWindowFlags_NoScrollWithMouse // | ImGuiWindowFlags_NoTitleBar
-		);
-		//DAYDREAM_INFO("{0}, {1}", viewportSize.x, viewportSize.y);
-		UpdateViewportSize();
-		isViewportFocused = ImGui::IsWindowFocused();
-		isViewportHovered = ImGui::IsWindowHovered();
-
-		Application::GetInstance().GetImGuiLayer()->BlockEvents(!isViewportFocused && !isViewportHovered);
-
-		ImGui::Image((ImTextureID)sceneRenderer->GetResult()->GetDefaultSRV()->GetUIHandle(), ImVec2{ viewportSize.x,viewportSize.y });
-
-		//SharedPtr<Texture2D> viewportTexture = nullptr;
-		//switch (viewIndex)
-		//{
-		//case 0:
-		//{
-		//	viewportTexture = viewportFramebuffer->GetColorAttachmentTexture(0);
-		//	if (viewportTexture)
-		//	{
-		//		ImGui::Image((ImTextureID)viewportTexture->GetImGuiHandle(), ImVec2{ viewportSize.x,viewportSize.y });
-		//	}
-		//	break;
-		//}
-		//case 1:
-		//{	
-		//	viewportTexture = gBufferFramebuffer->GetColorAttachmentTexture(0);
-		//	if (viewportTexture)
-		//	{
-		//		ImGui::Image((ImTextureID)viewportTexture->GetImGuiHandle(), ImVec2{ viewportSize.x,viewportSize.y });
-		//	}
-		//	break;
-		//}
-		//case 2:
-		//{
-		//	viewportTexture = gBufferFramebuffer->GetColorAttachmentTexture(1);
-		//	if (viewportTexture)
-		//	{
-		//		ImGui::Image((ImTextureID)viewportTexture->GetImGuiHandle(), ImVec2{ viewportSize.x,viewportSize.y });
-		//	}
-		//	break;
-		//}
-		//case 3:
-		//{
-		//	ImGui::Image((ImTextureID)gBufferFramebuffer->GetColorAttachmentTexture(2)->GetImGuiHandle(), ImVec2{ viewportSize.x,viewportSize.y });
-		//	break;
-		//}
-		//case 4:
-		//{
-		//	ImGui::Image((ImTextureID)gBufferFramebuffer->GetColorAttachmentTexture(3)->GetImGuiHandle(), ImVec2{ viewportSize.x,viewportSize.y });
-		//	break;
-		//}
-		//}
-		if (ImGui::BeginDragDropTarget())
-		{
-			if (const ImGuiPayload* payload = ImGui::AcceptDragDropPayload(AssetManager::AssetTypeToString(AssetType::Model).CStr()))
-			{
-				AssetHandle* pHandle = (AssetHandle*)payload->Data;
-				activeScene->CreateGameEntityFromModel(*pHandle);
-
-				//for (auto x : model->GetMeshes())
-				//{
-				//	DAYDREAM_CORE_INFO("{}", x.ToString());
-				//}
-			}
-			ImGui::EndDragDropTarget();
-		}
+		_gui.BeginLayout("Main", _gui.GetDisplayRect(), { .direction = Reverie::Direction::Column, .style = { .background = _gui.GetTheme().background } });
+		DrawMenuBar(_gui);
+		Reverie::DockSpace(_gui);
+		_gui.EndLayout();
 
 		GameEntity* selectedEntity = sceneHierarchyPanel->GetSelectedEntity();
-
-		isGuizmoInteract = ImGuizmo::IsUsing() || ImGuizmo::IsOver();
-
-		if (selectedEntity && guizmoType != -1)
-		{
-			ImGuizmo::SetOrthographic(false);
-			ImGuizmo::SetDrawlist();
-			ImVec2 windowPos = ImGui::GetWindowPos();
-			ImVec2 contentMin = ImGui::GetWindowContentRegionMin();
-			ImVec2 contentMax = ImGui::GetWindowContentRegionMax();
-
-			float viewX = windowPos.x + contentMin.x;
-			float viewY = windowPos.y + contentMin.y;
-			float viewWidth = contentMax.x - contentMin.x;   // 혹은 viewportFramebuffer->GetWidth()
-			float viewHeight = contentMax.y - contentMin.y;  // 혹은 viewportFramebuffer->GetHeight()
-
-			// 탭 높이만큼 밀려난 정확한 위치에 Rect 설정
-			ImGuizmo::SetRect(viewX, viewY, viewWidth, viewHeight);
-
-			TransformComponent* transform = selectedEntity->GetComponent<TransformComponent>();
-			Matrix4x4 currentWorldMat = transform->GetWorldMatrix();
-			ImGuizmo::Manipulate(editorCamera->GetViewMatrix().values, editorCamera->GetProjectionMatrix().values,
-				(ImGuizmo::OPERATION)guizmoType, ImGuizmo::WORLD, currentWorldMat.values);
-
-			if (ImGuizmo::IsUsing())
-			{
-				Matrix4x4 newLocalMat;
-				GameEntity* parent = activeScene->GetEntity(selectedEntity->GetParentHandle());
-
-				if (parent != nullptr)
-				{
-					// 부모의 월드 행렬을 가져옴
-					Matrix4x4 parentWorldMat = parent->GetComponent<TransformComponent>()->GetWorldMatrix();
-
-					// GLM을 이용해 역행렬 계산 (내부 데이터가 glm이므로 glm::inverse 사용)
-					Matrix4x4 parentInverse;
-					parentInverse = parentWorldMat.Inversed();
-
-					// 행렬 곱셈 (Row-Major 기준: World * Inverse)
-					// 앞서 구현한 operator*가 있다면: newLocalMat = currentWorldMat * parentInverse;
-					// 만약 operator가 헷갈리면 안전하게 GLM으로 직접 계산:
-					newLocalMat = currentWorldMat * parentInverse; // GLM은 순서가 반대 (Inv * World)
-				}
-				else
-				{
-					// 부모가 없으면 월드 행렬이 곧 로컬 행렬
-					newLocalMat = currentWorldMat;
-				}
-
-				// [수정 4] 보정된 Local Matrix를 분해하여 저장
-				Vector3 translation, rotationVec, scale;
-				Quaternion rotationQuat;
-
-				// Matrix4x4::Decompose(newLocalMat, translation, rotationQuat, scale); 
-
-				// 작성하신 Decompose 함수 시그니처에 맞춰 사용하세요.
-				// (만약 Vector3 오일러 각도를 쓴다면 변환 필요)
-				Transform::Decompose(newLocalMat, translation, rotationVec, scale);
-
-				transform->SetTransform(translation, rotationVec, scale);
-			}
-		}
-		//ImGui::Text("Rendered Scene will go here!");
-		ImGui::End();
-		ImGui::PopStyleVar();
-
-		ImGui::ShowDemoWindow();
-
-		// 예시: 메인 메뉴 바
-		if (ImGui::BeginMainMenuBar())
-		{
-			if (ImGui::BeginMenu("File"))
-			{
-				if (ImGui::MenuItem("New Project", "Ctrl+N"))
-				{
-					CreateProject();
-				}
-				if (ImGui::MenuItem("Open Project...", "Ctrl+O")) { /* 씬 열기 로직 */ }
-				if (ImGui::MenuItem("Save Scene", "Ctrl+S")) { /* 씬 저장 로직 */ }
-				if (ImGui::MenuItem("Save Scene As...", "Ctrl+Shift+S")) { /* 씬 다른 이름으로 저장 로직 */ }
-				ImGui::Separator();
-				if (ImGui::MenuItem("Exit")) {
-					//Daydream::Application::GetInstance(); // 애플리케이션 종료 요청
-				}
-				ImGui::EndMenu();
-			}
-			if (ImGui::BeginMenu("Edit"))
-			{
-				if (ImGui::MenuItem("Undo", "Ctrl+Z")) {}
-				if (ImGui::MenuItem("Redo", "Ctrl+Y", false, false)) {} // 비활성화 예시
-				ImGui::EndMenu();
-			}
-			if (ImGui::BeginMenu("View"))
-			{
-				if (ImGui::MenuItem("RenderGraphEditor")) {}
-				ImGui::EndMenu();
-			}
-
-			// 다른 메뉴들 (View, Tools, Help 등)
-			ImGui::EndMainMenuBar();
-		}
-
-
-
-		// 예시: 콘솔/로그 패널
-		ImGui::Begin("Console");
-		ImGui::Text("Engine Logs and Messages");
-		ImGui::DragInt("test", &info.thickness);
-		// 엔진의 로그 메시지를 출력
-		ImGui::End();
 		propertyPanel->SetSelectedEntity(selectedEntity);
+		viewportPanel->SetSelectedEntity(selectedEntity);
 		for (UIPanel* panel : editorPanels)
 		{
-			panel->OnImGuiRender();
+			panel->OnGuiRender(_gui);
 		}
-		}
+		if (isTestOpen) DrawTestWindow(_gui);
+	}
 
-			void EditorLayer::UpdateViewportSize()
+	void EditorLayer::SetDefaultDockLayout(Reverie::Context& _gui)
+	{
+		using Reverie::DockNode;
+		_gui.SetDockLayout(DockNode::Row(
 		{
-			ImVec2 ImGuiViewportSize = ImGui::GetContentRegionAvail();
-			bool currentActive = ImGui::IsAnyItemActive();
-			//static bool isResizing = true;
-			ImVec2 CurWindowSize = ImGui::GetMainViewport()->Size;
-			bool isWindowResized = mainWindowSize.x != ImGui::GetMainViewport()->Size.x || mainWindowSize.y != ImGui::GetMainViewport()->Size.y;
-			//bool isViewportResized = viewportFramebuffer->GetWidth() != ImGuiViewportSize.x || viewportFramebuffer->GetHeight() != ImGuiViewportSize.y;
-			auto viewportMinRegion = ImGui::GetWindowContentRegionMin();
-			auto viewportMaxRegion = ImGui::GetWindowContentRegionMax();
-			auto viewportOffset = ImGui::GetWindowPos(); // Includes tab bar(height 21)
-			viewportBounds[0] = { viewportMinRegion.x + viewportOffset.x, viewportMinRegion.y + viewportOffset.y };
-			viewportBounds[1] = { viewportMaxRegion.x + viewportOffset.x, viewportMaxRegion.y + viewportOffset.y };
-			if (currentActive) return; // 활성화 상태면(크기를 아직 드래그하고 있으면) 크기조절 X
-			//if (isViewportResized) // 윈도우 크기가 저장된 값과 다르거나 Imgui 윈도우 크기가 framebuffer크기와 다르면 리사이즈 된거임
+			DockNode::Column(
 			{
-				// 최종 크기로 카메라 및 프레임버퍼 업데이트
-				// 이 시점에는 이미 currentContentRegionSize가 최종 크기
-				if (ImGuiViewportSize.x > 1.0f && ImGuiViewportSize.y > 1.0f)
-				{
+				DockNode::Row({ DockNode::Window("Scene Hierarchy"), DockNode::Window("Viewport", 3.0f) }, 2.5f),
+				DockNode::Row({ DockNode::Window("Console"), DockNode::Window("Asset Browser") }),
+			}, 3.0f),
+			DockNode::Tabs({ "Properties", "Test" }),
+		}));
+	}
 
-					//Renderer::EndSwapchainRenderPass(Renderer::GetCurrentWindow());
-					//// D3D12Framebuffer 리사이즈 (GPU 동기화 로직 포함)
-					//viewportFramebuffer->Resize(static_cast<UInt32>(ImGuiViewportSize.x), static_cast<UInt32>(ImGuiViewportSize.y));
-					//Renderer::BeginSwapchainRenderPass(Renderer::GetCurrentWindow());
-
-					//크기가 달라졌으면 렌더러에 프레임버퍼 크기를 변경해달라고 요청함
-					//Renderer::RequestResizeFramebuffer(viewportFramebuffer, static_cast<UInt32>(ImGuiViewportSize.x), static_cast<UInt32>(ImGuiViewportSize.y));
-					//Renderer::RequestResizeFramebuffer(gBufferFramebuffer, static_cast<UInt32>(ImGuiViewportSize.x), static_cast<UInt32>(ImGuiViewportSize.y));
-					//Renderer::RequestResizeFramebuffer(maskFramebuffer, static_cast<UInt32>(ImGuiViewportSize.x), static_cast<UInt32>(ImGuiViewportSize.y));
-					// 카메라의 뷰포트 크기 업데이트
-					// camera->SetViewportSize(currentContentRegionSize.x, currentContentRegionSize.y);
-
-					// 다음 프레임 비교를 위해 최종 크기 저장
-					viewportSize.x = ImGuiViewportSize.x;
-					viewportSize.y = ImGuiViewportSize.y;
-					mainWindowSize.x = ImGui::GetMainViewport()->Size.x;
-					mainWindowSize.y = ImGui::GetMainViewport()->Size.y;
-					//editorCamera->UpdateAspectRatio(ImGuiViewportSize.x, ImGuiViewportSize.y);
-					//Renderer::UpdateConstantBuffer(viewProjMat, editorCamera->GetViewProjectionMatrix());
-				}
-			}
-
-			//isResizing = currentActive;
-			//if (viewportSize != Vector2(ImGuiViewportSize.x, ImGuiViewportSize.y))
-			//{
-			//	Renderer::EndSwapchainFramebuffer();
-			//	viewportFramebuffer->Resize(ImGuiViewportSize.x, ImGuiViewportSize.y);
-			//	viewportSize = Vector2(ImGuiViewportSize.x, ImGuiViewportSize.y);
-			//	camera->UpdateAspectRatio(ImGuiViewportSize.x, ImGuiViewportSize.y);
-			//	viewProjMat->Update(&camera->GetViewProjectionMatrix(), sizeof(Daydream::Matrix4x4));
-			//	Renderer::BeginSwapchainFramebuffer();
-			//}
-		}
-
-		Pair<Int32, Int32> EditorLayer::GetViewportMousePos()
+	void EditorLayer::DrawMenuBar(Reverie::Context& _gui)
+	{
+		// 아직 만들지 않은 기능은 누를 수 없게 둔다
+		const Reverie::MenuBarScope bar(_gui);
+		if (const Reverie::MenuScope menu(_gui, "File"); menu)
 		{
-			auto [mouseX, mouseY] = ImGui::GetMousePos();
-			mouseX -= viewportBounds[0].x;
-			mouseY -= viewportBounds[0].y;
-			//glm::vec2 viewportSize = viewportBounds[1] - viewportBounds[0];
-			//my = viewportSize.y - my;
-			return { mouseX, mouseY };
+			(void)Reverie::MenuItem(_gui, "New Project", { .shortcut = "Ctrl+N", .enabled = false });
+			(void)Reverie::MenuItem(_gui, "Open Project...", { .shortcut = "Ctrl+O", .enabled = false });
+			(void)Reverie::MenuItem(_gui, "Save Scene", { .shortcut = "Ctrl+S", .enabled = false });
+			(void)Reverie::MenuItem(_gui, "Save Scene As...", { .shortcut = "Ctrl+Shift+S", .enabled = false });
+			Reverie::Separator(_gui);
+			if (Reverie::MenuItem(_gui, "Exit")) Application::GetInstance().RequestExit();
 		}
-
-		void EditorLayer::OnDetach()
+		if (const Reverie::MenuScope menu(_gui, "Edit"); menu)
 		{
-			//viewportPanel = nullptr;
-			//propertyPanel = nullptr;
-			//sceneHierarchyPanel = nullptr;
-			//assetBrowserPanel = nullptr;
-			//skyboxPanel = nullptr;
-			//viewportFramebuffer = nullptr;
+			(void)Reverie::MenuItem(_gui, "Undo", { .shortcut = "Ctrl+Z", .enabled = false });
+			(void)Reverie::MenuItem(_gui, "Redo", { .shortcut = "Ctrl+Y", .enabled = false });
 		}
-
-		void EditorLayer::OnEvent(Event& _event)
+		if (const Reverie::MenuScope menu(_gui, "View"); menu)
 		{
-			EventDispatcher dispatcher(_event);
-			dispatcher.Dispatch<KeyPressedEvent>(BIND_EVENT_FN(EditorLayer::OnKeyPressed));
-			dispatcher.Dispatch<MouseButtonPressedEvent>(BIND_EVENT_FN(EditorLayer::OnMouseButtonPressed));
-			dispatcher.Dispatch<MouseButtonReleasedEvent>(BIND_EVENT_FN(EditorLayer::OnMouseButtonReleased));
-		}
-
-		bool EditorLayer::OnKeyPressed(KeyPressedEvent& _event)
-		{
-			if (Input::GetMousePressed(Mouse::ButtonRight))
-			{
-				//DAYDREAM_INFO("BLOCK EVENT");
-				return true;
-			}
-
-			switch (_event.GetKeyCode())
-			{
-			case Key::D1:
-			{
-				viewIndex = 0;
-				break;
-			}
-			case Key::D2:
-			{
-				viewIndex = 1;
-				break;
-			}
-			case Key::D3:
-			{
-				viewIndex = 2;
-				break;
-			}
-			case Key::D4:
-			{
-				viewIndex = 3;
-				break;
-			}
-			case Key::D5:
-			{
-				viewIndex = 4;
-				break;
-			}
-
-
-
-			case Key::Q:
-			{
-				guizmoType = -1;
-				break;
-			}
-			case Key::W:
-			{
-				guizmoType = ImGuizmo::OPERATION::TRANSLATE;
-				break;
-			}
-			case Key::E:
-			{
-				guizmoType = ImGuizmo::OPERATION::ROTATE;
-				break;
-			}
-			case Key::R:
-			{
-				guizmoType = ImGuizmo::OPERATION::SCALE;
-				break;
-			}
-			}
-			return false;
-		}
-
-		bool EditorLayer::OnMouseButtonPressed(MouseButtonPressedEvent& _e)
-		{
-			//DAYDREAM_CORE_TRACE("{0}", _e.ToString());
-
-			if (isViewportHovered && Input::GetMouseDown(Mouse::ButtonRight))
-			{
-				isViewControlled = true;
-			}
-
-
-			if (isViewportHovered && !isGuizmoInteract && Input::GetMouseDown(Mouse::ButtonLeft))
-			{
-				//DAYDREAM_INFO("{}", gBufferFramebuffer->ReadEntityHandleFromPixel(GetViewportMousePos()));
-				//int test = gBufferFramebuffer->ReadEntityHandleFromPixel(GetViewportMousePos());
-				//if (test != 0)
-				//{
-				//	sceneHierarchyPanel->SetSelectedEntity(activeScene->GetEntity(EntityHandle(test)));
-				//}
-			}
-			//DAYDREAM_INFO("Mouse Coord = {0}, {1}", GetViewportMousePos().first, GetViewportMousePos().second);
-
-			return false;
-		}
-
-		bool EditorLayer::OnMouseButtonReleased(MouseButtonReleasedEvent& _e)
-		{
-			if (_e.GetMouseButton() == Mouse::ButtonRight)
-			{
-				isViewControlled = false;
-			}
-			return false;
-		}
-
-		void EditorLayer::CreateProject()
-		{
-		}
-
-		void EditorLayer::BeginDockspace()
-		{
-			static bool dockspaceOpen = true;
-			static bool optFullscreen = true;
-			static bool optPadding = false;
-			static ImGuiDockNodeFlags dockspaceFlags = ImGuiDockNodeFlags_None;
-
-			// We are using the ImGuiWindowFlags_NoDocking flag to make the parent window not dockable into,
-			// because it would be confusing to have two docking targets within each others.
-			//ImGuiWindowFlags window_flags = ImGuiWindowFlags_MenuBar | ImGuiWindowFlags_NoDocking;
-			ImGuiWindowFlags windowFlags = ImGuiWindowFlags_NoDocking;
-			if (optFullscreen)
-			{
-				const ImGuiViewport* viewport = ImGui::GetMainViewport();
-				ImGui::SetNextWindowPos(viewport->WorkPos);
-				ImGui::SetNextWindowSize(viewport->WorkSize);
-				ImGui::SetNextWindowViewport(viewport->ID);
-				ImGui::PushStyleVar(ImGuiStyleVar_WindowRounding, 0.0f);
-				ImGui::PushStyleVar(ImGuiStyleVar_WindowBorderSize, 0.0f);
-				windowFlags |= ImGuiWindowFlags_NoTitleBar | ImGuiWindowFlags_NoCollapse | ImGuiWindowFlags_NoResize | ImGuiWindowFlags_NoMove;
-				windowFlags |= ImGuiWindowFlags_NoBringToFrontOnFocus | ImGuiWindowFlags_NoNavFocus;
-			}
-			else
-			{
-				dockspaceFlags &= ~ImGuiDockNodeFlags_PassthruCentralNode;
-			}
-
-			// When using ImGuiDockNodeFlags_PassthruCentralNode, DockSpace() will render our background
-			// and handle the pass-thru hole, so we ask Begin() to not render a background.
-			if (dockspaceFlags & ImGuiDockNodeFlags_PassthruCentralNode)
-				windowFlags |= ImGuiWindowFlags_NoBackground;
-
-			// Important: note that we proceed even if Begin() returns false (aka window is collapsed).
-			// This is because we want to keep our DockSpace() active. If a DockSpace() is inactive,
-			// all active windows docked into it will lose their parent and become undocked.
-			// We cannot preserve the docking relationship between an active window and an inactive docking, otherwise
-			// any change of dockspace/settings would lead to windows being stuck in limbo and never being visible.
-			if (!optPadding)
-				ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(0.0f, 0.0f));
-
-			//ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, Daydream::Application::GetInstance().isMaximzed ? ImVec2(6.0f, 6.0f) : ImVec2(0.0f, 0.0f));
-			ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, false ? ImVec2(6.0f, 6.0f) : ImVec2(0.0f, 0.0f));
-			ImGui::PushStyleVar(ImGuiStyleVar_WindowBorderSize, 2.0f);
-			ImGui::PushStyleColor(ImGuiCol_MenuBarBg, ImVec4{ 0.0f, 0.0f, 0.0f, 0.0f });
-
-			ImGui::Begin("DockingSpace", &dockspaceOpen, windowFlags);
-			//m_DockSpacePos = { ImGui::GetWindowPos().x, ImGui::GetWindowPos().y };
-			//STS_CORE_WARN("Dock Space Coord = {0}, {1}", m_DockSpacePos.x, m_DockSpacePos.y);
-			ImGui::PopStyleColor(); // MenuBarBg
-			ImGui::PopStyleVar(2);
-
-			if (!optPadding)
-				ImGui::PopStyleVar();
-
-			if (optFullscreen)
-				ImGui::PopStyleVar(2);
-
-			// Submit the DockSpace
-			ImGuiIO& io = ImGui::GetIO();
-			ImGuiStyle& style = ImGui::GetStyle();
-			float minWinSizeX = style.WindowMinSize.x;
-			style.WindowMinSize.x = 370.0f;
-			if (io.ConfigFlags & ImGuiConfigFlags_DockingEnable)
-			{
-				ImGuiID dockspace_id = ImGui::GetID("EngineDockingSpace");
-				ImGui::DockSpace(dockspace_id, ImVec2(0.0f, 0.0f), dockspaceFlags);
-			}
-
-			ImGui::End();
+			(void)Reverie::MenuItem(_gui, "RenderGraphEditor", { .enabled = false });
+			Reverie::Separator(_gui);
+			if (Reverie::MenuItem(_gui, "Test", { .checked = isTestOpen })) isTestOpen = !isTestOpen;
+			if (Reverie::MenuItem(_gui, "Skybox (ImGui)", { .checked = isSkyboxOpen })) isSkyboxOpen = !isSkyboxOpen;
+			if (Reverie::MenuItem(_gui, "ImGui Demo", { .checked = isImGuiDemoOpen })) isImGuiDemoOpen = !isImGuiDemoOpen;
+			Reverie::Separator(_gui);
+			if (Reverie::MenuItem(_gui, "Reset Layout")) SetDefaultDockLayout(_gui);
 		}
 	}
+
+	void EditorLayer::DrawTestWindow(Reverie::Context& _gui)
+	{
+		// 프레임마다 흔들리지 않게 고른다
+		smoothedFrameTime = smoothedFrameTime > 0.0f ? Math::Lerp(smoothedFrameTime, _gui.GetDeltaTime(), 0.02f) : _gui.GetDeltaTime();
+
+		const Reverie::WindowScope window(_gui, "Test", { .rect = { 900.0f, 80.0f, 340.0f, 420.0f }, .open = &isTestOpen });
+		if (!window) return;
+
+		char text[32];
+		snprintf(text, sizeof(text), "FPS: %.1f", smoothedFrameTime > 0.0f ? 1.0f / smoothedFrameTime : 0.0f);
+		Reverie::Text(_gui, text);
+
+		const Reverie::Size width = Reverie::Size::Fixed(viewportPanel->GetSize().x / 3.0f);
+		const Reverie::Size height = Reverie::Size::Fixed(viewportPanel->GetSize().y / 3.0f);
+		Reverie::Image(_gui, AssetManager::GetAssetByPath<Texture2D>("Resource/skybox.hdr")->GetDefaultSRV()->GetGuiTextureId(), width, height);
+		Reverie::Image(_gui, sceneRenderer->GetShadowMapView()->GetGuiTextureId(), width, height);
+	}
+
+	void EditorLayer::OnImGuiRender()
+	{
+		// 메인 창은 ReverieGUI가 다 덮으므로, 아직 ImGui로 그리는 것은 별도의 OS 창에 띄운다
+		ImGuiWindowClass separateWindow;
+		separateWindow.ViewportFlagsOverrideSet = ImGuiViewportFlags_NoAutoMerge;
+		if (isSkyboxOpen)
+		{
+			ImGui::SetNextWindowClass(&separateWindow);
+			skyboxPanel->OnImGuiRender();
+		}
+		if (isImGuiDemoOpen)
+		{
+			ImGui::SetNextWindowClass(&separateWindow);
+			ImGui::ShowDemoWindow(&isImGuiDemoOpen);
+		}
+	}
+
+	void EditorLayer::OnDetach()
+	{
+		//viewportPanel = nullptr;
+		//propertyPanel = nullptr;
+		//sceneHierarchyPanel = nullptr;
+		//assetBrowserPanel = nullptr;
+		//skyboxPanel = nullptr;
+		//viewportFramebuffer = nullptr;
+	}
+
+	void EditorLayer::OnEvent(Event& _event)
+	{
+		EventDispatcher dispatcher(_event);
+		dispatcher.Dispatch<KeyPressedEvent>(BIND_EVENT_FN(EditorLayer::OnKeyPressed));
+	}
+
+	bool EditorLayer::OnKeyPressed(KeyPressedEvent& _event)
+	{
+		if (viewportPanel->IsControllingCamera())
+		{
+			return true;
+		}
+
+		switch (_event.GetKeyCode())
+		{
+		case Key::D1:
+		{
+			viewIndex = 0;
+			break;
+		}
+		case Key::D2:
+		{
+			viewIndex = 1;
+			break;
+		}
+		case Key::D3:
+		{
+			viewIndex = 2;
+			break;
+		}
+		case Key::D4:
+		{
+			viewIndex = 3;
+			break;
+		}
+		case Key::D5:
+		{
+			viewIndex = 4;
+			break;
+		}
+
+
+
+		case Key::Q:
+		{
+			viewportPanel->SetGizmoMode(GizmoMode::None);
+			break;
+		}
+		case Key::W:
+		{
+			viewportPanel->SetGizmoMode(GizmoMode::Translate);
+			break;
+		}
+		case Key::E:
+		{
+			viewportPanel->SetGizmoMode(GizmoMode::Rotate);
+			break;
+		}
+		case Key::R:
+		{
+			viewportPanel->SetGizmoMode(GizmoMode::Scale);
+			break;
+		}
+		}
+		return false;
+	}
+}

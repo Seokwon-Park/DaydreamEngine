@@ -24,6 +24,7 @@ namespace Daydream
 		virtual UniquePtr<Swapchain> CreateSwapchain(const DaydreamWindow& _window, const SwapchainDesc& _desc)override;
 		virtual UniquePtr<Sampler> CreateSampler(const SamplerDesc& _desc) override;
 		virtual UniquePtr<ImGuiRenderer> CreateImGuiRenderer() override;
+		virtual UniquePtr<GuiRenderer> CreateGuiRenderer() override;
 
 		ID3D11Device* GetDevice() { return device.Get(); }
 		ID3D11DeviceContext* GetContext() { return deviceContext.Get(); }

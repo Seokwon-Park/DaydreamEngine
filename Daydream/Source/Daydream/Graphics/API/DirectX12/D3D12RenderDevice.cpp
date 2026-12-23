@@ -6,6 +6,7 @@
 #include "D3D12Swapchain.h"
 #include "D3D12GraphicsPipelineState.h"
 #include "D3D12ImGuiRenderer.h"
+#include "D3D12GuiRenderer.h"
 #include "D3D12Texture.h"
 #include "D3D12TextureView.h"
 #include "D3D12TextureCube.h"
@@ -160,6 +161,11 @@ namespace Daydream
 			HRESULT hr = device->CreateDescriptorHeap(&desc, IID_PPV_ARGS(cbvSrvUavHeap.GetAddressOf()));
 			DAYDREAM_CORE_ASSERT(SUCCEEDED(hr), "Failed to create cbvSrvUav descriptor heap");
 			cbvSrvUavHeapAlloc.Create(device.Get(), cbvSrvUavHeap.Get());
+
+			desc.Flags = D3D12_DESCRIPTOR_HEAP_FLAG_NONE;
+			hr = device->CreateDescriptorHeap(&desc, IID_PPV_ARGS(guiSrvHeap.GetAddressOf()));
+			DAYDREAM_CORE_ASSERT(SUCCEEDED(hr), "Failed to create GUI SRV descriptor heap");
+			guiSrvHeapAlloc.Create(device.Get(), guiSrvHeap.Get());
 		}
 
 		{
@@ -261,6 +267,7 @@ namespace Daydream
 		dsvHeapAlloc.ReclaimRetired(deviceFenceValue, completedValue);
 		samplerHeapAlloc.ReclaimRetired(deviceFenceValue, completedValue);
 		cbvSrvUavHeapAlloc.ReclaimRetired(deviceFenceValue, completedValue);
+		guiSrvHeapAlloc.ReclaimRetired(deviceFenceValue, completedValue);
 	}
 
 
@@ -537,6 +544,11 @@ namespace Daydream
 	UniquePtr<ImGuiRenderer> D3D12RenderDevice::CreateImGuiRenderer()
 	{
 		return MakeUnique<D3D12ImGuiRenderer>(this);
+	}
+
+	UniquePtr<GuiRenderer> D3D12RenderDevice::CreateGuiRenderer()
+	{
+		return MakeUnique<D3D12GuiRenderer>(this);
 	}
 
 	UInt32 D3D12RenderDevice::GetAlignedRowPitch(UInt32 _width, RenderFormat _format) const

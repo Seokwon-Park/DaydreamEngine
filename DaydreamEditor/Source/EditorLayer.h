@@ -3,6 +3,7 @@
 #include <Daydream.h>
 #include "EditorPanels/SceneHierarchyPanel.h"
 #include "EditorPanels/ViewportPanel.h"
+#include "EditorPanels/ConsolePanel.h"
 #include "EditorPanels/PropertyPanel.h"
 #include "EditorPanels/AssetBrowserPanel.h"
 #include "EditorPanels/SkyboxPanel.h"
@@ -32,32 +33,21 @@ namespace Daydream
 		virtual void OnAttach() override;
 		virtual void OnUpdate(Float32 _deltaTime) override;
 		virtual void OnImGuiRender() override;
+		virtual void OnGuiRender(Reverie::Context& _gui) override;
 		virtual void OnDetach() override;
 		virtual void OnEvent(Event& _event) override;
 
 		bool OnKeyPressed(KeyPressedEvent& _e);
-		bool OnMouseButtonPressed(MouseButtonPressedEvent& _e);
-		bool OnMouseButtonReleased(MouseButtonReleasedEvent& _e);
-
-		void CreateProject();
-
-		void BeginDockspace();
-
-		void UpdateViewportSize();
-
-		Pair<Int32, Int32> GetViewportMousePos();
 	private:
-		Vector2 mainWindowSize;
-		Vector2 viewportSize;
-		Vector2 viewportBounds[2];
+		void SetDefaultDockLayout(Reverie::Context& _gui);
+		void DrawMenuBar(Reverie::Context& _gui);
+		void DrawTestWindow(Reverie::Context& _gui);
 
-		bool isViewportHovered = false;
-		bool isViewportFocused = false;
-
-		bool isGuizmoInteract = false;
-		bool viewportShouldResize = true;
-
-		bool isViewControlled = false;
+		bool isDockLayoutSet = false;
+		bool isTestOpen = true;
+		bool isSkyboxOpen = false;
+		bool isImGuiDemoOpen = false;
+		Float32 smoothedFrameTime = 0.0f;
 
 		UniquePtr<SceneRenderer> sceneRenderer;
 
@@ -95,12 +85,11 @@ namespace Daydream
 		//Panels
 		Array<UIPanel*> editorPanels;
 
+		UniquePtr<ConsolePanel> consolePanel;
 		UniquePtr<ViewportPanel> viewportPanel;
 		UniquePtr<PropertyPanel> propertyPanel;
 		UniquePtr<SceneHierarchyPanel> sceneHierarchyPanel;
 		UniquePtr<AssetBrowserPanel> assetBrowserPanel;
 		UniquePtr<SkyboxPanel> skyboxPanel;
-
-		UInt32 guizmoType = -1;
 	};
 }

@@ -1,0 +1,19 @@
+#pragma once
+#include "Daydream/Gui/GuiRenderer.h"
+#include "ReverieDX12.h"
+
+namespace Daydream
+{
+	class D3D12RenderDevice;
+
+	class D3D12GuiRenderer : public GuiRenderer
+	{
+	public:
+		D3D12GuiRenderer(D3D12RenderDevice* _device);
+
+		void Render(RenderCommandList* _activeCommandList, const Reverie::DrawData& _drawData) override;
+	private:
+		D3D12RenderDevice* device;
+		UniquePtr<Reverie::DX12Renderer> renderer;
+	};
+}
