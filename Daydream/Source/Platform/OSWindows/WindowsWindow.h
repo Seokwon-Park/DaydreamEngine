@@ -38,6 +38,7 @@ namespace Daydream
 			return MakePair<Float32, Float32>(static_cast<Float32>(xpos), static_cast<Float32>(ypos));
 		}
 		void* GetNativeWindow() const override { return glfwWindow; }
+		void* GetOSWindow() const override { return windowHandle; }
 
 		inline void SetKeyState(int _key, int _state)override { windowData.keyStates[_key] = _state; }
 		//// 이 함수는 window에서 releas

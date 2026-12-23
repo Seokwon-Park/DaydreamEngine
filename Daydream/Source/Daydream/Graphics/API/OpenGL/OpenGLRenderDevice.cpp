@@ -13,6 +13,7 @@
 #include "OpenGLImGuiRenderer.h"
 
 #include "glad/glad.h"
+#include "Daydream/Core/Platform.h"
 #include "Daydream/Core/Window.h"
 
 namespace Daydream
@@ -24,12 +25,17 @@ namespace Daydream
 
 	OpenGLRenderDevice::~OpenGLRenderDevice()
 	{
-
+		Platform::DestroyGLContext(sharedContext);
+		Platform::DestroyGLContext(glContext);
 	}
 	void OpenGLRenderDevice::Init()
 	{
-		//int status = gladLoadGLLoader((GLADloadproc)glfwGetProcAddress);
-		int status = gladLoadGLLoader((GLADloadproc)glfwGetProcAddress);
+		// 아직 창을 모르므로 보이지 않는 창에 붙인다. 그릴 창은 OpenGLSwapchain이 붙인다
+		glContext = Platform::CreateGLContext();
+		DAYDREAM_CORE_ASSERT(glContext, "Could not create OpenGL context!");
+		Platform::MakeGLContextCurrent(glContext);
+
+		int status = gladLoadGLLoader(Platform::GetGLProcAddress);
 		DAYDREAM_CORE_ASSERT(status, "Failed to initialize Glad!");
 
 		glEnable(GL_DEBUG_OUTPUT);
@@ -65,9 +71,21 @@ namespace Daydream
 	{
 	}
 
+	void OpenGLRenderDevice::SwitchToSharedContext()
+	{
+		// 스레드에 붙어 있는 컨텍스트와는 공유하지 못할 수 있으므로 먼저 떼어 낸다
+		Platform::MakeGLContextCurrent(nullptr);
+		if (sharedContext == nullptr)
+		{
+			sharedContext = Platform::CreateGLContext(glContext);
+			DAYDREAM_CORE_ASSERT(sharedContext, "Could not create the shared OpenGL context!");
+		}
+		Platform::MakeGLContextCurrent(sharedContext);
+	}
+
 	UniquePtr<RenderContext> OpenGLRenderDevice::CreateContext()
 	{
-		return MakeUnique<OpenGLRenderContext>();
+		return MakeUnique<OpenGLRenderContext>(this);
 	}
 
 	SharedPtr<RenderCommandList> OpenGLRenderDevice::CreateRenderCommandList()
@@ -147,7 +165,7 @@ namespace Daydream
 
 	UniquePtr<Swapchain> Daydream::OpenGLRenderDevice::CreateSwapchain(const DaydreamWindow& _window, const SwapchainDesc& _desc)
 	{
-		return MakeUnique<OpenGLSwapchain>(_window, _desc);
+		return MakeUnique<OpenGLSwapchain>(this, _window, _desc);
 	}
 
 	/*SharedPtr<Texture2D> OpenGLRenderDevice::CreateEmptyTexture2D(const TextureDesc& _desc)

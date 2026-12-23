@@ -1,6 +1,7 @@
 #include "DaydreamPCH.h"
 #include "OpenGLRenderContext.h"
 
+#include "OpenGLRenderDevice.h"
 #include "OpenGLGraphicsPipelineState.h"
 #include "OpenGLTexture.h"
 #include "OpenGLTextureView.h"
@@ -9,13 +10,13 @@
 #include "OpenGLFramebuffer.h"
 #include "OpenGLUtility.h"
 
-#include "GLFW/glfw3.h"
 #include "glad/glad.h"
 
 namespace Daydream
 {
-	OpenGLRenderContext::OpenGLRenderContext()
+	OpenGLRenderContext::OpenGLRenderContext(OpenGLRenderDevice* _device)
 	{
+		device = _device;
 		glCreateFramebuffers(1, &framebufferID);
 	}
 	void OpenGLRenderContext::SetViewport(UInt32 _x, UInt32 _y, UInt32 _width, UInt32 _height)
@@ -28,11 +29,7 @@ namespace Daydream
 	}
 	void OpenGLRenderContext::EnableThreadedRendering()
 	{
-		GLFWwindow* currentContext = glfwGetCurrentContext();
-		glfwMakeContextCurrent(nullptr);
-		glfwWindowHint(GLFW_VISIBLE, GLFW_FALSE);
-		GLFWwindow* dummy = glfwCreateWindow(1, 1, "Dummy", nullptr, currentContext);
-		glfwMakeContextCurrent(dummy);
+		device->SwitchToSharedContext();
 	}
 	void OpenGLRenderContext::DisableThreadedRendering()
 	{

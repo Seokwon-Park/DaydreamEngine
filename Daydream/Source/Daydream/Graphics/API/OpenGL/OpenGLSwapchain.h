@@ -4,14 +4,15 @@
 #include "OpenGLTextureView.h"
 
 
-#include "GLFW/glfw3.h"
-
 namespace Daydream
 {
+	namespace Platform { struct GLSurface; }
+	class OpenGLRenderDevice;
+
 	class OpenGLSwapchain : public Swapchain
 	{
 	public:
-		OpenGLSwapchain(const DaydreamWindow& _window, const SwapchainDesc& _desc);
+		OpenGLSwapchain(OpenGLRenderDevice* _device, const DaydreamWindow& _window, const SwapchainDesc& _desc);
 		virtual ~OpenGLSwapchain() override;
 
 		virtual void SetVSync(bool _enabled) override;
@@ -27,7 +28,8 @@ namespace Daydream
 	private:
 		void CreateBackBufferView();
 
-		GLFWwindow* window;
+		OpenGLRenderDevice* device;
+		Platform::GLSurface* surface = nullptr;
 
 		UInt32 blitFBO;
 		SharedPtr<OpenGLGPUTexture> backBufferTexture;

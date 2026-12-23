@@ -25,7 +25,6 @@ namespace Daydream
 		prop.width = 1280;
 		prop.height = 720;
 		prop.title = _specification.Name;
-		prop.useDefaultClientAPI = _specification.rendererAPI == RendererAPIType::OpenGL;
 
 		imGuiLayer = nullptr;
 		mainThreadID = std::this_thread::get_id();

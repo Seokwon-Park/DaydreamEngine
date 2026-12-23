@@ -4,10 +4,12 @@
 
 namespace Daydream
 {
+	class OpenGLRenderDevice;
+
 	class OpenGLRenderContext : public RenderContext
 	{
 	public:
-		OpenGLRenderContext();
+		OpenGLRenderContext(OpenGLRenderDevice* _device);
 
 		virtual void BeginCommandList() override {};
 		virtual void EndCommandList() override {};
@@ -41,6 +43,7 @@ namespace Daydream
 		virtual void GenerateMips(GPUTexture* _texture)override;
 
 	private:
+		OpenGLRenderDevice* device;
 		UInt32 framebufferID;
 	};
 }

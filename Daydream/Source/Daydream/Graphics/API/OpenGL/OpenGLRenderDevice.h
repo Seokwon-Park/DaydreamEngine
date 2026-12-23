@@ -1,10 +1,11 @@
 #pragma once
 #include "Daydream/Graphics/Core/RenderDevice.h"
-#include "GLFW/glfw3.h"
 //#include "glad/glad.h"
 
 namespace Daydream
 {
+	namespace Platform { struct GLContext; }
+
 	class OpenGLRenderDevice: public RenderDevice
 	{
 	public:
@@ -40,9 +41,15 @@ namespace Daydream
 		//virtual void CopyTextureToCubemapFace(TextureCube* _dstCubemap, UInt32 _faceIndex, Texture2D* _srcTexture2D, UInt32 _mipLevel = 0) override;
 
 		String GetVersion() const { return version; }
+
+		Platform::GLContext* GetGLContext() const { return glContext; }
+		// 렌더 스레드가 glContext를 쓰는 동안 현재 스레드에서 리소스를 만들 수 있게, 공유 컨텍스트로 바꿔 붙인다
+		void SwitchToSharedContext();
 	protected:
 
 	private:
+		Platform::GLContext* glContext = nullptr; // 모든 창을 이 컨텍스트 하나로 그린다
+		Platform::GLContext* sharedContext = nullptr;
 
 		std::string version = "#version 450";
 	};

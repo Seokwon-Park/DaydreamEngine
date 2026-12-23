@@ -1,19 +1,24 @@
 #include "DaydreamPCH.h"
 #include "OpenGLSwapchain.h"
+#include "OpenGLRenderDevice.h"
 
+#include "Daydream/Core/Platform.h"
 #include "Daydream/Core/Window.h"
-#include "GLFW/glfw3.h"
 
 #include "glad/glad.h"
 
 
 namespace Daydream
 {
-	OpenGLSwapchain::OpenGLSwapchain(const DaydreamWindow& _window, const SwapchainDesc& _desc)
+	OpenGLSwapchain::OpenGLSwapchain(OpenGLRenderDevice* _device, const DaydreamWindow& _window, const SwapchainDesc& _desc)
 		:Swapchain(_desc)
 	{
 		desc = _desc;
-		window = (GLFWwindow*)_window.GetNativeWindow();
+		device = _device;
+
+		surface = Platform::CreateGLSurface(_window.GetOSWindow());
+		DAYDREAM_CORE_ASSERT(surface, "Could not create OpenGL surface!");
+		Platform::MakeGLContextCurrent(device->GetGLContext(), surface);
 
 		glCreateFramebuffers(1, &blitFBO);
 
@@ -22,25 +27,25 @@ namespace Daydream
 
 	OpenGLSwapchain::~OpenGLSwapchain()
 	{
+		Platform::DestroyGLSurface(surface);
 	}
 	void OpenGLSwapchain::SetVSync(bool _enabled)
 	{
-		glfwSwapInterval(desc.isVSync);
+		Platform::SetGLSwapInterval(desc.isVSync);
 	}
 
 	void OpenGLSwapchain::Present()
 	{
 		//glBindFramebuffer(GL_FRAMEBUFFER, 0);
 
-		glfwSwapBuffers(window);
+		Platform::SwapGLBuffers(surface);
 	}
 
 	void OpenGLSwapchain::BeginFrame()
 	{
-		GLFWwindow* currentContext = glfwGetCurrentContext();
-		if (currentContext != window)
+		if (Platform::GetCurrentGLContext() != device->GetGLContext() || Platform::GetCurrentGLSurface() != surface)
 		{
-			glfwMakeContextCurrent(window);
+			Platform::MakeGLContextCurrent(device->GetGLContext(), surface);
 		}
 
 		if(isSwapchainResized)
@@ -58,7 +63,7 @@ namespace Daydream
 			GL_NEAREST
 		);
 
-		glfwMakeContextCurrent(nullptr);
+		Platform::MakeGLContextCurrent(nullptr);
 	}
 
 	void OpenGLSwapchain::CreateBackBufferView()

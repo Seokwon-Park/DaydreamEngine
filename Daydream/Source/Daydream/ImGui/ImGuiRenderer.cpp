@@ -25,7 +25,8 @@ namespace Daydream
 			DAYDREAM_CORE_ERROR("None API is not supported");
 			break;
 		case RendererAPIType::OpenGL:
-			ImGui_ImplGlfw_InitForOpenGL(window, true);
+			// 컨텍스트를 GLFW가 만들지 않으므로 InitForOpenGL을 쓰지 않는다
+			ImGui_ImplGlfw_InitForOther(window, true);
 			break;
 		case RendererAPIType::DirectX11:
 			ImGui_ImplGlfw_InitForOther(window, true);

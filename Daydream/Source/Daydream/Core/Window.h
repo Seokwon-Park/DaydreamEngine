@@ -11,13 +11,11 @@ namespace Daydream
 		String title;
 		UInt32 width;
 		UInt32 height;
-		//if use OpenGL, this flag must be true.
-		Bool useDefaultClientAPI = false;
 
 		WindowDesc(const std::string& _title = "Daydream Engine",
 			UInt32 _width = 1280,
 			UInt32 _height = 720)
-			:title(_title), width(_width), height(_height), useDefaultClientAPI(false)
+			:title(_title), width(_width), height(_height)
 		{
 
 		}
@@ -47,6 +45,7 @@ namespace Daydream
 		virtual int GetMouseState(int _mouse) const = 0;
 		virtual Pair<Float32, Float32> GetMousePos() const = 0;
 		virtual void* GetNativeWindow() const = 0;
+		virtual void* GetOSWindow() const = 0; // OS의 창 핸들 (Windows에서는 HWND)
 
 		virtual void SetKeyState(int _key, int _state) = 0;
 		virtual bool GetIsKeyDown(int _key) const = 0;

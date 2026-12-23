@@ -56,21 +56,12 @@ namespace Daydream
 
 		//glfwWindowHint(GLFW_TITLEBAR, false);
 
-		if (!desc.useDefaultClientAPI) 
-		{
-			glfwWindowHint(GLFW_CLIENT_API, GLFW_NO_API);
-		}
+		// OpenGL 컨텍스트는 GLFW가 아니라 OpenGLRenderDevice가 만든다
+		glfwWindowHint(GLFW_CLIENT_API, GLFW_NO_API);
 
 		glfwWindow = glfwCreateWindow((Int32)desc.width, (Int32)desc.height, desc.title.c_str(), nullptr, nullptr);
 		glfwCount++;
 
-		if (desc.useDefaultClientAPI)
-		{
-			glfwMakeContextCurrent(glfwWindow);
-		}
-
-		//MakeContextCurrent();
-		
 		glfwSetWindowUserPointer(glfwWindow, &windowData);
 
 		windowHandle = glfwGetWin32Window(glfwWindow);

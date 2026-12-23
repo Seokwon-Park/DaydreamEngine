@@ -294,6 +294,9 @@
     <ClInclude Include="Source\Daydream\Core\MouseCodes.h">
       <Filter>Source\Daydream\Core</Filter>
     </ClInclude>
+    <ClInclude Include="Source\Daydream\Core\Platform.h">
+      <Filter>Source\Daydream\Core</Filter>
+    </ClInclude>
     <ClInclude Include="Source\Daydream\Core\PlatformDetection.h">
       <Filter>Source\Daydream\Core</Filter>
     </ClInclude>
@@ -764,6 +767,9 @@
     </ClInclude>
     <ClInclude Include="Source\Platform\OSMac\MacOSWindow.h">
       <Filter>Source\Platform\OSMac</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Platform\OSWindows\WGLContext.h">
+      <Filter>Source\Platform\OSWindows</Filter>
     </ClInclude>
     <ClInclude Include="Source\Platform\OSWindows\WindowsWindow.h">
       <Filter>Source\Platform\OSWindows</Filter>
@@ -2674,6 +2680,12 @@
     </ClCompile>
     <ClCompile Include="Source\Platform\OSMac\MacOSWindow.cpp">
       <Filter>Source\Platform\OSMac</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Platform\OSWindows\WGLContext.cpp">
+      <Filter>Source\Platform\OSWindows</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Platform\OSWindows\WindowsPlatform.cpp">
+      <Filter>Source\Platform\OSWindows</Filter>
     </ClCompile>
     <ClCompile Include="Source\Platform\OSWindows\WindowsWindow.cpp">
       <Filter>Source\Platform\OSWindows</Filter>
