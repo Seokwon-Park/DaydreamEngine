@@ -1,6 +1,3 @@
-[submodule "Daydream/Vendor/spdlog"]
-	path = Daydream/Vendor/spdlog
-	url = https://github.com/gabime/spdlog
 [submodule "Daydream/Vendor/imgui"]
 	path = Daydream/Vendor/imgui
 	url = https://github.com/Seokwon-Park/imgui

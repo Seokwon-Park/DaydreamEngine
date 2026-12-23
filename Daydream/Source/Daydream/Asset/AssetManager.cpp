@@ -138,12 +138,12 @@ namespace Daydream
 	{
 		if (instance == nullptr)
 		{
-			DAYDREAM_CORE_INFO("[AssetManager] AssetManager initialize");
+			DAYDREAM_ASSET_INFO("AssetManager initialize");
 			instance = new AssetManager();
 		}
 		else
 		{
-			DAYDREAM_CORE_WARN("[AssetManager] AssetManager is already initialized!");
+			DAYDREAM_ASSET_WARN("AssetManager is already initialized!");
 		}
 	}
 
@@ -151,7 +151,7 @@ namespace Daydream
 	{
 		if (instance != nullptr)
 		{
-			DAYDREAM_CORE_INFO("[AssetManager] AssetManager shutdown");
+			DAYDREAM_ASSET_INFO("AssetManager shutdown");
 			delete instance;
 			instance = nullptr;
 		}
@@ -296,8 +296,8 @@ namespace Daydream
 		// Copied, because loading a model registers its meshes and materials, which can move the elements of the registry.
 		const AssetMetadata metadata = itr->GetValue();
 
-		DAYDREAM_CORE_INFO(metadata.filePath.ToString());
-		DAYDREAM_CORE_INFO(metadata.handle.ToString());
+		DAYDREAM_CORE_INFO("{}", metadata.filePath.ToString());
+		DAYDREAM_CORE_INFO("{}", metadata.handle.ToString());
 
 		// 2. 메타데이터의 'Type'에 따라 적절한 임포터 호출
 		SharedPtr<Asset> loadedAsset = nullptr;

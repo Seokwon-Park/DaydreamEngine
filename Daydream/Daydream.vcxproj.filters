@@ -216,6 +216,9 @@
     <ClInclude Include="Source\Base\IO\Path.h">
       <Filter>Source\Base\IO</Filter>
     </ClInclude>
+    <ClInclude Include="Source\Base\IO\Yaml.h">
+      <Filter>Source\Base\IO</Filter>
+    </ClInclude>
     <ClInclude Include="Source\Base\Math\Color.h">
       <Filter>Source\Base\Math</Filter>
     </ClInclude>
@@ -265,6 +268,9 @@
       <Filter>Source\Daydream\Core</Filter>
     </ClInclude>
     <ClInclude Include="Source\Daydream\Core\Assert.h">
+      <Filter>Source\Daydream\Core</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Daydream\Core\ConsoleLogSink.h">
       <Filter>Source\Daydream\Core</Filter>
     </ClInclude>
     <ClInclude Include="Source\Daydream\Core\Core.h">
@@ -852,6 +858,12 @@
     <ClInclude Include="Vendor\DreamSTL\Include\DreamSTL\DefaultAllocator.h">
       <Filter>Vendor\DreamSTL\Include\DreamSTL</Filter>
     </ClInclude>
+    <ClInclude Include="Vendor\DreamSTL\Include\DreamSTL\Function.h">
+      <Filter>Vendor\DreamSTL\Include\DreamSTL</Filter>
+    </ClInclude>
+    <ClInclude Include="Vendor\DreamSTL\Include\DreamSTL\Function.inl">
+      <Filter>Vendor\DreamSTL\Include\DreamSTL</Filter>
+    </ClInclude>
     <ClInclude Include="Vendor\DreamSTL\Include\DreamSTL\HashMap.h">
       <Filter>Vendor\DreamSTL\Include\DreamSTL</Filter>
     </ClInclude>
@@ -885,6 +897,9 @@
     <ClInclude Include="Vendor\DreamSTL\Include\DreamSTL\Queue.h">
       <Filter>Vendor\DreamSTL\Include\DreamSTL</Filter>
     </ClInclude>
+    <ClInclude Include="Vendor\DreamSTL\Include\DreamSTL\Queue.inl">
+      <Filter>Vendor\DreamSTL\Include\DreamSTL</Filter>
+    </ClInclude>
     <ClInclude Include="Vendor\DreamSTL\Include\DreamSTL\SharedPtr.h">
       <Filter>Vendor\DreamSTL\Include\DreamSTL</Filter>
     </ClInclude>
@@ -904,6 +919,9 @@
       <Filter>Vendor\DreamSTL\Include\DreamSTL</Filter>
     </ClInclude>
     <ClInclude Include="Vendor\DreamSTL\Include\DreamSTL\StringView.inl">
+      <Filter>Vendor\DreamSTL\Include\DreamSTL</Filter>
+    </ClInclude>
+    <ClInclude Include="Vendor\DreamSTL\Include\DreamSTL\ToString.h">
       <Filter>Vendor\DreamSTL\Include\DreamSTL</Filter>
     </ClInclude>
     <ClInclude Include="Vendor\DreamSTL\Include\DreamSTL\UniquePtr.h">
@@ -2250,6 +2268,9 @@
       <Filter>Source\Daydream\Asset</Filter>
     </ClCompile>
     <ClCompile Include="Source\Daydream\Core\Application.cpp">
+      <Filter>Source\Daydream\Core</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Daydream\Core\ConsoleLogSink.cpp">
       <Filter>Source\Daydream\Core</Filter>
     </ClCompile>
     <ClCompile Include="Source\Daydream\Core\FileDialog.cpp">
