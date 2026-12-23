@@ -10,9 +10,9 @@ namespace Daydream
 {
 	SharedPtr<ModelData> ModelLoader::LoadFromFile(const Path& _filePath)
 	{
-		DAYDREAM_CORE_INFO("Load model {}", _filePath.ToGenericString());
+		DAYDREAM_CORE_INFO("Load model {}", _filePath.ToString());
 
-		String extension = _filePath.GetExtensionString();
+		String extension = _filePath.GetExtension();
 		extension.ToLower();
 
 		SharedPtr<ModelData> model;

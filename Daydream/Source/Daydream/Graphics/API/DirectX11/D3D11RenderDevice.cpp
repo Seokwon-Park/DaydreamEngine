@@ -41,7 +41,7 @@ namespace Daydream
 				//device.Reset();
 	}
 
-	void D3D11RenderDevice::Init()
+	bool D3D11RenderDevice::Init()
 	{
 		UInt32 creationFlags = D3D11_CREATE_DEVICE_BGRA_SUPPORT;
 
@@ -77,7 +77,8 @@ namespace Daydream
 
 		if (FAILED(hr))
 		{
-			DAYDREAM_CORE_ERROR("Failed to Create m_D3DDevice!");
+			DAYDREAM_CORE_ERROR("Failed to create the DirectX11 device! (0x{0:08X})", static_cast<UInt32>(hr));
+			return false;
 		}
 
 		// 렌더 스레드가 그리는 동안 메인 스레드도 버퍼에 데이터를 쓰므로 컨텍스트가 스스로 잠그게 한다
@@ -137,6 +138,7 @@ namespace Daydream
 		info.vendor = GraphicsUtility::GetVendor(adapterDescription.VendorId);
 		info.physicalDeviceInfo = videoCardDescription;
 		info.version = version;
+		return true;
 	}
 
 	void D3D11RenderDevice::Shutdown()
@@ -254,7 +256,12 @@ namespace Daydream
 
 	UniquePtr<Swapchain> D3D11RenderDevice::CreateSwapchain(void* _osWindow, const SwapchainDesc& _desc)
 	{
-		return MakeUnique<D3D11Swapchain>(this, _osWindow, _desc);
+		UniquePtr<D3D11Swapchain> swapchain = MakeUnique<D3D11Swapchain>(this, _osWindow, _desc);
+		if (!swapchain->IsValid())
+		{
+			return nullptr;
+		}
+		return swapchain;
 	}
 
 	//SharedPtr<Texture2D> D3D11RenderDevice::CreateTexture2D(const void* _imageData, const TextureDesc& _desc)

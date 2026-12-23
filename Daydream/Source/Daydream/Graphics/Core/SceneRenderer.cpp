@@ -5,6 +5,7 @@
 #include "Daydream/Scene/Components/TransformComponent.h"
 #include "Daydream/Scene/Components/LightComponent.h"
 #include "Daydream/Scene/Components/MeshRendererComponent.h"
+#include "Daydream/Scene/Components/SkyComponent.h"
 #include "Daydream/Asset/AssetManager.h"
 
 namespace Daydream
@@ -81,6 +82,7 @@ namespace Daydream
 		cameraData.viewProj.projectionMatrix.Transpose();
 		cameraData.viewProj.viewProjectionMatrix.Transpose();
 
+		PrepareSky(scene);
 		PrepareLighting(scene, cameraData);
 
 		RenderGraphDrawList opaqueDrawList = CreateDrawListFromScene(_sceneData.scene, cameraData);
@@ -100,7 +102,7 @@ namespace Daydream
 		renderGraph->Reset();
 
 		// Values the shaders pick up by name
-		Skybox* skybox = scene->GetSkybox();
+		Skybox* skybox = Renderer::GetSkybox();
 		renderGraph->SetConstant("Camera", cameraData.viewProj);
 		renderGraph->SetConstant("LightViewProjection", lightViewProj);
 		renderGraph->SetConstant("Lights", lightData);
@@ -147,13 +149,17 @@ namespace Daydream
 		renderGraph->Write(lightingPass, resultHandle);
 
 		// Skybox. Loads what the passes above wrote, so it runs after them.
-		RenderPassDesc skyboxPassDesc{};
-		skyboxPassDesc.psoDesc.InitWithShaderPipeline(AssetManager::GetAsset<ShaderPipeline>(AssetDefaults::EnvironmentPipelineHandle));
-		skyboxPassDesc.drawList.AddDrawObject(skyboxMesh);
-		skyboxPassDesc.overrides.SetConstant("Camera", skyboxViewProjection);
-		RenderGraphPassHandle skyboxPass = renderGraph->AddRenderPass("SkyboxPass", skyboxPassDesc);
-		renderGraph->Write(skyboxPass, resultHandle, AttachmentLoadOp::Load);
-		renderGraph->WriteDepthStencil(skyboxPass, gbufferDepthHandle, AttachmentLoadOp::Load);
+		if (lightData.skyIntensity > 0.0f)
+		{
+			RenderPassDesc skyboxPassDesc{};
+			skyboxPassDesc.psoDesc.InitWithShaderPipeline(AssetManager::GetAsset<ShaderPipeline>(AssetDefaults::EnvironmentPipelineHandle));
+			skyboxPassDesc.drawList.AddDrawObject(skyboxMesh);
+			skyboxPassDesc.overrides.SetConstant("Camera", skyboxViewProjection);
+			skyboxPassDesc.overrides.SetConstant("Sky", Vector4(lightData.skyIntensity, 0.0f, 0.0f, 0.0f));
+			RenderGraphPassHandle skyboxPass = renderGraph->AddRenderPass("SkyboxPass", skyboxPassDesc);
+			renderGraph->Write(skyboxPass, resultHandle, AttachmentLoadOp::Load);
+			renderGraph->WriteDepthStencil(skyboxPass, gbufferDepthHandle, AttachmentLoadOp::Load);
+		}
 
 		renderGraph->Compile();
 		renderGraph->Execute();
@@ -189,6 +195,24 @@ namespace Daydream
 			}
 		}
 		return drawList;
+	}
+
+	void SceneRenderer::PrepareSky(Scene* _scene)
+	{
+		lightData.skyIntensity = 0.0f;
+		for (EntityHandle handle : _scene->GetAllEntities())
+		{
+			GameEntity* entity = _scene->GetEntity(handle);
+			SkyComponent* sky = entity ? entity->GetComponent<SkyComponent>() : nullptr;
+			if (sky == nullptr) continue;
+
+			if (Texture2D* panorama = AssetManager::GetAsset<Texture2D>(sky->GetPanorama()))
+			{
+				Renderer::GetSkybox()->SetEnvironment(panorama);
+				lightData.skyIntensity = sky->GetIntensity();
+			}
+			return;
+		}
 	}
 
 	void SceneRenderer::PrepareLighting(Scene* _scene, const CameraData& _cameraData)

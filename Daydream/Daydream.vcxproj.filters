@@ -127,6 +127,9 @@
     <Filter Include="Source\Platform\OSMac">
       <UniqueIdentifier>{2C4D8322-98B9-3E1D-61AD-D67ACDD86085}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Source\Platform\OSPosix">
+      <UniqueIdentifier>{0E91C9D0-7AC8-1168-83D2-758BEF883861}</UniqueIdentifier>
+    </Filter>
     <Filter Include="Source\Platform\OSWindows">
       <UniqueIdentifier>{2673ED35-9235-21C0-DBE5-AF4C47E7F99D}</UniqueIdentifier>
     </Filter>
@@ -235,6 +238,9 @@
       <Filter>Source\Base\Time</Filter>
     </ClInclude>
     <ClInclude Include="Source\Base\TypeCast.h">
+      <Filter>Source\Base</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Base\Unicode.h">
       <Filter>Source\Base</Filter>
     </ClInclude>
     <ClInclude Include="Source\Base\Wrappers.h">
@@ -768,6 +774,9 @@
     <ClInclude Include="Source\Daydream\Scene\Components\PropertyType.h">
       <Filter>Source\Daydream\Scene\Components</Filter>
     </ClInclude>
+    <ClInclude Include="Source\Daydream\Scene\Components\SkyComponent.h">
+      <Filter>Source\Daydream\Scene\Components</Filter>
+    </ClInclude>
     <ClInclude Include="Source\Daydream\Scene\Components\SpriteRendererComponent.h">
       <Filter>Source\Daydream\Scene\Components</Filter>
     </ClInclude>
@@ -882,6 +891,12 @@
     <ClInclude Include="Vendor\DreamSTL\Include\DreamSTL\DefaultAllocator.h">
       <Filter>Vendor\DreamSTL\Include\DreamSTL</Filter>
     </ClInclude>
+    <ClInclude Include="Vendor\DreamSTL\Include\DreamSTL\Format.h">
+      <Filter>Vendor\DreamSTL\Include\DreamSTL</Filter>
+    </ClInclude>
+    <ClInclude Include="Vendor\DreamSTL\Include\DreamSTL\Format.inl">
+      <Filter>Vendor\DreamSTL\Include\DreamSTL</Filter>
+    </ClInclude>
     <ClInclude Include="Vendor\DreamSTL\Include\DreamSTL\Function.h">
       <Filter>Vendor\DreamSTL\Include\DreamSTL</Filter>
     </ClInclude>
@@ -906,6 +921,9 @@
     <ClInclude Include="Vendor\DreamSTL\Include\DreamSTL\HashTable.inl">
       <Filter>Vendor\DreamSTL\Include\DreamSTL</Filter>
     </ClInclude>
+    <ClInclude Include="Vendor\DreamSTL\Include\DreamSTL\Iterator.h">
+      <Filter>Vendor\DreamSTL\Include\DreamSTL</Filter>
+    </ClInclude>
     <ClInclude Include="Vendor\DreamSTL\Include\DreamSTL\List.h">
       <Filter>Vendor\DreamSTL\Include\DreamSTL</Filter>
     </ClInclude>
@@ -922,6 +940,12 @@
       <Filter>Vendor\DreamSTL\Include\DreamSTL</Filter>
     </ClInclude>
     <ClInclude Include="Vendor\DreamSTL\Include\DreamSTL\Queue.inl">
+      <Filter>Vendor\DreamSTL\Include\DreamSTL</Filter>
+    </ClInclude>
+    <ClInclude Include="Vendor\DreamSTL\Include\DreamSTL\ReverseIterator.h">
+      <Filter>Vendor\DreamSTL\Include\DreamSTL</Filter>
+    </ClInclude>
+    <ClInclude Include="Vendor\DreamSTL\Include\DreamSTL\ReverseIterator.inl">
       <Filter>Vendor\DreamSTL\Include\DreamSTL</Filter>
     </ClInclude>
     <ClInclude Include="Vendor\DreamSTL\Include\DreamSTL\SharedPtr.h">
@@ -2270,6 +2294,9 @@
     <ClCompile Include="Source\Base\Time\TimeStep.cpp">
       <Filter>Source\Base\Time</Filter>
     </ClCompile>
+    <ClCompile Include="Source\Base\Unicode.cpp">
+      <Filter>Source\Base</Filter>
+    </ClCompile>
     <ClCompile Include="Source\Daydream\Asset\Asset.cpp">
       <Filter>Source\Daydream\Asset</Filter>
     </ClCompile>
@@ -2720,6 +2747,9 @@
     <ClCompile Include="Source\Daydream\Scene\Components\ModelRendererComponent.cpp">
       <Filter>Source\Daydream\Scene\Components</Filter>
     </ClCompile>
+    <ClCompile Include="Source\Daydream\Scene\Components\SkyComponent.cpp">
+      <Filter>Source\Daydream\Scene\Components</Filter>
+    </ClCompile>
     <ClCompile Include="Source\Daydream\Scene\Components\TransformComponent.cpp">
       <Filter>Source\Daydream\Scene\Components</Filter>
     </ClCompile>
@@ -2741,7 +2771,13 @@
     <ClCompile Include="Source\Platform\OSMac\MacOSWindow.cpp">
       <Filter>Source\Platform\OSMac</Filter>
     </ClCompile>
+    <ClCompile Include="Source\Platform\OSPosix\PosixFileSystem.cpp">
+      <Filter>Source\Platform\OSPosix</Filter>
+    </ClCompile>
     <ClCompile Include="Source\Platform\OSWindows\WGLContext.cpp">
+      <Filter>Source\Platform\OSWindows</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Platform\OSWindows\WindowsFileSystem.cpp">
       <Filter>Source\Platform\OSWindows</Filter>
     </ClCompile>
     <ClCompile Include="Source\Platform\OSWindows\WindowsGuiInput.cpp">

@@ -11,7 +11,7 @@ namespace Daydream
 
 	void RenderGraphPass::CompilePass(ShaderPipeline* _pipeline)
 	{
-		DAYDREAM_CORE_ASSERT(_pipeline, "[RenderGraph] Pass " + name + " has no shader pipeline");
+		DAYDREAM_CORE_ASSERT(_pipeline, "[RenderGraph] Pass {} has no shader pipeline", name);
 
 		pipeline = _pipeline;
 		colorWrites.Clear();

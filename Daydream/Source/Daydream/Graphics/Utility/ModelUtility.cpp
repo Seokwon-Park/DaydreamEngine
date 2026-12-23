@@ -1,6 +1,8 @@
 #include "DaydreamPCH.h"
 #include "ModelUtility.h"
 
+#include "Base/Unicode.h"
+
 namespace Daydream
 {
 	namespace
@@ -80,64 +82,25 @@ namespace Daydream
 		}
 	}
 
-	bool ModelUtility::ReadFile(const Path& _path, String& _outBytes)
-	{
-		// Paths from broken files can be anything, so this must not throw.
-		std::error_code error;
-		if (!std::filesystem::is_regular_file(_path, error)) return false;
-		const UInt64 size = std::filesystem::file_size(_path, error);
-		if (error) return false;
-
-		if (size >= String::InvalidIndex) return false;
-
-		_outBytes.Resize(static_cast<UInt32>(size));
-		FileReader reader(_path);
-		if (!reader.IsOpened()) return false;
-		reader.Read(_outBytes.Data(), _outBytes.Size());
-		return true;
-	}
-
 	Path ModelUtility::ToPath(const String& _name)
 	{
-		try
-		{
-			return Path(std::filesystem::path(std::u8string(_name.begin(), _name.end())));
-		}
-		catch (const std::system_error&)
-		{
-		}
-
-		try
-		{
-			return Path(_name);
-		}
-		catch (const std::system_error&)
-		{
-			return Path();
-		}
+		return IsValidUtf8(_name) ? Path(_name) : Path(SystemEncodingToString(_name));
 	}
 
 	String ModelUtility::FindTexture(const Path& _directory, const String& _name)
 	{
-		if (_name.IsEmpty()) return "";
+		const Path name = ToPath(_name);
+		if (name.IsEmpty()) return "";
 
-		// Paths throw if a name can't be converted.
-		try
+		const Path directory = _directory.IsEmpty() ? Path(".") : _directory;
+		for (const Path& candidate : { name, Path(name.GetFileName()) })
 		{
-			const std::filesystem::path name = ToPath(_name);
-			const std::filesystem::path directory = _directory.IsEmpty() ? Path(".") : _directory;
-			for (const std::filesystem::path& candidate : { name, name.filename() })
-			{
-				if (!std::filesystem::is_regular_file(directory / candidate)) continue;
+			if (!FileSystem::IsFile(directory / candidate)) continue;
 
-				// Assets are looked up by path, with upper and lower case as on the disk.
-				// There is no relative path to another drive.
-				const std::filesystem::path relative = std::filesystem::relative(std::filesystem::canonical(directory / candidate), directory);
-				if (!relative.empty()) return (_directory / Path(relative)).ToGenericString();
-			}
-		}
-		catch (const std::system_error&)
-		{
+			// Assets are looked up by path, with upper and lower case as on the disk.
+			// There is no relative path to another drive.
+			Path relative;
+			if (FileSystem::GetRelativePath(directory / candidate, directory, relative)) return (_directory / relative).ToString();
 		}
 		return "";
 	}

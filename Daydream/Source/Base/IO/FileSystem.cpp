@@ -1,91 +1,156 @@
 #include "DaydreamPCH.h"
 #include "FileSystem.h"
 
+#include "Base/IO/File.h"
+
 namespace Daydream
 {
-	FileSystem::FileSystem()
+	namespace
 	{
-	}
-
-	FileSystem::~FileSystem()
-	{
-	}
-	Array<Path> FileSystem::GetDirectoryEntries(const Path& _dirPath)
-	{
-		Array<Path> entries;
-
-		if (!IsDirectory(_dirPath))
+		void AddEntriesRecursive(const Path& _dirPath, Array<Path>& _outPaths)
 		{
-			DAYDREAM_CORE_WARN("GetDirectoryEntries failed: {0} is not a valid directory.", _dirPath.ToString());
-			return entries; 
+			Array<DirectoryEntry> entries;
+			if (!FileSystem::ReadDirectory(_dirPath, entries)) return;
+
+			for (const DirectoryEntry& entry : entries)
+			{
+				_outPaths.Add(entry.path);
+				if (entry.isDirectory && !entry.isLink) AddEntriesRecursive(entry.path, _outPaths);
+			}
 		}
 
-		for (const std::filesystem::directory_entry& entry : std::filesystem::directory_iterator(_dirPath))
+		// 루트 다음부터 '/'로 나눈다
+		Array<StringView> SplitPath(const Path& _path)
 		{
-			entries.Emplace(entry.path());
+			Array<StringView> parts;
+			const StringView text = _path.ToString();
+			for (UInt32 start = 0; start < text.Size();)
+			{
+				UInt32 end = text.Find("/", start);
+				if (end == StringView::InvalidIndex) end = text.Size();
+				if (end > start) parts.Add(text.Substring(start, end - start));
+				start = end + 1;
+			}
+			return parts;
 		}
-
-		return entries;
 	}
-	Array<Path> FileSystem::GetDirectoryEntriesRecursive(const Path& _dirPath)
+
+	bool FileSystem::IsExist(const Path& _path)
 	{
-		Array<Path> entries;
-
-		if (!IsDirectory(_dirPath))
-		{
-			DAYDREAM_CORE_WARN("GetDirectoryEntriesRecursive failed: {0} is not a valid directory.", _dirPath.ToString());
-			return entries;
-		}
-
-		for (const auto& entry : std::filesystem::recursive_directory_iterator(_dirPath))
-		{
-			entries.Emplace(entry.path());
-		}
-
-		return entries;
+		FileInfo info;
+		return GetFileInfo(_path, info);
 	}
-	bool FileSystem::MakeDirectory(const Path& _dirPath)
+
+	bool FileSystem::IsFile(const Path& _path)
 	{
-		return std::filesystem::create_directories(_dirPath);
+		FileInfo info;
+		return GetFileInfo(_path, info) && !info.isDirectory;
 	}
-	bool FileSystem::MakeTextFile(const Path& _filePath, StringView _text)
+
+	bool FileSystem::IsDirectory(const Path& _path)
 	{
-		std::ofstream fout(_filePath.ToString().CStr());
-
-		// 파일이 제대로 열렸는지 검사 (디렉토리가 없거나 권한이 없으면 실패함)
-		if (!fout.is_open())
-		{
-			DAYDREAM_CORE_ERROR("Failed to write text file: {0}", _filePath.ToString());
-			return false;
-		}
-
-		fout.write(_text.Data(), _text.Size());
-		fout.close();
-		
-		return true;
+		FileInfo info;
+		return GetFileInfo(_path, info) && info.isDirectory;
 	}
 
 	UInt64 FileSystem::GetFileLastWriteTime(const Path& _path)
 	{
-		if (!IsFile(_path))
+		FileInfo info;
+		if (!GetFileInfo(_path, info) || info.isDirectory)
 		{
-			DAYDREAM_CORE_WARN("Path is not File!");
+			DAYDREAM_CORE_WARN("GetFileLastWriteTime failed: {0} is not a file.", _path.ToString());
 			return 0;
 		}
-		auto lastTime = std::filesystem::last_write_time(_path);
-		return static_cast<UInt64>(lastTime.time_since_epoch().count());
+		return info.lastWriteTime;
 	}
 
-	//{
-	//	std::string yamlString = YAML::Dump(_node);
+	Array<Path> FileSystem::GetDirectoryEntries(const Path& _dirPath)
+	{
+		Array<Path> paths;
+		Array<DirectoryEntry> entries;
+		if (!ReadDirectory(_dirPath, entries))
+		{
+			DAYDREAM_CORE_WARN("GetDirectoryEntries failed: {0} is not a valid directory.", _dirPath.ToString());
+			return paths;
+		}
 
-	//	return MakeTextFile(_filePath, yamlString);
-	//}
-	//bool FileSystem::MakeYamlFile(const Path& _filePath, const YAML::Emitter& _emitter)
-	//{
-	//	StringView yamlView(_emitter.c_str(), _emitter.size());
+		paths.Reserve(entries.Size());
+		for (DirectoryEntry& entry : entries) paths.Add(std::move(entry.path));
+		return paths;
+	}
 
-	//	return MakeTextFile(_filePath, yamlView);
-	//}
+	Array<Path> FileSystem::GetDirectoryEntriesRecursive(const Path& _dirPath)
+	{
+		Array<Path> paths;
+		if (!IsDirectory(_dirPath))
+		{
+			DAYDREAM_CORE_WARN("GetDirectoryEntriesRecursive failed: {0} is not a valid directory.", _dirPath.ToString());
+			return paths;
+		}
+		AddEntriesRecursive(_dirPath, paths);
+		return paths;
+	}
+
+	bool FileSystem::MakeDirectory(const Path& _dirPath)
+	{
+		if (_dirPath.IsEmpty()) return false;
+		if (IsDirectory(_dirPath)) return true;
+
+		const Path parent = _dirPath.GetParentPath();
+		if (!parent.IsEmpty() && !(parent == _dirPath) && !MakeDirectory(parent)) return false;
+
+		// 그 사이에 다른 프로그램이 만들었어도 성공이다
+		return MakeSingleDirectory(_dirPath) || IsDirectory(_dirPath);
+	}
+
+	bool FileSystem::ReadWholeFile(const Path& _filePath, String& _outBytes)
+	{
+		_outBytes.Clear();
+		FileHandle file;
+		if (!file.OpenForRead(_filePath)) return false;
+
+		const UInt64 size = file.GetSize();
+		if (size >= String::InvalidIndex) return false;
+
+		_outBytes.Resize(static_cast<UInt32>(size));
+		if (file.Read(_outBytes.Data(), size) == size) return true;
+
+		_outBytes.Clear();
+		return false;
+	}
+
+	bool FileSystem::MakeTextFile(const Path& _filePath, StringView _text)
+	{
+		FileHandle file;
+		// 디렉토리가 없거나 권한이 없으면 실패함
+		if (!file.OpenForWrite(_filePath) || !file.Write(_text.Data(), _text.Size()))
+		{
+			DAYDREAM_CORE_ERROR("Failed to write text file: {0}", _filePath.ToString());
+			return false;
+		}
+		return true;
+	}
+
+	bool FileSystem::GetRelativePath(const Path& _path, const Path& _base, Path& _outPath)
+	{
+		Path path;
+		Path base;
+		if (!GetRealPath(_path, path) || !GetRealPath(_base, base)) return false;
+
+		const Array<StringView> pathParts = SplitPath(path);
+		const Array<StringView> baseParts = SplitPath(base);
+
+		UInt32 common = 0;
+		while (common < pathParts.Size() && common < baseParts.Size() && pathParts[common] == baseParts[common]) common++;
+#if defined(_WIN32)
+		// 드라이브나 네트워크 서버가 다르다
+		if (common == 0) return false;
+#endif
+
+		Path result;
+		for (UInt32 i = common; i < baseParts.Size(); i++) result /= "..";
+		for (UInt32 i = common; i < pathParts.Size(); i++) result /= Path(pathParts[i]);
+		_outPath = result.IsEmpty() ? Path(".") : result;
+		return true;
+	}
 }
-

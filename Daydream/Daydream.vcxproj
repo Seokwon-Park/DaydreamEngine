@@ -90,9 +90,12 @@
       <WarningLevel>Level3</WarningLevel>
       <PreprocessorDefinitions>YAML_CPP_STATIC_DEFINE;GLM_FORCE_LEFT_HANDED;GLM_FORCE_DEPTH_ZERO_TO_ONE;DAYDREAM_PLATFORM_WINDOWS;GLFW_INCLUDE_NONE;DAYDREAM_RELEASE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <AdditionalIncludeDirectories>Source;Vendor\glfw\include;Vendor\glad\include;Vendor\imgui;Vendor\glm;Vendor\DaydreamMath;Vendor\DreamSTL\Include;Vendor\stb;Vendor\dxcompiler\include;Vendor\VulkanMemoryAllocator;Vendor\D3D12MemoryAllocator;Vendor\ImGuizmo;Vendor\imgui-node-editor;Vendor\stduuid\include;Vendor\yaml-cpp\include;Vendor\nfd-extended\src\include;Vendor\xxHash;Vendor\ReverieGUI\Include;Vendor\ReverieGUI\Backends\Renderer\OpenGL;Vendor\ReverieGUI\Backends\Renderer\DX11;Vendor\ReverieGUI\Backends\Renderer\DX12;Vendor\ReverieGUI\Backends\Renderer\Vulkan;Vendor\ReverieGUI\Backends\Platform\Win32;$(VULKAN_SDK)\Include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
-      <DebugInformationFormat>EditAndContinue</DebugInformationFormat>
-      <Optimization>Disabled</Optimization>
+      <DebugInformationFormat>ProgramDatabase</DebugInformationFormat>
+      <Optimization>MaxSpeed</Optimization>
+      <FunctionLevelLinking>true</FunctionLevelLinking>
+      <IntrinsicFunctions>true</IntrinsicFunctions>
       <MinimalRebuild>false</MinimalRebuild>
+      <StringPooling>true</StringPooling>
       <RuntimeLibrary>MultiThreadedDLL</RuntimeLibrary>
       <MultiProcessorCompilation>true</MultiProcessorCompilation>
       <AdditionalOptions>/utf-8 %(AdditionalOptions)</AdditionalOptions>
@@ -102,6 +105,8 @@
     <Link>
       <SubSystem>Windows</SubSystem>
       <GenerateDebugInformation>true</GenerateDebugInformation>
+      <EnableCOMDATFolding>true</EnableCOMDATFolding>
+      <OptimizeReferences>true</OptimizeReferences>
     </Link>
     <Lib>
       <AdditionalDependencies>vulkan-1.lib;dxcompiler.lib;dxil.lib;opengl32.lib;spirv-cross-c.lib;spirv-cross-core.lib;spirv-cross-cpp.lib;spirv-cross-glsl.lib;spirv-cross-hlsl.lib;spirv-cross-msl.lib;spirv-cross-reflect.lib;spirv-cross-util.lib;%(AdditionalDependencies)</AdditionalDependencies>
@@ -128,6 +133,7 @@
     <ClInclude Include="Source\Base\Math\TypeTraits.h" />
     <ClInclude Include="Source\Base\Time\TimeStep.h" />
     <ClInclude Include="Source\Base\TypeCast.h" />
+    <ClInclude Include="Source\Base\Unicode.h" />
     <ClInclude Include="Source\Base\Wrappers.h" />
     <ClInclude Include="Source\Daydream.h" />
     <ClInclude Include="Source\Daydream\Asset\Asset.h" />
@@ -305,6 +311,7 @@
     <ClInclude Include="Source\Daydream\Scene\Components\MeshRendererComponent.h" />
     <ClInclude Include="Source\Daydream\Scene\Components\ModelRendererComponent.h" />
     <ClInclude Include="Source\Daydream\Scene\Components\PropertyType.h" />
+    <ClInclude Include="Source\Daydream\Scene\Components\SkyComponent.h" />
     <ClInclude Include="Source\Daydream\Scene\Components\SpriteRendererComponent.h" />
     <ClInclude Include="Source\Daydream\Scene\Components\TransformComponent.h" />
     <ClInclude Include="Source\Daydream\Scene\GameEntity\EntityHandle.h" />
@@ -343,6 +350,8 @@
     <ClInclude Include="Vendor\DreamSTL\Include\DreamSTL\ContiguousIterator.inl" />
     <ClInclude Include="Vendor\DreamSTL\Include\DreamSTL\Core.h" />
     <ClInclude Include="Vendor\DreamSTL\Include\DreamSTL\DefaultAllocator.h" />
+    <ClInclude Include="Vendor\DreamSTL\Include\DreamSTL\Format.h" />
+    <ClInclude Include="Vendor\DreamSTL\Include\DreamSTL\Format.inl" />
     <ClInclude Include="Vendor\DreamSTL\Include\DreamSTL\Function.h" />
     <ClInclude Include="Vendor\DreamSTL\Include\DreamSTL\Function.inl" />
     <ClInclude Include="Vendor\DreamSTL\Include\DreamSTL\HashMap.h" />
@@ -351,12 +360,15 @@
     <ClInclude Include="Vendor\DreamSTL\Include\DreamSTL\HashSet.inl" />
     <ClInclude Include="Vendor\DreamSTL\Include\DreamSTL\HashTable.h" />
     <ClInclude Include="Vendor\DreamSTL\Include\DreamSTL\HashTable.inl" />
+    <ClInclude Include="Vendor\DreamSTL\Include\DreamSTL\Iterator.h" />
     <ClInclude Include="Vendor\DreamSTL\Include\DreamSTL\List.h" />
     <ClInclude Include="Vendor\DreamSTL\Include\DreamSTL\List.inl" />
     <ClInclude Include="Vendor\DreamSTL\Include\DreamSTL\ListIterator.h" />
     <ClInclude Include="Vendor\DreamSTL\Include\DreamSTL\ListIterator.inl" />
     <ClInclude Include="Vendor\DreamSTL\Include\DreamSTL\Queue.h" />
     <ClInclude Include="Vendor\DreamSTL\Include\DreamSTL\Queue.inl" />
+    <ClInclude Include="Vendor\DreamSTL\Include\DreamSTL\ReverseIterator.h" />
+    <ClInclude Include="Vendor\DreamSTL\Include\DreamSTL\ReverseIterator.inl" />
     <ClInclude Include="Vendor\DreamSTL\Include\DreamSTL\SharedPtr.h" />
     <ClInclude Include="Vendor\DreamSTL\Include\DreamSTL\SharedPtr.inl" />
     <ClInclude Include="Vendor\DreamSTL\Include\DreamSTL\Stack.h" />
@@ -807,6 +819,7 @@
     <ClCompile Include="Source\Base\Math\Color.cpp" />
     <ClCompile Include="Source\Base\Math\Transform.cpp" />
     <ClCompile Include="Source\Base\Time\TimeStep.cpp" />
+    <ClCompile Include="Source\Base\Unicode.cpp" />
     <ClCompile Include="Source\Daydream\Asset\Asset.cpp" />
     <ClCompile Include="Source\Daydream\Asset\AssetDefaults.cpp" />
     <ClCompile Include="Source\Daydream\Asset\AssetImporter.cpp" />
@@ -957,6 +970,7 @@
     <ClCompile Include="Source\Daydream\Scene\Components\LightComponent.cpp" />
     <ClCompile Include="Source\Daydream\Scene\Components\MeshRendererComponent.cpp" />
     <ClCompile Include="Source\Daydream\Scene\Components\ModelRendererComponent.cpp" />
+    <ClCompile Include="Source\Daydream\Scene\Components\SkyComponent.cpp" />
     <ClCompile Include="Source\Daydream\Scene\Components\TransformComponent.cpp" />
     <ClCompile Include="Source\Daydream\Scene\GameEntity\EntityHandle.cpp" />
     <ClCompile Include="Source\Daydream\Scene\GameEntity\GameEntity.cpp" />
@@ -966,7 +980,9 @@
     </ClCompile>
     <ClCompile Include="Source\Platform\OSLinux\LinuxWindow.cpp" />
     <ClCompile Include="Source\Platform\OSMac\MacOSWindow.cpp" />
+    <ClCompile Include="Source\Platform\OSPosix\PosixFileSystem.cpp" />
     <ClCompile Include="Source\Platform\OSWindows\WGLContext.cpp" />
+    <ClCompile Include="Source\Platform\OSWindows\WindowsFileSystem.cpp" />
     <ClCompile Include="Source\Platform\OSWindows\WindowsGuiInput.cpp" />
     <ClCompile Include="Source\Platform\OSWindows\WindowsPlatform.cpp" />
     <ClCompile Include="Source\Platform\OSWindows\WindowsWindow.cpp" />

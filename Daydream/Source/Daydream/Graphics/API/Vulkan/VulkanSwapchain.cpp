@@ -21,7 +21,7 @@ namespace Daydream
 #endif
 		if (result != VK_SUCCESS)
 		{
-			DAYDREAM_CORE_ERROR("Failed to create window surface!");
+			throw std::runtime_error("Failed to create window surface!");
 		}
 
 		surface = vk::UniqueSurfaceKHR(tempSurface, vk::detail::ObjectDestroy<vk::Instance, vk::detail::DispatchLoaderDynamic>(device->GetInstance()));
@@ -52,7 +52,7 @@ namespace Daydream
 		SwapchainSupportDetails SwapchainSupport = device->QuerySwapchainSupport(*surface);
 		if (SwapchainSupport.formats.IsEmpty() || SwapchainSupport.presentModes.IsEmpty())
 		{
-			DAYDREAM_CORE_ERROR("GPU has no supported formats or presentmodes");
+			throw std::runtime_error("GPU has no supported formats or presentmodes");
 		}
 
 		surfaceFormat = ChooseSwapSurfaceFormat(SwapchainSupport.formats, desc.format);

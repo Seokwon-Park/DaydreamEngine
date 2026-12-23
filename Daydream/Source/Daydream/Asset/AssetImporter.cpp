@@ -35,8 +35,8 @@ namespace Daydream
 	UniquePtr<Texture2D> AssetImporter::LoadTexture2D(const AssetMetadata& _metaData)
 	{
 		Path texturePath = _metaData.filePath;
-		String pathString = texturePath.ToGenericString();
-		String extension = texturePath.GetExtensionString();
+		String pathString = texturePath.ToString();
+		String extension = texturePath.GetExtension();
 
 		bool isSRGB = IsSRGBTexture(pathString);
 
@@ -63,15 +63,15 @@ namespace Daydream
 	{
 		Path modelPath = _metaData.filePath;
 
-		String pathString = modelPath.ToGenericString();
-		String extension = modelPath.GetExtensionString();
+		String pathString = modelPath.ToString();
+		String extension = modelPath.GetExtension();
 		String metafilePathString = pathString + ".ddmeta";
 
 		SharedPtr<ModelData> modelData = ModelLoader::LoadFromFile(modelPath);
 		if (modelData == nullptr) return nullptr;
 		SharedPtr<Model> newModel = Model::Create(modelData);
 
-		YAML::Node metaNode = YAML::LoadFile(metafilePathString.CStr());
+		YAML::Node metaNode = LoadYamlFile(metafilePathString);
 		bool isGeneratingNewMeta = _metaData.subAssets.IsEmpty();
 
 		if (!metaNode["SubAssets"])
@@ -147,14 +147,14 @@ namespace Daydream
 
 		if (isMetaDirty)
 		{
-			std::ofstream fout(metafilePathString.CStr());
-			fout << metaNode;
-			fout.close();
+			SaveYamlFile(metafilePathString, metaNode);
 		}
 
 		Path matDir = modelPath.GetParentPath() / "Materials";
-		if (FileSystem::IsExist(matDir))
-			FileSystem::MakeDirectory(matDir);
+		if (!modelData->materials.IsEmpty() && !FileSystem::MakeDirectory(matDir))
+		{
+			DAYDREAM_ASSET_ERROR("Failed to create directory {}", matDir.ToString());
+		}
 
 		for (UInt32 i = 0; i < modelData->materials.Size(); i++)
 		{
@@ -167,7 +167,7 @@ namespace Daydream
 			}
 
 			Path matFilePath = matDir / (materialName + ".ddmat");
-			String materialPathString = matFilePath.ToGenericString();
+			String materialPathString = matFilePath.ToString();
 
 			AssetHandle materialHandle;
 			if (FileSystem::IsExist(matFilePath))
@@ -259,9 +259,7 @@ namespace Daydream
 				out << YAML::EndMap;
 				out << YAML::EndMap;
 
-				std::ofstream fout(matFilePath.ToString().CStr());
-				fout << out.c_str();
-				fout.close();
+				FileSystem::MakeTextFile(matFilePath, out.c_str());
 			}
 			newModel->AddMaterial(materialHandle);
 			//SharedPtr<Material> newMat = Material::Create(ResourceManager::GetResource<PipelineState>("ForwardPSO"));
@@ -297,11 +295,11 @@ namespace Daydream
 	{
 		Path materialPath = _metaData.filePath;
 
-		String pathString = materialPath.ToGenericString();
-		String extension = materialPath.GetExtensionString();
+		String pathString = materialPath.ToString();
+		String extension = materialPath.GetExtension();
 		String metafilePathString = pathString + ".ddmeta";
 
-		YAML::Node metaNode = YAML::LoadFile(pathString.CStr());
+		YAML::Node metaNode = LoadYamlFile(materialPath);
 		if (!metaNode["Material"])
 		{
 			//Error : is not material
@@ -317,9 +315,7 @@ namespace Daydream
 			matNode.remove("PSO");
 			matNode["ShaderPipeline"] = "GBufferPipeline";
 
-			std::ofstream fout(materialPath.ToString().CStr());
-			fout << metaNode;
-			fout.close();
+			SaveYamlFile(materialPath, metaNode);
 		}
 		else
 		{

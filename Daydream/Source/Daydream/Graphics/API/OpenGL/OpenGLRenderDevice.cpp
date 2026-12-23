@@ -29,15 +29,21 @@ namespace Daydream
 		Platform::DestroyGLContext(sharedContext);
 		Platform::DestroyGLContext(glContext);
 	}
-	void OpenGLRenderDevice::Init()
+	bool OpenGLRenderDevice::Init()
 	{
 		// 아직 창을 모르므로 보이지 않는 창에 붙인다. 그릴 창은 OpenGLSwapchain이 붙인다
 		glContext = Platform::CreateGLContext();
-		DAYDREAM_CORE_ASSERT(glContext, "Could not create OpenGL context!");
+		if (glContext == nullptr)
+		{
+			return false; // 이유는 CreateGLContext가 로그에 남겼다
+		}
 		Platform::MakeGLContextCurrent(glContext);
 
-		int status = gladLoadGLLoader(Platform::GetGLProcAddress);
-		DAYDREAM_CORE_ASSERT(status, "Failed to initialize Glad!");
+		if (!gladLoadGLLoader(Platform::GetGLProcAddress))
+		{
+			DAYDREAM_CORE_ERROR("Failed to initialize Glad!");
+			return false;
+		}
 
 		glEnable(GL_DEBUG_OUTPUT);
 		glEnable(GL_DEBUG_OUTPUT_SYNCHRONOUS); // 에러 발생 즉시 콜백 
@@ -67,6 +73,7 @@ namespace Daydream
 		info.vendor = reinterpret_cast<const char*>(glGetString(GL_VENDOR));
 		info.physicalDeviceInfo = reinterpret_cast<const char*>(glGetString(GL_RENDERER));
 		info.version = reinterpret_cast<const char*>(glGetString(GL_VERSION));
+		return true;
 	}
 	void OpenGLRenderDevice::Shutdown()
 	{
@@ -166,7 +173,12 @@ namespace Daydream
 
 	UniquePtr<Swapchain> Daydream::OpenGLRenderDevice::CreateSwapchain(void* _osWindow, const SwapchainDesc& _desc)
 	{
-		return MakeUnique<OpenGLSwapchain>(this, _osWindow, _desc);
+		UniquePtr<OpenGLSwapchain> swapchain = MakeUnique<OpenGLSwapchain>(this, _osWindow, _desc);
+		if (!swapchain->IsValid())
+		{
+			return nullptr;
+		}
+		return swapchain;
 	}
 
 	/*SharedPtr<Texture2D> OpenGLRenderDevice::CreateEmptyTexture2D(const TextureDesc& _desc)

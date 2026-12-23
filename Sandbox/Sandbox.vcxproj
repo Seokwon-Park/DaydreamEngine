@@ -52,7 +52,7 @@
     <TargetExt>.exe</TargetExt>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
-    <LinkIncremental>true</LinkIncremental>
+    <LinkIncremental>false</LinkIncremental>
     <OutDir>$(ProjectDir)..\Build\Bin\Release\Sandbox\</OutDir>
     <IntDir>$(ProjectDir)..\Build\Intermediate\Release\Sandbox\</IntDir>
     <TargetName>Sandbox</TargetName>
@@ -90,9 +90,12 @@ copy /B /Y "..\Daydream\Vendor\dxcompiler\dxil.dll" "..\Build\Bin\Debug\$(Projec
       <WarningLevel>Level3</WarningLevel>
       <PreprocessorDefinitions>DAYDREAM_PLATFORM_WINDOWS;DAYDREAM_RELEASE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <AdditionalIncludeDirectories>..\Daydream\Source;..\Daydream\Vendor;..\Daydream\Vendor\DaydreamMath;..\Daydream\Vendor\DreamSTL\Include;..\Daydream\Vendor\imgui;..\Daydream\Vendor\ImGuizmo;..\Daydream\Vendor\imgui-node-editor;..\Daydream\Vendor\stduuid\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
-      <DebugInformationFormat>EditAndContinue</DebugInformationFormat>
-      <Optimization>Disabled</Optimization>
+      <DebugInformationFormat>ProgramDatabase</DebugInformationFormat>
+      <Optimization>MaxSpeed</Optimization>
+      <FunctionLevelLinking>true</FunctionLevelLinking>
+      <IntrinsicFunctions>true</IntrinsicFunctions>
       <MinimalRebuild>false</MinimalRebuild>
+      <StringPooling>true</StringPooling>
       <RuntimeLibrary>MultiThreadedDLL</RuntimeLibrary>
       <MultiProcessorCompilation>true</MultiProcessorCompilation>
       <AdditionalOptions>/utf-8 %(AdditionalOptions)</AdditionalOptions>
@@ -102,6 +105,8 @@ copy /B /Y "..\Daydream\Vendor\dxcompiler\dxil.dll" "..\Build\Bin\Debug\$(Projec
     <Link>
       <SubSystem>Console</SubSystem>
       <GenerateDebugInformation>true</GenerateDebugInformation>
+      <EnableCOMDATFolding>true</EnableCOMDATFolding>
+      <OptimizeReferences>true</OptimizeReferences>
     </Link>
     <ProjectReference>
     </ProjectReference>

@@ -36,6 +36,7 @@ namespace Daydream
 			UInt32 width = 0;
 			UInt32 height = 0;
 			bool isRevealed = false;
+			bool isFailed = false;
 		};
 
 		UniquePtr<Reverie::Context> context;

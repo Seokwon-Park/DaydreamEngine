@@ -91,7 +91,22 @@ namespace Daydream
 	{
 	}
 
-	void VulkanRenderDevice::Init()
+	bool VulkanRenderDevice::Init()
+	{
+		// vulkan.hpp는 실패를 예외로 알려 준다
+		try
+		{
+			CreateDevice();
+		}
+		catch (const std::exception& _exception)
+		{
+			DAYDREAM_CORE_ERROR("Failed to create the Vulkan device! ({0})", _exception.what());
+			return false;
+		}
+		return true;
+	}
+
+	void VulkanRenderDevice::CreateDevice()
 	{
 		CreateInstance();
 		SetupDebugMessenger();
@@ -259,7 +274,15 @@ namespace Daydream
 
 	UniquePtr<Swapchain> VulkanRenderDevice::CreateSwapchain(void* _osWindow, const SwapchainDesc& _desc)
 	{
-		return MakeUnique<VulkanSwapchain>(this, _osWindow, _desc);
+		try
+		{
+			return MakeUnique<VulkanSwapchain>(this, _osWindow, _desc);
+		}
+		catch (const std::exception& _exception)
+		{
+			DAYDREAM_CORE_ERROR("Failed to create the Vulkan swapchain! ({0})", _exception.what());
+			return nullptr;
+		}
 	}
 
 	//SharedPtr<Texture2D> VulkanRenderDevice::CreateTexture2D(const void* _imageData, const TextureDesc& _desc)
@@ -767,8 +790,7 @@ namespace Daydream
 		vk::detail::defaultDispatchLoaderDynamic.init();
 		if (enableValidationLayers == true && CheckValidationLayerSupport() == false)
 		{
-			DAYDREAM_CORE_ERROR("Validation layers requested, but not available!");
-			throw std::runtime_error("Validation layers not supported!");
+			throw std::runtime_error("Validation layers requested, but not available. Is the Vulkan SDK installed?");
 		}
 
 		vk::ApplicationInfo appInfo(
@@ -827,7 +849,7 @@ namespace Daydream
 		Array<vk::PhysicalDevice> physicalDevices = ToArray(instance->enumeratePhysicalDevices());
 		if (physicalDevices.IsEmpty())
 		{
-			DAYDREAM_CORE_ERROR("Failed to find GPUs with Vulkan support!");
+			throw std::runtime_error("Failed to find GPUs with Vulkan support!");
 		}
 
 		for (const vk::PhysicalDevice& device : physicalDevices)
@@ -841,7 +863,7 @@ namespace Daydream
 
 		if (physicalDevice == VK_NULL_HANDLE)
 		{
-			DAYDREAM_CORE_ERROR("Failed to find a suitable GPU!");
+			throw std::runtime_error("Failed to find a suitable GPU!");
 		}
 	}
 	void VulkanRenderDevice::CreateLogicalDevice()

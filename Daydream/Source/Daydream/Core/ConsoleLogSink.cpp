@@ -76,16 +76,13 @@ namespace Daydream
 		std::tm local = {};
 		localtime_s(&local, &seconds);
 
-		char header[96];
-		const auto result = std::format_to_n(header, sizeof(header), "[{:02}:{:02}:{:02}.{:03}] {:<8} {:<5} ",
-			local.tm_hour, local.tm_min, local.tm_sec, milliseconds, _record.category, GetLevelName(_record.level));
-
 		line.Clear();
 		if (useColor)
 		{
 			line.Append(GetLevelColor(_record.level));
 		}
-		line.Append(DreamSTL::StringView(header, static_cast<DreamSTL::StringView::SizeType>(result.out - header)));
+		DreamSTL::FormatTo(line, "[{:02}:{:02}:{:02}.{:03}] {:<8} {:<5} ",
+			local.tm_hour, local.tm_min, local.tm_sec, milliseconds, _record.category, GetLevelName(_record.level));
 		line.Append(_record.message);
 		if (useColor)
 		{

@@ -217,7 +217,7 @@ namespace Daydream
 
 	AssetHandle AssetManager::GetAssetHandleByPath(const Path& _path)
 	{
-		auto itr = instance->assetPathMap.Find(_path.ToGenericString());
+		auto itr = instance->assetPathMap.Find(_path.ToString());
 		if (itr == instance->assetPathMap.end())
 		{
 			return AssetHandle();
@@ -237,7 +237,7 @@ namespace Daydream
 
 	AssetMetadata AssetManager::LoadMetadata(const Path& _metafilePath)
 	{
-		YAML::Node metaNode = YAML::LoadFile(_metafilePath.ToString().CStr());
+		YAML::Node metaNode = LoadYamlFile(_metafilePath);
 		if (!metaNode["Handle"])
 		{
 			return AssetMetadata(); // 유효하지 않음
@@ -269,7 +269,7 @@ namespace Daydream
 				subAssetMetadata.type = StringToAssetType(meshNode["Type"].as<String>());
 				subAssetMetadata.name = meshNode["Name"].as<String>();
 
-				metadata.subAssets[subAssetMetadata.filePath.ToGenericString()] = subAssetMetadata;
+				metadata.subAssets[subAssetMetadata.filePath.ToString()] = subAssetMetadata;
 				DAYDREAM_CORE_INFO("{}", subAsset.first.as<String>());
 			}
 			break;
@@ -545,12 +545,18 @@ namespace Daydream
 
 	void AssetManager::ProcessDirectory(const Path& _directoryPath, bool _isRecursive)
 	{
-		Array<Path> dirEntries = FileSystem::GetDirectoryEntries(_directoryPath);
-		for (auto dirPath : dirEntries)
+		Array<DirectoryEntry> entries;
+		if (!FileSystem::ReadDirectory(_directoryPath, entries))
 		{
-			String ext = dirPath.GetExtensionString();
+			DAYDREAM_CORE_WARN("{} is not a valid directory.", _directoryPath.ToString());
+			return;
+		}
+		for (const DirectoryEntry& entry : entries)
+		{
+			const Path& dirPath = entry.path;
+			String ext = dirPath.GetExtension();
 			if (ext == ".ddmeta") continue;
-			if (FileSystem::IsDirectory(dirPath))
+			if (entry.isDirectory)
 			{
 				if (_isRecursive)
 				{
@@ -578,7 +584,7 @@ namespace Daydream
 		if (!FileSystem::IsExist(metafilePath))
 		{
 			metadata.handle = AssetHandle::Generate();
-			metadata.filePath = _filePath.ToString(); // TODO: 상대 경로로 변환해야 함
+			metadata.filePath = _filePath; // TODO: 상대 경로로 변환해야 함
 			metadata.type = _assetType;
 			metadata.name = _filePath.GetFileNameWithoutExt();
 			//Create metafile
@@ -602,7 +608,7 @@ namespace Daydream
 		if (assetRegistry.Find(_metadata.handle) == assetRegistry.end())
 		{
 			assetRegistry[_metadata.handle] = _metadata;
-			assetPathMap[_metadata.filePath.ToGenericString()] = _metadata.handle;
+			assetPathMap[_metadata.filePath.ToString()] = _metadata.handle;
 		}
 		if (!_metadata.subAssets.IsEmpty())
 		{
@@ -628,9 +634,7 @@ namespace Daydream
 		out << YAML::Key << "Name" << YAML::Value << _metadata.name;
 		out << YAML::EndMap;
 
-		std::ofstream fout(metafilePath.ToString().CStr());
-		fout << out.c_str();
-		fout.close();
+		FileSystem::MakeTextFile(metafilePath, out.c_str());
 	}
 }
 

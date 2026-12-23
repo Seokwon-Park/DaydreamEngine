@@ -24,7 +24,7 @@ namespace Daydream
 		GLenum err = glGetError();
 		if (err != GL_NO_ERROR)
 		{
-			DAYDREAM_CORE_ASSERT(false, "Failed To Create TextureView : {0x%x}!", err);
+			DAYDREAM_CORE_ASSERT(false, "Failed To Create TextureView : {:#x}!", err);
 		}
 	}
 }

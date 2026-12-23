@@ -11,6 +11,8 @@ namespace Daydream
 
 	RenderThread::~RenderThread()
 	{
+		// 스레드가 잠든 채로 남으면 jthread가 끝나기를 영원히 기다린다
+		Stop();
 	}
 
 	void RenderThread::Start()

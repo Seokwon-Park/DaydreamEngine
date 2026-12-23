@@ -24,3 +24,21 @@ namespace YAML
 		return _emitter.Write(_string.CStr(), _string.Size());
 	}
 }
+
+namespace Daydream
+{
+	// YAML::LoadFile은 한글 경로를 열지 못하므로 이것을 쓸 것. 파일이 없으면 YAML::LoadFile처럼 YAML::BadFile을 던진다
+	inline YAML::Node LoadYamlFile(const Path& _path)
+	{
+		String text;
+		if (!FileSystem::ReadWholeFile(_path, text)) throw YAML::BadFile(_path.ToString().CStr());
+		return YAML::Load(text.CStr());
+	}
+
+	inline bool SaveYamlFile(const Path& _path, const YAML::Node& _node)
+	{
+		YAML::Emitter out;
+		out << _node;
+		return FileSystem::MakeTextFile(_path, out.c_str());
+	}
+}

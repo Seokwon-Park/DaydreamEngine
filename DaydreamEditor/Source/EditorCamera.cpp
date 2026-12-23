@@ -77,7 +77,7 @@ namespace Daydream
 		return data;
 	}
 
-	inline void EditorCamera::SetPosition(Vector3 _position)
+	void EditorCamera::SetPosition(Vector3 _position)
 	{
 		transform.position = _position;
 		UpdateViewMatrix();

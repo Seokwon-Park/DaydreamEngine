@@ -95,12 +95,14 @@ namespace Daydream
 					Renderer::EnqueueCommand([handle]() { Reverie::Win32Platform::SetRevealed(handle, false); });
 					target.isRevealed = false;
 				}
+				target.isFailed = false;
 				continue;
 			}
 
 			const Reverie::DetachedWindow& content = *windows[i].content;
 			const UInt32 width = static_cast<UInt32>(content.rect.w);
 			const UInt32 height = static_cast<UInt32>(content.rect.h);
+			if (target.isFailed) continue;
 			if (target.swapchain == nullptr)
 			{
 				SwapchainDesc desc;
@@ -111,6 +113,11 @@ namespace Daydream
 				desc.isVSync = false; // 메인 창이 이미 기다린다. 창마다 기다리면 창의 수만큼 느려진다
 				Renderer::WaitForRenderThread();
 				target.swapchain = Swapchain::Create(handle, desc);
+				if (target.swapchain == nullptr)
+				{
+					target.isFailed = true; // 이 창이 메인 창으로 돌아갈 때까지 다시 만들지 않는다
+					continue;
+				}
 			}
 			Swapchain* swapchain = target.swapchain.Get();
 			if (target.width != width || target.height != height)

@@ -16,6 +16,8 @@ namespace Daydream
 		void CreateBackBufferView();
 		virtual ~D3D12Swapchain() override;
 
+		bool IsValid() const { return fence != nullptr; } // 생성자가 마지막으로 만드는 것
+
 		virtual void SetVSync(bool _enabled) override;
 		virtual void Present() override;
 		//virtual void ResizeSwapchain(UInt32 _width, UInt32 height) override;

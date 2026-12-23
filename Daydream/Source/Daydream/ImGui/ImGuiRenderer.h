@@ -15,6 +15,8 @@ namespace Daydream
 		virtual void Shutdown();
 		virtual void NewFrame();
 		virtual void RenderDrawData(RenderCommandList* _activeCommandList, ImDrawData* _drawData);
+
+		bool IsInitialized() const { return mainWindow != nullptr; }
 	private:
 		DaydreamWindow* mainWindow = nullptr;
 	};

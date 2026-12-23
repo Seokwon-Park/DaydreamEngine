@@ -6,7 +6,6 @@
 #include "EditorPanels/ConsolePanel.h"
 #include "EditorPanels/PropertyPanel.h"
 #include "EditorPanels/AssetBrowserPanel.h"
-#include "EditorPanels/SkyboxPanel.h"
 #include "EditorCamera.h"
 
 
@@ -45,7 +44,6 @@ namespace Daydream
 
 		bool isDockLayoutSet = false;
 		bool isTestOpen = true;
-		bool isSkyboxOpen = false;
 		bool isImGuiDemoOpen = false;
 		Float32 smoothedFrameTime = 0.0f;
 
@@ -90,6 +88,5 @@ namespace Daydream
 		UniquePtr<PropertyPanel> propertyPanel;
 		UniquePtr<SceneHierarchyPanel> sceneHierarchyPanel;
 		UniquePtr<AssetBrowserPanel> assetBrowserPanel;
-		UniquePtr<SkyboxPanel> skyboxPanel;
 	};
 }

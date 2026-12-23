@@ -12,7 +12,7 @@ namespace Daydream
 		OpenGLRenderDevice();
 		~OpenGLRenderDevice() override;
 
-		virtual void Init() override;
+		virtual bool Init() override;
 		virtual void Shutdown() override;
 
 		virtual UniquePtr<RenderContext> CreateContext() override;

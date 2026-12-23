@@ -52,7 +52,7 @@
     <TargetExt>.exe</TargetExt>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
-    <LinkIncremental>true</LinkIncremental>
+    <LinkIncremental>false</LinkIncremental>
     <OutDir>$(ProjectDir)..\Build\Bin\Release\DaydreamEditor\</OutDir>
     <IntDir>$(ProjectDir)..\Build\Intermediate\Release\DaydreamEditor\</IntDir>
     <TargetName>DaydreamEditor</TargetName>
@@ -90,9 +90,12 @@ copy /B /Y "..\Daydream\Vendor\dxcompiler\dxil.dll" "..\Build\Bin\Debug\$(Projec
       <WarningLevel>Level3</WarningLevel>
       <PreprocessorDefinitions>DAYDREAM_PLATFORM_WINDOWS;DAYDREAM_RELEASE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <AdditionalIncludeDirectories>..\Daydream\Source;..\Daydream\Vendor;..\Daydream\Vendor\DaydreamMath;..\Daydream\Vendor\DreamSTL\Include;..\Daydream\Vendor\imgui;..\Daydream\Vendor\ImGuizmo;..\Daydream\Vendor\imgui-node-editor;..\Daydream\Vendor\ReverieGUI\Include;..\Daydream\Vendor\stduuid\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
-      <DebugInformationFormat>EditAndContinue</DebugInformationFormat>
-      <Optimization>Disabled</Optimization>
+      <DebugInformationFormat>ProgramDatabase</DebugInformationFormat>
+      <Optimization>MaxSpeed</Optimization>
+      <FunctionLevelLinking>true</FunctionLevelLinking>
+      <IntrinsicFunctions>true</IntrinsicFunctions>
       <MinimalRebuild>false</MinimalRebuild>
+      <StringPooling>true</StringPooling>
       <RuntimeLibrary>MultiThreadedDLL</RuntimeLibrary>
       <MultiProcessorCompilation>true</MultiProcessorCompilation>
       <AdditionalOptions>/utf-8 %(AdditionalOptions)</AdditionalOptions>
@@ -102,6 +105,8 @@ copy /B /Y "..\Daydream\Vendor\dxcompiler\dxil.dll" "..\Build\Bin\Debug\$(Projec
     <Link>
       <SubSystem>Console</SubSystem>
       <GenerateDebugInformation>true</GenerateDebugInformation>
+      <EnableCOMDATFolding>true</EnableCOMDATFolding>
+      <OptimizeReferences>true</OptimizeReferences>
     </Link>
     <ProjectReference>
     </ProjectReference>
@@ -117,7 +122,6 @@ copy /B /Y "..\Daydream\Vendor\dxcompiler\dxil.dll" "..\Build\Bin\Release\$(Proj
     <ClInclude Include="Source\EditorPanels\ConsolePanel.h" />
     <ClInclude Include="Source\EditorPanels\PropertyPanel.h" />
     <ClInclude Include="Source\EditorPanels\SceneHierarchyPanel.h" />
-    <ClInclude Include="Source\EditorPanels\SkyboxPanel.h" />
     <ClInclude Include="Source\EditorPanels\TransformGizmo.h" />
     <ClInclude Include="Source\EditorPanels\UIPanel.h" />
     <ClInclude Include="Source\EditorPanels\ViewportPanel.h" />
@@ -130,7 +134,6 @@ copy /B /Y "..\Daydream\Vendor\dxcompiler\dxil.dll" "..\Build\Bin\Release\$(Proj
     <ClCompile Include="Source\EditorPanels\ConsolePanel.cpp" />
     <ClCompile Include="Source\EditorPanels\PropertyPanel.cpp" />
     <ClCompile Include="Source\EditorPanels\SceneHierarchyPanel.cpp" />
-    <ClCompile Include="Source\EditorPanels\SkyboxPanel.cpp" />
     <ClCompile Include="Source\EditorPanels\TransformGizmo.cpp" />
     <ClCompile Include="Source\EditorPanels\ViewportPanel.cpp" />
   </ItemGroup>

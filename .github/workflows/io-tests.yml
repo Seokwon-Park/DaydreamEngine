@@ -1,0 +1,50 @@
+name: IO Tests
+
+on:
+  push:
+    paths:
+      - "Daydream/Source/Base/**"
+      - "Daydream/Source/Platform/**FileSystem.cpp"
+      - "Daydream/Vendor/DreamSTL"
+      - "Daydream/Vendor/DaydreamMath"
+      - "Tests/IO/**"
+      - ".github/workflows/io-tests.yml"
+  pull_request:
+    paths:
+      - "Daydream/Source/Base/**"
+      - "Daydream/Source/Platform/**FileSystem.cpp"
+      - "Daydream/Vendor/DreamSTL"
+      - "Daydream/Vendor/DaydreamMath"
+      - "Tests/IO/**"
+      - ".github/workflows/io-tests.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, ubuntu-latest, macos-latest]
+        config: [Debug, Release]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+      # 테스트에 필요한 서브모듈만 받는다
+      - run: git submodule update --init --depth 1 Daydream/Vendor/DreamSTL Daydream/Vendor/DaydreamMath
+      - run: cmake -S Tests/IO -B Build/IOTests -DCMAKE_BUILD_TYPE=${{ matrix.config }}
+      - run: cmake --build Build/IOTests --config ${{ matrix.config }} 2>&1 | tee build.log
+        shell: bash
+      - run: ctest --test-dir Build/IOTests -C ${{ matrix.config }} --verbose 2>&1 | tee test.log
+        shell: bash
+      # 로그를 열지 않아도 실행 페이지에서 결과와 실패한 이유가 보이게 한다
+      - if: always()
+        shell: bash
+        run: |
+          touch build.log test.log
+          errors=$(grep -hE "error|FAIL|    got|      at |SUMMARY" build.log test.log | grep -v "0 failed" | cut -c1-400 | head -20 | sed 's/%/%25/g' | awk '{printf "%s%%0A", $0}' || true)
+          if [ "${{ job.status }}" != "success" ]; then echo "::error::$errors"; fi
+          result=$(grep -hE "passed,|skipped:" test.log | awk '{printf "%s%%0A", $0}' || true)
+          echo "::notice::$result"

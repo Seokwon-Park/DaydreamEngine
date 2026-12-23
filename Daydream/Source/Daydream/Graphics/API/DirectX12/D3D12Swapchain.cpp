@@ -43,8 +43,15 @@ namespace Daydream
 			swapChain1.GetAddressOf()
 		);
 
-		swapChain1->QueryInterface(swapchain.GetAddressOf());
-		DAYDREAM_CORE_ASSERT(SUCCEEDED(hr), "Failed to create swapChain!");
+		if (SUCCEEDED(hr))
+		{
+			hr = swapChain1->QueryInterface(swapchain.GetAddressOf());
+		}
+		if (FAILED(hr))
+		{
+			DAYDREAM_CORE_ERROR("Failed to create the DirectX12 swapchain! (0x{0:08X})", static_cast<UInt32>(hr));
+			return;
+		}
 
 		commandLists.Resize(_desc.imageCount);
 		for (UInt32 i = 0; i < _desc.imageCount; i++)
@@ -75,22 +82,30 @@ namespace Daydream
 		frameIndex = swapchain->GetCurrentBackBufferIndex();
 
 		fenceValues.Resize(_desc.imageCount);
-		//fence가 0까지는 완료된 상태로 생성
-		hr = device->GetDevice()->CreateFence(fenceValues[frameIndex], D3D12_FENCE_FLAG_NONE, IID_PPV_ARGS(fence.GetAddressOf()));
-		//fenceValues[frameIndex]++;
-		//fenceEvent = CreateEvent(nullptr, FALSE, FALSE, nullptr);
 		fenceEvent.Attach(CreateEventEx(nullptr, nullptr, 0, EVENT_MODIFY_STATE | SYNCHRONIZE));
 		if (fenceEvent == nullptr)
 		{
 			DAYDREAM_CORE_ERROR("Failed to Create FenceEvent!");
+			return;
 		}
+		//fence가 0까지는 완료된 상태로 생성
+		hr = device->GetDevice()->CreateFence(fenceValues[frameIndex], D3D12_FENCE_FLAG_NONE, IID_PPV_ARGS(fence.GetAddressOf()));
+		if (FAILED(hr))
+		{
+			DAYDREAM_CORE_ERROR("Failed to create the DirectX12 swapchain fence! (0x{0:08X})", static_cast<UInt32>(hr));
+			return;
+		}
+		//fenceValues[frameIndex]++;
 
 		currentFenceValue = 0;
 	}
 	
 	D3D12Swapchain::~D3D12Swapchain()
 	{
-		WaitForGPU();
+		if (IsValid())
+		{
+			WaitForGPU();
+		}
 		device = nullptr;
 	}
 	void D3D12Swapchain::SetVSync(bool _enabled)

@@ -1,0 +1,214 @@
+#include "DaydreamPCH.h"
+
+#if defined(_WIN32)
+
+#ifndef NOMINMAX
+	#define NOMINMAX
+#endif
+#include <Windows.h>
+
+#include "Base/IO/File.h"
+#include "Base/IO/FileSystem.h"
+#include "Base/Unicode.h"
+
+namespace Daydream
+{
+	namespace
+	{
+		constexpr DWORD ShareAll = FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE;
+
+		WideString GetFullPath(const WideString& _path)
+		{
+			const DWORD needed = GetFullPathNameW(_path.c_str(), 0, nullptr, nullptr);
+			WideString result(needed, L'\0');
+			const DWORD length = needed > 0 ? GetFullPathNameW(_path.c_str(), needed, result.data(), nullptr) : 0;
+			result.resize(length < needed ? length : 0);
+			return result;
+		}
+
+		// Windows API는 260자보다 긴 경로를 받지 않는다. "\\?\"를 붙인 절대 경로는 받는다
+		WideString ToNativePath(const Path& _path)
+		{
+			WideString path = _path.ToWString();
+			// 폴더는 안에 만들 8.3 형식 이름 12자까지 더해 260자를 넘으면 안 된다
+			if (path.size() < MAX_PATH - 12 && _path.IsAbsolute()) return path;
+
+			WideString full = GetFullPath(path);
+			if (full.size() < MAX_PATH - 12 || full.starts_with(L"\\\\?\\")) return path;
+			if (full.starts_with(L"\\\\")) return L"\\\\?\\UNC\\" + full.substr(2);
+			return L"\\\\?\\" + full;
+		}
+
+		UInt64 Combine(DWORD _high, DWORD _low)
+		{
+			return (static_cast<UInt64>(_high) << 32) | _low;
+		}
+
+		// 폴더도 열 수 있다. 읽기 권한 없이 정보만 볼 때 쓴다
+		HANDLE OpenForInfo(const WideString& _path)
+		{
+			return CreateFileW(_path.c_str(), FILE_READ_ATTRIBUTES, ShareAll, nullptr, OPEN_EXISTING, FILE_FLAG_BACKUP_SEMANTICS, nullptr);
+		}
+
+		HANDLE ToHandle(Int64 _handle)
+		{
+			return reinterpret_cast<HANDLE>(static_cast<intptr_t>(_handle));
+		}
+	}
+
+	bool FileSystem::GetFileInfo(const Path& _path, FileInfo& _outInfo)
+	{
+		if (_path.IsEmpty()) return false;
+		const WideString path = ToNativePath(_path);
+
+		WIN32_FILE_ATTRIBUTE_DATA data;
+		if (!GetFileAttributesExW(path.c_str(), GetFileExInfoStandard, &data)) return false;
+
+		if (data.dwFileAttributes & FILE_ATTRIBUTE_REPARSE_POINT)
+		{
+			// 위의 정보는 링크 자신의 것이므로, 열어서 대상의 정보를 본다
+			const HANDLE file = OpenForInfo(path);
+			if (file == INVALID_HANDLE_VALUE) return false;
+			BY_HANDLE_FILE_INFORMATION target;
+			const bool hasInfo = GetFileInformationByHandle(file, &target);
+			CloseHandle(file);
+			if (!hasInfo) return false;
+
+			data.dwFileAttributes = target.dwFileAttributes;
+			data.nFileSizeHigh = target.nFileSizeHigh;
+			data.nFileSizeLow = target.nFileSizeLow;
+			data.ftLastWriteTime = target.ftLastWriteTime;
+		}
+
+		_outInfo.isDirectory = (data.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY) != 0;
+		_outInfo.size = _outInfo.isDirectory ? 0 : Combine(data.nFileSizeHigh, data.nFileSizeLow);
+		_outInfo.lastWriteTime = Combine(data.ftLastWriteTime.dwHighDateTime, data.ftLastWriteTime.dwLowDateTime);
+		return true;
+	}
+
+	bool FileSystem::ReadDirectory(const Path& _dirPath, Array<DirectoryEntry>& _outEntries)
+	{
+		_outEntries.Clear();
+		if (_dirPath.IsEmpty()) return false;
+
+		const WideString pattern = ToNativePath(_dirPath / "*");
+		WIN32_FIND_DATAW data;
+		const HANDLE find = FindFirstFileExW(pattern.c_str(), FindExInfoBasic, &data, FindExSearchNameMatch, nullptr, 0);
+		// 드라이브의 루트가 비어 있으면 "."도 없어서 파일을 찾지 못한다
+		if (find == INVALID_HANDLE_VALUE) return GetLastError() == ERROR_FILE_NOT_FOUND && IsDirectory(_dirPath);
+
+		do
+		{
+			const WideString name = data.cFileName;
+			if (name == L"." || name == L"..") continue;
+
+			DirectoryEntry entry;
+			entry.path = _dirPath / Path(WideToString(name.c_str(), name.size()));
+			entry.isDirectory = (data.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY) != 0;
+			// 클라우드에만 있는 파일도 REPARSE_POINT라서 종류까지 확인한다
+			entry.isLink = (data.dwFileAttributes & FILE_ATTRIBUTE_REPARSE_POINT) != 0
+				&& (data.dwReserved0 == IO_REPARSE_TAG_SYMLINK || data.dwReserved0 == IO_REPARSE_TAG_MOUNT_POINT);
+			_outEntries.Add(std::move(entry));
+		} while (FindNextFileW(find, &data));
+
+		const bool isFinished = GetLastError() == ERROR_NO_MORE_FILES;
+		FindClose(find);
+		return isFinished;
+	}
+
+	bool FileSystem::MakeSingleDirectory(const Path& _dirPath)
+	{
+		return CreateDirectoryW(ToNativePath(_dirPath).c_str(), nullptr);
+	}
+
+	Path FileSystem::GetAbsolutePath(const Path& _path)
+	{
+		if (_path.IsEmpty()) return Path();
+		const WideString full = GetFullPath(_path.ToWString());
+		return Path(WideToString(full.c_str(), full.size()));
+	}
+
+	bool FileSystem::GetRealPath(const Path& _path, Path& _outPath)
+	{
+		if (_path.IsEmpty()) return false;
+		const HANDLE file = OpenForInfo(ToNativePath(_path));
+		if (file == INVALID_HANDLE_VALUE) return false;
+
+		// 처음 부르면 끝의 0까지 포함한 길이를, 다시 부르면 0을 뺀 길이를 돌려준다
+		const DWORD needed = GetFinalPathNameByHandleW(file, nullptr, 0, FILE_NAME_NORMALIZED | VOLUME_NAME_DOS);
+		WideString real(needed, L'\0');
+		const DWORD length = needed > 0 ? GetFinalPathNameByHandleW(file, real.data(), needed, FILE_NAME_NORMALIZED | VOLUME_NAME_DOS) : 0;
+		CloseHandle(file);
+		if (length == 0 || length >= needed) return false;
+		real.resize(length);
+
+		if (real.starts_with(L"\\\\?\\UNC\\")) real = L"\\\\" + real.substr(8);
+		else if (real.starts_with(L"\\\\?\\")) real = real.substr(4);
+		_outPath = Path(WideToString(real.c_str(), real.size()));
+		return true;
+	}
+
+	bool FileHandle::OpenForRead(const Path& _path)
+	{
+		Close();
+		if (_path.IsEmpty()) return false;
+		const HANDLE file = CreateFileW(ToNativePath(_path).c_str(), GENERIC_READ, ShareAll, nullptr, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, nullptr);
+		handle = static_cast<Int64>(reinterpret_cast<intptr_t>(file));
+		return IsOpened();
+	}
+
+	bool FileHandle::OpenForWrite(const Path& _path)
+	{
+		Close();
+		if (_path.IsEmpty()) return false;
+		const HANDLE file = CreateFileW(ToNativePath(_path).c_str(), GENERIC_WRITE, FILE_SHARE_READ, nullptr, CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL, nullptr);
+		handle = static_cast<Int64>(reinterpret_cast<intptr_t>(file));
+		return IsOpened();
+	}
+
+	void FileHandle::Close()
+	{
+		if (!IsOpened()) return;
+		CloseHandle(ToHandle(handle));
+		handle = InvalidHandle;
+	}
+
+	UInt64 FileHandle::GetSize() const
+	{
+		LARGE_INTEGER size;
+		return IsOpened() && GetFileSizeEx(ToHandle(handle), &size) ? static_cast<UInt64>(size.QuadPart) : 0;
+	}
+
+	UInt64 FileHandle::Read(void* _data, UInt64 _size)
+	{
+		if (!IsOpened()) return 0;
+		UInt64 total = 0;
+		while (total < _size)
+		{
+			// 한 번에 DWORD만큼만 읽을 수 있다
+			const UInt64 left = _size - total;
+			const DWORD request = left < 0x40000000 ? static_cast<DWORD>(left) : 0x40000000;
+			DWORD count = 0;
+			if (!::ReadFile(ToHandle(handle), static_cast<UInt8*>(_data) + total, request, &count, nullptr) || count == 0) break;
+			total += count;
+		}
+		return total;
+	}
+
+	bool FileHandle::Write(const void* _data, UInt64 _size)
+	{
+		if (!IsOpened()) return false;
+		UInt64 total = 0;
+		while (total < _size)
+		{
+			const UInt64 left = _size - total;
+			const DWORD request = left < 0x40000000 ? static_cast<DWORD>(left) : 0x40000000;
+			DWORD count = 0;
+			if (!::WriteFile(ToHandle(handle), static_cast<const UInt8*>(_data) + total, request, &count, nullptr) || count == 0) return false;
+			total += count;
+		}
+		return true;
+	}
+}
+
+#endif

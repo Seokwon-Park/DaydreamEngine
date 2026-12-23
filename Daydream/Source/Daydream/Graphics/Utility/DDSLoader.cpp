@@ -5,11 +5,11 @@ namespace Daydream::DDSLoader
 {
     DDSImage LoadDDS(const Path& _path)
     {
-        std::ifstream f(_path.ToString().CStr(), std::ios::binary);
-        if (!f) throw std::runtime_error("Failed to open DDS");
+        FileReader reader(_path);
+        if (!reader.IsOpened()) throw std::runtime_error("Failed to open DDS");
 
         DDSHeader hdr{};
-        f.read((char*)&hdr, sizeof(hdr));
+        reader.Read(hdr);
         if (hdr.magic != DDS_MAGIC) throw std::runtime_error("Not a DDS");
         
         DDSImage img{};
@@ -52,7 +52,7 @@ namespace Daydream::DDSLoader
                     size = ((width + 3) / 4) * ((height + 3) / 4) * blockSize;
                 }
                 img.faces[face][mip].Resize(size);
-                f.read((char*)img.faces[face][mip].Data(), size);
+                reader.Read(img.faces[face][mip].Data(), size);
                 width = std::max(1u, width / 2);
                 height = std::max(1u, height / 2);
             }

@@ -6,7 +6,7 @@ namespace Daydream
     class MetalRenderDevice : public RenderDevice
     {
         // Inherited via RenderDevice
-        void Init() override;
+        bool Init() override;
         void Shutdown() override;
     };
 }

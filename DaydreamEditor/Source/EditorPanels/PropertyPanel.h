@@ -27,6 +27,7 @@ namespace Daydream
 		// 이름순. 매 프레임 모으면 느려서 목록을 열 수 있을 때만 다시 모은다
 		Array<AssetMetadata> meshes;
 		Array<AssetMetadata> materials;
+		Array<AssetMetadata> textures;
 
 		std::string componentQuery;
 	};

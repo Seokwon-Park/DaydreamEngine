@@ -3,26 +3,11 @@
 #include <atomic>
 #include <chrono>
 #include <cstdint>
-#include <format>
-#include <string_view>
 
-#include "DreamSTL/String.h"
+#include "DreamSTL/Format.h"
 
 // 이 파일은 PCH에 들어가고 엔진의 거의 모든 코드보다 먼저 포함된다.
-// 그래서 엔진 타입을 쓰지 않는다. 엔진 타입을 {}에 넣고 싶으면 그 타입 옆에 std::formatter를 만든다.
-
-// 로그의 {}에 String과 StringView를 바로 넣을 수 있게 한다
-template <>
-struct std::formatter<DreamSTL::StringView> : std::formatter<std::string_view>
-{
-	auto format(DreamSTL::StringView _view, std::format_context& _context) const
-	{
-		return std::formatter<std::string_view>::format(std::string_view(_view.Data(), _view.Size()), _context);
-	}
-};
-
-template <>
-struct std::formatter<DreamSTL::String> : std::formatter<DreamSTL::StringView> {};
+// 그래서 엔진 타입을 쓰지 않는다. 엔진 타입을 {}에 넣고 싶으면 그 타입 옆에 DreamSTL::Formatter를 만든다.
 
 namespace Daydream
 {
@@ -86,12 +71,12 @@ namespace Daydream
 
 		// 직접 부르지 말고 아래 매크로를 쓴다. 매크로는 꺼진 로그의 인자를 계산하지 않는다
 		template <typename... Args>
-		static void Write(const LogCategory& _category, LogLevel _level, std::format_string<Args...> _format, Args&&... _args)
+		static void Write(const LogCategory& _category, LogLevel _level, DreamSTL::FormatString<std::type_identity_t<Args>...> _format, const Args&... _args)
 		{
-			WriteFormatted(_category, _level, _format.get(), std::make_format_args(_args...));
+			WriteFormatted(_category, _level, _format.Get(), DreamSTL::MakeFormatArguments(_args...));
 		}
 	private:
-		static void WriteFormatted(const LogCategory& _category, LogLevel _level, std::string_view _format, std::format_args _args);
+		static void WriteFormatted(const LogCategory& _category, LogLevel _level, DreamSTL::StringView _format, DreamSTL::FormatArguments _args);
 	};
 
 	namespace LogCategories

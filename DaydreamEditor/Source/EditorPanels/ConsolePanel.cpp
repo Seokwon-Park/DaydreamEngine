@@ -5,7 +5,6 @@
 #include <cmath>
 #include <chrono>
 #include <ctime>
-#include <format>
 
 #include "ReverieGUI/ReverieGUI.h"
 
@@ -45,7 +44,7 @@ namespace Daydream
 		const std::time_t seconds = std::chrono::system_clock::to_time_t(_record.time);
 		std::tm local = {};
 		localtime_s(&local, &seconds);
-		std::string text = std::format("[{:02}:{:02}:{:02}] {}: {}", local.tm_hour, local.tm_min, local.tm_sec, _record.category, _record.message);
+		std::string text(ToStdView(DreamSTL::Format("[{:02}:{:02}:{:02}] {}: {}", local.tm_hour, local.tm_min, local.tm_sec, _record.category, _record.message)));
 
 		std::lock_guard lock(pendingMutex);
 		pendingLines.Add({ 0, _record.level, std::move(text) });

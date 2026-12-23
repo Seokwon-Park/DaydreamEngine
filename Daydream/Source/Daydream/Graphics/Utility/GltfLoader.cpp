@@ -42,7 +42,7 @@ namespace Daydream
 			SharedPtr<ModelData> Read()
 			{
 				String text;
-				if (!ModelUtility::ReadFile(filePath, text)) return Fail("can't open the file");
+				if (!FileSystem::ReadWholeFile(filePath, text)) return Fail("can't open the file");
 
 				String error;
 				if (!JsonValue::Parse(text, json, error)) return Fail(error);
@@ -63,13 +63,13 @@ namespace Daydream
 		private:
 			std::nullptr_t Fail(const String& _message)
 			{
-				DAYDREAM_CORE_ERROR("[glTF] {}: {}", filePath.ToGenericString(), _message);
+				DAYDREAM_CORE_ERROR("[glTF] {}: {}", filePath.ToString(), _message);
 				return nullptr;
 			}
 
 			void Warn(const String& _message)
 			{
-				DAYDREAM_CORE_WARN("[glTF] {}: {}", filePath.ToGenericString(), _message);
+				DAYDREAM_CORE_WARN("[glTF] {}: {}", filePath.ToString(), _message);
 			}
 
 			bool ReadBuffers()
@@ -84,7 +84,7 @@ namespace Daydream
 						Fail("embedded buffers are not supported");
 						return false;
 					}
-					if (!ModelUtility::ReadFile(directory / ModelUtility::ToPath(DecodeUri(uri)), buffers[i]))
+					if (!FileSystem::ReadWholeFile(directory / ModelUtility::ToPath(DecodeUri(uri)), buffers[i]))
 					{
 						Fail("can't open " + uri);
 						return false;

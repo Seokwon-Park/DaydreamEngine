@@ -7,16 +7,12 @@
 #include "Components/ModelRendererComponent.h"
 #include "Components/MeshRendererComponent.h"
 #include "Components/TransformComponent.h"
-#include "Daydream/Graphics/Core/Renderer.h"
-#include "Daydream/Graphics/Resources/Skybox.h"
 
 namespace Daydream
 {
 	Scene::Scene(const String& _name)
 	{
 		name = _name;
-
-		skybox = Renderer::GetSkybox();
 
 		entityPool.Add(nullptr);
 		generations.Add(0); // 0번 인덱스의 generation은 0
@@ -153,11 +149,6 @@ namespace Daydream
 
 		// 핸들의 generation과 슬롯의 generation이 일치하는지 확인
 		return generations[index] == _handle.GetGeneration();
-	}
-
-	Skybox* Scene::GetSkybox() const
-	{
-		 return Renderer::GetSkybox(); 
 	}
 
 	void Scene::Update(Float32 _deltaTime)

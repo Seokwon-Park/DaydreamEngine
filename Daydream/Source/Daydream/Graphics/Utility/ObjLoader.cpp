@@ -108,7 +108,7 @@ namespace Daydream
 			SharedPtr<ModelData> Read()
 			{
 				String text;
-				if (!ModelUtility::ReadFile(filePath, text)) return Fail("can't open the file");
+				if (!FileSystem::ReadWholeFile(filePath, text)) return Fail("can't open the file");
 				if (!ReadStatements(text)) return nullptr;
 
 				BuildModel();
@@ -132,13 +132,13 @@ namespace Daydream
 
 			std::nullptr_t Fail(const String& _message)
 			{
-				DAYDREAM_CORE_ERROR("[OBJ] {}: {}", filePath.ToGenericString(), _message);
+				DAYDREAM_CORE_ERROR("[OBJ] {}: {}", filePath.ToString(), _message);
 				return nullptr;
 			}
 
 			void Warn(const String& _message)
 			{
-				DAYDREAM_CORE_WARN("[OBJ] {}: {}", filePath.ToGenericString(), _message);
+				DAYDREAM_CORE_WARN("[OBJ] {}: {}", filePath.ToString(), _message);
 			}
 
 			bool ReadStatements(const String& _text)
@@ -290,7 +290,7 @@ namespace Daydream
 			{
 				// Usually this is one name that may have spaces, but it can also be several.
 				String text;
-				if (ModelUtility::ReadFile(directory / ModelUtility::ToPath(_names), text))
+				if (FileSystem::ReadWholeFile(directory / ModelUtility::ToPath(_names), text))
 				{
 					ReadMaterialFile(text);
 					return;
@@ -299,7 +299,7 @@ namespace Daydream
 				StringView names = _names;
 				for (StringView name = TakeWord(names); !name.IsEmpty(); name = TakeWord(names))
 				{
-					if (ModelUtility::ReadFile(directory / ModelUtility::ToPath(name), text)) ReadMaterialFile(text);
+					if (FileSystem::ReadWholeFile(directory / ModelUtility::ToPath(name), text)) ReadMaterialFile(text);
 					else Warn("can't open the material file " + String(name));
 				}
 			}
@@ -403,7 +403,7 @@ namespace Daydream
 
 			void AddObject(Object& _object, NodeData& _outNode)
 			{
-				_outNode.name = _object.name.IsEmpty() ? filePath.GetFileNameWithoutExt() : _object.name;
+				_outNode.name = _object.name.IsEmpty() ? String(filePath.GetFileNameWithoutExt()) : _object.name;
 				for (UInt32 i = 0; i < _object.parts.Size(); i++)
 				{
 					ObjectPart& part = _object.parts[i];

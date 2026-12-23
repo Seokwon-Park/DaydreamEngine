@@ -255,7 +255,7 @@ PSOutput PSMain(VSOutput input)
     float2 brdf = BRDFLUT.Sample(BRDFLUTSampler, float2(max(dot(N, V), 0.0), roughness)).rg;
     float3 specularIBL = prefilteredColor * (F_ibl * brdf.x + brdf.y);
     
-    float3 ambient = (kD_ibl * diffuseIBL + specularIBL) * ao;
+    float3 ambient = (kD_ibl * diffuseIBL + specularIBL) * ao * skyIntensity;
     
     // --- 6. 최종 색상 조합 (Forward 셰이더와 동일) ---
     float3 color = Lo + ambient;

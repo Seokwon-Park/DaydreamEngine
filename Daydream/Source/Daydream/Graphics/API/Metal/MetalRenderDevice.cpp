@@ -3,8 +3,10 @@
 
 namespace Daydream
 {
-	void MetalRenderDevice::Init()
+	bool MetalRenderDevice::Init()
 	{
+		DAYDREAM_CORE_ERROR("Metal is not implemented yet!");
+		return false;
 	}
 
 	void MetalRenderDevice::Shutdown()

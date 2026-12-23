@@ -16,9 +16,12 @@ namespace Daydream
 {
 	//Renderer* Renderer::instance = nullptr;
 
-	void Renderer::Init(RendererAPIType _API)
+	bool Renderer::Init(RendererAPIType _API)
 	{
-		InitRenderDevice(_API);
+		if (!InitRenderDevice(_API))
+		{
+			return false;
+		}
 
 		// 초기 데이터를 올리는 명령이 다음 프레임에 기록되므로 한 프레임 더 기다린다.
 		// 메인 창 밖의 창들은 메인 창의 명령 뒤에 제출되어 메인 창의 펜스로는 끝났는지 알 수 없으므로 또 한 프레임 더 기다린다
@@ -59,21 +62,30 @@ namespace Daydream
 			renderThread->Start();
 		}
 
-		ShaderCompileHelper::Init();
 		/*	RenderCommand::Init(renderDevice.get());*/
+		return ShaderCompileHelper::Init();
 	}
 
-	void Renderer::InitRenderDevice(RendererAPIType _API)
+	bool Renderer::InitRenderDevice(RendererAPIType _API)
 	{
 		renderDevice = RenderDevice::Create(_API);
-		DAYDREAM_CORE_ASSERT(renderDevice, "Failed to create graphics device!");
-		renderDevice->Init();
+		if (renderDevice == nullptr)
+		{
+			DAYDREAM_CORE_ERROR("Unsupported graphics API! ({0})", static_cast<Int32>(_API));
+			return false;
+		}
+		if (!renderDevice->Init())
+		{
+			renderDevice.Reset();
+			return false;
+		}
 
 		const RendererAPIInfo& info = renderDevice->GetAPIInfo();
 		DAYDREAM_RENDERER_INFO("{}", info.APIName);
 		DAYDREAM_RENDERER_INFO("  Vendor: {0}", info.vendor);
 		DAYDREAM_RENDERER_INFO("  GPU Info: {0}", info.physicalDeviceInfo);
 		DAYDREAM_RENDERER_INFO("  Version: {0}", info.version);
+		return true;
 	}
 
 	void Renderer::PostInit()
@@ -90,6 +102,11 @@ namespace Daydream
 
 	void Renderer::Shutdown()
 	{
+		if (renderDevice == nullptr)
+		{
+			return;
+		}
+
 		//Renderer2D::Shutdown();
 		ShaderCompileHelper::Shutdown();
 		EnableRenderThread(false);
@@ -111,7 +128,10 @@ namespace Daydream
 		DeletionQueue::Shutdown();
 
 		guiRenderer.Reset();
-		imguiRenderer->Shutdown();
+		if (imguiRenderer->IsInitialized())
+		{
+			imguiRenderer->Shutdown();
+		}
 		renderContext.Reset();
 		windowSwapchainMap.Clear();
 		renderDevice.Reset();
@@ -121,7 +141,10 @@ namespace Daydream
 
 	void Renderer::WaitGPUIdle()
 	{
-		renderDevice->WaitIdle();
+		if (renderDevice != nullptr)
+		{
+			renderDevice->WaitIdle();
+		}
 	}
 
 	bool Renderer::CreateSwapchain(DaydreamWindow& _window)

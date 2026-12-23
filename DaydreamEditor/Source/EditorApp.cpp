@@ -16,9 +16,12 @@ namespace Daydream
 		virtual bool Init() override
 		{
 			// 콘솔 패널이 초기화 로그도 받을 수 있게 먼저 만든다
-			EditorLayer* editorLayer = new EditorLayer();
-			Application::Init();
-			AttachLayer(editorLayer);
+			UniquePtr<EditorLayer> editorLayer = MakeUnique<EditorLayer>();
+			if (!Application::Init())
+			{
+				return false;
+			}
+			AttachLayer(editorLayer.Release());
 			//Application::GetMainWindow().ReleaseContext();
 			return true;
 		}
