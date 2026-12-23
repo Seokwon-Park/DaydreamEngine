@@ -1,8 +1,9 @@
 #pragma once
 
 #include <atomic>
-#include <deque>
 #include <mutex>
+
+#include "Base/Container/Queue.h"
 
 namespace Daydream
 {
@@ -51,7 +52,7 @@ namespace Daydream
 		static void EnqueueInternal(void* _object, DestroyFunction _destroy);
 
 		inline static std::mutex mutex;
-		inline static std::deque<PendingObject> pendingObjects;
+		inline static Queue<PendingObject> pendingObjects;
 		inline static std::atomic<UInt32> recordingFrame = 0;
 		inline static UInt32 delayFrames = 0;
 		inline static std::atomic<bool> isOpen = false;
