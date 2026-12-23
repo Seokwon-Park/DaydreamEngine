@@ -8,4 +8,5 @@
 #else
 #define DAYDREAM_ASSERT(x, ...)
 #define DAYDREAM_CORE_ASSERT(x, ...)
+#define DAYDREAM_CORE_DEBUGBREAK(...)
 #endif
