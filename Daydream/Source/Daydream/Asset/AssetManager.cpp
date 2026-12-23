@@ -43,7 +43,7 @@ namespace Daydream
 		}
 	}
 
-	const SortedMap<String, AssetType> AssetManager::assetExtensionMap = {
+	const HashMap<String, AssetType> AssetManager::assetExtensionMap = {
 		// 텍스처
 		{".png", AssetType::Texture2D},
 		{".jpg", AssetType::Texture2D},
@@ -72,7 +72,7 @@ namespace Daydream
 		// 스크립트
 	};
 
-	const SortedMap<String, AssetType> AssetManager::assetTypeMap =
+	const HashMap<String, AssetType> AssetManager::assetTypeMap =
 	{
 		{"Texture2D", AssetType::Texture2D},
 		{"Model", AssetType::Model},
@@ -227,12 +227,23 @@ namespace Daydream
 
 	AssetType AssetManager::GetAssetTypeFromExtension(String _ext)
 	{
-		auto itr = assetExtensionMap.find(_ext);
+		auto itr = assetExtensionMap.Find(_ext);
 		if (itr == assetExtensionMap.end())
 		{
 			return AssetType::None;
 		}
-		return itr->second;
+		return itr->GetValue();
+	}
+
+	AssetType AssetManager::StringToAssetType(const String& _typeString)
+	{
+		auto itr = assetTypeMap.Find(_typeString);
+		if (itr == assetTypeMap.end())
+		{
+			DAYDREAM_ASSET_ERROR("Unknown asset type: {}", _typeString);
+			return AssetType::None;
+		}
+		return itr->GetValue();
 	}
 
 	AssetMetadata AssetManager::LoadMetadata(const Path& _metafilePath)

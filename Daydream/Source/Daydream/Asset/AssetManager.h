@@ -123,10 +123,7 @@ namespace Daydream
 		SharedPtr<Asset> LoadAssetCache(AssetHandle _uuid);
 		void CreateMetaDataFileInternal(const AssetMetadata& _metadata);
 
-		inline AssetType StringToAssetType(String _typeString)
-		{
-			return assetTypeMap.at(_typeString);
-		}
+		AssetType StringToAssetType(const String& _typeString);
 
 		HashMap<AssetHandle, AssetMetadata> assetRegistry;
 		HashMap<String, AssetHandle> assetPathMap;
@@ -136,8 +133,8 @@ namespace Daydream
 
 		inline static Path defaultShaderPath = "Asset/Shader";
 
-		static const SortedMap<String, AssetType> assetExtensionMap;
-		static const SortedMap<String, AssetType> assetTypeMap;
+		static const HashMap<String, AssetType> assetExtensionMap;
+		static const HashMap<String, AssetType> assetTypeMap;
 	};
 
 }
