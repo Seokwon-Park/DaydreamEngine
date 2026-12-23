@@ -50,6 +50,7 @@ namespace Daydream
 	private:
 		OpenGLRenderDevice* device;
 		UInt32 framebufferID;
+		UInt32 attachedColorCount = 0; // BeginRendering이 붙인 색 타깃의 수
 
 		std::mutex publishedFencesMutex;
 		Array<GLsync> publishedFences;
