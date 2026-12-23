@@ -257,9 +257,9 @@ namespace Daydream
 		return MakeShared<VulkanShader>(this, _type);
 	}
 
-	UniquePtr<Swapchain> VulkanRenderDevice::CreateSwapchain(const DaydreamWindow& _window, const SwapchainDesc& _desc)
+	UniquePtr<Swapchain> VulkanRenderDevice::CreateSwapchain(void* _osWindow, const SwapchainDesc& _desc)
 	{
-		return MakeUnique<VulkanSwapchain>(this, _window, _desc);
+		return MakeUnique<VulkanSwapchain>(this, _osWindow, _desc);
 	}
 
 	//SharedPtr<Texture2D> VulkanRenderDevice::CreateTexture2D(const void* _imageData, const TextureDesc& _desc)

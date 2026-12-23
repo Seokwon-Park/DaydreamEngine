@@ -164,6 +164,7 @@ namespace Daydream
 			//	DAYDREAM_CORE_TRACE("KEY UP TEST");
 			//}
 			Renderer::EndFrame(GetMainWindowPtr());
+			guiLayer->RenderDetachedWindows();
 			Renderer::Submit();
 			imGuiLayer->UpdateImGuiWindows();
 

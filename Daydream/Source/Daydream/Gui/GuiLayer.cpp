@@ -9,6 +9,7 @@
 #include "GuiRenderer.h"
 
 #include "Platform/OSWindows/WindowsGuiInput.h"
+#include "ReverieWin32.h"
 
 namespace Daydream
 {
@@ -65,7 +66,7 @@ namespace Daydream
 			{
 				// UI를 만든 뒤에 창의 크기가 바뀌었으면 실제로 그릴 화면에 맞춘다
 				drawing->SetDisplaySize({ static_cast<Float32>(swapchain->GetWidth()), static_cast<Float32>(swapchain->GetHeight()) });
-				Renderer::GetGuiRenderer()->Prepare(Renderer::GetActiveCommandList(), drawing->Get());
+				Renderer::GetGuiRenderer()->Prepare(Renderer::GetActiveCommandList(), drawing->Get(), 0);
 			});
 	}
 
@@ -74,8 +75,77 @@ namespace Daydream
 		// 앞에서 보낸 Prepare가 같은 그림을 쓰므로, 다 그린 뒤에 지워지도록 여기서 넘긴다
 		Renderer::EnqueueCommand([drawing = std::move(snapshot)]()
 			{
-				Renderer::GetGuiRenderer()->Render(Renderer::GetActiveCommandList(), drawing->Get());
+				Renderer::GetGuiRenderer()->Render(Renderer::GetActiveCommandList(), drawing->Get(), 0);
 			});
+	}
+
+	void GuiLayer::RenderDetachedWindows()
+	{
+		const std::span<const Reverie::Win32DetachedWindow> windows = input->GetDetachedWindows();
+		detachedTargets.Resize(static_cast<UInt32>(windows.size()));
+		for (UInt32 i = 0; i < windows.size(); i++)
+		{
+			DetachedTarget& target = detachedTargets[i];
+			HWND handle = windows[i].handle;
+			if (windows[i].content == nullptr)
+			{
+				// 메인 창에 다시 그린 뒤에 사라지게 해서, 메인 창으로 돌아가는 패널이 깜빡이지 않게 한다
+				if (target.isRevealed)
+				{
+					Renderer::EnqueueCommand([handle]() { Reverie::Win32Platform::SetRevealed(handle, false); });
+					target.isRevealed = false;
+				}
+				continue;
+			}
+
+			const Reverie::DetachedWindow& content = *windows[i].content;
+			const UInt32 width = static_cast<UInt32>(content.rect.w);
+			const UInt32 height = static_cast<UInt32>(content.rect.h);
+			if (target.swapchain == nullptr)
+			{
+				SwapchainDesc desc;
+				desc.width = width;
+				desc.height = height;
+				desc.imageCount = Renderer::MaxFramesInFlight;
+				desc.format = RenderFormat::R8G8B8A8_UNORM;
+				desc.isVSync = false; // 메인 창이 이미 기다린다. 창마다 기다리면 창의 수만큼 느려진다
+				Renderer::WaitForRenderThread();
+				target.swapchain = Swapchain::Create(handle, desc);
+			}
+			Swapchain* swapchain = target.swapchain.Get();
+			if (target.width != width || target.height != height)
+			{
+				if (target.width != 0) // 방금 만든 것은 이미 이 크기다
+				{
+					Renderer::EnqueueCommand([swapchain, width, height]() { swapchain->ResizeSwapchain(width, height); });
+				}
+				target.width = width;
+				target.height = height;
+			}
+
+			const UInt32 index = i + 1; // 0은 메인 창이다
+			UniquePtr<Reverie::DrawDataSnapshot> drawing = MakeUnique<Reverie::DrawDataSnapshot>(content.drawData);
+			Renderer::BeginFrame(swapchain);
+			Renderer::EnqueueCommand([drawing = drawing.Get(), swapchain, index]()
+				{
+					drawing->SetDisplaySize({ static_cast<Float32>(swapchain->GetWidth()), static_cast<Float32>(swapchain->GetHeight()) });
+					Renderer::GetGuiRenderer()->Prepare(Renderer::GetActiveCommandList(), drawing->Get(), index);
+				});
+			const UInt32 background = content.background.rgba;
+			Renderer::BeginRendering(swapchain, Color((background & 0xFF) / 255.0f, (background >> 8 & 0xFF) / 255.0f, (background >> 16 & 0xFF) / 255.0f, 1.0f));
+			Renderer::EnqueueCommand([drawing = std::move(drawing), index]()
+				{
+					Renderer::GetGuiRenderer()->Render(Renderer::GetActiveCommandList(), drawing->Get(), index);
+				});
+			Renderer::EndRendering(RenderingInfo());
+			Renderer::EndFrame(swapchain);
+
+			if (!target.isRevealed)
+			{
+				Renderer::EnqueueCommand([handle]() { Reverie::Win32Platform::SetRevealed(handle, true); });
+				target.isRevealed = true;
+			}
+		}
 	}
 
 	bool GuiLayer::OwnsMouse() const

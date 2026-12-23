@@ -164,9 +164,9 @@ namespace Daydream
 	}
 
 
-	UniquePtr<Swapchain> Daydream::OpenGLRenderDevice::CreateSwapchain(const DaydreamWindow& _window, const SwapchainDesc& _desc)
+	UniquePtr<Swapchain> Daydream::OpenGLRenderDevice::CreateSwapchain(void* _osWindow, const SwapchainDesc& _desc)
 	{
-		return MakeUnique<OpenGLSwapchain>(this, _window, _desc);
+		return MakeUnique<OpenGLSwapchain>(this, _osWindow, _desc);
 	}
 
 	/*SharedPtr<Texture2D> OpenGLRenderDevice::CreateEmptyTexture2D(const TextureDesc& _desc)

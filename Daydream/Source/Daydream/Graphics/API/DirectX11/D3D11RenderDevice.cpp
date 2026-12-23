@@ -252,9 +252,9 @@ namespace Daydream
 		return SharedPtr<Shader>();
 	}
 
-	UniquePtr<Swapchain> D3D11RenderDevice::CreateSwapchain(const DaydreamWindow& _window, const SwapchainDesc& _desc)
+	UniquePtr<Swapchain> D3D11RenderDevice::CreateSwapchain(void* _osWindow, const SwapchainDesc& _desc)
 	{
-		return MakeUnique<D3D11Swapchain>(this, _window, _desc);
+		return MakeUnique<D3D11Swapchain>(this, _osWindow, _desc);
 	}
 
 	//SharedPtr<Texture2D> D3D11RenderDevice::CreateTexture2D(const void* _imageData, const TextureDesc& _desc)

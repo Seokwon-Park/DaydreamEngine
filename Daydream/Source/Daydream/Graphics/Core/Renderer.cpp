@@ -20,8 +20,9 @@ namespace Daydream
 	{
 		InitRenderDevice(_API);
 
-		// 초기 데이터를 올리는 명령이 다음 프레임에 기록되므로 한 프레임 더 기다린다
-		DeletionQueue::Init(MaxFramesInFlight + 1);
+		// 초기 데이터를 올리는 명령이 다음 프레임에 기록되므로 한 프레임 더 기다린다.
+		// 메인 창 밖의 창들은 메인 창의 명령 뒤에 제출되어 메인 창의 펜스로는 끝났는지 알 수 없으므로 또 한 프레임 더 기다린다
+		DeletionQueue::Init(MaxFramesInFlight + 2);
 
 		renderContext = renderDevice->CreateContext();
 
@@ -133,7 +134,7 @@ namespace Daydream
 		desc.isFullscreen = false;
 		desc.isVSync = _window.IsVSync();
 
-		UniquePtr<Swapchain> swapchain = renderDevice->CreateSwapchain(_window, desc);
+		UniquePtr<Swapchain> swapchain = renderDevice->CreateSwapchain(_window.GetOSWindow(), desc);
 		if (swapchain == nullptr) return false;
 		windowSwapchainMap.Add(&_window, std::move(swapchain));
 		return true;
@@ -191,13 +192,26 @@ namespace Daydream
 			});
 	}
 
+	void Renderer::BeginFrame(Swapchain* _swapchain)
+	{
+		EnqueueCommand([_swapchain]()
+			{
+				_swapchain->BeginFrame();
+				renderContext->SetActiveCommandList(_swapchain->GetCurrentCommandList());
+			});
+	}
+
 	void Renderer::EndFrame(DaydreamWindow* _window)
 	{
-		Swapchain* swapchain = windowSwapchainMap[_window].Get();
-		EnqueueCommand([swapchain]()
+		EndFrame(windowSwapchainMap[_window].Get());
+	}
+
+	void Renderer::EndFrame(Swapchain* _swapchain)
+	{
+		EnqueueCommand([_swapchain]()
 			{
-				swapchain->EndFrame();
-				swapchain->Present();
+				_swapchain->EndFrame();
+				_swapchain->Present();
 			});
 	}
 
@@ -219,15 +233,19 @@ namespace Daydream
 
 	void Renderer::BeginRendering(DaydreamWindow* _window, Color _clearColor)
 	{
-		Swapchain* swapchain = windowSwapchainMap[_window].Get();
-		EnqueueCommand([swapchain, _clearColor]()
+		BeginRendering(windowSwapchainMap[_window].Get(), _clearColor);
+	}
+
+	void Renderer::BeginRendering(Swapchain* _swapchain, Color _clearColor)
+	{
+		EnqueueCommand([_swapchain, _clearColor]()
 			{
 				RenderingInfo renderingInfo{};
-				renderingInfo.renderArea.width = swapchain->GetWidth();
-				renderingInfo.renderArea.height = swapchain->GetHeight();
+				renderingInfo.renderArea.width = _swapchain->GetWidth();
+				renderingInfo.renderArea.height = _swapchain->GetHeight();
 
 				AttachmentDesc desc;
-				desc.view = swapchain->GetCurrentRenderTargetView();
+				desc.view = _swapchain->GetCurrentRenderTargetView();
 				desc.clearValue.colorClearValue = _clearColor;
 				renderingInfo.colorAttachments.Add(desc);
 

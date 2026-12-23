@@ -3,26 +3,34 @@
 #include "OpenGLRenderDevice.h"
 
 #include "Daydream/Core/Platform.h"
-#include "Daydream/Core/Window.h"
 
 #include "glad/glad.h"
 
 
 namespace Daydream
 {
-	OpenGLSwapchain::OpenGLSwapchain(OpenGLRenderDevice* _device, const DaydreamWindow& _window, const SwapchainDesc& _desc)
+	OpenGLSwapchain::OpenGLSwapchain(OpenGLRenderDevice* _device, void* _osWindow, const SwapchainDesc& _desc)
 		:Swapchain(_desc)
 	{
 		desc = _desc;
 		device = _device;
 
-		surface = Platform::CreateGLSurface(_window.GetOSWindow());
+		// 렌더 스레드를 켠 뒤에 만들면 이 스레드에는 공유 컨텍스트가 붙어 있다. 프레임버퍼는 공유되지 않으므로 잠시 장치의 것으로 바꾼다
+		Platform::GLContext* previousContext = Platform::GetCurrentGLContext();
+		Platform::GLSurface* previousSurface = Platform::GetCurrentGLSurface();
+
+		surface = Platform::CreateGLSurface(_osWindow);
 		DAYDREAM_CORE_ASSERT(surface, "Could not create OpenGL surface!");
 		Platform::MakeGLContextCurrent(device->GetGLContext(), surface);
 
 		glCreateFramebuffers(1, &blitFBO);
 
 		CreateBackBufferView();
+
+		if (previousContext != nullptr && previousContext != device->GetGLContext())
+		{
+			Platform::MakeGLContextCurrent(previousContext, previousSurface);
+		}
 	}
 
 	OpenGLSwapchain::~OpenGLSwapchain()

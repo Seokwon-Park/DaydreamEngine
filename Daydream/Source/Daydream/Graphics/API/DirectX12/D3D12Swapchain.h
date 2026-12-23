@@ -12,7 +12,7 @@ namespace Daydream
 	class D3D12Swapchain : public Swapchain
 	{
 	public:
-		D3D12Swapchain(D3D12RenderDevice* _device, const DaydreamWindow& _window, const SwapchainDesc& _desc);
+		D3D12Swapchain(D3D12RenderDevice* _device, void* _osWindow, const SwapchainDesc& _desc);
 		void CreateBackBufferView();
 		virtual ~D3D12Swapchain() override;
 

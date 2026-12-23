@@ -11,8 +11,8 @@ namespace Daydream
 	public:
 		VulkanGuiRenderer(VulkanRenderDevice* _device);
 
-		void Prepare(RenderCommandList* _activeCommandList, const Reverie::DrawData& _drawData) override;
-		void Render(RenderCommandList* _activeCommandList, const Reverie::DrawData& _drawData) override;
+		void Prepare(RenderCommandList* _activeCommandList, const Reverie::DrawData& _drawData, UInt32 _target) override;
+		void Render(RenderCommandList* _activeCommandList, const Reverie::DrawData& _drawData, UInt32 _target) override;
 	private:
 		UniquePtr<Reverie::VulkanRenderer> renderer;
 	};

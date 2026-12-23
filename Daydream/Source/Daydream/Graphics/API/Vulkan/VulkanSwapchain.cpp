@@ -5,20 +5,20 @@
 
 namespace Daydream
 {
-	VulkanSwapchain::VulkanSwapchain(VulkanRenderDevice* _device, const DaydreamWindow& _window, const SwapchainDesc& _desc)
+	VulkanSwapchain::VulkanSwapchain(VulkanRenderDevice* _device, void* _osWindow, const SwapchainDesc& _desc)
 		:Swapchain(_desc)
 	{
 		device = _device;
 		desc = _desc;
-		window = Cast<GLFWwindow*>(_window.GetNativeWindow());
-		//#if defined(DAYDREAM_PLATFORM_WINDOWS)
-		//		VkWin32SurfaceCreateInfoKHR createInfo{};
-		//		createInfo.sType = VK_STRUCTURE_TYPE_WIN32_SURFACE_CREATE_INFO_KHR;
-		//		createInfo.hwnd = glfwGetWin32Window(window);
-		//		createInfo.hinstance = GetModuleHandle(nullptr);
-		//#endif
-		VkSurfaceKHR tempSurface;
-		VkResult result = glfwCreateWindowSurface(device->GetInstance(), window, nullptr, &tempSurface);
+		VkSurfaceKHR tempSurface = VK_NULL_HANDLE;
+#if defined(DAYDREAM_PLATFORM_WINDOWS)
+		VkWin32SurfaceCreateInfoKHR createInfo{ VK_STRUCTURE_TYPE_WIN32_SURFACE_CREATE_INFO_KHR };
+		createInfo.hinstance = GetModuleHandleW(nullptr);
+		createInfo.hwnd = static_cast<HWND>(_osWindow);
+		VkResult result = vkCreateWin32SurfaceKHR(device->GetInstance(), &createInfo, nullptr, &tempSurface);
+#else
+#error "Creating a Vulkan surface is not implemented for this platform."
+#endif
 		if (result != VK_SUCCESS)
 		{
 			DAYDREAM_CORE_ERROR("Failed to create window surface!");

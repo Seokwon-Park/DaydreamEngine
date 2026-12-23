@@ -60,6 +60,11 @@ namespace Daydream
 		static void EndFrame(DaydreamWindow* _window);
 		static void BeginRendering(DaydreamWindow* _window, Color _clearColor);
 
+		// 메인 창 말고 다른 창에도 그릴 때 쓴다. 메인 창의 BeginFrame과 EndFrame이 끝난 뒤, Submit 전에 부른다
+		static void BeginFrame(Swapchain* _swapchain);
+		static void EndFrame(Swapchain* _swapchain);
+		static void BeginRendering(Swapchain* _swapchain, Color _clearColor);
+
 		static void EnableRenderThread(bool _enabled);
 
 		// 제출한 명령을 렌더 스레드가 모두 실행할 때까지 기다린다.

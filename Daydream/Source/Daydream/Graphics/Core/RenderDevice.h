@@ -15,7 +15,6 @@ namespace Daydream
 	struct TextureViewDesc;
 	struct SamplerDesc;
 	struct ShaderResourceViewDesc;
-	class DaydreamWindow;
 	class RenderContext;
 
 	//////////////////////   Buffer   ///////////////////////
@@ -73,7 +72,8 @@ namespace Daydream
 		//virtual SharedPtr<Framebuffer> CreateFramebuffer(SharedPtr<RenderPass> _renderPass, const FramebufferDesc& _desc) = 0;
 		virtual UniquePtr<GraphicsPipelineState> CreatePipelineState(const GraphicsPipelineStateDesc& _desc) = 0;
 		virtual SharedPtr<Shader> CreateShader(const ShaderType& _type) = 0;
-		virtual UniquePtr<Swapchain> CreateSwapchain(const DaydreamWindow& _window, const SwapchainDesc& _desc) = 0;
+		// _osWindow는 OS의 창 핸들 (Windows에서는 HWND)
+		virtual UniquePtr<Swapchain> CreateSwapchain(void* _osWindow, const SwapchainDesc& _desc) = 0;
 		//virtual SharedPtr<Texture2D> CreateEmptyTexture2D(const TextureDesc& _desc) = 0;
 		//virtual SharedPtr<Texture2D> CreateTexture2D(const void* _imageData, const TextureDesc& _desc)  = 0;
 		//virtual SharedPtr<TextureCube> CreateTextureCube(Array<const void*>& _imagePixels, const TextureDesc& _desc) = 0;

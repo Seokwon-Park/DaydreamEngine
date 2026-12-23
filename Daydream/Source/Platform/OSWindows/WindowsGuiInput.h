@@ -1,9 +1,11 @@
 #pragma once
+#include <span>
 
 namespace Reverie
 {
 	class Context;
 	class Win32Platform;
+	struct Win32DetachedWindow;
 }
 
 namespace Daydream
@@ -23,6 +25,9 @@ namespace Daydream
 		void Update(bool _imGuiWantsText);
 
 		bool OwnsMouse() const;
+
+		// 메인 창 밖으로 끌어낸 창들. Update 뒤부터 다음 프레임을 시작할 때까지 유효하다
+		std::span<const Reverie::Win32DetachedWindow> GetDetachedWindows() const;
 	private:
 		UniquePtr<Reverie::Win32Platform> platform;
 		void* windowHandle = nullptr;

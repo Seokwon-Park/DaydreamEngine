@@ -27,7 +27,7 @@ namespace Daydream
 		renderer = nullptr;
 	}
 
-	void OpenGLGuiRenderer::Render(RenderCommandList* _activeCommandList, const Reverie::DrawData& _drawData)
+	void OpenGLGuiRenderer::Render(RenderCommandList* _activeCommandList, const Reverie::DrawData& _drawData, UInt32 _target)
 	{
 		renderer->Render(_drawData);
 

@@ -1,18 +1,12 @@
 #include "DaydreamPCH.h"
 #include "D3D11Swapchain.h"
 
-#include "Daydream/Core/Window.h"
-
-#include "GLFW/glfw3.h"
-#define GLFW_EXPOSE_NATIVE_WIN32
-#include "GLFW/glfw3native.h"
-
 #include "D3D11Utility.h"
 
 namespace Daydream
 {
 
-	D3D11Swapchain::D3D11Swapchain(D3D11RenderDevice* _device, const DaydreamWindow& _window, const SwapchainDesc& _desc)
+	D3D11Swapchain::D3D11Swapchain(D3D11RenderDevice* _device, void* _osWindow, const SwapchainDesc& _desc)
 		:Swapchain(_desc)
 	{
 		device = _device;
@@ -35,7 +29,7 @@ namespace Daydream
 		swapchainDesc.SampleDesc = sampleDesc;
 		swapchainDesc.BufferUsage = DXGI_USAGE_RENDER_TARGET_OUTPUT;
 		swapchainDesc.BufferCount = _desc.imageCount;
-		swapchainDesc.OutputWindow = glfwGetWin32Window((GLFWwindow*)_window.GetNativeWindow());
+		swapchainDesc.OutputWindow = static_cast<HWND>(_osWindow);
 		swapchainDesc.Windowed = true;
 		swapchainDesc.SwapEffect = DXGI_SWAP_EFFECT_FLIP_DISCARD;
 		swapchainDesc.Flags = DXGI_SWAP_CHAIN_FLAG_ALLOW_MODE_SWITCH;
