@@ -1,0 +1,39 @@
+name: IO Tests
+
+on:
+  push:
+    paths:
+      - "Daydream/Source/Base/**"
+      - "Daydream/Source/Platform/**FileSystem.cpp"
+      - "Daydream/Vendor/DreamSTL"
+      - "Daydream/Vendor/DaydreamMath"
+      - "Tests/IO/**"
+      - ".github/workflows/io-tests.yml"
+  pull_request:
+    paths:
+      - "Daydream/Source/Base/**"
+      - "Daydream/Source/Platform/**FileSystem.cpp"
+      - "Daydream/Vendor/DreamSTL"
+      - "Daydream/Vendor/DaydreamMath"
+      - "Tests/IO/**"
+      - ".github/workflows/io-tests.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, ubuntu-latest, macos-latest]
+        config: [Debug, Release]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      # 테스트에 필요한 서브모듈만 받는다
+      - run: git submodule update --init --depth 1 Daydream/Vendor/DreamSTL Daydream/Vendor/DaydreamMath
+      - run: cmake -S Tests/IO -B Build/IOTests -DCMAKE_BUILD_TYPE=${{ matrix.config }}
+      - run: cmake --build Build/IOTests --config ${{ matrix.config }}
+      - run: ctest --test-dir Build/IOTests -C ${{ matrix.config }} --output-on-failure

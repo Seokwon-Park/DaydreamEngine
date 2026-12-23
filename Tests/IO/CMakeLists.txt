@@ -1,0 +1,39 @@
+# Base/IO만 따로 빌드해서 모든 플랫폼에서 테스트한다. 엔진 빌드는 premake가 한다.
+#   cmake -S Tests/IO -B Build/IOTests
+#   cmake --build Build/IOTests --config Debug
+#   ctest --test-dir Build/IOTests -C Debug --output-on-failure
+cmake_minimum_required(VERSION 3.20)
+project(DaydreamIOTests CXX)
+
+set(ROOT ${CMAKE_CURRENT_SOURCE_DIR}/../..)
+set(SOURCE ${ROOT}/Daydream/Source)
+set(DREAMSTL ${ROOT}/Daydream/Vendor/DreamSTL)
+
+add_executable(IOTests
+	Source/PathTests.cpp
+	Source/FileSystemTests.cpp
+	${DREAMSTL}/Tests/Source/main.cpp
+	${SOURCE}/Base/Unicode.cpp
+	${SOURCE}/Base/IO/Path.cpp
+	${SOURCE}/Base/IO/File.cpp
+	${SOURCE}/Base/IO/FileSystem.cpp
+	${SOURCE}/Platform/OSWindows/WindowsFileSystem.cpp
+	${SOURCE}/Platform/OSPosix/PosixFileSystem.cpp)
+
+target_compile_features(IOTests PRIVATE cxx_std_20)
+target_include_directories(IOTests PRIVATE Stub ${SOURCE} ${DREAMSTL}/Include ${DREAMSTL}/Tests/Source
+	${ROOT}/Daydream/Vendor/DaydreamMath)
+
+if(MSVC)
+	target_compile_options(IOTests PRIVATE /W4 /WX /utf-8 /permissive-)
+else()
+	target_compile_options(IOTests PRIVATE -Wall -Wextra -Werror)
+	option(SANITIZE "Address, UndefinedBehavior 검사" ON)
+	if(SANITIZE)
+		target_compile_options(IOTests PRIVATE -fsanitize=address,undefined -fno-sanitize-recover=all)
+		target_link_options(IOTests PRIVATE -fsanitize=address,undefined)
+	endif()
+endif()
+
+enable_testing()
+add_test(NAME IOTests COMMAND IOTests)

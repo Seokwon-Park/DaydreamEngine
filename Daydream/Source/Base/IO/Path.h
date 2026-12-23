@@ -1,111 +1,48 @@
 #pragma once
 
-#include <filesystem>
+#include "Base/Wrappers.h"
 
 namespace Daydream
 {
-	//namespace FileSystem = std::filesystem;
-	//using Path = FileSystem::path;
-
+	// 경로 글자만 다룬다. 디스크를 확인하는 일은 FileSystem이 한다.
+	// 항상 UTF-8이고 구분자는 항상 '/'다. '\'와 겹친 '/'는 '/' 하나로, 끝의 '/'는 없애서 저장한다.
 	class Path
 	{
 	public:
 		Path() = default;
-		Path(const std::filesystem::path& _path) : path(_path) {}
-		Path(std::filesystem::path&& _path) : path(std::move(_path)) {}
-		Path(StringView _str) : path(ToStdView(_str)) {}
-		Path(const String& _str) : path(ToStdView(_str)) {}
-		Path(const char* _cstr) : path(_cstr) {}
+		Path(StringView _text);
+		Path(const String& _text);
+		Path(const char* _text);
 
-		Path(const Path& other) noexcept = default;
-		Path& operator=(const Path& other) noexcept = default;
+		// "Asset" / "a.png" -> "Asset/a.png". 오른쪽이 절대 경로면 오른쪽만 남는다
+		Path operator/(const Path& _other) const;
+		Path& operator/=(const Path& _other);
+		// 구분자 없이 뒤에 붙인다. "a.png" += ".ddmeta" -> "a.png.ddmeta"
+		Path& operator+=(StringView _text);
 
-		Path(Path&& other) noexcept = default;
-		Path& operator=(Path&& other) noexcept = default;
+		// 대소문자를 구분하고, 글자가 같은지만 본다
+		bool operator==(const Path& _other) const { return text == _other.text; }
 
-		Path operator/(const Path& _other) const
-		{
-			Path result = *this;
-			result.path /= _other.path;
-			return result;
-		}
+		const String& ToString() const { return text; }
+		// wchar_t를 받는 운영체제나 라이브러리에 넘길 때만 쓴다. 구분자는 '/' 그대로다
+		WideString ToWString() const;
 
-		Path& operator/=(const Path& _other)
-		{
-			path /= _other.path;
-			return *this;
-		}
+		// 아래 셋은 이 Path 안을 가리킨다. Path가 사라진 뒤에도 쓰려면 String에 담을 것
+		StringView GetFileName() const;             // "Asset/wood.png" -> "wood.png"
+		StringView GetFileNameWithoutExt() const;   // "Asset/wood.png" -> "wood"
+		StringView GetExtension() const;            // "Asset/wood.png" -> ".png", ".gitignore" -> ""
 
-		Path operator+(const Path& _other) const
-		{
-			Path result = *this;
-			result.path += _other.path;
-			return result;
-		}
+		Path GetParentPath() const;                 // "Asset/wood.png" -> "Asset", "Asset" -> ""
+		Path GetNormalized() const;                 // "Asset/./a/../b" -> "Asset/b", "a/.." -> "."
 
-		Path& operator+=(const Path& _other)
-		{
-			path += _other.path;
-			return *this;
-		}
+		bool IsEmpty() const { return text.IsEmpty(); }
+		bool IsAbsolute() const;
 
-		Path operator/(const char* _path) const
-		{
-			Path result = *this;
-			result.path /= _path;
-			return result;
-		}
-
-		Path& operator/=(const char* _path)
-		{
-			path /= _path;
-			return *this;
-		}
-
-		Path operator+(const char* _path) const
-		{
-			Path result = *this;
-			result.path += _path;
-			return result;
-		}
-
-		Path& operator+=(const char* _path)
-		{
-			path += _path;
-			return *this;
-		}
-
-		bool operator==(const Path& _other) const
-		{
-			return path == _other.path;
-		}
-
-		bool operator!=(const Path& _other) const
-		{
-			return !(*this == _other);
-		}
-
-		inline String ToString() const { return Daydream::ToString(path.string()); }
-		inline WideString ToWString() const { return path.wstring(); }
-
-		// Get Path String always use '/'
-		inline String ToGenericString() const { return Daydream::ToString(path.generic_string()); }
-
-		String GetFileName() const;
-		String GetDirectoryName() const;
-		inline String GetLastComponentName() const { return Daydream::ToString(path.filename().string()); }
-		inline String GetFileNameWithoutExt() const { return Daydream::ToString(path.stem().string()); }
-
-		inline Path GetParentPath() const { return path.parent_path(); }
-		inline void MoveToParent() { path = path.parent_path(); }
-
-		inline Path GetExtension() const { return path.extension(); }
-		inline String GetExtensionString() const { return Daydream::ToString(path.extension().string()); }
-		inline bool IsEmpty() const { return path.empty(); }
-
-		operator const std::filesystem::path&() const { return path; }
 	private:
-		std::filesystem::path path;
+		void CleanSeparators();
+		// 루트의 길이. "/" -> 1, Windows에서는 "C:/" -> 3, "C:" -> 2, "//server/share/" -> 전체
+		UInt32 GetRootLength() const;
+
+		String text;
 	};
 }
-
