@@ -3,10 +3,10 @@
 #include <memory>
 #include <string>
 #include <string_view>
-#include <functional>
 
 #include "DreamSTL/UniquePtr.h"
 #include "DreamSTL/SharedPtr.h"
+#include "DreamSTL/Function.h"
 
 namespace Daydream
 {
@@ -33,6 +33,7 @@ namespace Daydream
 	using DreamSTL::SharedPtr;
 	using DreamSTL::MakeShared;
 
-	template<typename T>
-	using FunctionPtr = std::function<T>;
+	// Function은 복사할 수 있고, UniqueFunction은 이동만 되는 대신 UniquePtr을 담은 람다도 받는다
+	using DreamSTL::Function;
+	using DreamSTL::UniqueFunction;
 }

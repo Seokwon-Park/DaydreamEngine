@@ -63,7 +63,7 @@ namespace Daydream
 	class EventDispatcher
 	{
 		template <typename EventTypeParam>
-		using EventFn = std::function<bool(EventTypeParam&)>;
+		using EventFn = Function<bool(EventTypeParam&)>;
 	public:
 		EventDispatcher(Event& _event)
 			:event(_event)

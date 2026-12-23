@@ -2,7 +2,7 @@
 
 namespace Daydream
 {
-	using RenderCommand = FunctionPtr<void()>;
+	using RenderCommand = UniqueFunction<void()>;
 
 	class RenderCommandQueue
 	{

@@ -98,7 +98,7 @@ namespace Daydream
 		ImGuiNodeEditor();
 		~ImGuiNodeEditor();
 
-		void Init(FunctionPtr<void()> _contextCallback);
+		void Init(Function<void()> _contextCallback);
 		void OnImGuiRender();
 
 		void AddNode(int _id, const char* _name, ImColor _color = ImColor(255, 255, 255));
@@ -208,7 +208,7 @@ namespace Daydream
 
 		void DrawPinIcon(const Pin& _pin, bool _connected, int _alpha);
 
-		FunctionPtr<void()> contextMenuCallback;
+		Function<void()> contextMenuCallback;
 
 		bool styleEditorEnable = true; 
 

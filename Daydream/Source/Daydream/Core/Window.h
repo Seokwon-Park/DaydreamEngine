@@ -26,7 +26,7 @@ namespace Daydream
 	class DaydreamWindow
 	{
 	public:
-		using EventCallbackFn = std::function<void(Event&)>;
+		using EventCallbackFn = Function<void(Event&)>;
 
 		DaydreamWindow() {};
 		virtual ~DaydreamWindow() {}

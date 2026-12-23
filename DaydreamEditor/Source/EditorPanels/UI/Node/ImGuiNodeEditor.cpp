@@ -13,7 +13,7 @@ namespace Daydream
 		ImNode::DestroyEditor(editor);
 	}
 
-	void ImGuiNodeEditor::Init(FunctionPtr<void()> _contextCallback)
+	void ImGuiNodeEditor::Init(Function<void()> _contextCallback)
 	{
 		contextMenuCallback = _contextCallback;
 

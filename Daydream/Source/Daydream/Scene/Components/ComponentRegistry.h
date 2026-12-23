@@ -10,8 +10,8 @@ namespace Daydream
         RegisterComponent<ComponentType>(#ComponentType); \
     } while(0)
     
-    using ComponentCreateFunc = std::function<Component*(GameEntity*)>;
-    using ComponentHasFunc = std::function<bool(GameEntity*)>;
+    using ComponentCreateFunc = Function<Component*(GameEntity*)>;
+    using ComponentHasFunc = Function<bool(GameEntity*)>;
 
     struct ComponentRegistryFunctions
     {

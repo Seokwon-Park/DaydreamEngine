@@ -13,7 +13,7 @@ namespace Daydream
 		void Start();
 		void Stop();
 
-		void Submit(RenderCommandQueue* _queue, FunctionPtr<void()> _onComplete);
+		void Submit(RenderCommandQueue* _queue, UniqueFunction<void()> _onComplete);
 		void WaitIdle();
 
 		bool IsRunning() const { return isRunning; }
@@ -27,7 +27,7 @@ namespace Daydream
 		struct SubmittedQueue
 		{
 			RenderCommandQueue* queue = nullptr;
-			FunctionPtr<void()> onComplete = nullptr;
+			UniqueFunction<void()> onComplete = nullptr;
 		};
 
 		std::mutex queueMutex;

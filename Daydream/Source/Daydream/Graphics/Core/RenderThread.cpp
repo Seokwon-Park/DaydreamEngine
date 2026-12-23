@@ -46,14 +46,14 @@ namespace Daydream
 			workerThread.join();
 		}
 	}
-	void RenderThread::Submit(RenderCommandQueue* _queue, FunctionPtr<void()> _onComplete)
+	void RenderThread::Submit(RenderCommandQueue* _queue, UniqueFunction<void()> _onComplete)
 	{
 		DAYDREAM_CORE_ASSERT(_queue, "RenderThread::Submit - queue is null!");
 		DAYDREAM_CORE_ASSERT(isRunning, "RenderThread::Submit - render thread is not running!");
 
 		{
 			std::lock_guard<std::mutex> lock(queueMutex);
-			submitQueue.Enqueue({ _queue, _onComplete });
+			submitQueue.Enqueue({ _queue, std::move(_onComplete) });
 			++inFlightCount;
 		}
 
