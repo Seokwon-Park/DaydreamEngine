@@ -9,7 +9,7 @@
 
 
 #include "Daydream/Core/UUID.h"
-#include "yaml-cpp/yaml.h"
+#include "Base/IO/Yaml.h"
 
 namespace Daydream
 {
@@ -138,12 +138,12 @@ namespace Daydream
 	{
 		if (instance == nullptr)
 		{
-			DAYDREAM_CORE_INFO("[AssetManager] AssetManager initialize");
+			DAYDREAM_ASSET_INFO("AssetManager initialize");
 			instance = new AssetManager();
 		}
 		else
 		{
-			DAYDREAM_CORE_WARN("[AssetManager] AssetManager is already initialized!");
+			DAYDREAM_ASSET_WARN("AssetManager is already initialized!");
 		}
 	}
 
@@ -151,7 +151,7 @@ namespace Daydream
 	{
 		if (instance != nullptr)
 		{
-			DAYDREAM_CORE_INFO("[AssetManager] AssetManager shutdown");
+			DAYDREAM_ASSET_INFO("AssetManager shutdown");
 			delete instance;
 			instance = nullptr;
 		}
@@ -237,7 +237,7 @@ namespace Daydream
 
 	AssetMetadata AssetManager::LoadMetadata(const Path& _metafilePath)
 	{
-		YAML::Node metaNode = YAML::LoadFile(_metafilePath.ToString());
+		YAML::Node metaNode = YAML::LoadFile(_metafilePath.ToString().CStr());
 		if (!metaNode["Handle"])
 		{
 			return AssetMetadata(); // 유효하지 않음
@@ -296,8 +296,8 @@ namespace Daydream
 		// Copied, because loading a model registers its meshes and materials, which can move the elements of the registry.
 		const AssetMetadata metadata = itr->GetValue();
 
-		DAYDREAM_CORE_INFO(metadata.filePath.ToString());
-		DAYDREAM_CORE_INFO(metadata.handle.ToString());
+		DAYDREAM_CORE_INFO("{}", metadata.filePath.ToString());
+		DAYDREAM_CORE_INFO("{}", metadata.handle.ToString());
 
 		// 2. 메타데이터의 'Type'에 따라 적절한 임포터 호출
 		SharedPtr<Asset> loadedAsset = nullptr;
@@ -628,7 +628,7 @@ namespace Daydream
 		out << YAML::Key << "Name" << YAML::Value << _metadata.name;
 		out << YAML::EndMap;
 
-		std::ofstream fout(metafilePath.ToString());
+		std::ofstream fout(metafilePath.ToString().CStr());
 		fout << out.c_str();
 		fout.close();
 	}

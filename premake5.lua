@@ -111,7 +111,6 @@ project "Daydream"
 	includedirs
 	{
 		"%{prj.name}/Source",
-		"%{prj.name}/Vendor/spdlog/include",
 		"%{IncludeDir.GLFW}",
 		"%{IncludeDir.glad}",
 		"%{IncludeDir.ImGui}",
@@ -237,7 +236,6 @@ project "Sandbox"
 	}
 	includedirs
 	{
-		"Daydream/Vendor/spdlog/include",
 		"Daydream/Source",
 		"Daydream/Vendor",
 		"%{IncludeDir.DaydreamMath}",
@@ -295,7 +293,6 @@ project "DaydreamEditor"
 	}
 	includedirs
 	{
-		"Daydream/Vendor/spdlog/include",
 		"Daydream/Source",
 		"Daydream/Vendor",
 		"%{IncludeDir.DaydreamMath}",

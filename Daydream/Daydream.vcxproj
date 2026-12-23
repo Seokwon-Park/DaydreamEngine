@@ -62,7 +62,7 @@
       <PrecompiledHeaderFile>DaydreamPCH.h</PrecompiledHeaderFile>
       <WarningLevel>Level3</WarningLevel>
       <PreprocessorDefinitions>YAML_CPP_STATIC_DEFINE;GLM_FORCE_LEFT_HANDED;GLM_FORCE_DEPTH_ZERO_TO_ONE;DAYDREAM_PLATFORM_WINDOWS;GLFW_INCLUDE_NONE;DAYDREAM_DEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions>
-      <AdditionalIncludeDirectories>Source;Vendor\spdlog\include;Vendor\glfw\include;Vendor\glad\include;Vendor\imgui;Vendor\glm;Vendor\DaydreamMath;Vendor\DreamSTL\Include;Vendor\stb;Vendor\dxcompiler\include;Vendor\VulkanMemoryAllocator;Vendor\D3D12MemoryAllocator;Vendor\ImGuizmo;Vendor\imgui-node-editor;Vendor\stduuid\include;Vendor\yaml-cpp\include;Vendor\nfd-extended\src\include;Vendor\xxHash;Vendor\ReverieGUI\Include;Vendor\ReverieGUI\Backends\Renderer\OpenGL;Vendor\ReverieGUI\Backends\Renderer\DX11;Vendor\ReverieGUI\Backends\Renderer\DX12;Vendor\ReverieGUI\Backends\Renderer\Vulkan;Vendor\ReverieGUI\Backends\Platform\Win32;$(VULKAN_SDK)\Include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>Source;Vendor\glfw\include;Vendor\glad\include;Vendor\imgui;Vendor\glm;Vendor\DaydreamMath;Vendor\DreamSTL\Include;Vendor\stb;Vendor\dxcompiler\include;Vendor\VulkanMemoryAllocator;Vendor\D3D12MemoryAllocator;Vendor\ImGuizmo;Vendor\imgui-node-editor;Vendor\stduuid\include;Vendor\yaml-cpp\include;Vendor\nfd-extended\src\include;Vendor\xxHash;Vendor\ReverieGUI\Include;Vendor\ReverieGUI\Backends\Renderer\OpenGL;Vendor\ReverieGUI\Backends\Renderer\DX11;Vendor\ReverieGUI\Backends\Renderer\DX12;Vendor\ReverieGUI\Backends\Renderer\Vulkan;Vendor\ReverieGUI\Backends\Platform\Win32;$(VULKAN_SDK)\Include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
       <DebugInformationFormat>EditAndContinue</DebugInformationFormat>
       <Optimization>Disabled</Optimization>
       <MinimalRebuild>false</MinimalRebuild>
@@ -89,7 +89,7 @@
       <PrecompiledHeaderFile>DaydreamPCH.h</PrecompiledHeaderFile>
       <WarningLevel>Level3</WarningLevel>
       <PreprocessorDefinitions>YAML_CPP_STATIC_DEFINE;GLM_FORCE_LEFT_HANDED;GLM_FORCE_DEPTH_ZERO_TO_ONE;DAYDREAM_PLATFORM_WINDOWS;GLFW_INCLUDE_NONE;DAYDREAM_RELEASE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
-      <AdditionalIncludeDirectories>Source;Vendor\spdlog\include;Vendor\glfw\include;Vendor\glad\include;Vendor\imgui;Vendor\glm;Vendor\DaydreamMath;Vendor\DreamSTL\Include;Vendor\stb;Vendor\dxcompiler\include;Vendor\VulkanMemoryAllocator;Vendor\D3D12MemoryAllocator;Vendor\ImGuizmo;Vendor\imgui-node-editor;Vendor\stduuid\include;Vendor\yaml-cpp\include;Vendor\nfd-extended\src\include;Vendor\xxHash;Vendor\ReverieGUI\Include;Vendor\ReverieGUI\Backends\Renderer\OpenGL;Vendor\ReverieGUI\Backends\Renderer\DX11;Vendor\ReverieGUI\Backends\Renderer\DX12;Vendor\ReverieGUI\Backends\Renderer\Vulkan;Vendor\ReverieGUI\Backends\Platform\Win32;$(VULKAN_SDK)\Include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>Source;Vendor\glfw\include;Vendor\glad\include;Vendor\imgui;Vendor\glm;Vendor\DaydreamMath;Vendor\DreamSTL\Include;Vendor\stb;Vendor\dxcompiler\include;Vendor\VulkanMemoryAllocator;Vendor\D3D12MemoryAllocator;Vendor\ImGuizmo;Vendor\imgui-node-editor;Vendor\stduuid\include;Vendor\yaml-cpp\include;Vendor\nfd-extended\src\include;Vendor\xxHash;Vendor\ReverieGUI\Include;Vendor\ReverieGUI\Backends\Renderer\OpenGL;Vendor\ReverieGUI\Backends\Renderer\DX11;Vendor\ReverieGUI\Backends\Renderer\DX12;Vendor\ReverieGUI\Backends\Renderer\Vulkan;Vendor\ReverieGUI\Backends\Platform\Win32;$(VULKAN_SDK)\Include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
       <DebugInformationFormat>EditAndContinue</DebugInformationFormat>
       <Optimization>Disabled</Optimization>
       <MinimalRebuild>false</MinimalRebuild>
@@ -122,6 +122,7 @@
     <ClInclude Include="Source\Base\IO\FileSystem.h" />
     <ClInclude Include="Source\Base\IO\Json.h" />
     <ClInclude Include="Source\Base\IO\Path.h" />
+    <ClInclude Include="Source\Base\IO\Yaml.h" />
     <ClInclude Include="Source\Base\Math\Color.h" />
     <ClInclude Include="Source\Base\Math\Transform.h" />
     <ClInclude Include="Source\Base\Math\TypeTraits.h" />
@@ -139,6 +140,7 @@
     <ClInclude Include="Source\Daydream\Asset\Texture2DRegistry.h" />
     <ClInclude Include="Source\Daydream\Core\Application.h" />
     <ClInclude Include="Source\Daydream\Core\Assert.h" />
+    <ClInclude Include="Source\Daydream\Core\ConsoleLogSink.h" />
     <ClInclude Include="Source\Daydream\Core\Core.h" />
     <ClInclude Include="Source\Daydream\Core\EntryPoint.h" />
     <ClInclude Include="Source\Daydream\Core\FileDialog.h" />
@@ -813,6 +815,7 @@
     <ClCompile Include="Source\Daydream\Asset\ModelRegistry.cpp" />
     <ClCompile Include="Source\Daydream\Asset\Texture2DRegistry.cpp" />
     <ClCompile Include="Source\Daydream\Core\Application.cpp" />
+    <ClCompile Include="Source\Daydream\Core\ConsoleLogSink.cpp" />
     <ClCompile Include="Source\Daydream\Core\FileDialog.cpp" />
     <ClCompile Include="Source\Daydream\Core\Input.cpp" />
     <ClCompile Include="Source\Daydream\Core\Layer.cpp" />

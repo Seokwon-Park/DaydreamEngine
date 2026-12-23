@@ -380,7 +380,7 @@ namespace Daydream
 		//}
 		if (ImGui::BeginDragDropTarget())
 		{
-			if (const ImGuiPayload* payload = ImGui::AcceptDragDropPayload(AssetManager::AssetTypeToString(AssetType::Model).c_str()))
+			if (const ImGuiPayload* payload = ImGui::AcceptDragDropPayload(AssetManager::AssetTypeToString(AssetType::Model).CStr()))
 			{
 				AssetHandle* pHandle = (AssetHandle*)payload->Data;
 				activeScene->CreateGameEntityFromModel(*pHandle);

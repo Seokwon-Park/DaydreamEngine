@@ -72,7 +72,7 @@ namespace Daydream
 	void OpenGLImGuiRenderer::Init(DaydreamWindow* _window)
 	{
 		ImGuiRenderer::Init(_window);
-		ImGui_ImplOpenGL3_Init(device->GetVersion().c_str());
+		ImGui_ImplOpenGL3_Init(device->GetVersion().CStr());
 		//ImGui_ImplOpenGL3_CreateDeviceObjects();
 
 		viewportDevice = device;

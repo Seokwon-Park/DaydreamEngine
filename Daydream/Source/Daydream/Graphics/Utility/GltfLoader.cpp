@@ -17,11 +17,11 @@ namespace Daydream
 		String DecodeUri(const String& _uri)
 		{
 			String decoded;
-			for (UInt64 i = 0; i < _uri.size(); i++)
+			for (UInt32 i = 0; i < _uri.Size(); i++)
 			{
 				UInt32 code = 0;
-				const char* hex = _uri.data() + i + 1;
-				if (_uri[i] == '%' && i + 2 < _uri.size() && std::from_chars(hex, hex + 2, code, 16).ptr == hex + 2)
+				const char* hex = _uri.CStr() + i + 1;
+				if (_uri[i] == '%' && i + 2 < _uri.Size() && std::from_chars(hex, hex + 2, code, 16).ptr == hex + 2)
 				{
 					decoded += static_cast<char>(code);
 					i += 2;
@@ -47,7 +47,7 @@ namespace Daydream
 				String error;
 				if (!JsonValue::Parse(text, json, error)) return Fail(error);
 
-				if (!json.Find("asset").Find("version").AsString().starts_with("2.")) return Fail("only glTF 2.0 is supported");
+				if (!json.Find("asset").Find("version").AsString().StartsWith("2.")) return Fail("only glTF 2.0 is supported");
 				if (json.Find("extensionsRequired").GetSize() > 0)
 				{
 					return Fail("needs the extension " + json.Find("extensionsRequired").At(0).AsString());
@@ -79,7 +79,7 @@ namespace Daydream
 				for (UInt32 i = 0; i < buffers.Size(); i++)
 				{
 					const String& uri = jsonBuffers.At(i).Find("uri").AsString();
-					if (uri.empty() || uri.starts_with("data:"))
+					if (uri.IsEmpty() || uri.StartsWith("data:"))
 					{
 						Fail("embedded buffers are not supported");
 						return false;
@@ -148,13 +148,13 @@ namespace Daydream
 				const UInt64 offset = accessor.Find("byteOffset").AsUInt();
 				const UInt64 length = _outView.count == 0 ? 0 : _outView.stride * (_outView.count - 1) + elementSize;
 				if (elementSize == 0 || _outView.stride < elementSize ||
-					offset + length > viewLength || viewOffset + viewLength > buffers[buffer].size())
+					offset + length > viewLength || viewOffset + viewLength > buffers[buffer].Size())
 				{
 					Fail("accessor " + ToString(_accessor) + " has a bad type or is outside its buffer");
 					return false;
 				}
 
-				_outView.data = buffers[buffer].data() + viewOffset + offset;
+				_outView.data = buffers[buffer].Data() + viewOffset + offset;
 				return true;
 			}
 
@@ -221,7 +221,7 @@ namespace Daydream
 					{
 						// .ddmeta files refer to meshes by name, so changing this breaks them.
 						String name = jsonMeshes.At(i).Find("name").AsString();
-						if (name.empty()) name = "Mesh_" + ToString(i);
+						if (name.IsEmpty()) name = "Mesh_" + ToString(i);
 						if (primitives.GetSize() > 1) name += "-" + ToString(j);
 
 						if (primitives.At(j).Find("mode").AsUInt(4) != 4)
@@ -311,14 +311,14 @@ namespace Daydream
 
 				const JsonValue& texture = json.Find("textures").At(_textureInfo.Find("index").AsUInt(UINT32_MAX));
 				const String& uri = json.Find("images").At(texture.Find("source").AsUInt(UINT32_MAX)).Find("uri").AsString();
-				if (uri.empty() || uri.starts_with("data:"))
+				if (uri.IsEmpty() || uri.StartsWith("data:"))
 				{
 					Warn("embedded textures are not supported");
 					return "";
 				}
 
 				const String path = ModelUtility::FindTexture(directory, DecodeUri(uri));
-				if (path.empty()) Warn("can't find the texture " + uri);
+				if (path.IsEmpty()) Warn("can't find the texture " + uri);
 				return path;
 			}
 
@@ -341,7 +341,7 @@ namespace Daydream
 
 					material.AOMapPath = GetTexturePath(jsonMaterial.Find("occlusionTexture"));
 					// Many exporters put occlusion in the red channel without saying so.
-					if (material.AOMapPath.empty()) material.AOMapPath = material.roughnessMapPath;
+					if (material.AOMapPath.IsEmpty()) material.AOMapPath = material.roughnessMapPath;
 
 					const JsonValue& color = pbr.Find("baseColorFactor");
 					material.diffuseColor = Vector3(color.At(0).AsFloat(1.0f), color.At(1).AsFloat(1.0f), color.At(2).AsFloat(1.0f));

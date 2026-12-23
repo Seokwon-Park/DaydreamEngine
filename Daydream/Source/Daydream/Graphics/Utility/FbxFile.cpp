@@ -20,7 +20,7 @@ namespace Daydream
 
 			bool ParseFile(FbxNode& _outRoot)
 			{
-				if (bytes.size() < headerSize || !bytes.starts_with(binaryStart)) return Fail("not a binary FBX file. Text FBX files are not supported");
+				if (bytes.Size() < headerSize || !bytes.StartsWith(binaryStart)) return Fail("not a binary FBX file. Text FBX files are not supported");
 
 				position = headerSize - sizeof(UInt32);
 				UInt32 version = 0;
@@ -32,7 +32,7 @@ namespace Daydream
 				while (true)
 				{
 					FbxNode node;
-					if (!ParseNode(node, bytes.size(), 0, isEnd)) return false;
+					if (!ParseNode(node, bytes.Size(), 0, isEnd)) return false;
 					if (isEnd) return true;
 					_outRoot.children.Add(std::move(node));
 				}
@@ -52,16 +52,16 @@ namespace Daydream
 			template<typename T>
 			bool Read(T& _outValue)
 			{
-				if (sizeof(T) > bytes.size() - position) return FailBroken();
-				memcpy(&_outValue, bytes.data() + position, sizeof(T));
+				if (sizeof(T) > bytes.Size() - position) return FailBroken();
+				memcpy(&_outValue, bytes.CStr() + position, sizeof(T));
 				position += sizeof(T);
 				return true;
 			}
 
 			bool ReadBytes(UInt64 _size, String& _outBytes)
 			{
-				if (_size > bytes.size() - position) return FailBroken();
-				_outBytes.assign(bytes, position, _size);
+				if (_size > bytes.Size() - position) return FailBroken();
+				_outBytes = StringView(bytes).Substring(static_cast<UInt32>(position), static_cast<UInt32>(_size));
 				position += _size;
 				return true;
 			}
@@ -154,10 +154,10 @@ namespace Daydream
 				if (isCompressed == 0) return ReadBytes(size, _outValue.data);
 
 				// zlib never makes anything more than about 1030 times smaller.
-				if (storedSize > bytes.size() - position || size > storedSize * 1100ull || size > INT32_MAX || storedSize > INT32_MAX) return FailBroken();
+				if (storedSize > bytes.Size() - position || size > storedSize * 1100ull || size > INT32_MAX || storedSize > INT32_MAX) return FailBroken();
 
-				_outValue.data.resize(size);
-				const int written = stbi_zlib_decode_buffer(_outValue.data.data(), static_cast<int>(size), bytes.data() + position, static_cast<int>(storedSize));
+				_outValue.data.Resize(static_cast<UInt32>(size));
+				const int written = stbi_zlib_decode_buffer(_outValue.data.Data(), static_cast<int>(size), bytes.CStr() + position, static_cast<int>(storedSize));
 				if (written != static_cast<int>(size)) return FailBroken();
 				position += storedSize;
 				return true;

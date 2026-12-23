@@ -50,7 +50,7 @@ namespace Daydream
 	}
 	bool FileSystem::MakeTextFile(const Path& _filePath, StringView _text)
 	{
-		std::ofstream fout(_filePath.ToString());
+		std::ofstream fout(_filePath.ToString().CStr());
 
 		// 파일이 제대로 열렸는지 검사 (디렉토리가 없거나 권한이 없으면 실패함)
 		if (!fout.is_open())
@@ -59,7 +59,7 @@ namespace Daydream
 			return false;
 		}
 
-		fout.write(_text.data(), _text.length());
+		fout.write(_text.Data(), _text.Size());
 		fout.close();
 		
 		return true;

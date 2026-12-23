@@ -19,8 +19,8 @@ namespace Daydream
 
 		void Write(const String& _str)
 		{
-			Write((UInt64)_str.size());
-			out.write(_str.data(), _str.size());
+			Write((UInt64)_str.Size());
+			out.write(_str.CStr(), _str.Size());
 		}
 
 		void Write(const void* _data, UInt64 _size)
@@ -58,8 +58,8 @@ namespace Daydream
 		void Read(String& _outStr)
 		{
 			const UInt64 len = ReadCount();
-			_outStr.resize(len);
-			in.read(_outStr.data(), len);
+			_outStr.Resize(static_cast<UInt32>(len));
+			in.read(_outStr.Data(), _outStr.Size());
 		}
 
 		void Read(void* _data, UInt64 _size)

@@ -85,7 +85,7 @@ namespace Daydream
 
 	inline std::ostream& operator<<(std::ostream& _os, const Event& _event)
 	{
-		return _os << _event.ToString();
+		return _os << _event.ToString().CStr();
 	}
 
 	inline String format_as(const Event& _event) 

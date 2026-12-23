@@ -125,11 +125,11 @@ namespace Daydream
 		// True if _source has "_name(" as a whole word.
 		bool HasFunction(StringView _source, const String& _name)
 		{
-			for (size_t i = _source.find(_name); i != StringView::npos; i = _source.find(_name, i + 1))
+			for (UInt32 i = _source.Find(_name); i != StringView::InvalidIndex; i = _source.Find(_name, i + 1))
 			{
 				const bool isWordStart = i == 0 || !(std::isalnum((unsigned char)_source[i - 1]) || _source[i - 1] == '_');
-				const size_t next = _source.find_first_not_of(" \t\r\n", i + _name.size());
-				if (isWordStart && next != StringView::npos && _source[next] == '(') return true;
+				const UInt32 next = _source.FindNotAnyOf(" \t\r\n", i + _name.Size());
+				if (isWordStart && next != StringView::InvalidIndex && _source[next] == '(') return true;
 			}
 			return false;
 		}
@@ -347,7 +347,7 @@ namespace Daydream
 
 			hlsl.set_hlsl_options(options);
 
-			hlslSource = hlsl.compile();
+			hlslSource = ToString(hlsl.compile());
 		}
 		catch (const spirv_cross::CompilerError& e)
 		{
@@ -373,7 +373,7 @@ namespace Daydream
 
 			compilerGLSL.set_common_options(options);
 			// GLSL 코드 생성
-			glslSource = compilerGLSL.compile();
+			glslSource = ToString(compilerGLSL.compile());
 		}
 		catch (const spirv_cross::CompilerError& e)
 		{
@@ -401,15 +401,15 @@ namespace Daydream
 			String glsl = ConvertSPIRVtoGLSL(spirvData, _type);
 
 			// 문자열 nullptr 포함
-			result.bytecode.Resize(static_cast<UInt32>(glsl.length() + 1));
-			std::memcpy(result.bytecode.Data(), glsl.c_str(), result.bytecode.Size());
+			result.bytecode.Resize(glsl.Size() + 1);
+			std::memcpy(result.bytecode.Data(), glsl.CStr(), result.bytecode.Size());
 
 			for (const spirv_cross::Resource& resource : res.stage_inputs)
 			{
 				const spirv_cross::SPIRType& spirType = compiler.get_type(resource.type_id);
 
 				ShaderLayoutData sld;
-				sld.name = compiler.get_name(resource.id);
+				sld.name = ToString(compiler.get_name(resource.id));
 				sld.location = compiler.get_decoration(resource.id, spv::DecorationLocation);
 				UInt32 componentCount = spirType.vecsize;
 				spirv_cross::SPIRType::BaseType baseType = spirType.basetype;
@@ -430,7 +430,7 @@ namespace Daydream
 				const spirv_cross::SPIRType& spirType = compiler.get_type(resource.type_id);
 
 				ShaderLayoutData sld;
-				sld.name = compiler.get_name(resource.id);
+				sld.name = ToString(compiler.get_name(resource.id));
 				sld.location = compiler.get_decoration(resource.id, spv::DecorationLocation);
 				UInt32 componentCount = spirType.vecsize;
 				spirv_cross::SPIRType::BaseType baseType = spirType.basetype;
@@ -540,7 +540,7 @@ namespace Daydream
 
 			ComPtr<ID3DBlob> shaderBlob;
 			ComPtr<ID3DBlob> errorBlob;
-			HRESULT hr = D3DCompile(src.c_str(), src.size(), nullptr, nullptr, nullptr, entryPoint.c_str(), target.c_str(), 0, 0, shaderBlob.GetAddressOf(), errorBlob.GetAddressOf());
+			HRESULT hr = D3DCompile(src.CStr(), src.Size(), nullptr, nullptr, nullptr, entryPoint.CStr(), target.CStr(), 0, 0, shaderBlob.GetAddressOf(), errorBlob.GetAddressOf());
 
 			if (FAILED(hr))
 			{
@@ -585,7 +585,7 @@ namespace Daydream
 			for (const spirv_cross::Resource& resource : used.uniform_buffers)
 			{
 				ShaderReflectionData sr{};
-				sr.name = compiler.get_name(resource.id);
+				sr.name = ToString(compiler.get_name(resource.id));
 				sr.shaderResourceType = ShaderReflectionDataType::ConstantBuffer;
 				sr.set = compiler.get_decoration(resource.id, spv::DecorationDescriptorSet);
 				
@@ -598,7 +598,7 @@ namespace Daydream
 			for (const spirv_cross::Resource& resource : used.sampled_images)
 			{
 				ShaderReflectionData sr{};
-				sr.name = compiler.get_name(resource.id);
+				sr.name = ToString(compiler.get_name(resource.id));
 				sr.shaderResourceType = ShaderReflectionDataType::Texture;
 				sr.set = compiler.get_decoration(resource.id, spv::DecorationDescriptorSet);
 				sr.binding = compiler.get_decoration(resource.id, spv::DecorationBinding);
@@ -620,7 +620,7 @@ namespace Daydream
 			const spirv_cross::SPIRType& spirType = compiler.get_type(resource.type_id);
 
 			ShaderLayoutData sld;
-			sld.name = compiler.get_name(resource.id);
+			sld.name = ToString(compiler.get_name(resource.id));
 			sld.location = compiler.get_decoration(resource.id, spv::DecorationLocation);
 			UInt32 componentCount = spirType.vecsize;
 			spirv_cross::SPIRType::BaseType baseType = spirType.basetype;
@@ -679,7 +679,7 @@ namespace Daydream
 		result->GetOutput(DXC_OUT_HLSL, IID_PPV_ARGS(&preprocessed), nullptr);
 		if (!preprocessed) return stages;
 
-		const StringView source(preprocessed->GetStringPointer(), preprocessed->GetStringLength());
+		const StringView source(preprocessed->GetStringPointer(), static_cast<UInt32>(preprocessed->GetStringLength()));
 		for (ShaderType type : { ShaderType::Vertex, ShaderType::Hull, ShaderType::Domain, ShaderType::Geometry, ShaderType::Pixel, ShaderType::Compute })
 		{
 			if (HasFunction(source, GraphicsUtility::GetShaderEntryPointName(type))) stages.Add(type);
@@ -694,9 +694,9 @@ namespace Daydream
 	UInt64 ShaderCompileHelper::HashSource(const Path& _filePath)
 	{
 		FileReader reader(_filePath);
-		String source(reader.GetRemaining(), '\0');
-		reader.Read(source.data(), source.size());
-		return XXH64(source.data(), source.size(), 0);
+		String source(static_cast<UInt32>(reader.GetRemaining()), '\0');
+		reader.Read(source.Data(), source.Size());
+		return XXH64(source.CStr(), source.Size(), 0);
 	}
 
 	bool ShaderCompileHelper::LoadCache(const Path& _cachePath, ShaderCache& _outCache)

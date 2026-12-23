@@ -30,7 +30,7 @@ namespace Daydream
 		ImGui::BeginChild("FolderTreeView", ImVec2(treeViewWidth, 0));
 		{
 			// 루트 노드
-			if (ImGui::TreeNodeEx(rootPath.ToString().c_str(), ImGuiTreeNodeFlags_DefaultOpen | ImGuiTreeNodeFlags_SpanAvailWidth |
+			if (ImGui::TreeNodeEx(rootPath.ToString().CStr(), ImGuiTreeNodeFlags_DefaultOpen | ImGuiTreeNodeFlags_SpanAvailWidth |
 				(rootPath == currentPath ? ImGuiTreeNodeFlags_Selected : 0) | ImGuiTreeNodeFlags_DrawLinesToNodes))
 			{
 				if (ImGui::IsItemClicked())
@@ -65,7 +65,7 @@ namespace Daydream
 					String pathString = path.ToString();
 					String filenameString = path.GetFileName();
 
-					ImGui::PushID(pathString.c_str()); // 각 위젯에 고유 ID 부여
+					ImGui::PushID(pathString.CStr()); // 각 위젯에 고유 ID 부여
 
 					Texture2D* thumbnail;
 
@@ -73,7 +73,7 @@ namespace Daydream
 					if (FileSystem::IsDirectory(path))
 					{
 						thumbnail = AssetManager::GetAssetByPath<Texture2D>("Resource/DirectoryIcon.png");
-						ImGui::ImageButton(pathString.c_str(), (ImTextureID)thumbnail->GetDefaultSRV()->GetUIHandle(), {thumbnailSize, thumbnailSize});
+						ImGui::ImageButton(pathString.CStr(), (ImTextureID)thumbnail->GetDefaultSRV()->GetUIHandle(), {thumbnailSize, thumbnailSize});
 					}
 					else // 파일인 경우
 					{
@@ -86,7 +86,7 @@ namespace Daydream
 						case AssetType::None: // is not AssetFile
 						{
 							thumbnail = AssetManager::GetAssetByPath<Texture2D>("Resource\\FileIcon.png");
-							ImGui::ImageButton(filenameString.c_str(), (ImTextureID)thumbnail->GetDefaultSRV()->GetUIHandle(), {thumbnailSize, thumbnailSize});
+							ImGui::ImageButton(filenameString.CStr(), (ImTextureID)thumbnail->GetDefaultSRV()->GetUIHandle(), {thumbnailSize, thumbnailSize});
 							break;
 						}
 						case AssetType::Texture2D:
@@ -95,17 +95,17 @@ namespace Daydream
 							asset = thumbnail;
 							if (thumbnail != nullptr)
 							{
-								ImGui::ImageButton(pathString.c_str(), (ImTextureID)thumbnail->GetDefaultSRV()->GetUIHandle(), {thumbnailSize, thumbnailSize});
+								ImGui::ImageButton(pathString.CStr(), (ImTextureID)thumbnail->GetDefaultSRV()->GetUIHandle(), {thumbnailSize, thumbnailSize});
 							}
 
 							if (ImGui::BeginDragDropSource())
 							{
 								AssetHandle assetHandle = asset->GetAssetHandle();
 								// 경로 데이터를 페이로드로 설정
-								ImGui::SetDragDropPayload(typeString.c_str(), &assetHandle, sizeof(AssetHandle));
+								ImGui::SetDragDropPayload(typeString.CStr(), &assetHandle, sizeof(AssetHandle));
 
 								// 드래그 중 미리보기
-								ImGui::Text("%s", filenameString.c_str());
+								ImGui::Text("%s", filenameString.CStr());
 								ImGui::Image((ImTextureID)thumbnail->GetDefaultSRV()->GetUIHandle(), ImVec2(50, 50));
 
 								ImGui::EndDragDropSource();
@@ -122,15 +122,15 @@ namespace Daydream
 						{
 							asset = AssetManager::GetAssetByPath<Model>(pathString);
 
-							ImGui::ImageButton(pathString.c_str(), (ImTextureID)thumbnail->GetDefaultSRV()->GetUIHandle(), { thumbnailSize, thumbnailSize });
+							ImGui::ImageButton(pathString.CStr(), (ImTextureID)thumbnail->GetDefaultSRV()->GetUIHandle(), { thumbnailSize, thumbnailSize });
 							if (ImGui::BeginDragDropSource())
 							{
 								AssetHandle assetHandle = asset->GetAssetHandle();
 								// 경로 데이터를 페이로드로 설정
-								ImGui::SetDragDropPayload(typeString.c_str(), &assetHandle, sizeof(AssetHandle));
+								ImGui::SetDragDropPayload(typeString.CStr(), &assetHandle, sizeof(AssetHandle));
 
 								// 드래그 중 미리보기
-								ImGui::Text("%s", filenameString.c_str());
+								ImGui::Text("%s", filenameString.CStr());
 								ImGui::Image((ImTextureID)thumbnail->GetDefaultSRV()->GetUIHandle(), ImVec2(50, 50));
 
 								ImGui::EndDragDropSource();
@@ -142,7 +142,7 @@ namespace Daydream
 						default:
 						{
 							thumbnail = AssetManager::GetAssetByPath<Texture2D>("Resource\\FileIcon.png");
-							ImGui::ImageButton(filenameString.c_str(), (ImTextureID)thumbnail->GetDefaultSRV()->GetUIHandle(), { thumbnailSize, thumbnailSize });
+							ImGui::ImageButton(filenameString.CStr(), (ImTextureID)thumbnail->GetDefaultSRV()->GetUIHandle(), { thumbnailSize, thumbnailSize });
 							break;
 						}
 						}
@@ -158,7 +158,7 @@ namespace Daydream
 					}
 
 					// 파일 이름 표시
-					ImGui::TextWrapped("%s", filenameString.c_str());
+					ImGui::TextWrapped("%s", filenameString.CStr());
 
 					ImGui::PopID();
 				}
@@ -183,7 +183,7 @@ namespace Daydream
 					flags |= ImGuiTreeNodeFlags_Selected;
 				}
 
-				bool isOpen = ImGui::TreeNodeEx(filenameString.c_str(), flags);
+				bool isOpen = ImGui::TreeNodeEx(filenameString.CStr(), flags);
 
 				if (ImGui::IsItemClicked()) {
 					selectedPath = entryPath;

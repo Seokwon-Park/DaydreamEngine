@@ -219,6 +219,9 @@
     <ClInclude Include="Source\Base\IO\Path.h">
       <Filter>Source\Base\IO</Filter>
     </ClInclude>
+    <ClInclude Include="Source\Base\IO\Yaml.h">
+      <Filter>Source\Base\IO</Filter>
+    </ClInclude>
     <ClInclude Include="Source\Base\Math\Color.h">
       <Filter>Source\Base\Math</Filter>
     </ClInclude>
@@ -268,6 +271,9 @@
       <Filter>Source\Daydream\Core</Filter>
     </ClInclude>
     <ClInclude Include="Source\Daydream\Core\Assert.h">
+      <Filter>Source\Daydream\Core</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Daydream\Core\ConsoleLogSink.h">
       <Filter>Source\Daydream\Core</Filter>
     </ClInclude>
     <ClInclude Include="Source\Daydream\Core\Core.h">
@@ -2286,6 +2292,9 @@
       <Filter>Source\Daydream\Asset</Filter>
     </ClCompile>
     <ClCompile Include="Source\Daydream\Core\Application.cpp">
+      <Filter>Source\Daydream\Core</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Daydream\Core\ConsoleLogSink.cpp">
       <Filter>Source\Daydream\Core</Filter>
     </ClCompile>
     <ClCompile Include="Source\Daydream\Core\FileDialog.cpp">

@@ -32,11 +32,11 @@ namespace Daydream
 		template<typename T, typename Stored>
 		Array<T> Convert() const
 		{
-			Array<T> result(data.size() / sizeof(Stored));
+			Array<T> result(data.Size() / sizeof(Stored));
 			for (UInt32 i = 0; i < result.Size(); i++)
 			{
 				Stored value;
-				memcpy(&value, data.data() + i * sizeof(Stored), sizeof(Stored));
+				memcpy(&value, data.CStr() + i * sizeof(Stored), sizeof(Stored));
 				result[i] = static_cast<T>(value);
 			}
 			return result;

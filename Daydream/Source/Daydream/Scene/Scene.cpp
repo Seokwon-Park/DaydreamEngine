@@ -230,7 +230,7 @@ namespace Daydream
 	EntityHandle Scene::ProcessModelNode(const NodeData& _curNode, const Array<AssetHandle>& _meshHandles, const Array<AssetHandle>& _matHandles)
 	{
 		String entityName = _curNode.name;
-		if (entityName.empty()) entityName = "Node";
+		if (entityName.IsEmpty()) entityName = "Node";
 
 		EntityHandle entityHandle = CreateGameEntity(entityName);
 		GameEntity* nodeEntity = GetEntity(entityHandle);

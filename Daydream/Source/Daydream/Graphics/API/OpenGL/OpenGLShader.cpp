@@ -102,7 +102,7 @@ namespace Daydream
 				const spirv_cross::SPIRType& spirType = compiler.get_type(resource.type_id);
 
 				ShaderReflectionData sr{};
-				sr.name = compiler.get_name(resource.id);
+				sr.name = ToString(compiler.get_name(resource.id));
 				sr.binding = compiler.get_decoration(resource.id, spv::DecorationLocation);
 				sr.shaderResourceType = ShaderReflectionDataType::Input;
 
@@ -120,7 +120,7 @@ namespace Daydream
 		for (const spirv_cross::Resource& resource : res.uniform_buffers)
 		{
 			ShaderReflectionData sr{};
-			sr.name = compiler.get_name(resource.id);
+			sr.name = ToString(compiler.get_name(resource.id));
 			sr.shaderResourceType = ShaderReflectionDataType::ConstantBuffer;
 			sr.set = compiler.get_decoration(resource.id, spv::DecorationDescriptorSet);
 			sr.binding = compiler.get_decoration(resource.id, spv::DecorationBinding);
@@ -132,7 +132,7 @@ namespace Daydream
 		for (const spirv_cross::Resource& resource : res.sampled_images)
 		{
 			ShaderReflectionData sr{};
-			sr.name = compiler.get_name(resource.id);
+			sr.name = ToString(compiler.get_name(resource.id));
 			sr.shaderResourceType = ShaderReflectionDataType::Texture;
 			sr.set = compiler.get_decoration(resource.id, spv::DecorationDescriptorSet);
 			sr.binding = compiler.get_decoration(resource.id, spv::DecorationBinding);

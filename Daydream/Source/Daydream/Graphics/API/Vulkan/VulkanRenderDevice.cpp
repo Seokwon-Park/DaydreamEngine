@@ -136,7 +136,7 @@ namespace Daydream
 		info.APIName = "Vulkan Info:";
 		info.vendor = GraphicsUtility::GetVendor(properties.vendorID);
 		info.physicalDeviceInfo = properties.deviceName.data();
-		info.version = VK_API_VERSION_MAJOR(properties.apiVersion) + '.' + VK_API_VERSION_MINOR(properties.apiVersion) + '.' + VK_API_VERSION_PATCH(properties.apiVersion);
+		info.version = ToString(VK_API_VERSION_MAJOR(properties.apiVersion)) + "." + ToString(VK_API_VERSION_MINOR(properties.apiVersion)) + "." + ToString(VK_API_VERSION_PATCH(properties.apiVersion));
 	}
 
 	void VulkanRenderDevice::Shutdown()
@@ -977,7 +977,7 @@ namespace Daydream
 
 		for (const vk::ExtensionProperties& extension : availableExtensions)
 		{
-			requiredExtensions.erase(extension.extensionName);
+			requiredExtensions.erase(extension.extensionName.data());
 		}
 
 		return requiredExtensions.empty();

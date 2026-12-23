@@ -93,7 +93,7 @@ namespace Daydream
 				{
 					builder.Header(node->color);
 					ImGui::Spring(0);
-					ImGui::TextUnformatted(node->name.c_str());
+					ImGui::TextUnformatted(node->name.CStr());
 					ImGui::Spring(1);
 					ImGui::Dummy(ImVec2(0, 28));
 					if (hasOutputDelegates)
@@ -114,9 +114,9 @@ namespace Daydream
 							ImNode::PinPivotSize(ImVec2(0, 0));
 							ImGui::BeginHorizontal(output.id.AsPointer());
 							ImGui::PushStyleVar(ImGuiStyleVar_Alpha, alpha);
-							if (!output.name.empty())
+							if (!output.name.IsEmpty())
 							{
-								ImGui::TextUnformatted(output.name.c_str());
+								ImGui::TextUnformatted(output.name.CStr());
 								ImGui::Spring(0);
 							}
 							DrawPinIcon(output, IsPinLinked(output.id), (int)(alpha * 255));
@@ -146,9 +146,9 @@ namespace Daydream
 					ImGui::PushStyleVar(ImGuiStyleVar_Alpha, alpha);
 					DrawPinIcon(input, IsPinLinked(input.id), (int)(alpha * 255));
 					ImGui::Spring(0);
-					if (!input.name.empty())
+					if (!input.name.IsEmpty())
 					{
-						ImGui::TextUnformatted(input.name.c_str());
+						ImGui::TextUnformatted(input.name.CStr());
 						ImGui::Spring(0);
 					}
 					if (input.type == PinType::Bool)
@@ -165,7 +165,7 @@ namespace Daydream
 					builder.Middle();
 
 					ImGui::Spring(1, 0);
-					ImGui::TextUnformatted(node->name.c_str());
+					ImGui::TextUnformatted(node->name.CStr());
 					ImGui::Spring(1, 0);
 				}
 
@@ -200,10 +200,10 @@ namespace Daydream
 						}
 						ImGui::Spring(0);
 					}
-					if (!output.name.empty())
+					if (!output.name.IsEmpty())
 					{
 						ImGui::Spring(0);
-						ImGui::TextUnformatted(output.name.c_str());
+						ImGui::TextUnformatted(output.name.CStr());
 					}
 					ImGui::Spring(0);
 					DrawPinIcon(output, IsPinLinked(output.id), (int)(alpha * 255));
