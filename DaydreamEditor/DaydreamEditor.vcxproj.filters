@@ -23,6 +23,9 @@
     <ClInclude Include="Source\EditorPanels\SkyboxPanel.h">
       <Filter>EditorPanels</Filter>
     </ClInclude>
+    <ClInclude Include="Source\EditorPanels\TransformGizmo.h">
+      <Filter>EditorPanels</Filter>
+    </ClInclude>
     <ClInclude Include="Source\EditorPanels\UIPanel.h">
       <Filter>EditorPanels</Filter>
     </ClInclude>
@@ -47,6 +50,9 @@
       <Filter>EditorPanels</Filter>
     </ClCompile>
     <ClCompile Include="Source\EditorPanels\SkyboxPanel.cpp">
+      <Filter>EditorPanels</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\EditorPanels\TransformGizmo.cpp">
       <Filter>EditorPanels</Filter>
     </ClCompile>
     <ClCompile Include="Source\EditorPanels\ViewportPanel.cpp">

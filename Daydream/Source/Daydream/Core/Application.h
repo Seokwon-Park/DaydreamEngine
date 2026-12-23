@@ -53,6 +53,8 @@ namespace Daydream
 		void ReadConfig(const String& _fileName);
 
 		ImGuiLayer* GetImGuiLayer() { return imGuiLayer; }
+
+		void RequestExit() { isRunning = false; }   // 이번 프레임을 마치고 끝낸다
 	protected:
 		virtual bool Init();
 		virtual bool Run();

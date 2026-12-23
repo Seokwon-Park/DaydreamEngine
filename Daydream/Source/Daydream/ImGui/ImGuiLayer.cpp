@@ -3,7 +3,6 @@
 
 #include "imgui.h"
 #include "imgui_internal.h"
-#include "ImGuizmo.h"
 #include "backends/imgui_impl_glfw.h"
 
 #include <GLFW/glfw3.h>
@@ -127,7 +126,6 @@ namespace Daydream
 		Renderer::GetImGuiRenderer()->NewFrame();
 		ImGui_ImplGlfw_NewFrame();
 		ImGui::NewFrame();
-		ImGuizmo::BeginFrame();
 		if (shouldReleaseFocus)
 		{
 			ImGui::SetWindowFocus(nullptr);
