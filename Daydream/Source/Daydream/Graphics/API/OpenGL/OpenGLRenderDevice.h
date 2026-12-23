@@ -36,6 +36,7 @@ namespace Daydream
 		//virtual SharedPtr<TextureCube> CreateEmptyTextureCube(const TextureDesc& _desc) override;
 		virtual UniquePtr<Sampler> CreateSampler(const SamplerDesc& _desc) override;
 		virtual UniquePtr<ImGuiRenderer> CreateImGuiRenderer() override;
+		virtual UniquePtr<GuiRenderer> CreateGuiRenderer() override;
 
 		//virtual void CopyTexture2D(SharedPtr<Texture2D> _src, SharedPtr<Texture2D> _dst) override;
 		//virtual void CopyTextureToCubemapFace(TextureCube* _dstCubemap, UInt32 _faceIndex, Texture2D* _srcTexture2D, UInt32 _mipLevel = 0) override;

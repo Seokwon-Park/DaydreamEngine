@@ -62,7 +62,7 @@
       <PrecompiledHeaderFile>DaydreamPCH.h</PrecompiledHeaderFile>
       <WarningLevel>Level3</WarningLevel>
       <PreprocessorDefinitions>YAML_CPP_STATIC_DEFINE;GLM_FORCE_LEFT_HANDED;GLM_FORCE_DEPTH_ZERO_TO_ONE;DAYDREAM_PLATFORM_WINDOWS;GLFW_INCLUDE_NONE;DAYDREAM_DEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions>
-      <AdditionalIncludeDirectories>Source;Vendor\spdlog\include;Vendor\glfw\include;Vendor\glad\include;Vendor\imgui;Vendor\glm;Vendor\DaydreamMath;Vendor\DreamSTL\Include;Vendor\stb;Vendor\dxcompiler\include;Vendor\VulkanMemoryAllocator;Vendor\D3D12MemoryAllocator;Vendor\ImGuizmo;Vendor\imgui-node-editor;Vendor\stduuid\include;Vendor\yaml-cpp\include;Vendor\nfd-extended\src\include;Vendor\xxHash;$(VULKAN_SDK)\Include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>Source;Vendor\spdlog\include;Vendor\glfw\include;Vendor\glad\include;Vendor\imgui;Vendor\glm;Vendor\DaydreamMath;Vendor\DreamSTL\Include;Vendor\stb;Vendor\dxcompiler\include;Vendor\VulkanMemoryAllocator;Vendor\D3D12MemoryAllocator;Vendor\ImGuizmo;Vendor\imgui-node-editor;Vendor\stduuid\include;Vendor\yaml-cpp\include;Vendor\nfd-extended\src\include;Vendor\xxHash;Vendor\ReverieGUI\Include;Vendor\ReverieGUI\Backends\Renderer\OpenGL;$(VULKAN_SDK)\Include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
       <DebugInformationFormat>EditAndContinue</DebugInformationFormat>
       <Optimization>Disabled</Optimization>
       <MinimalRebuild>false</MinimalRebuild>
@@ -89,7 +89,7 @@
       <PrecompiledHeaderFile>DaydreamPCH.h</PrecompiledHeaderFile>
       <WarningLevel>Level3</WarningLevel>
       <PreprocessorDefinitions>YAML_CPP_STATIC_DEFINE;GLM_FORCE_LEFT_HANDED;GLM_FORCE_DEPTH_ZERO_TO_ONE;DAYDREAM_PLATFORM_WINDOWS;GLFW_INCLUDE_NONE;DAYDREAM_RELEASE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
-      <AdditionalIncludeDirectories>Source;Vendor\spdlog\include;Vendor\glfw\include;Vendor\glad\include;Vendor\imgui;Vendor\glm;Vendor\DaydreamMath;Vendor\DreamSTL\Include;Vendor\stb;Vendor\dxcompiler\include;Vendor\VulkanMemoryAllocator;Vendor\D3D12MemoryAllocator;Vendor\ImGuizmo;Vendor\imgui-node-editor;Vendor\stduuid\include;Vendor\yaml-cpp\include;Vendor\nfd-extended\src\include;Vendor\xxHash;$(VULKAN_SDK)\Include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>Source;Vendor\spdlog\include;Vendor\glfw\include;Vendor\glad\include;Vendor\imgui;Vendor\glm;Vendor\DaydreamMath;Vendor\DreamSTL\Include;Vendor\stb;Vendor\dxcompiler\include;Vendor\VulkanMemoryAllocator;Vendor\D3D12MemoryAllocator;Vendor\ImGuizmo;Vendor\imgui-node-editor;Vendor\stduuid\include;Vendor\yaml-cpp\include;Vendor\nfd-extended\src\include;Vendor\xxHash;Vendor\ReverieGUI\Include;Vendor\ReverieGUI\Backends\Renderer\OpenGL;$(VULKAN_SDK)\Include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
       <DebugInformationFormat>EditAndContinue</DebugInformationFormat>
       <Optimization>Disabled</Optimization>
       <MinimalRebuild>false</MinimalRebuild>
@@ -197,6 +197,7 @@
     <ClInclude Include="Source\Daydream\Graphics\API\OpenGL\OpenGLBuffer.h" />
     <ClInclude Include="Source\Daydream\Graphics\API\OpenGL\OpenGLFramebuffer.h" />
     <ClInclude Include="Source\Daydream\Graphics\API\OpenGL\OpenGLGraphicsPipelineState.h" />
+    <ClInclude Include="Source\Daydream\Graphics\API\OpenGL\OpenGLGuiRenderer.h" />
     <ClInclude Include="Source\Daydream\Graphics\API\OpenGL\OpenGLImGuiRenderer.h" />
     <ClInclude Include="Source\Daydream\Graphics\API\OpenGL\OpenGLRenderContext.h" />
     <ClInclude Include="Source\Daydream\Graphics\API\OpenGL\OpenGLRenderDevice.h" />
@@ -287,6 +288,8 @@
     <ClInclude Include="Source\Daydream\Graphics\Utility\ModelUtility.h" />
     <ClInclude Include="Source\Daydream\Graphics\Utility\ObjLoader.h" />
     <ClInclude Include="Source\Daydream\Graphics\Utility\ShaderCompileHelper.h" />
+    <ClInclude Include="Source\Daydream\Gui\GuiLayer.h" />
+    <ClInclude Include="Source\Daydream\Gui\GuiRenderer.h" />
     <ClInclude Include="Source\Daydream\ImGui\ImGuiLayer.h" />
     <ClInclude Include="Source\Daydream\ImGui\ImGuiRenderer.h" />
     <ClInclude Include="Source\Daydream\Project\Project.h" />
@@ -334,6 +337,8 @@
     <ClInclude Include="Vendor\DreamSTL\Include\DreamSTL\ContiguousIterator.inl" />
     <ClInclude Include="Vendor\DreamSTL\Include\DreamSTL\Core.h" />
     <ClInclude Include="Vendor\DreamSTL\Include\DreamSTL\DefaultAllocator.h" />
+    <ClInclude Include="Vendor\DreamSTL\Include\DreamSTL\Function.h" />
+    <ClInclude Include="Vendor\DreamSTL\Include\DreamSTL\Function.inl" />
     <ClInclude Include="Vendor\DreamSTL\Include\DreamSTL\HashMap.h" />
     <ClInclude Include="Vendor\DreamSTL\Include\DreamSTL\HashMap.inl" />
     <ClInclude Include="Vendor\DreamSTL\Include\DreamSTL\HashSet.h" />
@@ -345,6 +350,7 @@
     <ClInclude Include="Vendor\DreamSTL\Include\DreamSTL\ListIterator.h" />
     <ClInclude Include="Vendor\DreamSTL\Include\DreamSTL\ListIterator.inl" />
     <ClInclude Include="Vendor\DreamSTL\Include\DreamSTL\Queue.h" />
+    <ClInclude Include="Vendor\DreamSTL\Include\DreamSTL\Queue.inl" />
     <ClInclude Include="Vendor\DreamSTL\Include\DreamSTL\SharedPtr.h" />
     <ClInclude Include="Vendor\DreamSTL\Include\DreamSTL\SharedPtr.inl" />
     <ClInclude Include="Vendor\DreamSTL\Include\DreamSTL\Stack.h" />
@@ -352,6 +358,7 @@
     <ClInclude Include="Vendor\DreamSTL\Include\DreamSTL\String.inl" />
     <ClInclude Include="Vendor\DreamSTL\Include\DreamSTL\StringView.h" />
     <ClInclude Include="Vendor\DreamSTL\Include\DreamSTL\StringView.inl" />
+    <ClInclude Include="Vendor\DreamSTL\Include\DreamSTL\ToString.h" />
     <ClInclude Include="Vendor\DreamSTL\Include\DreamSTL\UniquePtr.h" />
     <ClInclude Include="Vendor\DreamSTL\Include\DreamSTL\UniquePtr.inl" />
     <ClInclude Include="Vendor\ImGuizmo\ImGuizmo.h" />
@@ -848,6 +855,7 @@
     <ClCompile Include="Source\Daydream\Graphics\API\OpenGL\OpenGLBuffer.cpp" />
     <ClCompile Include="Source\Daydream\Graphics\API\OpenGL\OpenGLFramebuffer.cpp" />
     <ClCompile Include="Source\Daydream\Graphics\API\OpenGL\OpenGLGraphicsPipelineState.cpp" />
+    <ClCompile Include="Source\Daydream\Graphics\API\OpenGL\OpenGLGuiRenderer.cpp" />
     <ClCompile Include="Source\Daydream\Graphics\API\OpenGL\OpenGLImGuiRenderer.cpp" />
     <ClCompile Include="Source\Daydream\Graphics\API\OpenGL\OpenGLRenderContext.cpp" />
     <ClCompile Include="Source\Daydream\Graphics\API\OpenGL\OpenGLRenderDevice.cpp" />
@@ -928,6 +936,7 @@
     <ClCompile Include="Source\Daydream\Graphics\Utility\ModelUtility.cpp" />
     <ClCompile Include="Source\Daydream\Graphics\Utility\ObjLoader.cpp" />
     <ClCompile Include="Source\Daydream\Graphics\Utility\ShaderCompileHelper.cpp" />
+    <ClCompile Include="Source\Daydream\Gui\GuiLayer.cpp" />
     <ClCompile Include="Source\Daydream\ImGui\ImGuiBackends.cpp" />
     <ClCompile Include="Source\Daydream\ImGui\ImGuiLayer.cpp" />
     <ClCompile Include="Source\Daydream\ImGui\ImGuiRenderer.cpp" />
@@ -987,6 +996,12 @@
     </ProjectReference>
     <ProjectReference Include="Vendor\nfd-extended\nfd-extended.vcxproj">
       <Project>{BB3D63F3-A7A0-F297-5026-2B4E3C68BE1A}</Project>
+    </ProjectReference>
+    <ProjectReference Include="Vendor\ReverieGUI\ReverieGUI.vcxproj">
+      <Project>{3CC9CBCC-2881-0D1A-9188-E6757D5FA80A}</Project>
+    </ProjectReference>
+    <ProjectReference Include="Vendor\ReverieGUI\Backends\ReverieGUI.OpenGL.vcxproj">
+      <Project>{2FFA5FBF-9B10-5E55-E487-E97650DD2EDD}</Project>
     </ProjectReference>
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />

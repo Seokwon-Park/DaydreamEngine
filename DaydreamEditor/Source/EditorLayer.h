@@ -32,6 +32,7 @@ namespace Daydream
 		virtual void OnAttach() override;
 		virtual void OnUpdate(Float32 _deltaTime) override;
 		virtual void OnImGuiRender() override;
+		virtual void OnGuiRender(Reverie::Context& _gui) override;
 		virtual void OnDetach() override;
 		virtual void OnEvent(Event& _event) override;
 

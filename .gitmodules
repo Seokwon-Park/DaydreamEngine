@@ -28,3 +28,6 @@
 [submodule "Daydream/Vendor/DreamSTL"]
 	path = Daydream/Vendor/DreamSTL
 	url = https://github.com/Seokwon-Park/DreamSTL
+[submodule "Daydream/Vendor/ReverieGUI"]
+	path = Daydream/Vendor/ReverieGUI
+	url = https://github.com/Seokwon-Park/ReverieGUI

@@ -5,6 +5,7 @@
 #include "Input.h"
 #include "KeyCodes.h"
 #include "Daydream/ImGui/ImGuiLayer.h"
+#include "Daydream/Gui/GuiLayer.h"
 #include "Daydream/Asset/AssetManager.h"
 #include "Daydream/Graphics/Core/Renderer.h"
 #include "Daydream/Scene/Components/ComponentRegistry.h"
@@ -27,6 +28,7 @@ namespace Daydream
 		prop.title = _specification.Name;
 
 		imGuiLayer = nullptr;
+		guiLayer = nullptr;
 		mainThreadID = std::this_thread::get_id();
 
 		//prop.width = 960;
@@ -96,6 +98,8 @@ namespace Daydream
 
 		imGuiLayer = new ImGuiLayer();
 		AttachOverlay(imGuiLayer);
+		guiLayer = new GuiLayer();
+		AttachOverlay(guiLayer);
 
 		ComponentRegistry::Init();
 		Renderer::PostInit();
@@ -122,6 +126,13 @@ namespace Daydream
 			for (Layer* layer : layerStack)
 				layer->OnImGuiRender();
 			imGuiLayer->EndImGui();
+			if (guiLayer->IsAvailable())
+			{
+				Reverie::Context& gui = guiLayer->BeginGui(deltaTime);
+				for (Layer* layer : layerStack)
+					layer->OnGuiRender(gui);
+				guiLayer->EndGui();
+			}
 			Renderer::EndRendering(RenderingInfo());
 			//Renderer::EndSwapchainRenderPass(mainWindow->GetSwapchain());
 			//auto [x, y] = Input::GetMousePosition();

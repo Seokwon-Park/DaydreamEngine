@@ -35,6 +35,8 @@ namespace Daydream
 		RendererAPIType rendererAPI = RendererAPIType::OpenGL;
 	};
 
+	class GuiLayer;
+
 	class DAYDREAM_API Application
 	{
 	public:
@@ -78,6 +80,7 @@ namespace Daydream
 
 		//Layers
 		ImGuiLayer* imGuiLayer;
+		GuiLayer* guiLayer;
 		LayerStack layerStack;
 
 		TimeStep timeStep;

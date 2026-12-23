@@ -26,6 +26,7 @@ namespace Daydream
 		renderContext = renderDevice->CreateContext();
 
 		imguiRenderer = renderDevice->CreateImGuiRenderer();
+		guiRenderer = renderDevice->CreateGuiRenderer();
 
 		texturePool = MakeUnique<Texture2DPool>();
 		pools.Add(texturePool.Get());
@@ -108,6 +109,7 @@ namespace Daydream
 		renderDevice->WaitIdle();
 		DeletionQueue::Shutdown();
 
+		guiRenderer.Reset();
 		imguiRenderer->Shutdown();
 		renderContext.Reset();
 		windowSwapchainMap.Clear();

@@ -3,6 +3,8 @@
 
 #include "ImGuizmo.h"
 
+#include "ReverieGUI/ReverieGUI.h"
+
 #include "Daydream/Scene/Components/LightComponent.h"
 //#include "Daydream/Scene/Components/ModelRendererComponent.h"
 #include "Daydream/Scene/Components/MeshRendererComponent.h"
@@ -247,6 +249,19 @@ namespace Daydream
 		//{
 		//	renderGraph.Execute();
 		//}
+	}
+
+	void EditorLayer::OnGuiRender(Reverie::Context& _gui)
+	{
+		// 패널을 옮기기 전에 연결이 잘 됐는지 보는 창
+		if (const Reverie::WindowScope window(_gui, "ReverieGUI", { .rect = { 60, 80, 300, 180 } }); window)
+		{
+			char text[64];
+			std::snprintf(text, sizeof(text), "FPS: %.1f", ImGui::GetIO().Framerate);
+			Reverie::Text(_gui, text);
+			Reverie::TextWrapped(_gui, "엔진의 렌더 스레드에서 OpenGL로 그렸습니다.");
+			(void)Reverie::Button(_gui, "버튼");
+		}
 	}
 
 	void EditorLayer::OnImGuiRender()
