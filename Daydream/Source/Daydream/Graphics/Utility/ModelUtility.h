@@ -8,8 +8,6 @@ namespace Daydream
 	class ModelUtility
 	{
 	public:
-		static bool ReadFile(const Path& _path, String& _outBytes);
-
 		// Model files mostly store names in UTF-8. Older ones use the code page of the computer.
 		// Returns an empty path if it is neither.
 		static Path ToPath(const String& _name);

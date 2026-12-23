@@ -49,7 +49,7 @@ namespace Daydream
 
 		inline static AssetType GetAssetTypeFromPath(const Path& _path)
 		{
-			String ext = _path.GetExtensionString();
+			String ext = _path.GetExtension();
 			return GetAssetTypeFromExtension(ext);
 		}
 
@@ -80,7 +80,7 @@ namespace Daydream
 		static AssetType* GetAssetByPath(const Path& _path)
 		{
 			if (_path.IsEmpty()) return nullptr;
-			String path = _path.ToGenericString();
+			String path = _path.ToString();
 			auto itr = instance->assetPathMap.Find(path);
 			if (itr == instance->assetPathMap.end())
 			{

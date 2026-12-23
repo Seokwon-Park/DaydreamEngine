@@ -140,6 +140,11 @@ TEST(Path, BrokenUnicode)
 	CHECK(StringToWide("\xC0\xAF") == L"\xFFFD\xFFFD");      // 길게 쓴 '/'
 	CHECK(StringToWide("\xF8\x88\x80\x80") == L"\xFFFD\xFFFD\xFFFD\xFFFD");
 
+	CHECK(IsValidUtf8("") && IsValidUtf8("Asset/한글/😀.png"));
+	CHECK(!IsValidUtf8("\xC7\xD1.png") && !IsValidUtf8("a\xED\x95") && !IsValidUtf8("\xC0\xAF"));
+	CHECK(SystemEncodingToString("") == "");
+	if constexpr (IsWindows) CHECK(SystemEncodingToString("a.png") == "a.png");
+
 	if constexpr (sizeof(wchar_t) == 2)
 	{
 		const wchar_t lone[] = { L'a', static_cast<wchar_t>(0xD83D), L'b' };

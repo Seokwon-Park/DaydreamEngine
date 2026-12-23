@@ -1,6 +1,13 @@
 #include "DaydreamPCH.h"
 #include "Unicode.h"
 
+#if defined(_WIN32)
+	#ifndef NOMINMAX
+		#define NOMINMAX
+	#endif
+	#include <Windows.h>
+#endif
+
 namespace Daydream
 {
 	namespace
@@ -11,11 +18,16 @@ namespace Daydream
 		[[maybe_unused]] bool IsHighSurrogate(char32_t _ch) { return _ch >= 0xD800 && _ch < 0xDC00; }
 		[[maybe_unused]] bool IsLowSurrogate(char32_t _ch) { return _ch >= 0xDC00 && _ch < 0xE000; }
 
-		// _index에서 글자 하나를 읽고 _index를 다음 글자로 옮긴다
-		char32_t ReadCharacter(StringView _text, UInt32& _index)
+		// _index에서 글자 하나를 읽고 _index를 다음 글자로 옮긴다. 잘못된 바이트면 _outIsValid가 false가 된다
+		char32_t ReadCharacter(StringView _text, UInt32& _index, bool& _outIsValid)
 		{
+			_outIsValid = false;
 			const unsigned char first = static_cast<unsigned char>(_text[_index++]);
-			if (first < 0x80) return first;
+			if (first < 0x80)
+			{
+				_outIsValid = true;
+				return first;
+			}
 
 			UInt32 following = 0;
 			char32_t result = 0;
@@ -37,6 +49,7 @@ namespace Daydream
 			if (result < smallest || result > 0x10FFFF) return InvalidCharacter;
 
 			_index = next;
+			_outIsValid = true;
 			return result;
 		}
 
@@ -73,7 +86,8 @@ namespace Daydream
 		result.reserve(_text.Size());
 		for (UInt32 i = 0; i < _text.Size();)
 		{
-			const char32_t ch = ReadCharacter(_text, i);
+			bool isValid = false;
+			const char32_t ch = ReadCharacter(_text, i, isValid);
 			if constexpr (sizeof(wchar_t) == 2)
 			{
 				if (ch >= 0x10000)
@@ -86,6 +100,32 @@ namespace Daydream
 			result.push_back(static_cast<wchar_t>(ch));
 		}
 		return result;
+	}
+
+	bool IsValidUtf8(StringView _text)
+	{
+		for (UInt32 i = 0; i < _text.Size();)
+		{
+			bool isValid = false;
+			ReadCharacter(_text, i, isValid);
+			if (!isValid) return false;
+		}
+		return true;
+	}
+
+	String SystemEncodingToString([[maybe_unused]] StringView _text)
+	{
+#if defined(_WIN32)
+		const int size = static_cast<int>(_text.Size());
+		const int length = MultiByteToWideChar(CP_ACP, MB_ERR_INVALID_CHARS, _text.Data(), size, nullptr, 0);
+		if (length <= 0) return String();
+
+		WideString wide(static_cast<size_t>(length), L'\0');
+		MultiByteToWideChar(CP_ACP, MB_ERR_INVALID_CHARS, _text.Data(), size, wide.data(), length);
+		return WideToString(wide.c_str(), wide.size());
+#else
+		return String();
+#endif
 	}
 
 	String WideToString(const wchar_t* _text, size_t _length)

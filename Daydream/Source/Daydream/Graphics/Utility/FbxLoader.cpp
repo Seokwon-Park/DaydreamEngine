@@ -64,7 +64,7 @@ namespace Daydream
 			SharedPtr<ModelData> Read()
 			{
 				String bytes;
-				if (!ModelUtility::ReadFile(filePath, bytes)) return Fail("can't open the file");
+				if (!FileSystem::ReadWholeFile(filePath, bytes)) return Fail("can't open the file");
 
 				String error;
 				if (!FbxFile::Parse(bytes, root, error)) return Fail(error);
@@ -91,13 +91,13 @@ namespace Daydream
 
 			std::nullptr_t Fail(const String& _message)
 			{
-				DAYDREAM_CORE_ERROR("[FBX] {}: {}", filePath.ToGenericString(), _message);
+				DAYDREAM_CORE_ERROR("[FBX] {}: {}", filePath.ToString(), _message);
 				return nullptr;
 			}
 
 			void Warn(const String& _message)
 			{
-				DAYDREAM_CORE_WARN("[FBX] {}: {}", filePath.ToGenericString(), _message);
+				DAYDREAM_CORE_WARN("[FBX] {}: {}", filePath.ToString(), _message);
 			}
 
 			// Objects are stored in a flat list. Connections say which belongs to which.

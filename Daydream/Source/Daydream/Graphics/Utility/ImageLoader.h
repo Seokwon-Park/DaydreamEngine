@@ -31,17 +31,18 @@ namespace Daydream
 	{
 	public:
 		template<typename T>
-		static ImageData LoadAndFillImageData(const Path& _path)
+		static ImageData LoadAndFillImageData(const String& _bytes)
 		{
 			ImageData imageData;
 			T* pixels = nullptr;
-			String pathString = _path.ToString();
+			const stbi_uc* bytes = reinterpret_cast<const stbi_uc*>(_bytes.CStr());
+			const int size = static_cast<int>(_bytes.Size());
 			if constexpr (std::is_same_v<T, stbi_uc>) { // T가 unsigned char라면
-				pixels = stbi_load(pathString.CStr(), &imageData.width, &imageData.height, nullptr, 4); // 4채널로 강제
+				pixels = stbi_load_from_memory(bytes, size, &imageData.width, &imageData.height, nullptr, 4); // 4채널로 강제
 			}
 			else
 			{ // T가 float라면
-				pixels = stbi_loadf(pathString.CStr(), &imageData.width, &imageData.height, nullptr, 4); // 4채널로 강제
+				pixels = stbi_loadf_from_memory(bytes, size, &imageData.width, &imageData.height, nullptr, 4); // 4채널로 강제
 			}
 
 			DAYDREAM_CORE_ASSERT(pixels, "Failed to load image!");

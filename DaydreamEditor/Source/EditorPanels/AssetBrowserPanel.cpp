@@ -58,8 +58,11 @@ namespace Daydream
 			// 테이블 기반 그리드 시작
 			if (ImGui::BeginTable("AssetGridTable", columnCount))
 			{
-				for (const Path& path : FileSystem::GetDirectoryEntries(currentPath))
+				Array<DirectoryEntry> entries;
+				FileSystem::ReadDirectory(currentPath, entries);
+				for (const DirectoryEntry& entry : entries)
 				{
+					const Path& path = entry.path;
 					ImGui::TableNextColumn();
 
 					String pathString = path.ToString();
@@ -70,7 +73,7 @@ namespace Daydream
 					Texture2D* thumbnail;
 
 					// 폴더 또는 파일 아이콘 표시
-					if (FileSystem::IsDirectory(path))
+					if (entry.isDirectory)
 					{
 						thumbnail = AssetManager::GetAssetByPath<Texture2D>("Resource/DirectoryIcon.png");
 						ImGui::ImageButton(pathString.CStr(), (ImTextureID)thumbnail->GetDefaultSRV()->GetUIHandle(), {thumbnailSize, thumbnailSize});
@@ -151,7 +154,7 @@ namespace Daydream
 					// 더블 클릭 이벤트 처리
 					if (ImGui::IsItemHovered() && ImGui::IsMouseDoubleClicked(ImGuiMouseButton_Left))
 					{
-						if (FileSystem::IsDirectory(path))
+						if (entry.isDirectory)
 						{
 							currentPath /= path.GetFileName(); // 하위 폴더로 이동
 						}
@@ -172,9 +175,12 @@ namespace Daydream
 
 	void AssetBrowserPanel::RenderFolderTree(const Path& path, Path& selectedPath)
 	{
-		for (const Path& entryPath : FileSystem::GetDirectoryEntries(path))
+		Array<DirectoryEntry> entries;
+		FileSystem::ReadDirectory(path, entries);
+		for (const DirectoryEntry& entry : entries)
 		{
-			if (FileSystem::IsDirectory(entryPath))
+			const Path& entryPath = entry.path;
+			if (entry.isDirectory)
 			{
 				const String filenameString = entryPath.GetFileName();
 

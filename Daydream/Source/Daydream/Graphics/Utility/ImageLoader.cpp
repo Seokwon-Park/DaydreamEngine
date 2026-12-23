@@ -6,13 +6,17 @@ namespace Daydream
 {
 	ImageData ImageLoader::LoadImageFile(const Path& _path)
 	{
-		if (stbi_is_hdr(_path.ToString().CStr()))
+		// stb_image는 한글 경로를 열지 못해서 직접 읽어서 넘긴다
+		String bytes;
+		if (!FileSystem::ReadWholeFile(_path, bytes)) DAYDREAM_CORE_ERROR("Failed to open image {}", _path.ToString());
+
+		if (stbi_is_hdr_from_memory(reinterpret_cast<const stbi_uc*>(bytes.CStr()), static_cast<int>(bytes.Size())))
 		{
-			return LoadAndFillImageData<Float32>(_path);
+			return LoadAndFillImageData<Float32>(bytes);
 		}
 		else
 		{
-			return LoadAndFillImageData<stbi_uc>(_path);
+			return LoadAndFillImageData<stbi_uc>(bytes);
 		}
 		return ImageData();
 	}

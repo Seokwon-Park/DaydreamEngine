@@ -1,5 +1,7 @@
 #include "DaydreamPCH.h"
 #include "ShaderCompileHelper.h"
+
+#include "Base/Unicode.h"
 #include "Daydream/Enum/RendererEnums.h"
 
 #include "Daydream/Graphics/Core/Renderer.h"
@@ -114,7 +116,7 @@ namespace Daydream
 
 		void AddSource(Array<ShaderSourceFile>& _sources, const Path& _path)
 		{
-			const String path = Path(static_cast<const std::filesystem::path&>(_path).lexically_normal()).ToGenericString();
+			const String path = _path.GetNormalized().ToString();
 			for (const ShaderSourceFile& source : _sources)
 			{
 				if (source.path == path) return;
@@ -149,7 +151,7 @@ namespace Daydream
 				const HRESULT hr = utils->LoadFile(_fileName, &codePage, source.GetAddressOf());
 				if (FAILED(hr)) return hr;
 
-				AddSource(sources, std::filesystem::path(_fileName));
+				AddSource(sources, Path(WideToString(_fileName, wcslen(_fileName))));
 				*_outSource = source.Detach();
 				return S_OK;
 			}
