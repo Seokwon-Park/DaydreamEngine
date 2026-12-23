@@ -24,8 +24,8 @@ namespace Daydream
 		void SetTexture(const String& _name, const TextureView* _srv, const Sampler* _sampler);
 		void Clear();
 
-		bool HasConstant(const String& _name) const { return constants.contains(_name); }
-		bool HasTexture(const String& _name) const { return textures.contains(_name); }
+		bool HasConstant(const String& _name) const { return constants.Contains(_name); }
+		bool HasTexture(const String& _name) const { return textures.Contains(_name); }
 
 		// Binds every constant and texture the pipeline's shaders ask for by name.
 		// A name found in _overrides wins. Names found in neither are skipped.

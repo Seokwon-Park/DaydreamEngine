@@ -167,7 +167,7 @@ namespace Daydream
 
 		for (auto [handle, metadata] : instance->assetRegistry)
 		{
-			if (instance->loadedAssetCache.find(handle) != instance->loadedAssetCache.end())
+			if (instance->loadedAssetCache.Find(handle) != instance->loadedAssetCache.end())
 			{
 				continue;
 			}
@@ -206,23 +206,23 @@ namespace Daydream
 
 	const AssetMetadata& AssetManager::GetAssetMetadata(AssetHandle _handle)
 	{
-		auto itr = instance->assetRegistry.find(_handle);
+		auto itr = instance->assetRegistry.Find(_handle);
 		if (itr == instance->assetRegistry.end())
 		{
 			static const AssetMetadata empty;
 			return empty;
 		}
-		return itr->second;
+		return itr->GetValue();
 	}
 
 	AssetHandle AssetManager::GetAssetHandleByPath(const Path& _path)
 	{
-		auto itr = instance->assetPathMap.find(_path.ToGenericString());
+		auto itr = instance->assetPathMap.Find(_path.ToGenericString());
 		if (itr == instance->assetPathMap.end())
 		{
 			return AssetHandle();
 		}
-		return itr->second;
+		return itr->GetValue();
 	}
 
 	AssetType AssetManager::GetAssetTypeFromExtension(String _ext)
@@ -286,14 +286,15 @@ namespace Daydream
 	SharedPtr<Asset> AssetManager::LoadAssetCache(AssetHandle _uuid)
 	{
 		// 1. 메타데이터 레지스트리에서 애셋 정보 찾기
-		auto itr = assetRegistry.find(_uuid);
+		auto itr = assetRegistry.Find(_uuid);
 		if (itr == assetRegistry.end())
 		{
 			DAYDREAM_CORE_WARN("Cannot find AssetMetaData!");
 			return nullptr;
 		}
 
-		const AssetMetadata& metadata = itr->second;
+		// Copied, because loading a model registers its meshes and materials, which can move the elements of the registry.
+		const AssetMetadata metadata = itr->GetValue();
 
 		DAYDREAM_CORE_INFO(metadata.filePath.ToString());
 		DAYDREAM_CORE_INFO(metadata.handle.ToString());
@@ -598,12 +599,12 @@ namespace Daydream
 	void AssetManager::RegisterAsset(const AssetMetadata& _metadata)
 	{
 		// 레지스트리에 등록
-		if (assetRegistry.find(_metadata.handle) == assetRegistry.end())
+		if (assetRegistry.Find(_metadata.handle) == assetRegistry.end())
 		{
 			assetRegistry[_metadata.handle] = _metadata;
 			assetPathMap[_metadata.filePath.ToGenericString()] = _metadata.handle;
 		}
-		if (!_metadata.subAssets.empty())
+		if (!_metadata.subAssets.IsEmpty())
 		{
 			for (auto [key, subMetadata] : _metadata.subAssets)
 			{

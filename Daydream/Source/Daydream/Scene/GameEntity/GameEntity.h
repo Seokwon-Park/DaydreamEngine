@@ -48,13 +48,13 @@ namespace Daydream
 		template <class ComponentType>
 		ComponentType* GetComponent()
 		{
-			auto it = componentMap.find(std::type_index(typeid(ComponentType)));
+			auto it = componentMap.Find(std::type_index(typeid(ComponentType)));
 			if (it == componentMap.end())
 			{
 				return nullptr; // 해당 타입의 컴포넌트가 없음
 			}
 
-			return static_cast<ComponentType*>(it->second);
+			return static_cast<ComponentType*>(it->GetValue());
 		}
 
 		template <class ComponentType>
@@ -66,7 +66,7 @@ namespace Daydream
 			newComponent->Init();
 			ComponentType* rawPtr = newComponent.Get();
 			std::type_index id = std::type_index(typeid(ComponentType));
-			if (componentMap.find(id) != componentMap.end())
+			if (componentMap.Find(id) != componentMap.end())
 			{
 				DAYDREAM_CORE_WARN("Component is Alreay Exist!");
 				return nullptr;
@@ -79,7 +79,7 @@ namespace Daydream
 		template <class ComponentType>
 		bool HasComponent()
 		{
-			auto itr = componentMap.find(std::type_index(typeid(ComponentType)));
+			auto itr = componentMap.Find(std::type_index(typeid(ComponentType)));
 			return itr != componentMap.end();
 		}
 

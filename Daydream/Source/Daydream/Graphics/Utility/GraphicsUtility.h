@@ -27,7 +27,7 @@ namespace Daydream::GraphicsUtility
 
 	//ShaderCompile
 	ShaderStage ConvertToShaderStage(ShaderType _type);
-	String GetShaderEntryPointName(ShaderType _type);
+	const char* GetShaderEntryPointName(ShaderType _type);
 	WideString GetShaderEntryPointNameW(ShaderType _type);
 
 	String GetShaderTargetName(ShaderType _type, String _version);

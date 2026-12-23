@@ -27,7 +27,7 @@ namespace Daydream
 			inputLayoutDesc.Add(elementDesc);
 		}
 
-		UInt64 resourceSize = shaderPipeline->GetShaderBindingMap().size();
+		UInt64 resourceSize = shaderPipeline->GetShaderBindingMap().Size();
 		srvRanges.Reserve(resourceSize);
 		samplerRanges.Reserve(resourceSize);
 		
@@ -213,12 +213,12 @@ namespace Daydream
 
 	UInt32 D3D12GraphicsPipelineState::GetDescriptorTableIndex(String _resourceName) const
 	{
-		auto itr = descriptorTable.find(_resourceName);
+		auto itr = descriptorTable.Find(_resourceName);
 		if (itr == descriptorTable.end())
 		{
 			DAYDREAM_CORE_WARN("{} is not valid resource name", _resourceName);
 		}
-		return itr->second;
+		return itr->GetValue();
 	}
 	//SharedPtr<Material> D3D12PipelineState::CreateMaterial()
 	//{

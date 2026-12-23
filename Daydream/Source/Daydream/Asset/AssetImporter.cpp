@@ -72,7 +72,7 @@ namespace Daydream
 		SharedPtr<Model> newModel = Model::Create(modelData);
 
 		YAML::Node metaNode = YAML::LoadFile(metafilePathString);
-		bool isGeneratingNewMeta = _metaData.subAssets.empty();
+		bool isGeneratingNewMeta = _metaData.subAssets.IsEmpty();
 
 		if (!metaNode["SubAssets"])
 		{

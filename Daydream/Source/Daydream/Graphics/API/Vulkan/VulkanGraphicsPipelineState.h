@@ -26,7 +26,6 @@ namespace Daydream
 		Array<vk::UniqueDescriptorSetLayout> descriptorSetLayouts;
 		Array<vk::DescriptorSetLayout> rawDescriptorSetLayouts;
 
-		HashMap<ShaderType, String> entryPoints;
 
 	};
 }

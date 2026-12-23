@@ -394,7 +394,7 @@ namespace Daydream
 		{
 			// Samplers come with their texture, "World" and material textures with each mesh.
 			if (binding.shaderResourceType == ShaderReflectionDataType::Sampler) continue;
-			if (name == "World" || materialMap.contains(name)) continue;
+			if (name == "World" || materialMap.Contains(name)) continue;
 
 			bool isFound = false;
 			if (binding.shaderResourceType == ShaderReflectionDataType::ConstantBuffer)
@@ -434,7 +434,7 @@ namespace Daydream
 	{
 		const ShaderPipeline* pipeline = _pass.GetPipeline();
 		const bool usesWorld = pipeline->GetPipelineType() == PipelineType::Geometry;
-		const bool usesMaterial = !pipeline->GetMaterialMap().empty();
+		const bool usesMaterial = !pipeline->GetMaterialMap().IsEmpty();
 
 		for (const RenderItem& renderItem : _pass.GetDesc().drawList)
 		{
@@ -468,6 +468,6 @@ namespace Daydream
 
 	bool RenderGraph::IsFirstReport(const String& _message)
 	{
-		return reported.insert({ _message, true }).second;
+		return reported.Add(_message, true).isAdded;
 	}
 }

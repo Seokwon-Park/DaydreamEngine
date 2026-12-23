@@ -23,7 +23,7 @@ namespace Daydream
 
 	const ShaderReflectionData* ShaderPipeline::GetShaderBindingInfo(const String& _name) const
 	{
-		auto itr = shaderBindingMap.find(_name);
+		auto itr = shaderBindingMap.Find(_name);
 
 		if (itr == shaderBindingMap.end())
 		{
@@ -31,7 +31,7 @@ namespace Daydream
 			return nullptr;
 		}
 
-		return &itr->second;
+		return &itr->GetValue();
 	}
 
 	ShaderPipeline::ShaderPipeline(const ShaderPipelineDesc& _desc)
@@ -64,8 +64,8 @@ namespace Daydream
 			{
 				isGeometry |= data.name == "World";
 				// Several stages can use the same resource. It has to be bound to all of them.
-				auto [itr, isNew] = shaderBindingMap.insert({ data.name, data });
-				if (!isNew) itr->second.stages |= data.stages;
+				auto [itr, isNew] = shaderBindingMap.Add(data.name, data);
+				if (!isNew) itr->GetValue().stages |= data.stages;
 				setCount = Math::Max(setCount, data.set + 1);
 			}
 		}
@@ -82,7 +82,7 @@ namespace Daydream
 		{
 			if (data.name.find("mat_") != String::npos)
 			{
-				materialMap.insert({ data.name,data.shaderResourceType });
+				materialMap.Add(data.name, data.shaderResourceType);
 			}
 		}
 	}

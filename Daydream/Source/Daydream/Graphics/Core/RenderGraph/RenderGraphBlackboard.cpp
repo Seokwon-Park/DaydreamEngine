@@ -24,7 +24,7 @@ namespace Daydream
 		if (_srv == nullptr || _sampler == nullptr)
 		{
 			DAYDREAM_CORE_ERROR("[RenderGraph] Texture {} has no {}", _name, _srv ? "sampler" : "view");
-			textures.erase(_name);
+			textures.Remove(_name);
 			return;
 		}
 		textures[_name] = { _srv, _sampler };
@@ -32,8 +32,8 @@ namespace Daydream
 
 	void RenderGraphBlackboard::Clear()
 	{
-		constants.clear();
-		textures.clear();
+		constants.Clear();
+		textures.Clear();
 	}
 
 	void RenderGraphBlackboard::BindFor(const ShaderPipeline* _pipeline, const RenderGraphBlackboard* _overrides) const
@@ -43,10 +43,10 @@ namespace Daydream
 			if (binding.shaderResourceType == ShaderReflectionDataType::ConstantBuffer)
 			{
 				const RenderGraphBlackboard* source = (_overrides && _overrides->HasConstant(name)) ? _overrides : this;
-				auto itr = source->constants.find(name);
+				auto itr = source->constants.Find(name);
 				if (itr == source->constants.end()) continue;
 
-				const Array<UInt8>& bytes = itr->second;
+				const Array<UInt8>& bytes = itr->GetValue();
 				const UInt32 size = static_cast<UInt32>(bytes.Size());
 
 				UniquePtr<ConstantBuffer> buffer = Renderer::GetConstantBufferPool()->RequestBuffer(size);
@@ -58,10 +58,10 @@ namespace Daydream
 			else if (binding.shaderResourceType == ShaderReflectionDataType::Texture)
 			{
 				const RenderGraphBlackboard* source = (_overrides && _overrides->HasTexture(name)) ? _overrides : this;
-				auto itr = source->textures.find(name);
+				auto itr = source->textures.Find(name);
 				if (itr == source->textures.end()) continue;
 
-				const auto& [srv, sampler] = itr->second;
+				const auto& [srv, sampler] = itr->GetValue();
 				Renderer::BindShaderResourceView(name, srv, sampler);
 			}
 		}

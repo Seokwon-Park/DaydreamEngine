@@ -114,6 +114,7 @@
     <ClInclude Include="Source\Base\Base.h" />
     <ClInclude Include="Source\Base\Container\Array.h" />
     <ClInclude Include="Source\Base\Container\HashMap.h" />
+    <ClInclude Include="Source\Base\Container\HashSet.h" />
     <ClInclude Include="Source\Base\Container\PriorityQueue.h" />
     <ClInclude Include="Source\Base\Container\Queue.h" />
     <ClInclude Include="Source\Base\Container\SortedMap.h" />

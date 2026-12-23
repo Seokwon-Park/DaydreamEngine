@@ -15,14 +15,14 @@ namespace Daydream
 
 	Material::~Material()
 	{
-		textures.clear();
+		textures.Clear();
 		//cbuffers.clear();
 		//textureCubes.clear();
 	}
 
 	void Material::SetTextureBinding(const String& _name, AssetHandle _textureHandle)
 	{
-		if (textureBindingMap.find(_name) == textureBindingMap.end())
+		if (textureBindingMap.Find(_name) == textureBindingMap.end())
 		{
 			//if (!_texture->HasSampler())
 			//{

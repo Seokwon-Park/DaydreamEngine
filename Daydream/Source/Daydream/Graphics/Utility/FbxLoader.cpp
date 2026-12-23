@@ -5,7 +5,6 @@
 #include "MeshBuilder.h"
 #include "ModelUtility.h"
 
-#include <unordered_set>
 
 namespace Daydream
 {
@@ -117,9 +116,9 @@ namespace Daydream
 
 				for (const FbxNode& connection : root.Find("Connections").children)
 				{
-					auto object = objects.find(connection.GetValue(1).integer);
+					auto object = objects.Find(connection.GetValue(1).integer);
 					if (object == objects.end()) continue;
-					connections[connection.GetValue(2).integer].Add({ object->second, connection.GetValue(3).AsString() });
+					connections[connection.GetValue(2).integer].Add({ object->GetValue(), connection.GetValue(3).AsString() });
 				}
 			}
 
@@ -128,9 +127,9 @@ namespace Daydream
 			Array<const FbxNode*> GetConnected(Int64 _id, StringView _type) const
 			{
 				Array<const FbxNode*> result;
-				auto found = connections.find(_id);
+				auto found = connections.Find(_id);
 				if (found == connections.end()) return result;
-				for (const Connection& connection : found->second)
+				for (const Connection& connection : found->GetValue())
 				{
 					if (connection.object->name == _type && connection.property.empty()) result.Add(connection.object);
 				}
@@ -162,10 +161,10 @@ namespace Daydream
 
 			String GetTexturePath(const FbxNode& _material, StringView _property)
 			{
-				auto found = connections.find(GetId(_material));
+				auto found = connections.Find(GetId(_material));
 				if (found == connections.end()) return "";
 
-				for (const Connection& connection : found->second)
+				for (const Connection& connection : found->GetValue())
 				{
 					if (connection.property != _property || connection.object->name != "Texture") continue;
 
@@ -217,8 +216,8 @@ namespace Daydream
 
 					const Float64* slotValue = materials.Get(polygonStart, 0, polygonIndex, 1);
 					const Int64 slot = slotValue == nullptr ? 0 : static_cast<Int64>(*slotValue);
-					const auto [found, isNew] = partOfSlot.try_emplace(slot, static_cast<UInt32>(meshes.Size()));
-					const UInt32 part = found->second;
+					const auto [found, isNew] = partOfSlot.Emplace(slot, static_cast<UInt32>(meshes.Size()));
+					const UInt32 part = found->GetValue();
 					if (isNew)
 					{
 						meshes.Emplace().mesh.name = part == 0 ? name : name + "-" + std::to_string(part);
@@ -360,7 +359,7 @@ namespace Daydream
 			{
 				// Each node has one parent, so seeing one twice means the file has a loop.
 				const Int64 id = GetId(_node);
-				if (!readNodes.insert(id).second)
+				if (!readNodes.Add(id).isAdded)
 				{
 					Fail("the node tree is broken");
 					return false;
@@ -392,8 +391,8 @@ namespace Daydream
 				}
 
 				// Several nodes can share one geometry.
-				auto [parts, isNew] = geometryParts.try_emplace(GetId(_geometry));
-				if (isNew && !ReadGeometry(_geometry, _outNode.name, parts->second)) return false;
+				auto [parts, isNew] = geometryParts.Emplace(GetId(_geometry));
+				if (isNew && !ReadGeometry(_geometry, _outNode.name, parts->GetValue())) return false;
 
 				const Array<const FbxNode*> materials = GetConnected(GetId(_node), "Material");
 				auto setMesh = [&](NodeData& _target, const MeshPart& _part)
@@ -406,14 +405,14 @@ namespace Daydream
 				};
 
 				const Matrix4x4 geometricMatrix = ReadGeometricMatrix(_node);
-				if (parts->second.Size() == 1 && geometricMatrix.IsIdentity() && _outNode.meshIndex == -1)
+				if (parts->GetValue().Size() == 1 && geometricMatrix.IsIdentity() && _outNode.meshIndex == -1)
 				{
-					setMesh(_outNode, parts->second[0]);
+					setMesh(_outNode, parts->GetValue()[0]);
 					return true;
 				}
 
 				// A node holds one mesh and moves its children too, so the other cases need child nodes.
-				for (const MeshPart& part : parts->second)
+				for (const MeshPart& part : parts->GetValue())
 				{
 					NodeData& child = _outNode.children.Emplace();
 					child.name = _outNode.name + "_Mesh_" + std::to_string(_outNode.children.Size() - 1);
@@ -429,7 +428,7 @@ namespace Daydream
 			HashMap<Int64, Array<Connection>> connections; // What is connected to each object. The scene is 0
 			HashMap<Int64, Int32> materialIndices;
 			HashMap<Int64, Array<MeshPart>> geometryParts;
-			std::unordered_set<Int64> readNodes;
+			HashSet<Int64> readNodes;
 			SharedPtr<ModelData> model = MakeShared<ModelData>();
 		};
 	}

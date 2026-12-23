@@ -264,9 +264,9 @@ namespace Daydream
 			void StartObject(const String& _name)
 			{
 				// Files can come back to an object they had before.
-				const auto [found, isNew] = objectIndices.try_emplace(_name, objects.Size());
+				const auto [found, isNew] = objectIndices.Emplace(_name, objects.Size());
 				if (isNew) objects.Emplace().name = _name;
-				currentObject = found->second;
+				currentObject = found->GetValue();
 				currentPart = nullptr;
 			}
 
@@ -316,7 +316,7 @@ namespace Daydream
 					if (keyword == "newmtl")
 					{
 						const String name = TakeRest(values);
-						const bool isNew = materialIndices.try_emplace(name, static_cast<Int32>(model->materials.Size())).second;
+						const bool isNew = materialIndices.Emplace(name, static_cast<Int32>(model->materials.Size())).isAdded;
 						material = isNew ? &model->materials.Emplace() : &unused;
 						material->name = name;
 					}
@@ -372,9 +372,9 @@ namespace Daydream
 			Int32 FindMaterial(const String& _name)
 			{
 				if (_name.empty()) return -1;
-				const auto [found, isMissing] = materialIndices.try_emplace(_name, -1);
+				const auto [found, isMissing] = materialIndices.Emplace(_name, -1);
 				if (isMissing) Warn("there is no material " + _name);
-				return found->second;
+				return found->GetValue();
 			}
 
 			void BuildModel()

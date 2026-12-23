@@ -110,7 +110,7 @@ namespace Daydream
 
 		imguiRenderer->Shutdown();
 		renderContext.Reset();
-		windowSwapchainMap.clear();
+		windowSwapchainMap.Clear();
 		renderDevice.Reset();
 		//delete instance;
 		//instance = nullptr;
@@ -133,7 +133,7 @@ namespace Daydream
 
 		UniquePtr<Swapchain> swapchain = renderDevice->CreateSwapchain(_window, desc);
 		if (swapchain == nullptr) return false;
-		windowSwapchainMap.insert({ &_window, std::move(swapchain) });
+		windowSwapchainMap.Add(&_window, std::move(swapchain));
 		return true;
 	}
 

@@ -81,7 +81,7 @@ namespace Daydream
 
 	UInt32 MeshBuilder::AddVertex(const Corner& _corner)
 	{
-		UInt32& last = lastVertexOfPoint.try_emplace(_corner.point, UINT32_MAX).first->second;
+		UInt32& last = lastVertexOfPoint.Emplace(_corner.point, UINT32_MAX).iterator->GetValue();
 		for (UInt32 i = last; i != UINT32_MAX; i = previousVertex[i])
 		{
 			if (mesh.vertices[i].normal == _corner.vertex.normal && mesh.vertices[i].texCoord == _corner.vertex.texCoord) return i;

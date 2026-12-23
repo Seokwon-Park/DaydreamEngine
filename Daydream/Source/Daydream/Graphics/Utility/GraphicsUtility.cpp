@@ -382,7 +382,7 @@ namespace Daydream
 			return ShaderStage::None;
 		}
 
-		String GetShaderEntryPointName(ShaderType _type)
+		const char* GetShaderEntryPointName(ShaderType _type)
 		{
 			switch (_type)
 			{

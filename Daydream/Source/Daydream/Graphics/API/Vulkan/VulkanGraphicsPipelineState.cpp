@@ -55,13 +55,11 @@ namespace Daydream
 
 		for (Shader* shader : shaderPipeline->GetShaders())
 		{
-			entryPoints[shader->GetType()] = GraphicsUtility::GetShaderEntryPointName(shader->GetType());
-
 			VulkanShader* vulkanShader = Cast<VulkanShader*>(shader);
 
 			vk::PipelineShaderStageCreateInfo shaderStageInfo{};
 			shaderStageInfo.module = vulkanShader->GetVkShaderModule();
-			shaderStageInfo.pName = entryPoints[shader->GetType()].c_str();
+			shaderStageInfo.pName = GraphicsUtility::GetShaderEntryPointName(shader->GetType());
 			shaderStageInfo.stage = GraphicsUtility::Vulkan::ConvertToShaderStageFlagBit(shader->GetType());
 
 			shaderStages.Add(shaderStageInfo);

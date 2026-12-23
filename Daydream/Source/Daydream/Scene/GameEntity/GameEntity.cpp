@@ -157,7 +157,7 @@ namespace Daydream
 	void GameEntity::ResetSelf()
 	{
 		components.Clear();
-		componentMap.clear();
+		componentMap.Clear();
 		scene = nullptr;
 		parentHandle = EntityHandle();
 		childrenHandles.Clear();

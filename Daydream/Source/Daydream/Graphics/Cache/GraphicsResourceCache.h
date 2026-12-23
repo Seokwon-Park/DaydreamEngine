@@ -17,19 +17,19 @@ namespace Daydream
 
         Value* Request(const Key& _key)
         {
-            auto it = cache.find(_key);
+            auto it = cache.Find(_key);
             if (it != cache.end())
             {
-                return it->second.Get();
+                return it->GetValue().Get();
             }
             UniquePtr<Value> newValue = CreateResource(_key);
             Value* result = newValue.Get();
-            cache.insert({ _key, std::move(newValue) });
+            cache.Add(_key, std::move(newValue));
 
             return result;
         }
 
-        void Clear() override { cache.clear(); }
+        void Clear() override { cache.Clear(); }
     protected:
         virtual UniquePtr<Value> CreateResource(const Key& _key) = 0;
 

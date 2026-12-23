@@ -57,10 +57,10 @@ namespace Daydream
 		template<typename AssetType>
 		static AssetType* GetAsset(AssetHandle _uuid)
 		{
-			auto itr = instance->loadedAssetCache.find(_uuid);
+			auto itr = instance->loadedAssetCache.Find(_uuid);
 			if (itr != instance->loadedAssetCache.end())
 			{
-				return Cast<AssetType*>(itr->second.Get());
+				return Cast<AssetType*>(itr->GetValue().Get());
 			}
 
 			SharedPtr<Asset> newAsset = instance->LoadAssetCache(_uuid);
@@ -81,13 +81,13 @@ namespace Daydream
 		{
 			if (_path.IsEmpty()) return nullptr;
 			String path = _path.ToGenericString();
-			auto itr = instance->assetPathMap.find(path);
+			auto itr = instance->assetPathMap.Find(path);
 			if (itr == instance->assetPathMap.end())
 			{
 				DAYDREAM_CORE_WARN("Wrong Path");
 				return nullptr;
 			}
-			AssetHandle uuid = itr->second;
+			AssetHandle uuid = itr->GetValue();
 			return GetAsset<AssetType>(uuid);
 		}
 

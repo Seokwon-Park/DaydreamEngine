@@ -192,6 +192,9 @@
     <ClInclude Include="Source\Base\Container\HashMap.h">
       <Filter>Source\Base\Container</Filter>
     </ClInclude>
+    <ClInclude Include="Source\Base\Container\HashSet.h">
+      <Filter>Source\Base\Container</Filter>
+    </ClInclude>
     <ClInclude Include="Source\Base\Container\PriorityQueue.h">
       <Filter>Source\Base\Container</Filter>
     </ClInclude>
