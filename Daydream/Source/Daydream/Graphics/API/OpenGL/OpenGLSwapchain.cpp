@@ -31,7 +31,8 @@ namespace Daydream
 	}
 	void OpenGLSwapchain::SetVSync(bool _enabled)
 	{
-		Platform::SetGLSwapInterval(desc.isVSync);
+		desc.isVSync = _enabled;
+		isVSyncChanged = true;
 	}
 
 	void OpenGLSwapchain::Present()
@@ -46,6 +47,13 @@ namespace Daydream
 		if (Platform::GetCurrentGLContext() != device->GetGLContext() || Platform::GetCurrentGLSurface() != surface)
 		{
 			Platform::MakeGLContextCurrent(device->GetGLContext(), surface);
+		}
+
+		// 현재 컨텍스트의 창에만 적용되므로, 이 창을 그리는 스레드에서 컨텍스트를 잡은 뒤에 넘긴다
+		if (isVSyncChanged)
+		{
+			Platform::SetGLSwapInterval(desc.isVSync ? 1 : 0);
+			isVSyncChanged = false;
 		}
 
 		if(isSwapchainResized)

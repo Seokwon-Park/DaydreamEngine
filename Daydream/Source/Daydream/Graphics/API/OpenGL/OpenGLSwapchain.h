@@ -35,5 +35,7 @@ namespace Daydream
 		SharedPtr<OpenGLGPUTexture> backBufferTexture;
 		SharedPtr<OpenGLTextureView> backBufferRTV;
 
+		// 드라이버 기본값은 켜짐이라, 꺼짐으로 만든 창도 첫 프레임에 한 번은 넘겨야 한다
+		bool isVSyncChanged = true;
 	};
 }
