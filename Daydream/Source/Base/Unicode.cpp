@@ -7,8 +7,9 @@ namespace Daydream
 	{
 		constexpr char32_t InvalidCharacter = 0xFFFD;
 
-		bool IsHighSurrogate(char32_t _ch) { return _ch >= 0xD800 && _ch < 0xDC00; }
-		bool IsLowSurrogate(char32_t _ch) { return _ch >= 0xDC00 && _ch < 0xE000; }
+		// wchar_t가 2바이트인 플랫폼에서만 쓴다
+		[[maybe_unused]] bool IsHighSurrogate(char32_t _ch) { return _ch >= 0xD800 && _ch < 0xDC00; }
+		[[maybe_unused]] bool IsLowSurrogate(char32_t _ch) { return _ch >= 0xDC00 && _ch < 0xE000; }
 
 		// _index에서 글자 하나를 읽고 _index를 다음 글자로 옮긴다
 		char32_t ReadCharacter(StringView _text, UInt32& _index)
