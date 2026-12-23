@@ -39,7 +39,7 @@ namespace Daydream
 		VulkanRenderDevice();
 		virtual ~VulkanRenderDevice() override;
 
-		virtual void Init() override;
+		virtual bool Init() override;
 		virtual void Shutdown() override;
 
 		virtual void WaitIdle() override;
@@ -101,6 +101,7 @@ namespace Daydream
 
 		//SwapchainSupportDetails QuerySwapchainSupport(VkPhysicalDevice _physicalDevice, VkSurfaceKHR _surface);
 	private:
+		void CreateDevice(); // 실패하면 예외를 던진다
 		void CreateInstance();
 		void SetupDebugMessenger();
 		void CreateLogicalDevice();

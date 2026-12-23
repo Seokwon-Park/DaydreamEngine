@@ -24,7 +24,7 @@ namespace Daydream
 	{
 	}
 
-	void D3D12RenderDevice::Init()
+	bool D3D12RenderDevice::Init()
 	{
 		UINT dxgiFactoryFlags = 0;
 #if defined(_DEBUG)
@@ -45,7 +45,8 @@ namespace Daydream
 		HRESULT hr = CreateDXGIFactory2(dxgiFactoryFlags, IID_PPV_ARGS(dxgiFactory.GetAddressOf()));
 		if (FAILED(hr))
 		{
-			DAYDREAM_CORE_ERROR("Failed to create dxgiFactory!");
+			DAYDREAM_CORE_ERROR("Failed to create dxgiFactory! (0x{0:08X})", static_cast<UInt32>(hr));
+			return false;
 		}
 
 		// 디바이스 생성
@@ -77,10 +78,18 @@ namespace Daydream
 			}
 		}
 
-		DAYDREAM_CORE_ASSERT(isAdapterFound, "Failed to find Adapter!");
+		if (!isAdapterFound)
+		{
+			DAYDREAM_CORE_ERROR("Failed to find a GPU that supports DirectX12!");
+			return false;
+		}
 
 		hr = D3D12CreateDevice(dxgiAdapter.Get(), D3D_FEATURE_LEVEL_11_0, IID_PPV_ARGS(device.GetAddressOf()));
-		DAYDREAM_CORE_ASSERT(SUCCEEDED(hr), "Failed to Create Device!");
+		if (FAILED(hr))
+		{
+			DAYDREAM_CORE_ERROR("Failed to create the DirectX12 device! (0x{0:08X})", static_cast<UInt32>(hr));
+			return false;
+		}
 
 		D3D12MA::ALLOCATOR_DESC allocatorDesc = {};
 		allocatorDesc.pDevice = device.Get();
@@ -88,7 +97,11 @@ namespace Daydream
 		allocatorDesc.Flags = Cast<D3D12MA::ALLOCATOR_FLAGS>(D3D12MA_RECOMMENDED_ALLOCATOR_FLAGS);
 
 		hr = D3D12MA::CreateAllocator(&allocatorDesc, memoryAllocator.GetAddressOf());
-		DAYDREAM_CORE_ASSERT(SUCCEEDED(hr), "Failed to Create Memory Allocator!");
+		if (FAILED(hr))
+		{
+			DAYDREAM_CORE_ERROR("Failed to create the DirectX12 memory allocator! (0x{0:08X})", static_cast<UInt32>(hr));
+			return false;
+		}
 
 
 #if defined(DEBUG) || defined(_DEBUG)
@@ -118,85 +131,50 @@ namespace Daydream
 			ZeroMemory(&desc, sizeof(desc));
 			desc.Flags = D3D12_COMMAND_QUEUE_FLAG_NONE;
 			desc.Type = D3D12_COMMAND_LIST_TYPE_DIRECT;
-			device->CreateCommandQueue(&desc, IID_PPV_ARGS(commandQueue.GetAddressOf()));
+			hr = device->CreateCommandQueue(&desc, IID_PPV_ARGS(commandQueue.GetAddressOf()));
 		}
-
+		if (FAILED(hr))
 		{
-			D3D12_DESCRIPTOR_HEAP_DESC desc{};
-			desc.NumDescriptors = 512;
-			desc.Type = D3D12_DESCRIPTOR_HEAP_TYPE_RTV;
-			desc.Flags = D3D12_DESCRIPTOR_HEAP_FLAG_NONE;
-			HRESULT hr = device->CreateDescriptorHeap(&desc, IID_PPV_ARGS(rtvHeap.GetAddressOf()));
-			DAYDREAM_CORE_ASSERT(SUCCEEDED(hr), "Failed to create RTV descriptor heap");
-			rtvHeapAlloc.Create(device.Get(), rtvHeap.Get());
+			DAYDREAM_CORE_ERROR("Failed to create the DirectX12 command queue! (0x{0:08X})", static_cast<UInt32>(hr));
+			return false;
 		}
 
+		auto createHeap = [this](D3D12_DESCRIPTOR_HEAP_TYPE _type, UINT _count, D3D12_DESCRIPTOR_HEAP_FLAGS _flags,
+			ComPtr<ID3D12DescriptorHeap>& _heap, auto& _allocator)
+			{
+				D3D12_DESCRIPTOR_HEAP_DESC desc{};
+				desc.NumDescriptors = _count;
+				desc.Type = _type;
+				desc.Flags = _flags;
+				const HRESULT result = device->CreateDescriptorHeap(&desc, IID_PPV_ARGS(_heap.GetAddressOf()));
+				if (FAILED(result))
+				{
+					DAYDREAM_CORE_ERROR("Failed to create a DirectX12 descriptor heap! (type {0}, 0x{1:08X})", static_cast<Int32>(_type), static_cast<UInt32>(result));
+					return false;
+				}
+				_allocator.Create(device.Get(), _heap.Get());
+				return true;
+			};
+
+		constexpr D3D12_DESCRIPTOR_HEAP_FLAGS cpuOnly = D3D12_DESCRIPTOR_HEAP_FLAG_NONE;
+		constexpr D3D12_DESCRIPTOR_HEAP_FLAGS shaderVisible = D3D12_DESCRIPTOR_HEAP_FLAG_SHADER_VISIBLE;
+		if (!createHeap(D3D12_DESCRIPTOR_HEAP_TYPE_RTV, 512, cpuOnly, rtvHeap, rtvHeapAlloc)
+			|| !createHeap(D3D12_DESCRIPTOR_HEAP_TYPE_DSV, 512, cpuOnly, dsvHeap, dsvHeapAlloc)
+			|| !createHeap(D3D12_DESCRIPTOR_HEAP_TYPE_SAMPLER, 512, shaderVisible, samplerHeap, samplerHeapAlloc)
+			|| !createHeap(D3D12_DESCRIPTOR_HEAP_TYPE_CBV_SRV_UAV, 1024, shaderVisible, cbvSrvUavHeap, cbvSrvUavHeapAlloc)
+			|| !createHeap(D3D12_DESCRIPTOR_HEAP_TYPE_CBV_SRV_UAV, 1024, cpuOnly, guiSrvHeap, guiSrvHeapAlloc)
+			|| !createHeap(D3D12_DESCRIPTOR_HEAP_TYPE_SAMPLER, 512, shaderVisible, dynamicSamplerHeap, dynamicSamplerHeapAlloc)
+			|| !createHeap(D3D12_DESCRIPTOR_HEAP_TYPE_CBV_SRV_UAV, 1024, shaderVisible, dynamicCbvSrvUavHeap, dynamicCbvSrvUavHeapAlloc))
 		{
-			D3D12_DESCRIPTOR_HEAP_DESC desc{};
-			desc.NumDescriptors = 512;
-			desc.Type = D3D12_DESCRIPTOR_HEAP_TYPE_DSV;
-			desc.Flags = D3D12_DESCRIPTOR_HEAP_FLAG_NONE;
-			HRESULT hr = device->CreateDescriptorHeap(&desc, IID_PPV_ARGS(dsvHeap.GetAddressOf()));
-			DAYDREAM_CORE_ASSERT(SUCCEEDED(hr), "Failed to create DSV descriptor heap");
-			dsvHeapAlloc.Create(device.Get(), dsvHeap.Get());
-
+			return false;
 		}
-
-		{
-			D3D12_DESCRIPTOR_HEAP_DESC desc{};
-			desc.NumDescriptors = 512;
-			desc.Type = D3D12_DESCRIPTOR_HEAP_TYPE_SAMPLER;
-			desc.Flags = D3D12_DESCRIPTOR_HEAP_FLAG_SHADER_VISIBLE;
-			HRESULT hr = device->CreateDescriptorHeap(&desc, IID_PPV_ARGS(samplerHeap.GetAddressOf()));
-			DAYDREAM_CORE_ASSERT(SUCCEEDED(hr), "Failed to create sampler descriptor heap");
-			samplerHeapAlloc.Create(device.Get(), samplerHeap.Get());
-
-		}
-
-		{
-			D3D12_DESCRIPTOR_HEAP_DESC desc{};
-			desc.NumDescriptors = 1024;
-			desc.Type = D3D12_DESCRIPTOR_HEAP_TYPE_CBV_SRV_UAV;
-			desc.Flags = D3D12_DESCRIPTOR_HEAP_FLAG_SHADER_VISIBLE;
-			HRESULT hr = device->CreateDescriptorHeap(&desc, IID_PPV_ARGS(cbvSrvUavHeap.GetAddressOf()));
-			DAYDREAM_CORE_ASSERT(SUCCEEDED(hr), "Failed to create cbvSrvUav descriptor heap");
-			cbvSrvUavHeapAlloc.Create(device.Get(), cbvSrvUavHeap.Get());
-
-			desc.Flags = D3D12_DESCRIPTOR_HEAP_FLAG_NONE;
-			hr = device->CreateDescriptorHeap(&desc, IID_PPV_ARGS(guiSrvHeap.GetAddressOf()));
-			DAYDREAM_CORE_ASSERT(SUCCEEDED(hr), "Failed to create GUI SRV descriptor heap");
-			guiSrvHeapAlloc.Create(device.Get(), guiSrvHeap.Get());
-		}
-
-		{
-			D3D12_DESCRIPTOR_HEAP_DESC desc{};
-			desc.NumDescriptors = 512;
-			desc.Type = D3D12_DESCRIPTOR_HEAP_TYPE_SAMPLER;
-			desc.Flags = D3D12_DESCRIPTOR_HEAP_FLAG_SHADER_VISIBLE;
-			HRESULT hr = device->CreateDescriptorHeap(&desc, IID_PPV_ARGS(dynamicSamplerHeap.GetAddressOf()));
-			DAYDREAM_CORE_ASSERT(SUCCEEDED(hr), "Failed to create sampler descriptor heap");
-			dynamicSamplerHeapAlloc.Create(device.Get(), dynamicSamplerHeap.Get());
-
-		}
-
-		{
-			D3D12_DESCRIPTOR_HEAP_DESC desc{};
-			desc.NumDescriptors = 1024;
-			desc.Type = D3D12_DESCRIPTOR_HEAP_TYPE_CBV_SRV_UAV;
-			desc.Flags = D3D12_DESCRIPTOR_HEAP_FLAG_SHADER_VISIBLE;
-			HRESULT hr = device->CreateDescriptorHeap(&desc, IID_PPV_ARGS(dynamicCbvSrvUavHeap.GetAddressOf()));
-			DAYDREAM_CORE_ASSERT(SUCCEEDED(hr), "Failed to create cbvSrvUav descriptor heap");
-			dynamicCbvSrvUavHeapAlloc.Create(device.Get(), dynamicCbvSrvUavHeap.Get());
-		}
-
-		DAYDREAM_CORE_ASSERT(SUCCEEDED(hr), "Failed to create command allocator");
-
 
 		hr = device->CreateFence(deviceFenceValue, D3D12_FENCE_FLAG_NONE, IID_PPV_ARGS(deviceFence.GetAddressOf()));
 		deviceFenceEvent = CreateEvent(nullptr, FALSE, FALSE, nullptr);
-		if (deviceFenceEvent == nullptr)
+		if (FAILED(hr) || deviceFenceEvent == nullptr)
 		{
-			DAYDREAM_CORE_ERROR("Failed to Create FenceEvent!");
+			DAYDREAM_CORE_ERROR("Failed to create the DirectX12 fence! (0x{0:08X})", static_cast<UInt32>(hr));
+			return false;
 		}
 
 		DXGI_ADAPTER_DESC3 adapterDescription; // Vendor
@@ -237,6 +215,7 @@ namespace Daydream
 		//swapDesc.SampleDesc.Count = 1;
 		//dxgiFactory->CreateSwapchain(commandQueue.Get(), &swapDesc, &swapChain);
 
+		return true;
 	}
 
 	void D3D12RenderDevice::Shutdown()
@@ -401,7 +380,12 @@ namespace Daydream
 
 	UniquePtr<Swapchain> Daydream::D3D12RenderDevice::CreateSwapchain(const DaydreamWindow& _window, const SwapchainDesc& _desc)
 	{
-		return MakeUnique<D3D12Swapchain>(this, _window, _desc);
+		UniquePtr<D3D12Swapchain> swapchain = MakeUnique<D3D12Swapchain>(this, _window, _desc);
+		if (!swapchain->IsValid())
+		{
+			return nullptr;
+		}
+		return swapchain;
 	}
 
 	//SharedPtr<Texture2D> D3D12RenderDevice::CreateTexture2D(const void* _imageData, const TextureDesc& _desc)

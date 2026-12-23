@@ -15,25 +15,19 @@ int main(int argc, char** argv)
 
 	Daydream::Application* application = Daydream::CreateApplication();
 
-	if (application->Init() == false)
+	const bool isStarted = application->Init();
+	if (isStarted)
 	{
-		return 1;
+		application->Run();
 	}
 
-	application->Run();
+	// Init can stop halfway, so whatever was created must be cleaned up even when it fails.
+	const bool isClosed = application->Exit();
 
-	if (!application->Exit())
-	{
-		return 1;
-	}
-
-	if (application != nullptr)
-	{
-		delete application;
-		application = nullptr;
-	}
+	delete application;
+	application = nullptr;
 
 	Daydream::Logger::Shutdown();
 
-	return 0;
+	return isStarted && isClosed ? 0 : 1;
 }

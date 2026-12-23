@@ -12,7 +12,7 @@ namespace Daydream
 		D3D12RenderDevice();
 		virtual ~D3D12RenderDevice();
 
-		virtual void Init() override;
+		virtual bool Init() override;
 		virtual void Shutdown() override;
 
 		virtual void WaitIdle() override;

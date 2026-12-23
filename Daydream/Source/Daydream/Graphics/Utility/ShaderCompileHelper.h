@@ -20,7 +20,7 @@ namespace Daydream
 	class ShaderCompileHelper
 	{
 	public:
-		static void Init();
+		static bool Init();
 		static void Shutdown();
 		static void CompileToDXIL(const Path& _filePath, ShaderType _type, ComPtr<IDxcBlob>& _shaderBlob, Array<ShaderSourceFile>& _outSources);
 		static Array<UInt32> CompileHLSLToSPIRV(const Path& _filePath, ShaderType _type, Array<ShaderSourceFile>& _outSources);

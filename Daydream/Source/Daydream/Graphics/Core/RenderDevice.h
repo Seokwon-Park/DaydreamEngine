@@ -54,7 +54,7 @@ namespace Daydream
 	public:
 		virtual ~RenderDevice() {};
 
-		virtual void Init() = 0;
+		virtual bool Init() = 0; // 실패하면 이유를 로그에 남기고 false. 그 뒤에는 지우는 것만 할 수 있다
 		virtual void Shutdown() = 0;
 
 		virtual void WaitIdle() {};
@@ -73,6 +73,7 @@ namespace Daydream
 		//virtual SharedPtr<Framebuffer> CreateFramebuffer(SharedPtr<RenderPass> _renderPass, const FramebufferDesc& _desc) = 0;
 		virtual UniquePtr<GraphicsPipelineState> CreatePipelineState(const GraphicsPipelineStateDesc& _desc) = 0;
 		virtual SharedPtr<Shader> CreateShader(const ShaderType& _type) = 0;
+		// 실패하면 이유를 로그에 남기고 nullptr을 돌려준다
 		virtual UniquePtr<Swapchain> CreateSwapchain(const DaydreamWindow& _window, const SwapchainDesc& _desc) = 0;
 		//virtual SharedPtr<Texture2D> CreateEmptyTexture2D(const TextureDesc& _desc) = 0;
 		//virtual SharedPtr<Texture2D> CreateTexture2D(const void* _imageData, const TextureDesc& _desc)  = 0;

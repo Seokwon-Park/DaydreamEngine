@@ -15,6 +15,8 @@ namespace Daydream
 		OpenGLSwapchain(OpenGLRenderDevice* _device, const DaydreamWindow& _window, const SwapchainDesc& _desc);
 		virtual ~OpenGLSwapchain() override;
 
+		bool IsValid() const { return surface != nullptr; }
+
 		virtual void SetVSync(bool _enabled) override;
 		virtual void Present() override;
 		//virtual void ResizeSwapchain(UInt32 _width, UInt32 _height) override;

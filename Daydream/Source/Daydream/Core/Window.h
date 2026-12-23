@@ -54,6 +54,7 @@ namespace Daydream
 		virtual void SetMouseDown(int _key) = 0;
 		virtual void OnUpdateInputState() = 0;
 
+		// 실패하면 이유를 로그에 남기고 nullptr을 돌려준다
 		static UniquePtr<DaydreamWindow> Create(const WindowDesc& _desc = WindowDesc());
 	protected:
 		WindowDesc desc;

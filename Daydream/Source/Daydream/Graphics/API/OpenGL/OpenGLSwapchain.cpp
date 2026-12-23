@@ -17,7 +17,10 @@ namespace Daydream
 		device = _device;
 
 		surface = Platform::CreateGLSurface(_window.GetOSWindow());
-		DAYDREAM_CORE_ASSERT(surface, "Could not create OpenGL surface!");
+		if (surface == nullptr)
+		{
+			return; // 이유는 CreateGLSurface가 로그에 남겼다
+		}
 		Platform::MakeGLContextCurrent(device->GetGLContext(), surface);
 
 		glCreateFramebuffers(1, &blitFBO);

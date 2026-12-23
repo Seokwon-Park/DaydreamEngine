@@ -46,7 +46,7 @@ namespace Daydream
 			singleTimeCommandQueue.Enqueue(std::forward<RenderFunction>(_command));
 		}
 
-		static void Init(RendererAPIType _API);
+		static bool Init(RendererAPIType _API); // 실패해도 Shutdown을 불러야 한다
 		static void PostInit();
 		static void Shutdown();
 
@@ -141,7 +141,7 @@ namespace Daydream
 		inline static ConstantBufferPool* GetConstantBufferPool() { return constantBufferPool.Get(); }
 	private:
 		Renderer() = default;
-		static void InitRenderDevice(RendererAPIType _API);
+		static bool InitRenderDevice(RendererAPIType _API);
 
 		inline static RenderContext* GetRenderContext() { return renderContext.Get(); }
 

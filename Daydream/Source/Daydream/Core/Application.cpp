@@ -4,6 +4,7 @@
 
 #include "Input.h"
 #include "KeyCodes.h"
+#include "Base/IO/FileSystem.h"
 #include "Daydream/ImGui/ImGuiLayer.h"
 #include "Daydream/Gui/GuiLayer.h"
 #include "Daydream/Asset/AssetManager.h"
@@ -73,6 +74,13 @@ namespace Daydream
 	bool Application::Init()
 	{
 		isRunning = true;
+
+		// 셰이더가 없으면 아무것도 그릴 수 없다. 작업 폴더를 잘못 잡고 켰을 때 여기서 걸린다
+		if (!FileSystem::IsDirectory("Asset"))
+		{
+			DAYDREAM_CORE_ERROR("Asset folder not found: {0}", FileSystem::GetAbsolutePath("Asset").ToString());
+			return false;
+		}
 
 		if (!InitWindow())
 		{
@@ -199,7 +207,6 @@ namespace Daydream
 		mainWindow = DaydreamWindow::Create(prop);
 		if (mainWindow == nullptr)
 		{
-			DAYDREAM_CORE_ASSERT(false, "Main Window is not created!");
 			return false;
 		}
 		mainWindow->SetEventCallback(BIND_EVENT_FN(OnEvent));
@@ -215,7 +222,10 @@ namespace Daydream
 	bool Application::InitRenderer()
 	{
 		//렌더러 초기화
-		Renderer::Init(appSpec.rendererAPI);
+		if (!Renderer::Init(appSpec.rendererAPI))
+		{
+			return false;
+		}
 		//렌더러에서 윈도우에 대한 스왑체인 생성
 		if (!Renderer::CreateSwapchain(*mainWindow))
 		{

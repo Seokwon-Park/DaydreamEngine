@@ -12,6 +12,8 @@ namespace Daydream
 		D3D11Swapchain(D3D11RenderDevice* _device, const DaydreamWindow& _window, const SwapchainDesc& _desc);
 		virtual ~D3D11Swapchain();
 
+		bool IsValid() const { return swapchain != nullptr; }
+
 		virtual void SetVSync(bool _enabled) override;
 		virtual void Present() override;
 		//virtual void ResizeSwapchain(UInt32 _width, UInt32 _height) override;

@@ -10,7 +10,12 @@ namespace Daydream
 	UniquePtr<DaydreamWindow> DaydreamWindow::Create(const WindowDesc& _desc)
 	{
 #ifdef DAYDREAM_PLATFORM_WINDOWS
-		return MakeUnique<WindowsWindow>(_desc);
+		UniquePtr<WindowsWindow> window = MakeUnique<WindowsWindow>(_desc);
+		if (window->GetNativeWindow() == nullptr)
+		{
+			return nullptr;
+		}
+		return window;
 #elif defined(DAYDREAM_PLATFORM_LINUX)
 		return MakeUnique<LinuxWindow>(_desc);
 #elif  defined(__APPLE__) || defined(__MACH__)

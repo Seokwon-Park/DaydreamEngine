@@ -41,7 +41,11 @@ namespace Daydream
 		swapchainDesc.Flags = DXGI_SWAP_CHAIN_FLAG_ALLOW_MODE_SWITCH;
 
 		HRESULT hr = device->GetFactory()->CreateSwapChain(device->GetDevice(), &swapchainDesc, swapchain.GetAddressOf());
-		DAYDREAM_CORE_ASSERT(SUCCEEDED(hr), "Failed To Create Swapchain!");
+		if (FAILED(hr))
+		{
+			DAYDREAM_CORE_ERROR("Failed to create the DirectX11 swapchain! (0x{0:08X})", static_cast<UInt32>(hr));
+			return;
+		}
 
 		CreateBackBufferView();
 	}

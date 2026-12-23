@@ -11,7 +11,7 @@ namespace Daydream
 		D3D11RenderDevice();
 		virtual ~D3D11RenderDevice() override;
 
-		virtual void Init() override;
+		virtual bool Init() override;
 		virtual void Shutdown() override;
 
 		virtual UniquePtr<RenderContext> CreateContext() override;

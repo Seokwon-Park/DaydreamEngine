@@ -175,10 +175,19 @@ namespace Daydream
 		};
 	}
 
-	void ShaderCompileHelper::Init()
+	bool ShaderCompileHelper::Init()
 	{
-		DxcCreateInstance(CLSID_DxcUtils, IID_PPV_ARGS(utils.GetAddressOf()));
-		DxcCreateInstance(CLSID_DxcCompiler, IID_PPV_ARGS(compiler.GetAddressOf()));
+		HRESULT hr = DxcCreateInstance(CLSID_DxcUtils, IID_PPV_ARGS(utils.GetAddressOf()));
+		if (SUCCEEDED(hr))
+		{
+			hr = DxcCreateInstance(CLSID_DxcCompiler, IID_PPV_ARGS(compiler.GetAddressOf()));
+		}
+		if (FAILED(hr))
+		{
+			DAYDREAM_CORE_ERROR("Failed to create the shader compiler! (0x{0:08X})", static_cast<UInt32>(hr));
+			return false;
+		}
+		return true;
 	}
 
 	void ShaderCompileHelper::Shutdown()

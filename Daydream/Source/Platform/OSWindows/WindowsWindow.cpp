@@ -48,11 +48,16 @@ namespace Daydream
 
 		if (false == isGLFWInitialized)
 		{
-			Int32 success = glfwInit();
-			DAYDREAM_CORE_ASSERT(success, "Could not initialize GLFW!");
+			// glfwInit이 실패한 이유도 받으려면 먼저 등록해야 한다
 			glfwSetErrorCallback(GLFWErrorCallback);
+			if (!glfwInit())
+			{
+				DAYDREAM_CORE_ERROR("Could not initialize GLFW!");
+				return;
+			}
 			isGLFWInitialized = true;
 		}
+		glfwCount++;
 
 		//glfwWindowHint(GLFW_TITLEBAR, false);
 
@@ -60,7 +65,11 @@ namespace Daydream
 		glfwWindowHint(GLFW_CLIENT_API, GLFW_NO_API);
 
 		glfwWindow = glfwCreateWindow((Int32)desc.width, (Int32)desc.height, desc.title.CStr(), nullptr, nullptr);
-		glfwCount++;
+		if (glfwWindow == nullptr)
+		{
+			DAYDREAM_CORE_ERROR("Could not create the window!");
+			return;
+		}
 
 		glfwSetWindowUserPointer(glfwWindow, &windowData);
 
@@ -166,11 +175,20 @@ namespace Daydream
 
 	void WindowsWindow::Shutdown()
 	{
-		glfwDestroyWindow(glfwWindow);
+		if (!isGLFWInitialized)
+		{
+			return;
+		}
+
+		if (glfwWindow != nullptr)
+		{
+			glfwDestroyWindow(glfwWindow);
+		}
 		glfwCount--;
 		if (glfwCount == 0)
 		{
 			glfwTerminate();
+			isGLFWInitialized = false;
 		}
 	}
 
