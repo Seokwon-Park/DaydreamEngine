@@ -894,6 +894,9 @@
     <ClInclude Include="Vendor\DreamSTL\Include\DreamSTL\HashTable.inl">
       <Filter>Vendor\DreamSTL\Include\DreamSTL</Filter>
     </ClInclude>
+    <ClInclude Include="Vendor\DreamSTL\Include\DreamSTL\Iterator.h">
+      <Filter>Vendor\DreamSTL\Include\DreamSTL</Filter>
+    </ClInclude>
     <ClInclude Include="Vendor\DreamSTL\Include\DreamSTL\List.h">
       <Filter>Vendor\DreamSTL\Include\DreamSTL</Filter>
     </ClInclude>

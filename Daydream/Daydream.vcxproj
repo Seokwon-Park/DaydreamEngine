@@ -352,6 +352,7 @@
     <ClInclude Include="Vendor\DreamSTL\Include\DreamSTL\HashSet.inl" />
     <ClInclude Include="Vendor\DreamSTL\Include\DreamSTL\HashTable.h" />
     <ClInclude Include="Vendor\DreamSTL\Include\DreamSTL\HashTable.inl" />
+    <ClInclude Include="Vendor\DreamSTL\Include\DreamSTL\Iterator.h" />
     <ClInclude Include="Vendor\DreamSTL\Include\DreamSTL\List.h" />
     <ClInclude Include="Vendor\DreamSTL\Include\DreamSTL\List.inl" />
     <ClInclude Include="Vendor\DreamSTL\Include\DreamSTL\ListIterator.h" />
