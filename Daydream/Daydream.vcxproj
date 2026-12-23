@@ -147,6 +147,7 @@
     <ClInclude Include="Source\Daydream\Core\Assert.h" />
     <ClInclude Include="Source\Daydream\Core\ConsoleLogSink.h" />
     <ClInclude Include="Source\Daydream\Core\Core.h" />
+    <ClInclude Include="Source\Daydream\Core\EngineOptions.h" />
     <ClInclude Include="Source\Daydream\Core\EntryPoint.h" />
     <ClInclude Include="Source\Daydream\Core\FileDialog.h" />
     <ClInclude Include="Source\Daydream\Core\Input.h" />
@@ -827,6 +828,7 @@
     <ClCompile Include="Source\Daydream\Asset\Texture2DRegistry.cpp" />
     <ClCompile Include="Source\Daydream\Core\Application.cpp" />
     <ClCompile Include="Source\Daydream\Core\ConsoleLogSink.cpp" />
+    <ClCompile Include="Source\Daydream\Core\EngineOptions.cpp" />
     <ClCompile Include="Source\Daydream\Core\FileDialog.cpp" />
     <ClCompile Include="Source\Daydream\Core\Input.cpp" />
     <ClCompile Include="Source\Daydream\Core\Layer.cpp" />

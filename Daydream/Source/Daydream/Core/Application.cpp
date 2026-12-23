@@ -24,18 +24,9 @@ namespace Daydream
 
 		appSpec = _specification;
 
-		prop.width = 1280;
-		prop.height = 720;
-		prop.title = _specification.Name;
-
 		imGuiLayer = nullptr;
 		guiLayer = nullptr;
 		mainThreadID = std::this_thread::get_id();
-
-		//prop.width = 960;
-		//prop.height = 540;
-		//prop.title = "TestWindow";
-		//prop.rendererAPI = _specification.rendererAPI;
 
 		//testWindow = DaydreamWindow::Create(prop);
 		//testWindow->SetEventCallback(BIND_EVENT_FN(OnEvent));
@@ -44,6 +35,14 @@ namespace Daydream
 	Application::~Application()
 	{
 
+	}
+
+	void Application::ApplyOptions(const EngineOptions& _options)
+	{
+		appSpec.rendererAPI = _options.rendererAPI.value_or(appSpec.rendererAPI);
+		appSpec.width = _options.width.value_or(appSpec.width);
+		appSpec.height = _options.height.value_or(appSpec.height);
+		appSpec.frameCount = _options.frameCount.value_or(appSpec.frameCount);
 	}
 
 	void Application::AttachLayer(Layer* _layer)
@@ -117,6 +116,7 @@ namespace Daydream
 
 	bool Application::Run()
 	{
+		UInt32 drawnFrameCount = 0;
 		while (isRunning)
 		{
 			timeStep.UpdateTime();
@@ -179,6 +179,12 @@ namespace Daydream
 			mainWindow->OnUpdate();
 
 			//testWindow->OnUpdate();
+
+			drawnFrameCount++;
+			if (drawnFrameCount == appSpec.frameCount)
+			{
+				RequestExit();
+			}
 		}
 		return true;
 	}
@@ -204,7 +210,7 @@ namespace Daydream
 		WindowManager::Init();
 
 		//2. Create Main Window
-		mainWindow = DaydreamWindow::Create(prop);
+		mainWindow = DaydreamWindow::Create(WindowDesc(appSpec.Name, appSpec.width, appSpec.height));
 		if (mainWindow == nullptr)
 		{
 			return false;
@@ -215,7 +221,7 @@ namespace Daydream
 		//렌더러가 사용할 윈도우 설정
 		//Renderer::RegisterWindow("TestWindow", testWindow.get());
 
-		WindowManager::RegisterWindow(prop.title, &GetMainWindow());
+		WindowManager::RegisterWindow(appSpec.Name, &GetMainWindow());
 		return true;
 	}
 

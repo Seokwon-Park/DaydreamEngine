@@ -13,7 +13,19 @@ int main(int argc, char** argv)
 	_CrtSetDbgFlag(_CRTDBG_ALLOC_MEM_DF | _CRTDBG_LEAK_CHECK_DF);
 	Daydream::Logger::Init();
 
+	Daydream::EngineOptions options;
+	if (!Daydream::ParseArguments(argc, argv, options))
+	{
+		return 2;
+	}
+	if (options.isHelpRequested)
+	{
+		Daydream::PrintUsage();
+		return 0;
+	}
+
 	Daydream::Application* application = Daydream::CreateApplication();
+	application->ApplyOptions(options);
 
 	const bool isStarted = application->Init();
 	if (isStarted)
