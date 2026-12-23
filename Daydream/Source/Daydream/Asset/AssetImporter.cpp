@@ -151,8 +151,10 @@ namespace Daydream
 		}
 
 		Path matDir = modelPath.GetParentPath() / "Materials";
-		if (FileSystem::IsExist(matDir))
-			FileSystem::MakeDirectory(matDir);
+		if (!modelData->materials.IsEmpty() && !FileSystem::MakeDirectory(matDir))
+		{
+			DAYDREAM_ASSET_ERROR("Failed to create directory {}", matDir.ToString());
+		}
 
 		for (UInt32 i = 0; i < modelData->materials.Size(); i++)
 		{
