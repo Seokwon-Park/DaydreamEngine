@@ -9,11 +9,9 @@
 
 namespace Daydream
 {
-	EditorLayer::EditorLayer()
-		:Layer("Editor Layer")
+	EditorLayer::EditorLayer(UniquePtr<ConsolePanel> _consolePanel, DaydreamWindow& _window, Function<void()> _requestExit)
+		:Layer("Editor Layer"), input(_window), requestExit(std::move(_requestExit)), consolePanel(std::move(_consolePanel))
 	{
-		// 엔진이 초기화되면서 남기는 로그부터 모은다
-		consolePanel = MakeUnique<ConsolePanel>();
 	}
 
 	void EditorLayer::OnAttach()
@@ -79,9 +77,6 @@ namespace Daydream
 		editorPanels.Add(propertyPanel.Get());
 		editorPanels.Add(sceneHierarchyPanel.Get());
 		editorPanels.Add(assetBrowserPanel.Get());
-
-		// 메인 창에는 ImGui 창이 없으므로 메인 창의 키 입력을 ImGui가 막지 않게 한다
-		Application::GetInstance().GetImGuiLayer()->BlockEvents(false);
 	}
 
 	void EditorLayer::OnUpdate(Float32 _deltaTime)
@@ -91,14 +86,14 @@ namespace Daydream
 		{
 			editorCamera->UpdateAspectRatio(static_cast<UInt32>(size.x), static_cast<UInt32>(size.y));
 		}
-		editorCamera->Update(_deltaTime);
+		editorCamera->Update(input);
 		sceneHierarchyPanel->Update();
 		//Matrix4x4 mat = editorCamera->GetViewProjectionMatrix();
 		//Renderer::UpdateConstantBuffer(viewProjMat, mat);
 
 		if (viewportPanel->IsControllingCamera())
 		{
-			editorCamera->ControlCameraView(_deltaTime);
+			editorCamera->ControlCameraView(input, _deltaTime);
 		}
 
 		info.entityID = 0;
@@ -309,7 +304,7 @@ namespace Daydream
 			(void)Reverie::MenuItem(_gui, "Save Scene", { .shortcut = "Ctrl+S", .enabled = false });
 			(void)Reverie::MenuItem(_gui, "Save Scene As...", { .shortcut = "Ctrl+Shift+S", .enabled = false });
 			Reverie::Separator(_gui);
-			if (Reverie::MenuItem(_gui, "Exit")) Application::GetInstance().RequestExit();
+			if (Reverie::MenuItem(_gui, "Exit")) requestExit();
 		}
 		if (const Reverie::MenuScope menu(_gui, "Edit"); menu)
 		{

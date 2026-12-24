@@ -9,13 +9,12 @@ namespace Daydream
 	public:
 		EditorCamera();
 
-		void Update(Float32 _deltaTime);
-		//void OnEvent(Event& e);
+		void Update(const Input& _input);
 
 		void CameraRotate();
-		void CameraMove(Float32 _deltaTime);
+		void CameraMove(const Input& _input, Float32 _deltaTime);
 
-		void ControlCameraView(Float32 _deltaTime);
+		void ControlCameraView(const Input& _input, Float32 _deltaTime);
 
 		inline const Matrix4x4& GetViewMatrix() const { return viewProjData.viewMatrix; }
 		inline const Matrix4x4& GetProjectionMatrix() const { return viewProjData.projectionMatrix; };

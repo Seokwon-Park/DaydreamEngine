@@ -3,7 +3,7 @@
 
 #include "ReverieGUI/ReverieGUI.h"
 
-#include "Daydream/Core/Application.h"
+#include "Daydream/Core/Window.h"
 #include "Daydream/Graphics/Core/Renderer.h"
 #include "Daydream/ImGui/ImGuiLayer.h"
 #include "GuiRenderer.h"
@@ -21,8 +21,8 @@ namespace Daydream
 		}
 	}
 
-	GuiLayer::GuiLayer()
-		: Layer("GuiLayer")
+	GuiLayer::GuiLayer(DaydreamWindow& _window, ImGuiLayer& _imGuiLayer)
+		: Layer("GuiLayer"), window(_window), imGuiLayer(_imGuiLayer)
 	{
 	}
 
@@ -35,12 +35,11 @@ namespace Daydream
 		{
 			DAYDREAM_CORE_ERROR("Failed to load the GUI font!");
 		}
-		input = MakeUnique<WindowsGuiInput>(*context, Application::GetInstance().GetMainWindow().GetOSWindow());
+		input = MakeUnique<WindowsGuiInput>(*context, window.GetOSWindow());
 	}
 
 	Reverie::Context& GuiLayer::BeginGui(Float32 _deltaTime)
 	{
-		const DaydreamWindow& window = Application::GetInstance().GetMainWindow();
 		context->BeginFrame(_deltaTime, { static_cast<Float32>(window.GetWidth()), static_cast<Float32>(window.GetHeight()) });
 		return *context;
 	}
@@ -50,16 +49,15 @@ namespace Daydream
 		context->EndFrame();
 
 		// 이 UI를 눌렀으면 ImGui에서 편집하던 것을 끝낸다. ImGui는 그 누름을 받지 못해 스스로 알 수 없다
-		ImGuiLayer* imGuiLayer = Application::GetInstance().GetImGuiLayer();
 		const auto& pressed = context->GetInput().mousePressed;
 		if (input->OwnsMouse() && std::find(pressed.begin(), pressed.end(), true) != pressed.end())
 		{
-			imGuiLayer->ReleaseFocus();
+			imGuiLayer.ReleaseFocus();
 		}
-		input->Update(imGuiLayer->WantsTextInput());
+		input->Update(imGuiLayer.WantsTextInput());
 
 		// 다음 프레임을 만드는 동안 렌더 스레드가 그릴 수 있게 복사해서 넘긴다
-		const Swapchain* swapchain = Renderer::GetSwapchain(Application::GetInstance().GetMainWindowPtr());
+		const Swapchain* swapchain = Renderer::GetSwapchain(&window);
 		snapshot = MakeUnique<Reverie::DrawDataSnapshot>(context->GetDrawData());
 		Renderer::EnqueueCommand([drawing = snapshot.Get(), swapchain]()
 			{

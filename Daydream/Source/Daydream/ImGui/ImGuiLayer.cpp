@@ -7,7 +7,7 @@
 
 #include <GLFW/glfw3.h>
 
-#include "Daydream/Core/Application.h"
+#include "Daydream/Core/Window.h"
 #include "Daydream/Graphics/Core/Renderer.h"
 #include "Daydream/Asset/AssetManager.h"
 
@@ -74,8 +74,8 @@ namespace Daydream
 		}
 	}
 
-	ImGuiLayer::ImGuiLayer()
-		: Layer("ImGuiLayer")
+	ImGuiLayer::ImGuiLayer(DaydreamWindow& _window)
+		: Layer("ImGuiLayer"), window(_window)
 	{
 	}
 
@@ -104,7 +104,7 @@ namespace Daydream
 
 		SetDarkThemeColors();
 
-		Renderer::GetImGuiRenderer()->Init(&Application::GetInstance().GetMainWindow());
+		Renderer::GetImGuiRenderer()->Init(&window);
 
 		//ImGui_ImplGlfw_InitForOpenGL(window, true);
 		//ImGui_ImplOpenGL3_Init("#version 410");
@@ -148,8 +148,6 @@ namespace Daydream
 	void ImGuiLayer::EndImGui()
 	{
 		ImGuiIO& io = ImGui::GetIO();
-		//Application& app = Application::GetInstance();
-		//io.DisplaySize = ImVec2(static_cast<Float32>(app.GetMainWindow().GetWidth()), static_cast<Float32>(app.GetMainWindow().GetHeight()));
 
 		ImGui::Render();
 		clonedDrawData = CloneDrawData(ImGui::GetDrawData());
@@ -164,7 +162,7 @@ namespace Daydream
 
 	void ImGuiLayer::RenderImGui()
 	{
-		const Swapchain* swapchain = Renderer::GetSwapchain(Application::GetInstance().GetMainWindowPtr());
+		const Swapchain* swapchain = Renderer::GetSwapchain(&window);
 		Renderer::EnqueueCommand([clonedDrawData = std::exchange(clonedDrawData, nullptr), swapchain]() {
 			// UI를 만든 뒤에 창이 작아졌으면 화면 밖으로 나가는 부분을 잘라 낸다
 			clonedDrawData->DisplaySize.x = std::min(clonedDrawData->DisplaySize.x, swapchain->GetWidth() / clonedDrawData->FramebufferScale.x);

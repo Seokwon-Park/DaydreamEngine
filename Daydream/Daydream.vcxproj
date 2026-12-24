@@ -163,7 +163,6 @@
     <ClInclude Include="Source\Daydream\Core\UUID.h" />
     <ClInclude Include="Source\Daydream\Core\Window.h" />
     <ClInclude Include="Source\Daydream\Core\WindowDefine.h" />
-    <ClInclude Include="Source\Daydream\Core\WindowManager.h" />
     <ClInclude Include="Source\Daydream\Enum\EnumDefines.h" />
     <ClInclude Include="Source\Daydream\Enum\RendererEnums.h" />
     <ClInclude Include="Source\Daydream\Event\ApplicationEvent.h" />
@@ -837,7 +836,6 @@
     <ClCompile Include="Source\Daydream\Core\Thread.cpp" />
     <ClCompile Include="Source\Daydream\Core\UUID.cpp" />
     <ClCompile Include="Source\Daydream\Core\Window.cpp" />
-    <ClCompile Include="Source\Daydream\Core\WindowManager.cpp" />
     <ClCompile Include="Source\Daydream\Enum\RendererEnums.cpp" />
     <ClCompile Include="Source\Daydream\Graphics\API\DirectX\D3DUtility.cpp" />
     <ClCompile Include="Source\Daydream\Graphics\API\DirectX11\D3D11Buffer.cpp" />

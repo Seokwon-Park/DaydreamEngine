@@ -11,10 +11,12 @@
 
 namespace Daydream
 {
+	class DaydreamWindow;
+
 	class ImGuiLayer : public Layer
 	{
 	public:
-		ImGuiLayer();
+		explicit ImGuiLayer(DaydreamWindow& _window);
 		~ImGuiLayer();
 
 		static void Init();
@@ -42,6 +44,7 @@ namespace Daydream
 	private:
 		void SetDarkThemeColors();
 		
+		DaydreamWindow& window;
 		ImDrawData* clonedDrawData = nullptr; // EndImGui와 RenderImGui 사이에만 있다
 		// 렌더 스레드가 처리해야 할 폰트 텍스처 변경이 이번 프레임에 있는지
 		bool hasPendingTextures = false;

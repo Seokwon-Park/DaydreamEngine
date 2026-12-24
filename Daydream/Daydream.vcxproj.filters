@@ -330,9 +330,6 @@
     <ClInclude Include="Source\Daydream\Core\WindowDefine.h">
       <Filter>Source\Daydream\Core</Filter>
     </ClInclude>
-    <ClInclude Include="Source\Daydream\Core\WindowManager.h">
-      <Filter>Source\Daydream\Core</Filter>
-    </ClInclude>
     <ClInclude Include="Source\Daydream\Enum\EnumDefines.h">
       <Filter>Source\Daydream\Enum</Filter>
     </ClInclude>
@@ -2346,9 +2343,6 @@
       <Filter>Source\Daydream\Core</Filter>
     </ClCompile>
     <ClCompile Include="Source\Daydream\Core\Window.cpp">
-      <Filter>Source\Daydream\Core</Filter>
-    </ClCompile>
-    <ClCompile Include="Source\Daydream\Core\WindowManager.cpp">
       <Filter>Source\Daydream\Core</Filter>
     </ClCompile>
     <ClCompile Include="Source\Daydream\Enum\RendererEnums.cpp">

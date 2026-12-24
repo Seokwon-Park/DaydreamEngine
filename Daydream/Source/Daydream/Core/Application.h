@@ -4,7 +4,6 @@
 
 #include "Daydream/Core/EngineOptions.h"
 #include "Daydream/Core/Window.h"
-#include "Daydream/Core/WindowManager.h"
 #include "Daydream/Core/LayerStack.h"
 #include "Daydream/Event/KeyEvent.h"
 #include "Daydream/Event/ApplicationEvent.h"
@@ -32,7 +31,6 @@ namespace Daydream
 		Application(ApplicationSpecification _specification);
 		virtual ~Application();
 
-		inline static Application& GetInstance() { return *instance; }
 		inline DaydreamWindow& GetMainWindow() { return *mainWindow; }
 		inline DaydreamWindow* GetMainWindowPtr() { return mainWindow.Get(); }
 
@@ -63,7 +61,6 @@ namespace Daydream
 		UniquePtr<DaydreamWindow> mainWindow;
 
 		bool isRunning = false;
-		static Application* instance;
 
 		ApplicationSpecification appSpec;
 

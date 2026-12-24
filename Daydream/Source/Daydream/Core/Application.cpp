@@ -13,13 +13,8 @@
 
 namespace Daydream
 {
-	Application* Application::instance = nullptr;
-
 	Application::Application(ApplicationSpecification _specification)
 	{
-		DAYDREAM_CORE_ASSERT(!instance, "Application already exists!");
-		instance = this;
-
 		appSpec = _specification;
 
 		imGuiLayer = nullptr;
@@ -80,9 +75,9 @@ namespace Daydream
 
 		AssetManager::CreateBuiltinAssets();
 
-		imGuiLayer = new ImGuiLayer();
+		imGuiLayer = new ImGuiLayer(*mainWindow);
 		AttachOverlay(imGuiLayer);
-		guiLayer = new GuiLayer();
+		guiLayer = new GuiLayer(*mainWindow, *imGuiLayer);
 		AttachOverlay(guiLayer);
 
 		ComponentRegistry::Init();
@@ -146,7 +141,6 @@ namespace Daydream
 		AssetManager::Shutdown();
 		GraphicsCacheRegistry::Shutdown();
 		Renderer::Shutdown();
-		WindowManager::Shutdown();
 		mainWindow = nullptr;
 
 		return true;
@@ -154,9 +148,6 @@ namespace Daydream
 
 	bool Application::InitWindow()
 	{
-		WindowManager::Init();
-
-		//2. Create Main Window
 		mainWindow = DaydreamWindow::Create(WindowDesc(appSpec.Name, appSpec.width, appSpec.height));
 		if (mainWindow == nullptr)
 		{
@@ -164,8 +155,6 @@ namespace Daydream
 		}
 		mainWindow->SetEventCallback(BIND_EVENT_FN(OnEvent));
 		mainWindow->SetVSync(true);
-
-		WindowManager::RegisterWindow(appSpec.Name, &GetMainWindow());
 		return true;
 	}
 
@@ -213,13 +202,7 @@ namespace Daydream
 			return false;
 		}
 
-		DaydreamWindow* window = WindowManager::GetWindow(_event.GetWindowName());
-		if (window == nullptr)
-		{
-			DAYDREAM_CORE_ASSERT(false, "Window Resize Error!");
-			return true;
-		}
-		Renderer::OnSwapchainResize(window, _event.GetWidth(), _event.GetHeight());
+		Renderer::OnSwapchainResize(GetMainWindowPtr(), _event.GetWidth(), _event.GetHeight());
 
 		return false;
 	}
