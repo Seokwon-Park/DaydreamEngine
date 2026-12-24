@@ -1,8 +1,6 @@
 #include "Sandbox2D.h"
 
 
-static Daydream::Renderer2D r2d;
-
 namespace Daydream
 {
 	Sandbox2D::Sandbox2D()

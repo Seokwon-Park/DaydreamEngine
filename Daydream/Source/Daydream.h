@@ -24,7 +24,6 @@
 
 // ---Renderer------------------------------------
 #include "Daydream/Graphics/Core/Renderer.h"
-#include "Daydream/Graphics/Core/Renderer2D.h"
 #include "Daydream/Graphics/Core/RenderGraph/RenderGraph.h"
 #include "Daydream/Graphics/Core/RenderingInfo.h"
 #include "Daydream/Graphics/Core/SceneRenderer.h"
@@ -39,7 +38,6 @@
 #include "Daydream/Graphics/Resources/Buffer.h"
 #include "Daydream/Graphics/Resources/Shader.h"
 #include "Daydream/Graphics/Resources/ShaderPipeline.h"
-#include "Daydream/Graphics/Resources/Framebuffer.h"
 #include "Daydream/Graphics/Resources/Sampler.h"
 #include "Daydream/Graphics/Resources/Material.h"
 #include "Daydream/Graphics/Resources/Mesh.h"

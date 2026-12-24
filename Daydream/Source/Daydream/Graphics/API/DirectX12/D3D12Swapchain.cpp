@@ -3,8 +3,6 @@
 
 #include "D3D12Utility.h"
 
-#include "Daydream/Graphics/Core/Renderer2D.h"
-
 namespace Daydream
 {
 	D3D12Swapchain::D3D12Swapchain(D3D12RenderDevice* _device, void* _osWindow, const SwapchainDesc& _desc)
@@ -62,21 +60,6 @@ namespace Daydream
 		// 여기서부터 스왑체인이 사용할 백버퍼로 렌더타겟 뷰 생성
 		CreateBackBufferView();
 
-		//RenderPassAttachmentDesc colorDesc;
-		//colorDesc.format = _desc.format;
-		//colorDesc.isSwapchain = true;
-
-		//RenderPassDesc rpDesc{};
-		//rpDesc.colorAttachments.push_back(colorDesc);
-
-		//mainRenderPass = MakeShared<D3D12RenderPass>(device, rpDesc);
-
-		//framebuffers.resize(desc.imageCount);
-		//for (UInt32 i = 0; i < desc.imageCount; i++)
-		//{
-
-		//	framebuffers[i] = MakeShared<D3D12Framebuffer>(device, mainRenderPass.get(), this, backBuffer.Get());
-		//	d3d12Backbuffers.push_back(backBuffer);
 		//}
 
 		frameIndex = swapchain->GetCurrentBackBufferIndex();

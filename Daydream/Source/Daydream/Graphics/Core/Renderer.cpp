@@ -1,7 +1,6 @@
 #include "DaydreamPCH.h"
 #include "Daydream/Graphics/Core/Renderer.h"
 #include "Daydream/Graphics/Core/DeletionQueue.h"
-#include "Renderer2D.h"
 
 #include "Daydream/Scene/Scene.h"
 #include "Daydream/Graphics/Utility/ModelLoader.h"
@@ -107,7 +106,6 @@ namespace Daydream
 			return;
 		}
 
-		//Renderer2D::Shutdown();
 		ShaderCompileHelper::Shutdown();
 		EnableRenderThread(false);
 		renderThread = nullptr;
@@ -273,34 +271,6 @@ namespace Daydream
 			});
 	}
 
-	//void Renderer::BeginRenderPass(const RenderPass>& _renderPass, const Framebuffer>& _framebuffer)
-	//{
-	//	EnqueueCommand([_renderPass, _framebuffer]()
-	//		{
-	//			renderContext->BeginRenderPass(_renderPass, _framebuffer);
-	//		});
-	//}
-	//void Renderer::EndRenderPass(const RenderPass>& _renderPass)
-	//{
-	//	EnqueueCommand([_renderPass]()
-	//		{
-	//			renderContext->EndRenderPass(_renderPass);
-	//		});
-	//}
-
-	//void Renderer::BeginSwapchainRenderPass(Swapchain* _swapchain)
-	//{
-	//	EnqueueCommand([_swapchain]()
-	//		{
-	//			renderContext->BeginRenderPass(_swapchain->GetRenderPass(), _swapchain->GetCurrentFramebuffer());
-	//		});
-	//}
-
-	//void Renderer::EndSwapchainRenderPass(Swapchain* _swapchain)
-	//{
-	//	EnqueueCommand([_swapchain]()
-	//		{
-	//			renderContext->EndRenderPass(_swapchain->GetRenderPass());
 	//		});
 	//}
 
@@ -393,16 +363,6 @@ namespace Daydream
 			});
 	}
 
-	//void Renderer::RequestResizeFramebuffer(const const Framebuffer>& _framebuffer, UInt32 _width, UInt32 _height)
-	//{
-	//	EnqueuePreFrameCommand([_framebuffer, _width, _height]()
-	//		{
-	//			EnqueueCommand([_framebuffer, _width, _height]()
-	//				{
-	//					//_framebuffer->Recreate(_width, _height);
-	//					DAYDREAM_RENDERER_INFO("Framebuffer is Recreated Width : {}, Height {}", _width, _height);
-	//				}
-	//			);
 	//		});
 	//}
 

@@ -32,7 +32,6 @@ namespace Daydream
 
 		SharedPtr<Material> material;
 		SharedPtr<Material> material3d;
-		SharedPtr<Framebuffer> framebuffer;
 
 		SharedPtr<Mesh> mesh;
 		SharedPtr<Model> model;

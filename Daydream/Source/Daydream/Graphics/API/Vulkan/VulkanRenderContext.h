@@ -21,9 +21,6 @@ namespace Daydream
 		virtual void BeginRendering(const RenderingInfo& _renderingInfo) override;
 		virtual void EndRendering(const RenderingInfo& _renderingInfo) override;
 
-		//virtual void BeginRenderPass(SharedPtr<RenderPass> _renderPass, SharedPtr<Framebuffer> _framebuffer) override;
-		//virtual void EndRenderPass(SharedPtr<RenderPass> _renderPass) override;
-
 		virtual void BindPipelineState(const GraphicsPipelineState* _pipelineState) override;
 
 		virtual void BindVertexBuffer(const GPUBuffer* _vertexBuffer, UInt32 _stride) override;

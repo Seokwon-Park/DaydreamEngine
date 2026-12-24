@@ -20,12 +20,6 @@ namespace Daydream
 		virtual UniquePtr<GPUBuffer> CreateGPUBuffer(const BufferDesc& _desc) override;
 		virtual UniquePtr<GPUTexture> CreateGPUTexture(const TextureDesc & _desc) override;
 		virtual UniquePtr<TextureView> CreateTextureView(Texture* _texture, const TextureViewDesc& _desc) override;
-		//virtual SharedPtr<VertexBuffer> CreateDynamicVertexBuffer(UInt32 _size, UInt32 _stride, UInt32 _initialDataSize = 0, const void* _initialData = nullptr) override;
-		//virtual SharedPtr<VertexBuffer> CreateStaticVertexBuffer(UInt32 _size, UInt32 _stride, const void* _initialData) override;
-		//virtual SharedPtr<IndexBuffer> CreateIndexBuffer(const UInt32 * _indices, UInt32 _count) override;
-		//virtual SharedPtr<ConstantBuffer> CreateConstantBuffer(UInt32 _size) override;
-		//virtual SharedPtr<RenderPass> CreateRenderPass(const RenderPassDesc& _desc) override;
-		//virtual SharedPtr<Framebuffer> CreateFramebuffer(SharedPtr<RenderPass> _renderPass, const FramebufferDesc & _desc) override;
 		virtual UniquePtr<GraphicsPipelineState> CreatePipelineState(const GraphicsPipelineStateDesc& _desc)override;
 		virtual SharedPtr<Shader> CreateShader(const ShaderType& _type) override;
 		virtual UniquePtr<Swapchain> CreateSwapchain(void* _osWindow, const SwapchainDesc& _desc)override;

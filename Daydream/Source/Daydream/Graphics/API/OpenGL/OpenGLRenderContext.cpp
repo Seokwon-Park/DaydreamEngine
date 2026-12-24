@@ -7,7 +7,6 @@
 #include "OpenGLTextureView.h"
 #include "OpenGLTextureCube.h"
 #include "OpenGLBuffer.h"
-#include "OpenGLFramebuffer.h"
 #include "OpenGLUtility.h"
 
 #include "glad/glad.h"
@@ -144,36 +143,6 @@ namespace Daydream
 
 		glBindFramebuffer(GL_FRAMEBUFFER, 0);
 	}
-	//void OpenGLRenderContext::BeginRenderPass(SharedPtr<RenderPass> _renderPass, SharedPtr<Framebuffer> _framebuffer)
-	//{
-	//	OpenGLFramebuffer* currentFramebuffer = Cast<OpenGLFramebuffer*>(_framebuffer.get());
-	//	//if (currentFramebuffer->IsSwapchainBuffer() == true)
-	//	//{
-	//	//	glBindFramebuffer(GL_FRAMEBUFFER, 0);
-	//	//	glClearColor(0.0f, 0.0f, 1.0f, 1.0f);
-	//	//	//glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
-	//	//}
-	//	//else
-	//	//{
-	//	glBindFramebuffer(GL_FRAMEBUFFER, currentFramebuffer->GetFramebufferID());
-	//	SetViewport(0, 0, currentFramebuffer->GetWidth(), currentFramebuffer->GetHeight());
-	//	if (currentFramebuffer->HasDepthAttachment())
-	//	{
-	//		glEnable(GL_DEPTH_TEST);
-	//		glDepthFunc(GL_LESS);
-	//		glClear(GL_DEPTH_BUFFER_BIT);
-	//	}
-	//	else
-	//	{
-	//		glDisable(GL_DEPTH_TEST);
-	//	}
-
-	//	Color clearColor = _renderPass->GetClearColor();
-	//	glClearColor(clearColor.r, clearColor.g, clearColor.b, clearColor.a);
-	//	glClear(GL_COLOR_BUFFER_BIT);
-	//	//}
-	//}
-	//void OpenGLRenderContext::EndRenderPass(SharedPtr<RenderPass> _renderPass)
 	//{
 	//	glBindFramebuffer(GL_FRAMEBUFFER, 0);
 	//}

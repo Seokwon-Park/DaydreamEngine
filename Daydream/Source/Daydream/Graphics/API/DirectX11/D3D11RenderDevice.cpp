@@ -221,14 +221,6 @@ namespace Daydream
 	//	return MakeShared<ConstantBuffer>(gpuBuffer);
 	//}
 
-	//SharedPtr<RenderPass> D3D11RenderDevice::CreateRenderPass(const RenderPassDesc& _desc)
-	//{
-	//	return MakeShared<D3D11RenderPass>(this, _desc);
-	//}
-
-	//SharedPtr<Framebuffer> D3D11RenderDevice::CreateFramebuffer(SharedPtr<RenderPass> _renderPass, const FramebufferDesc& _desc)
-	//{
-	//	return _renderPass->CreateFramebuffer(_desc);
 	//}
 
 	UniquePtr<GraphicsPipelineState> D3D11RenderDevice::CreatePipelineState(const GraphicsPipelineStateDesc& _desc)

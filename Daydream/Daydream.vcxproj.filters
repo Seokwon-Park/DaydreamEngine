@@ -109,9 +109,6 @@
     <Filter Include="Source\Daydream\Scene\Components">
       <UniqueIdentifier>{FE8B6EBB-EADC-59FD-1341-48BFFFF0EC66}</UniqueIdentifier>
     </Filter>
-    <Filter Include="Source\Daydream\Sound">
-      <UniqueIdentifier>{24470C27-90B3-C721-59A7-5F7FC5D2E989}</UniqueIdentifier>
-    </Filter>
     <Filter Include="Source\Platform">
       <UniqueIdentifier>{6A48A913-D6D3-16D8-DFE4-99CC4BEF72D8}</UniqueIdentifier>
     </Filter>
@@ -231,18 +228,6 @@
     <ClInclude Include="Source\Daydream\Asset\AssetManager.h">
       <Filter>Source\Daydream\Asset</Filter>
     </ClInclude>
-    <ClInclude Include="Source\Daydream\Asset\AssetSerializer.h">
-      <Filter>Source\Daydream\Asset</Filter>
-    </ClInclude>
-    <ClInclude Include="Source\Daydream\Asset\MaterialManager.h">
-      <Filter>Source\Daydream\Asset</Filter>
-    </ClInclude>
-    <ClInclude Include="Source\Daydream\Asset\ModelRegistry.h">
-      <Filter>Source\Daydream\Asset</Filter>
-    </ClInclude>
-    <ClInclude Include="Source\Daydream\Asset\Texture2DRegistry.h">
-      <Filter>Source\Daydream\Asset</Filter>
-    </ClInclude>
     <ClInclude Include="Source\Daydream\Core\Assert.h">
       <Filter>Source\Daydream\Core</Filter>
     </ClInclude>
@@ -277,12 +262,6 @@
       <Filter>Source\Daydream\Core</Filter>
     </ClInclude>
     <ClInclude Include="Source\Daydream\Core\PlatformDetection.h">
-      <Filter>Source\Daydream\Core</Filter>
-    </ClInclude>
-    <ClInclude Include="Source\Daydream\Core\Thread.h">
-      <Filter>Source\Daydream\Core</Filter>
-    </ClInclude>
-    <ClInclude Include="Source\Daydream\Core\Timestep.h">
       <Filter>Source\Daydream\Core</Filter>
     </ClInclude>
     <ClInclude Include="Source\Daydream\Core\UUID.h">
@@ -360,9 +339,6 @@
     <ClInclude Include="Source\Daydream\Graphics\API\DirectX12\D3D12Buffer.h">
       <Filter>Source\Daydream\Graphics\API\DirectX12</Filter>
     </ClInclude>
-    <ClInclude Include="Source\Daydream\Graphics\API\DirectX12\D3D12Framebuffer.h">
-      <Filter>Source\Daydream\Graphics\API\DirectX12</Filter>
-    </ClInclude>
     <ClInclude Include="Source\Daydream\Graphics\API\DirectX12\D3D12GraphicsPipelineState.h">
       <Filter>Source\Daydream\Graphics\API\DirectX12</Filter>
     </ClInclude>
@@ -411,9 +387,6 @@
     <ClInclude Include="Source\Daydream\Graphics\API\OpenGL\OpenGLBuffer.h">
       <Filter>Source\Daydream\Graphics\API\OpenGL</Filter>
     </ClInclude>
-    <ClInclude Include="Source\Daydream\Graphics\API\OpenGL\OpenGLFramebuffer.h">
-      <Filter>Source\Daydream\Graphics\API\OpenGL</Filter>
-    </ClInclude>
     <ClInclude Include="Source\Daydream\Graphics\API\OpenGL\OpenGLGraphicsPipelineState.h">
       <Filter>Source\Daydream\Graphics\API\OpenGL</Filter>
     </ClInclude>
@@ -448,9 +421,6 @@
       <Filter>Source\Daydream\Graphics\API\OpenGL</Filter>
     </ClInclude>
     <ClInclude Include="Source\Daydream\Graphics\API\Vulkan\VulkanBuffer.h">
-      <Filter>Source\Daydream\Graphics\API\Vulkan</Filter>
-    </ClInclude>
-    <ClInclude Include="Source\Daydream\Graphics\API\Vulkan\VulkanFramebuffer.h">
       <Filter>Source\Daydream\Graphics\API\Vulkan</Filter>
     </ClInclude>
     <ClInclude Include="Source\Daydream\Graphics\API\Vulkan\VulkanGraphicsPipelineState.h">
@@ -546,9 +516,6 @@
     <ClInclude Include="Source\Daydream\Graphics\Core\Renderer.h">
       <Filter>Source\Daydream\Graphics\Core</Filter>
     </ClInclude>
-    <ClInclude Include="Source\Daydream\Graphics\Core\Renderer2D.h">
-      <Filter>Source\Daydream\Graphics\Core</Filter>
-    </ClInclude>
     <ClInclude Include="Source\Daydream\Graphics\Core\RenderingInfo.h">
       <Filter>Source\Daydream\Graphics\Core</Filter>
     </ClInclude>
@@ -585,9 +552,6 @@
     <ClInclude Include="Source\Daydream\Graphics\Resources\Buffer.h">
       <Filter>Source\Daydream\Graphics\Resources</Filter>
     </ClInclude>
-    <ClInclude Include="Source\Daydream\Graphics\Resources\Framebuffer.h">
-      <Filter>Source\Daydream\Graphics\Resources</Filter>
-    </ClInclude>
     <ClInclude Include="Source\Daydream\Graphics\Resources\GPUResource.h">
       <Filter>Source\Daydream\Graphics\Resources</Filter>
     </ClInclude>
@@ -607,9 +571,6 @@
       <Filter>Source\Daydream\Graphics\Resources</Filter>
     </ClInclude>
     <ClInclude Include="Source\Daydream\Graphics\Resources\ShaderPipeline.h">
-      <Filter>Source\Daydream\Graphics\Resources</Filter>
-    </ClInclude>
-    <ClInclude Include="Source\Daydream\Graphics\Resources\SkeletalModel.h">
       <Filter>Source\Daydream\Graphics\Resources</Filter>
     </ClInclude>
     <ClInclude Include="Source\Daydream\Graphics\Resources\Skybox.h">
@@ -725,9 +686,6 @@
     </ClInclude>
     <ClInclude Include="Source\Daydream\Scene\Scene.h">
       <Filter>Source\Daydream\Scene</Filter>
-    </ClInclude>
-    <ClInclude Include="Source\Daydream\Sound\Sound.h">
-      <Filter>Source\Daydream\Sound</Filter>
     </ClInclude>
     <ClInclude Include="Source\DaydreamPCH.h">
       <Filter>Source</Filter>
@@ -962,15 +920,6 @@
     <ClCompile Include="Source\Daydream\Asset\AssetManager.cpp">
       <Filter>Source\Daydream\Asset</Filter>
     </ClCompile>
-    <ClCompile Include="Source\Daydream\Asset\AssetSerializer.cpp">
-      <Filter>Source\Daydream\Asset</Filter>
-    </ClCompile>
-    <ClCompile Include="Source\Daydream\Asset\ModelRegistry.cpp">
-      <Filter>Source\Daydream\Asset</Filter>
-    </ClCompile>
-    <ClCompile Include="Source\Daydream\Asset\Texture2DRegistry.cpp">
-      <Filter>Source\Daydream\Asset</Filter>
-    </ClCompile>
     <ClCompile Include="Source\Daydream\Core\ConsoleLogSink.cpp">
       <Filter>Source\Daydream\Core</Filter>
     </ClCompile>
@@ -987,9 +936,6 @@
       <Filter>Source\Daydream\Core</Filter>
     </ClCompile>
     <ClCompile Include="Source\Daydream\Core\Logger.cpp">
-      <Filter>Source\Daydream\Core</Filter>
-    </ClCompile>
-    <ClCompile Include="Source\Daydream\Core\Thread.cpp">
       <Filter>Source\Daydream\Core</Filter>
     </ClCompile>
     <ClCompile Include="Source\Daydream\Core\UUID.cpp">
@@ -1052,9 +998,6 @@
     <ClCompile Include="Source\Daydream\Graphics\API\DirectX12\D3D12Buffer.cpp">
       <Filter>Source\Daydream\Graphics\API\DirectX12</Filter>
     </ClCompile>
-    <ClCompile Include="Source\Daydream\Graphics\API\DirectX12\D3D12Framebuffer.cpp">
-      <Filter>Source\Daydream\Graphics\API\DirectX12</Filter>
-    </ClCompile>
     <ClCompile Include="Source\Daydream\Graphics\API\DirectX12\D3D12GraphicsPipelineState.cpp">
       <Filter>Source\Daydream\Graphics\API\DirectX12</Filter>
     </ClCompile>
@@ -1103,9 +1046,6 @@
     <ClCompile Include="Source\Daydream\Graphics\API\OpenGL\OpenGLBuffer.cpp">
       <Filter>Source\Daydream\Graphics\API\OpenGL</Filter>
     </ClCompile>
-    <ClCompile Include="Source\Daydream\Graphics\API\OpenGL\OpenGLFramebuffer.cpp">
-      <Filter>Source\Daydream\Graphics\API\OpenGL</Filter>
-    </ClCompile>
     <ClCompile Include="Source\Daydream\Graphics\API\OpenGL\OpenGLGraphicsPipelineState.cpp">
       <Filter>Source\Daydream\Graphics\API\OpenGL</Filter>
     </ClCompile>
@@ -1140,9 +1080,6 @@
       <Filter>Source\Daydream\Graphics\API\OpenGL</Filter>
     </ClCompile>
     <ClCompile Include="Source\Daydream\Graphics\API\Vulkan\VulkanBuffer.cpp">
-      <Filter>Source\Daydream\Graphics\API\Vulkan</Filter>
-    </ClCompile>
-    <ClCompile Include="Source\Daydream\Graphics\API\Vulkan\VulkanFramebuffer.cpp">
       <Filter>Source\Daydream\Graphics\API\Vulkan</Filter>
     </ClCompile>
     <ClCompile Include="Source\Daydream\Graphics\API\Vulkan\VulkanGraphicsPipelineState.cpp">
@@ -1232,9 +1169,6 @@
     <ClCompile Include="Source\Daydream\Graphics\Core\Renderer.cpp">
       <Filter>Source\Daydream\Graphics\Core</Filter>
     </ClCompile>
-    <ClCompile Include="Source\Daydream\Graphics\Core\Renderer2D.cpp">
-      <Filter>Source\Daydream\Graphics\Core</Filter>
-    </ClCompile>
     <ClCompile Include="Source\Daydream\Graphics\Core\RenderingInfo.cpp">
       <Filter>Source\Daydream\Graphics\Core</Filter>
     </ClCompile>
@@ -1263,9 +1197,6 @@
       <Filter>Source\Daydream\Graphics\Pools\TexturePool</Filter>
     </ClCompile>
     <ClCompile Include="Source\Daydream\Graphics\Resources\Buffer.cpp">
-      <Filter>Source\Daydream\Graphics\Resources</Filter>
-    </ClCompile>
-    <ClCompile Include="Source\Daydream\Graphics\Resources\Framebuffer.cpp">
       <Filter>Source\Daydream\Graphics\Resources</Filter>
     </ClCompile>
     <ClCompile Include="Source\Daydream\Graphics\Resources\GPUResource.cpp">

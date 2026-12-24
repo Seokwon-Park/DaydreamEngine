@@ -36,7 +36,6 @@ namespace Daydream
 		//skyboxTextureCube = nullptr;
 		equirectangularTexture = nullptr;
 		skyboxFaceRTVs.Clear();
-		//captureFramebuffer = nullptr;
 		//equirectangularResultTextures.clear();
 
 		/*equirectangularMaterials.clear();

@@ -5,7 +5,6 @@
 #include "VulkanTexture.h"
 #include "VulkanTextureView.h"
 #include "VulkanBuffer.h"
-#include "VulkanFramebuffer.h"
 #include "VulkanUtility.h"
 #include "Daydream/Graphics/Resources/Mesh.h"
 
@@ -172,43 +171,6 @@ namespace Daydream
 	{
 		GetActiveCommandBuffer().endRendering();
 	}
-	//void VulkanRenderContext::BeginRenderPass(SharedPtr<RenderPass> _renderPass, SharedPtr<Framebuffer> _framebuffer)
-	//{
-	//	SharedPtr<VulkanFramebuffer> currentFramebuffer = static_pointer_cast<VulkanFramebuffer>(_framebuffer);
-	//	SharedPtr<VulkanRenderPass> renderPass = static_pointer_cast<VulkanRenderPass>(_renderPass);
-
-	//	vk::RenderPassBeginInfo renderPassInfo{};
-	//	renderPassInfo.renderPass = renderPass->GetVkRenderPass();
-	//	renderPassInfo.framebuffer = currentFramebuffer->GetFramebuffer();
-	//	renderPassInfo.renderArea.offset = vk::Offset2D(0, 0);
-	//	renderPassInfo.renderArea.extent = currentFramebuffer->GetExtent();
-
-	//	Array<vk::ClearValue> colors{};
-	//	for (UInt32 i = 0; i < _framebuffer->GetColorAttachmentSize(); i++)
-	//	{
-	//		vk::ClearValue vulkanClearColor;
-	//		memcpy(vulkanClearColor.color.float32, _renderPass->GetClearColor().color, sizeof(Color));
-	//		colors.push_back(vulkanClearColor);
-	//	}
-
-	//	if (currentFramebuffer->HasDepthAttachment())
-	//	{
-	//		vk::ClearValue vulkanClearDepthStencil;
-	//		vulkanClearDepthStencil.depthStencil.depth = 1.0f; // 또는 0.0f
-	//		vulkanClearDepthStencil.depthStencil.stencil = 0;   // 스텐실 값도 함께 초기화
-	//		colors.push_back(vulkanClearDepthStencil);
-	//	}
-
-	//	renderPassInfo.clearValueCount = (UInt32)colors.size();
-	//	renderPassInfo.pClearValues = colors.data();
-
-	//	SetViewport(0, 0, currentFramebuffer->GetWidth(), currentFramebuffer->GetHeight());
-
-	//	GetActiveCommandBuffer().beginRenderPass(renderPassInfo, vk::SubpassContents::eInline);
-	//}
-	//void VulkanRenderContext::EndRenderPass(SharedPtr<RenderPass> _renderPass)
-	//{
-	//	GetActiveCommandBuffer().endRenderPass();
 	//}
 	void VulkanRenderContext::BindPipelineState(const GraphicsPipelineState* _pipelineState)
 	{

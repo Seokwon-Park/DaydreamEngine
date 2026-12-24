@@ -3,7 +3,6 @@
 #include "VulkanRenderContext.h"
 #include "VulkanRenderCommandList.h"
 #include "VulkanBuffer.h"
-#include "VulkanFramebuffer.h"
 #include "VulkanGraphicsPipelineState.h"
 #include "VulkanShader.h"
 #include "VulkanSwapchain.h"
@@ -230,14 +229,6 @@ namespace Daydream
 	//}
 
 
-	//SharedPtr<RenderPass> VulkanRenderDevice::CreateRenderPass(const RenderPassDesc& _desc)
-	//{
-	//	return MakeShared<VulkanRenderPass>(this, _desc);
-	//}
-
-	//SharedPtr<Framebuffer> VulkanRenderDevice::CreateFramebuffer(SharedPtr<RenderPass> _renderPass, const FramebufferDesc& _desc)
-	//{
-	//	return _renderPass->CreateFramebuffer(_desc);
 	//}
 
 	UniquePtr<GraphicsPipelineState> VulkanRenderDevice::CreatePipelineState(const GraphicsPipelineStateDesc& _desc)

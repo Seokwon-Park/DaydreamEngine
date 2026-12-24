@@ -56,12 +56,6 @@ namespace Daydream
 		swapchain->Present(desc.isVSync, 0);
 	}
 
-	//void D3D11Swapchain::ResizeSwapchain(UInt32 _width, UInt32 _height)
-	//{
-	//	framebuffer.reset();
-	//	swapChain->ResizeBuffers(0, _width, _height, DXGI_FORMAT_R8G8B8A8_UNORM, 0);
-
-	//	framebuffer = MakeShared<D3D11Framebuffer>(device, mainRenderPass.get(), this);
 	//}
 
 	void D3D11Swapchain::BeginFrame()
@@ -78,19 +72,6 @@ namespace Daydream
 			isSwapchainResized = false;
 		}
 
-		//Array<ID3D11RenderTargetView*> rtvs = framebuffer->GetRenderTargetViews();
-		//for (auto rtv : rtvs)
-		//{
-		//	device->GetContext()->ClearRenderTargetView(rtv, mainRenderPass->GetClearColor().color);
-		//}
-		//if (framebuffer->HasDepthAttachment())
-		//{
-		//	device->GetContext()->ClearDepthStencilView(framebuffer->GetDepthStencilView(), D3D11_CLEAR_DEPTH | D3D11_CLEAR_STENCIL, 1.0f, 0);
-		//	device->GetContext()->OMSetRenderTargets((UInt32)rtvs.size(), rtvs.data(), framebuffer->GetDepthStencilView());
-		//}
-		//else
-		//{
-		//	device->GetContext()->OMSetRenderTargets((UInt32)rtvs.size(), rtvs.data(), nullptr);
 		//}
 	}
 
