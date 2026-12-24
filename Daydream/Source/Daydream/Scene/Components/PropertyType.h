@@ -22,12 +22,12 @@ namespace Daydream
     {
         Float,
         Vector3,
+        Color,        // Vector3
         Transform,
         String,
         Texture,
         Mesh,
         Material,
-        Light,
         FieldTypeMax
     };
 
@@ -36,7 +36,8 @@ namespace Daydream
         String name;    
         FieldType type;
         void* data; 
-        Float32 min = std::numeric_limits<Float32>::lowest();   // Float만 사용
+        Float32 min = std::numeric_limits<Float32>::lowest();   // min과 max는 Float만 사용
+        Float32 max = std::numeric_limits<Float32>::max();
     };
 
     class IReflectable

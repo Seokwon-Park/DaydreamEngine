@@ -4,7 +4,6 @@
 
 #include "GameEntity/GameEntity.h"
 
-#include "Daydream/Graphics/Resources/Light.h"
 #include "Daydream/Graphics/Resources/Model.h"
 
 namespace Daydream

@@ -3,9 +3,9 @@
 
 #include "Renderer.h"
 #include "Daydream/Scene/Components/TransformComponent.h"
-#include "Daydream/Scene/Components/LightComponent.h"
+#include "Daydream/Scene/Components/LightComponents.h"
 #include "Daydream/Scene/Components/MeshRendererComponent.h"
-#include "Daydream/Scene/Components/Sky.h"
+#include "Daydream/Scene/Components/SkyComponent.h"
 #include "Daydream/Asset/AssetManager.h"
 
 namespace Daydream
@@ -202,9 +202,9 @@ namespace Daydream
 
 	void SceneRenderer::PrepareSky(Scene* _scene)
 	{
-		const Sky* sky = nullptr;
+		const SkyComponent* sky = nullptr;
 		UInt32 skyIndex = 0;
-		_scene->store.ForEach<Sky>([&](Entity _entity, const Sky& _sky)
+		_scene->store.ForEach<SkyComponent>([&](Entity _entity, const SkyComponent& _sky)
 			{
 				if (sky != nullptr && skyIndex < _entity.GetIndex()) return;
 
@@ -227,69 +227,51 @@ namespace Daydream
 		pointLights.Clear();
 		spotLights.Clear();
 		lightData.eyePos = _cameraData.transform.position;
-		for (Entity handle : _scene->GetAllEntities())
+
+		const auto getTransform = [_scene](Entity _entity) { return _scene->GetEntity(_entity)->GetComponent<TransformComponent>()->GetTransform(); };
+
+		Entity shadowLight;
+		UInt64 shadowLightPosition = 0;
+		_scene->store.ForEach<DirectionalLightComponent>([&](Entity _entity, const DirectionalLightComponent& _light)
+			{
+				if (shadowLight.IsNull() || _entity.GetIndex() < shadowLight.GetIndex())
+				{
+					shadowLight = _entity;
+					shadowLightPosition = directionalLights.Size();
+				}
+				directionalLights.Add({ .direction = getTransform(_entity).GetForward(), .intensity = _light.intensity, .color = _light.color });
+			});
+
+		_scene->store.ForEach<PointLightComponent>([&](Entity _entity, const PointLightComponent& _light)
+			{
+				pointLights.Add({ .position = getTransform(_entity).position, .range = _light.range, .color = _light.color, .intensity = _light.intensity });
+			});
+
+		_scene->store.ForEach<SpotLightComponent>([&](Entity _entity, const SpotLightComponent& _light)
+			{
+				const Transform transform = getTransform(_entity);
+				spotLights.Add({
+					.position = transform.position,
+					.range = _light.range,
+					.direction = transform.GetForward(),
+					.intensity = _light.intensity,
+					.color = _light.color,
+					.innerConeCos = Math::CosDegree(_light.innerAngle),
+					.outerConeCos = Math::CosDegree(_light.outerAngle) });
+			});
+
+		if (!shadowLight.IsNull())
 		{
-			GameEntity* entity = _scene->GetEntity(handle);
-			if (!entity) continue;
+			// The shader uses the shadow map for the first directional light.
+			std::swap(directionalLights[0], directionalLights[shadowLightPosition]);
 
-			LightComponent* lightComponent = entity->GetComponent<LightComponent>();
-			Transform transform = entity->GetComponent<TransformComponent>()->GetTransform();
-
-			//TODO : Fix Later
-			if (mainLightComponent == nullptr && lightComponent)
-			{
-				mainLightComponent = lightComponent;
-			}
-
-			if (lightComponent == mainLightComponent)
-			{
-				lightViewProj.viewMatrix = Matrix4x4::CreateLookToLH(-transform.GetForward() * 10.0f, transform.GetForward(), transform.GetUp());
-				lightViewProj.projectionMatrix = Matrix4x4::CreateOrthographicLH(-20.0f, 20.0f, -20.0f, 20.0f, -200.0f, 200.0f);
-				lightViewProj.viewProjectionMatrix = lightViewProj.viewMatrix * lightViewProj.projectionMatrix;
-				lightViewProj.viewMatrix.Transpose();
-				lightViewProj.projectionMatrix.Transpose();
-				lightViewProj.viewProjectionMatrix.Transpose();
-			}
-
-			if (lightComponent != nullptr)
-			{
-				Light light = lightComponent->GetLight();
-				switch (light.type)
-				{
-				case Directional:
-				{
-					DirectionalLight dirLight;
-					dirLight.color = light.color;
-					dirLight.direction = transform.GetForward();
-					dirLight.intensity = light.intensity;
-					directionalLights.Add(dirLight);
-					break;
-				}
-				case Point:
-				{
-					PointLight pointLight;
-					pointLight.color = light.color;
-					pointLight.range = light.range;
-					pointLight.intensity = light.intensity;
-					pointLight.position = transform.position;
-					pointLights.Add(pointLight);
-					break;
-				}
-				case Spot:
-				{
-					SpotLight spotLight;
-					spotLight.position = transform.position;
-					spotLight.range = light.range;
-					spotLight.direction = transform.GetForward();
-					spotLight.intensity = light.intensity;
-					spotLight.color = light.color;
-					spotLight.innerConeCos = Math::CosDegree(light.spotInnerAngle);
-					spotLight.outerConeCos = Math::CosDegree(light.spotOuterAngle);
-					spotLights.Add(spotLight);
-					break;
-				}
-				}
-			}
+			const Transform transform = getTransform(shadowLight);
+			lightViewProj.viewMatrix = Matrix4x4::CreateLookToLH(-transform.GetForward() * 10.0f, transform.GetForward(), transform.GetUp());
+			lightViewProj.projectionMatrix = Matrix4x4::CreateOrthographicLH(-20.0f, 20.0f, -20.0f, 20.0f, -200.0f, 200.0f);
+			lightViewProj.viewProjectionMatrix = lightViewProj.viewMatrix * lightViewProj.projectionMatrix;
+			lightViewProj.viewMatrix.Transpose();
+			lightViewProj.projectionMatrix.Transpose();
+			lightViewProj.viewProjectionMatrix.Transpose();
 		}
 
 		lightData.dirLightCount = static_cast<UInt32>(directionalLights.Size());

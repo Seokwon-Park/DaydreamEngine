@@ -3,7 +3,6 @@
 #include "Scene.h"
 
 #include "Daydream/Asset/AssetManager.h"
-#include "Components/LightComponent.h"
 #include "Components/MeshRendererComponent.h"
 #include "Components/TransformComponent.h"
 

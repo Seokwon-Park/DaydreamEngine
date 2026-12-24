@@ -20,7 +20,9 @@ namespace Daydream
 	private:
 		void DrawName(Reverie::Context& _gui);
 		void DrawComponents(Reverie::Context& _gui);
-		bool DrawSection(Reverie::Context& _gui, std::string_view _name, const Array<Field>& _fields);   // 값을 바꿨으면 true
+		bool DrawFields(Reverie::Context& _gui, const Array<Field>& _fields);                      // 값을 바꿨으면 true
+		const ComponentType* DrawGroup(Reverie::Context& _gui, const ComponentType& _type);        // 같은 묶음의 다른 것을 골랐으면 그것, 아니면 nullptr
+		bool CanAdd(const ComponentType& _type) const;
 		void DrawAddComponent(Reverie::Context& _gui);
 
 		bool DrawField(Reverie::Context& _gui, const Field& _field);   // 값을 바꿨으면 true

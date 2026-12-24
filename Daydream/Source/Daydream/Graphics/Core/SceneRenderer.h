@@ -7,8 +7,6 @@
 
 namespace Daydream
 {
-    class LightComponent;
-
     struct CameraData
     {
         Transform transform;
@@ -33,6 +31,35 @@ namespace Daydream
         UInt32 spotLightCount = 0;
     };
 
+    // Same layout as DirectionalLight, PointLight and SpotLight in Lighting.hlsli
+    struct DirectionalLightData
+    {
+        Vector3 direction;
+        Float32 intensity = 0.0f;
+        Vector3 color;
+        Float32 padding1 = 0.0f;
+    };
+
+    struct PointLightData
+    {
+        Vector3 position;
+        Float32 range = 0.0f;
+        Vector3 color;
+        Float32 intensity = 0.0f;
+    };
+
+    struct SpotLightData
+    {
+        Vector3 position;
+        Float32 range = 0.0f;
+        Vector3 direction;
+        Float32 intensity = 0.0f;
+        Vector3 color;
+        Float32 innerConeCos = 0.0f;
+        Vector3 padding1;
+        Float32 outerConeCos = 0.0f;
+    };
+
     class SceneRenderer
     {
     public:
@@ -55,17 +82,13 @@ namespace Daydream
         void PrepareLighting(Scene* _scene, const CameraData& _cameraData);
         void ValidateResultTexture(UInt32 width, UInt32 height);
 
-        LightComponent* GetLightComponent() const { return mainLightComponent; }
-
-        LightComponent* mainLightComponent = nullptr;
-
         Texture2DAllocation result;
         Texture2DAllocation shadowMap;
 
         SceneLightingData lightData;
-        Array<DirectionalLight> directionalLights;
-        Array<PointLight> pointLights;
-        Array<SpotLight> spotLights;
+        Array<DirectionalLightData> directionalLights;
+        Array<PointLightData> pointLights;
+        Array<SpotLightData> spotLights;
         ViewProjectionData lightViewProj;
         ViewProjectionData cameraViewProj;
         UniquePtr<RenderGraph> renderGraph;

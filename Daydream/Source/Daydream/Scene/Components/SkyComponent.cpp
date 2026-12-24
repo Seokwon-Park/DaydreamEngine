@@ -1,16 +1,16 @@
 #include "DaydreamPCH.h"
-#include "Sky.h"
+#include "SkyComponent.h"
 
 #include "Daydream/Asset/AssetManager.h"
 
 namespace Daydream
 {
-	Sky CreateDefaultSky()
+	SkyComponent CreateDefaultSky()
 	{
 		return { .panorama = AssetManager::GetAssetHandleByPath("Resource/skybox.hdr") };
 	}
 
-	Array<Field> GetFields(Sky& _sky)
+	Array<Field> GetFields(SkyComponent& _sky)
 	{
 		return
 		{

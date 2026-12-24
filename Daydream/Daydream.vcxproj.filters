@@ -594,9 +594,6 @@
     <ClInclude Include="Source\Daydream\Graphics\Resources\GPUResource.h">
       <Filter>Source\Daydream\Graphics\Resources</Filter>
     </ClInclude>
-    <ClInclude Include="Source\Daydream\Graphics\Resources\Light.h">
-      <Filter>Source\Daydream\Graphics\Resources</Filter>
-    </ClInclude>
     <ClInclude Include="Source\Daydream\Graphics\Resources\Material.h">
       <Filter>Source\Daydream\Graphics\Resources</Filter>
     </ClInclude>
@@ -714,7 +711,7 @@
     <ClInclude Include="Source\Daydream\Scene\Components\ComponentRegistry.h">
       <Filter>Source\Daydream\Scene\Components</Filter>
     </ClInclude>
-    <ClInclude Include="Source\Daydream\Scene\Components\LightComponent.h">
+    <ClInclude Include="Source\Daydream\Scene\Components\LightComponents.h">
       <Filter>Source\Daydream\Scene\Components</Filter>
     </ClInclude>
     <ClInclude Include="Source\Daydream\Scene\Components\MeshRendererComponent.h">
@@ -723,7 +720,7 @@
     <ClInclude Include="Source\Daydream\Scene\Components\PropertyType.h">
       <Filter>Source\Daydream\Scene\Components</Filter>
     </ClInclude>
-    <ClInclude Include="Source\Daydream\Scene\Components\Sky.h">
+    <ClInclude Include="Source\Daydream\Scene\Components\SkyComponent.h">
       <Filter>Source\Daydream\Scene\Components</Filter>
     </ClInclude>
     <ClInclude Include="Source\Daydream\Scene\Components\TransformComponent.h">
@@ -1280,9 +1277,6 @@
     <ClCompile Include="Source\Daydream\Graphics\Resources\GPUResource.cpp">
       <Filter>Source\Daydream\Graphics\Resources</Filter>
     </ClCompile>
-    <ClCompile Include="Source\Daydream\Graphics\Resources\Light.cpp">
-      <Filter>Source\Daydream\Graphics\Resources</Filter>
-    </ClCompile>
     <ClCompile Include="Source\Daydream\Graphics\Resources\Material.cpp">
       <Filter>Source\Daydream\Graphics\Resources</Filter>
     </ClCompile>
@@ -1379,13 +1373,13 @@
     <ClCompile Include="Source\Daydream\Scene\Components\ComponentRegistry.cpp">
       <Filter>Source\Daydream\Scene\Components</Filter>
     </ClCompile>
-    <ClCompile Include="Source\Daydream\Scene\Components\LightComponent.cpp">
+    <ClCompile Include="Source\Daydream\Scene\Components\LightComponents.cpp">
       <Filter>Source\Daydream\Scene\Components</Filter>
     </ClCompile>
     <ClCompile Include="Source\Daydream\Scene\Components\MeshRendererComponent.cpp">
       <Filter>Source\Daydream\Scene\Components</Filter>
     </ClCompile>
-    <ClCompile Include="Source\Daydream\Scene\Components\Sky.cpp">
+    <ClCompile Include="Source\Daydream\Scene\Components\SkyComponent.cpp">
       <Filter>Source\Daydream\Scene\Components</Filter>
     </ClCompile>
     <ClCompile Include="Source\Daydream\Scene\Components\TransformComponent.cpp">

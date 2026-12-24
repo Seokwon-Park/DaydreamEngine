@@ -2,9 +2,9 @@
 
 #include "ReverieGUI/ReverieGUI.h"
 
-#include "Daydream/Scene/Components/LightComponent.h"
+#include "Daydream/Scene/Components/LightComponents.h"
 #include "Daydream/Scene/Components/MeshRendererComponent.h"
-#include "Daydream/Scene/Components/Sky.h"
+#include "Daydream/Scene/Components/SkyComponent.h"
 
 namespace Daydream
 {
@@ -63,8 +63,7 @@ namespace Daydream
 		//MeshRendererComponent* component3 = entity->AddComponent<MeshRendererComponent>();
 
 		////////////////////////Light////////////////////////////
-		auto lightEntity = activeScene->GetEntity(activeScene->CreateGameEntity("Directional Light"));
-		lightEntity->AddComponent<LightComponent>();
+		activeScene->store.Set(activeScene->CreateGameEntity("Directional Light"), DirectionalLightComponent{});
 
 		activeScene->store.Set(activeScene->CreateGameEntity("Sky"), CreateDefaultSky());
 		//lightBuffer = Daydream::ConstantBuffer::Create(sizeof(LightData));

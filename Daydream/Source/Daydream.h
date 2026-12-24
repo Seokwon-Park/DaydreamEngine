@@ -45,7 +45,6 @@
 #include "Daydream/Graphics/Resources/Material.h"
 #include "Daydream/Graphics/Resources/Mesh.h"
 #include "Daydream/Graphics/Resources/Model.h"
-#include "Daydream/Graphics/Resources/Light.h"
 #include "Daydream/Graphics/Resources/Skybox.h"
 #include "Daydream/Graphics/Resources/Texture/Texture2D.h"
 #include "Daydream/Graphics/Resources/Texture/TextureCube.h"
