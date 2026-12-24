@@ -42,14 +42,14 @@ namespace Daydream
 			return Vec2::Distance(_point, _from + line * t);
 		}
 
-		bool IsInsideConvex(Vec2 _point, const std::vector<Vec2>& _corners)
+		bool IsInsideConvex(Vec2 _point, const Array<Vec2>& _corners)
 		{
 			bool hasLeft = false;
 			bool hasRight = false;
-			for (UInt64 i = 0; i < _corners.size(); i++)
+			for (UInt32 i = 0; i < _corners.Size(); i++)
 			{
 				const Vec2 from = _corners[i];
-				const Float32 side = Vec2::Cross(_corners[(i + 1) % _corners.size()] - from, _point - from);
+				const Float32 side = Vec2::Cross(_corners[(i + 1) % _corners.Size()] - from, _point - from);
 				hasLeft |= side < 0.0f;
 				hasRight |= side > 0.0f;
 			}
@@ -87,14 +87,14 @@ namespace Daydream
 		}
 
 		// 하나라도 카메라 뒤에 있으면 비어 있다
-		std::vector<Vec2> Project(const std::vector<Vector3>& _points) const
+		Array<Vec2> Project(const Array<Vector3>& _points) const
 		{
-			std::vector<Vec2> result;
+			Array<Vec2> result;
 			for (const Vector3& point : _points)
 			{
 				const std::optional<Vec2> projected = Project(point);
 				if (!projected) return {};
-				result.push_back(*projected);
+				result.Add(*projected);
 			}
 			return result;
 		}
@@ -196,7 +196,7 @@ namespace Daydream
 		return _handle == Center ? _view.camera.GetForward() : axes[_handle % 3];
 	}
 
-	std::vector<Vector3> TransformGizmo::GetPlaneCorners(const View& _view, Int32 _axis) const
+	Array<Vector3> TransformGizmo::GetPlaneCorners(const View& _view, Int32 _axis) const
 	{
 		if (std::abs(Vector3::Dot(axes[_axis], _view.GetDirectionToEye(origin))) < 0.15f) return {};
 
@@ -212,34 +212,34 @@ namespace Daydream
 		};
 	}
 
-	std::vector<Vector3> TransformGizmo::GetRing(const View& _view, Handle _handle) const
+	Array<Vector3> TransformGizmo::GetRing(const View& _view, Handle _handle) const
 	{
 		const bool isScreen = _handle == Center;
 		const Float32 radius = _view.GetPixelSize(origin) * (isScreen ? ScreenRingRadius : AxisLength);
 		const Vector3 u = (isScreen ? _view.camera.GetRight() : axes[(_handle + 1) % 3]) * radius;
 		const Vector3 v = (isScreen ? _view.camera.GetUp() : axes[(_handle + 2) % 3]) * radius;
 
-		std::vector<Vector3> points;
+		Array<Vector3> points;
 		for (Int32 i = 0; i <= RingSegments; i++)
 		{
 			const Float32 angle = Math::DegreeToRadian(360.0f * static_cast<Float32>(i % RingSegments) / RingSegments);
-			points.push_back(origin + u * std::cos(angle) + v * std::sin(angle));
+			points.Add(origin + u * std::cos(angle) + v * std::sin(angle));
 		}
 		return points;
 	}
 
-	std::vector<std::vector<Vec2>> TransformGizmo::GetRingLines(const View& _view, Handle _handle, bool _whole) const
+	Array<Array<Vec2>> TransformGizmo::GetRingLines(const View& _view, Handle _handle, bool _whole) const
 	{
 		// 거의 마주 보는 고리는 뒤쪽도 겹치지 않으므로 다 보인다
 		const Vector3 toEye = _view.GetDirectionToEye(origin);
 		const bool isWhole = _whole || _handle == Center || std::abs(Vector3::Dot(axes[_handle], toEye)) > 0.8f;
-		std::vector<std::vector<Vec2>> lines(1);
+		Array<Array<Vec2>> lines(1);
 		for (const Vector3& point : GetRing(_view, _handle))
 		{
 			const bool isFront = isWhole || Vector3::Dot((point - origin).Normalized(), toEye) > -0.05f;
 			const std::optional<Vec2> projected = isFront ? _view.Project(point) : std::nullopt;
-			if (projected) lines.back().push_back(*projected);
-			else if (!lines.back().empty()) lines.emplace_back();
+			if (projected) lines.Last().Add(*projected);
+			else if (!lines.Last().IsEmpty()) lines.Emplace();
 		}
 		return lines;
 	}
@@ -260,9 +260,9 @@ namespace Daydream
 		{
 			for (const Handle handle : { AxisX, AxisY, AxisZ, Center })
 			{
-				for (const std::vector<Vec2>& line : GetRingLines(_view, handle, false))
+				for (const Array<Vec2>& line : GetRingLines(_view, handle, false))
 				{
-					for (UInt64 i = 1; i < line.size(); i++) addSegment(handle, line[i - 1], line[i]);
+					for (UInt32 i = 1; i < line.Size(); i++) addSegment(handle, line[i - 1], line[i]);
 				}
 			}
 			return nearest;
@@ -274,8 +274,8 @@ namespace Daydream
 		{
 			for (Int32 axis = 0; axis < 3; axis++)
 			{
-				const std::vector<Vec2> corners = _view.Project(GetPlaneCorners(_view, axis));
-				if (!corners.empty() && IsInsideConvex(_mouse, corners)) return static_cast<Handle>(PlaneX + axis);
+				const Array<Vec2> corners = _view.Project(GetPlaneCorners(_view, axis));
+				if (!corners.IsEmpty() && IsInsideConvex(_mouse, corners)) return static_cast<Handle>(PlaneX + axis);
 			}
 		}
 
@@ -299,7 +299,7 @@ namespace Daydream
 		if (mode == GizmoMode::Rotate)
 		{
 			// 잡은 점이 고리를 따라 움직이는 방향을 화면에서 구한다. 고리를 옆에서 보아도 된다
-			std::vector<Vector3> ring = GetRing(_view, _handle);
+			Array<Vector3> ring = GetRing(_view, _handle);
 			const auto getDistance = [&](const Vector3& _point)
 				{
 					const std::optional<Vec2> projected = _view.Project(_point);
@@ -473,8 +473,8 @@ namespace Daydream
 
 	void TransformGizmo::DrawPlane(Reverie::DrawList& _draw, const View& _view, Int32 _axis) const
 	{
-		const std::vector<Vec2> corners = _view.Project(GetPlaneCorners(_view, _axis));
-		if (corners.empty()) return;
+		const Array<Vec2> corners = _view.Project(GetPlaneCorners(_view, _axis));
+		if (corners.IsEmpty()) return;
 
 		const Handle handle = static_cast<Handle>(PlaneX + _axis);
 		const GuiColor color = hoveredHandle == handle || draggedHandle == handle ? ActiveColor : AxisColors[_axis];
@@ -486,7 +486,7 @@ namespace Daydream
 	{
 		const bool isDragged = draggedHandle == _handle;
 		const GuiColor color = isDragged || hoveredHandle == _handle ? ActiveColor : _handle == Center ? CenterColor : AxisColors[_handle];
-		for (const std::vector<Vec2>& line : GetRingLines(_view, _handle, isDragged))
+		for (const Array<Vec2>& line : GetRingLines(_view, _handle, isDragged))
 		{
 			_draw.AddPolyline(line, color, _handle == Center ? 1.5f : LineThickness);
 		}

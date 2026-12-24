@@ -14,10 +14,15 @@ namespace Daydream
 {
 	namespace
 	{
-		std::vector<std::uint8_t> ReadBinaryFile(const char* _path)
+		Array<UInt8> ReadBinaryFile(const char* _path)
 		{
-			std::ifstream file(_path, std::ios::binary);
-			return std::vector<std::uint8_t>(std::istreambuf_iterator<char>(file), {});
+			std::ifstream file(_path, std::ios::binary | std::ios::ate);   // 끝에서 열어 크기를 먼저 안다
+			if (!file) return {};
+
+			Array<UInt8> bytes(static_cast<UInt32>(file.tellg()));
+			file.seekg(0);
+			file.read(reinterpret_cast<char*>(bytes.Data()), bytes.Size());
+			return bytes;
 		}
 	}
 
