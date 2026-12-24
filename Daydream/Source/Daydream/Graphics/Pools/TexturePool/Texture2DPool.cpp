@@ -21,7 +21,7 @@ namespace Daydream
 		key.height = _allocation.texture->GetHeight();
 		key.format = _allocation.texture->GetFormat();
 
-		ResourcePoolBase::ReturnResource(key, std::move(_allocation));
+		ResourcePoolBase::ReturnResource(key, Move(_allocation));
 	}
 
 	Texture2DAllocation Texture2DPool::AllocateTexture2DHandle(UInt32 _width, UInt32 _height, RenderFormat _format)

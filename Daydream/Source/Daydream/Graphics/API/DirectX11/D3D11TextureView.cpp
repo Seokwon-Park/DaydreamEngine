@@ -55,7 +55,7 @@ namespace Daydream
             ComPtr<ID3D11ShaderResourceView> srv = nullptr;
             HRESULT hr = d3dDevice->CreateShaderResourceView(d3dResource, &srvDesc, srv.GetAddressOf());
             DAYDREAM_CORE_ASSERT(SUCCEEDED(hr), "Failed to create D3D11 Shader Resource View!");
-            view = std::move(srv);
+            view = Move(srv);
             break;
         }
 
@@ -80,7 +80,7 @@ namespace Daydream
             ComPtr<ID3D11RenderTargetView> rtv = nullptr;
             HRESULT hr = d3dDevice->CreateRenderTargetView(d3dResource, &rtvDesc, rtv.GetAddressOf());
             DAYDREAM_CORE_ASSERT(SUCCEEDED(hr), "Failed to create D3D11 Render Target View!");
-            view = std::move(rtv);
+            view = Move(rtv);
             break;
         }
 
@@ -105,7 +105,7 @@ namespace Daydream
             ComPtr<ID3D11DepthStencilView> dsv = nullptr;
             HRESULT hr = d3dDevice->CreateDepthStencilView(d3dResource, &dsvDesc, dsv.GetAddressOf());
             DAYDREAM_CORE_ASSERT(SUCCEEDED(hr), "Failed to create D3D11 Depth Stencil View!");
-            view = std::move(dsv);
+            view = Move(dsv);
             break;
         }
 
@@ -130,7 +130,7 @@ namespace Daydream
             ComPtr<ID3D11UnorderedAccessView> uav = nullptr;
             HRESULT hr = d3dDevice->CreateUnorderedAccessView(d3dResource, &uavDesc, uav.GetAddressOf());
             DAYDREAM_CORE_ASSERT(SUCCEEDED(hr), "Failed to create D3D11 Unordered Access View!");
-            view = std::move(uav);
+            view = Move(uav);
             break;
         }
 

@@ -7,7 +7,7 @@ namespace Daydream
 	template <typename To, typename From>
 	To Cast(From&& _from)
 	{
-		return static_cast<To>(std::forward<From>(_from));
+		return static_cast<To>(Forward<From>(_from));
 	}
 
 	template<typename To, typename From>
@@ -21,7 +21,7 @@ namespace Daydream
 	template <typename To, typename From>
 	To SafeCast(From&& _from)
 	{
-		return dynamic_cast<To>(std::forward<From>(_from));
+		return dynamic_cast<To>(Forward<From>(_from));
 	}
 
 	template <typename To, typename From>

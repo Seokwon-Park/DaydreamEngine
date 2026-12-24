@@ -12,7 +12,7 @@ namespace Daydream
 		allocInfo.level = vk::CommandBufferLevel::ePrimary;
 		allocInfo.commandBufferCount = 1;
 		
-		commandBuffer = std::move(device->GetDevice().allocateCommandBuffersUnique(allocInfo).front());
+		commandBuffer = Move(device->GetDevice().allocateCommandBuffersUnique(allocInfo).front());
 
 		vk::FenceCreateInfo fenceInfo{};
 		fenceInfo.flags = vk::FenceCreateFlagBits::eSignaled;

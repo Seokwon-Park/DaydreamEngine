@@ -156,7 +156,7 @@ namespace Daydream
 
 		UniquePtr<Swapchain> swapchain = renderDevice->CreateSwapchain(_window.GetOSWindow(), desc);
 		if (swapchain == nullptr) return false;
-		windowSwapchainMap.Add(&_window, std::move(swapchain));
+		windowSwapchainMap.Add(&_window, Move(swapchain));
 		return true;
 	}
 

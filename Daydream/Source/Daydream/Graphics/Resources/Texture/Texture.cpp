@@ -20,7 +20,7 @@ namespace Daydream
 
 	}
 	Texture::Texture(UniquePtr<GPUTexture> _texture)
-		: gpuTexture(std::move(_texture))
+		: gpuTexture(Move(_texture))
 	{
 		TextureViewDesc srvDesc{};
 		srvDesc.type = TextureViewType::ShaderResource;

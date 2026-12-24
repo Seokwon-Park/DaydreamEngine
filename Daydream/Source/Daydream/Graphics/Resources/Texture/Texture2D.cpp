@@ -8,7 +8,7 @@
 namespace Daydream
 {
 	Texture2D::Texture2D(UniquePtr<GPUTexture> _texture)
-		:Texture(std::move(_texture))
+		:Texture(Move(_texture))
 	{
 
 	}
@@ -26,7 +26,7 @@ namespace Daydream
 		desc.type = TextureType::Texture2D;
 
 		UniquePtr<GPUTexture> gpuTexture = Renderer::GetRenderDevice()->CreateGPUTexture(desc);
-		UniquePtr<Texture2D> texture2D = MakeUnique<Texture2D>(std::move(gpuTexture));
+		UniquePtr<Texture2D> texture2D = MakeUnique<Texture2D>(Move(gpuTexture));
 
 		if (_initialData)
 		{
@@ -54,7 +54,7 @@ namespace Daydream
 					Renderer::TransitionTextureState(dest, ResourceState::ShaderResource, 0, 1, 0, -1);
 				});
 
-			Renderer::GetUploadBufferPool()->ReturnResource(totalBytes, std::move(uploadBuffer));
+			Renderer::GetUploadBufferPool()->ReturnResource(totalBytes, Move(uploadBuffer));
 		}
 
 		return texture2D;

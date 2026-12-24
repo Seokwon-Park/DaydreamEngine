@@ -47,7 +47,7 @@ namespace Daydream
 		std::string text(ToStdView(DreamSTL::Format("[{:02}:{:02}:{:02}] {}: {}", local.tm_hour, local.tm_min, local.tm_sec, _record.category, _record.message)));
 
 		std::lock_guard lock(pendingMutex);
-		pendingLines.Add({ 0, _record.level, std::move(text) });
+		pendingLines.Add({ 0, _record.level, Move(text) });
 	}
 
 	void ConsolePanel::OnGuiRender(Reverie::Context& _gui)
@@ -80,14 +80,14 @@ namespace Daydream
 		for (Line& line : taken)
 		{
 			line.id = nextLineId++;
-			lines.Add(std::move(line));
+			lines.Add(Move(line));
 		}
 
 		if (lines.Size() > MaxLineCount)
 		{
 			// 한 줄씩 지우면 로그가 올 때마다 전부 옮겨야 하므로 한꺼번에 덜어 낸다
 			const UInt32 removed = lines.Size() - MaxLineCount * 3 / 4;
-			std::move(lines.begin() + removed, lines.end(), lines.begin());
+			DreamSTL::MoveForward(lines.Data() + removed, lines.Data() + lines.Size(), lines.Data());
 			while (lines.Size() > MaxLineCount * 3 / 4)
 			{
 				lines.Pop();

@@ -226,7 +226,7 @@ namespace Daydream
 		pipelineInfo.pNext = &renderingInfo;
 
 		vk::ResultValue<vk::UniquePipeline> resultValue = device->GetDevice().createGraphicsPipelineUnique({}, pipelineInfo);
-		pipeline = std::move(resultValue.value);
+		pipeline = Move(resultValue.value);
 	}
 
 	VulkanGraphicsPipelineState::~VulkanGraphicsPipelineState()

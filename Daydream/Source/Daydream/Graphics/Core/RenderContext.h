@@ -107,7 +107,7 @@ namespace Daydream
 		}
 		inline Array<SharedPtr<GPUResource>> GetCapturedResources()
 		{
-			return std::move(capturedResources);
+			return Move(capturedResources);
 		}
 	protected:
 		const GraphicsPipelineState* currentGraphicsPipelineState;

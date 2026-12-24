@@ -9,16 +9,21 @@
 #include "DreamSTL/Function.h"
 #include "DreamSTL/String.h"
 #include "DreamSTL/ToString.h"
+#include "DreamSTL/Utility.h"
 
 namespace Daydream
 {
+	// 타입만 바꾸는 함수. 실제로 옮기는 것은 이동 생성자와 이동 대입이다
+	using DreamSTL::Move;
+	using DreamSTL::Forward;
+
 	template <typename T1, typename T2>
 	using Pair = std::pair<T1, T2>;
 
 	template <typename T1, typename T2>
 	constexpr Pair<T1, T2> MakePair(T1&& _first, T2&& _second)
 	{
-		return std::make_pair<T1, T2>(std::forward<T1>(_first), std::forward<T2>(_second));
+		return std::make_pair<T1, T2>(Forward<T1>(_first), Forward<T2>(_second));
 	}
 
 	using Byte = std::byte;

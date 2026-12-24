@@ -65,7 +65,7 @@ namespace Daydream
 				Renderer::UpdateConstantBuffer(buffer.Get(), bytes.Data(), size);
 				Renderer::BindConstantBuffer(name, buffer.Get());
 				// The pool keeps it until the frames in flight are done.
-				Renderer::GetConstantBufferPool()->ReturnResource(size, std::move(buffer));
+				Renderer::GetConstantBufferPool()->ReturnResource(size, Move(buffer));
 			}
 			else if (binding.shaderResourceType == ShaderReflectionDataType::StructuredBuffer)
 			{
@@ -80,7 +80,7 @@ namespace Daydream
 				if (!bytes.IsEmpty()) Renderer::UpdateStructuredBuffer(buffer.Get(), bytes.Data(), static_cast<UInt32>(bytes.Size()));
 				Renderer::BindStructuredBuffer(name, buffer.Get());
 				const UInt32 size = static_cast<UInt32>(buffer->GetSize());
-				Renderer::GetStructuredBufferPool()->ReturnResource(size, std::move(buffer));
+				Renderer::GetStructuredBufferPool()->ReturnResource(size, Move(buffer));
 			}
 			else if (binding.shaderResourceType == ShaderReflectionDataType::Texture)
 			{

@@ -42,7 +42,7 @@ namespace Daydream
 		void RequestExit() { isRunning = false; }   // 이번 프레임을 마치고 끝낸다
 
 		// 엔진이 처리하고 남은 이벤트를 받는다. 창 메시지를 처리하는 동안 불린다
-		void SetEventCallback(EventCallback _callback) { eventCallback = std::move(_callback); }
+		void SetEventCallback(EventCallback _callback) { eventCallback = Move(_callback); }
 
 		Float32 GetDeltaTime() const { return timeStep.GetDeltaTime(); }
 		DaydreamWindow& GetWindow() { return *window; }

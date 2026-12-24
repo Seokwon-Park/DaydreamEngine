@@ -172,7 +172,7 @@ namespace Daydream
 			Entry entry = { std::string(ToStdView(item.path.GetFileName())), item.path };
 			if (item.isDirectory)
 			{
-				folder.folders.push_back(std::move(entry));
+				folder.folders.push_back(Move(entry));
 				continue;
 			}
 			if (entry.path.GetExtension() == ".ddmeta") continue;   // 에셋마다 하나씩 있는 엔진의 파일
@@ -182,7 +182,7 @@ namespace Daydream
 			{
 				entry.handle = AssetManager::GetAssetHandleByPath(entry.path);
 			}
-			folder.files.push_back(std::move(entry));
+			folder.files.push_back(Move(entry));
 		}
 		std::ranges::sort(folder.folders, {}, &Entry::name);
 		std::ranges::sort(folder.files, {}, &Entry::name);

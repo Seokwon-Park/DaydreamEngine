@@ -19,7 +19,7 @@ namespace Daydream
 	}
 
 	VertexBuffer::VertexBuffer(UniquePtr<GPUBuffer> _buffer, UInt32 _stride)
-		:Buffer(std::move(_buffer)), stride(_stride)
+		:Buffer(Move(_buffer)), stride(_stride)
 	{
 
 	}
@@ -32,7 +32,7 @@ namespace Daydream
 		desc.size = _size;
 
 		UniquePtr<GPUBuffer> gpuBuffer = Renderer::GetRenderDevice()->CreateGPUBuffer(desc);
-		UniquePtr<VertexBuffer> vertexBuffer = MakeUnique<VertexBuffer>(std::move(gpuBuffer), _stride);
+		UniquePtr<VertexBuffer> vertexBuffer = MakeUnique<VertexBuffer>(Move(gpuBuffer), _stride);
 
 		if (_initialData != nullptr && _initialDataSize > 0)
 			vertexBuffer->UpdateData(_initialData, _initialDataSize);
@@ -49,7 +49,7 @@ namespace Daydream
 		desc.size = _size;
 
 		UniquePtr<GPUBuffer> gpuBuffer = Renderer::GetRenderDevice()->CreateGPUBuffer(desc);
-		UniquePtr<VertexBuffer> vertexBuffer = MakeUnique<VertexBuffer>(std::move(gpuBuffer), _stride);
+		UniquePtr<VertexBuffer> vertexBuffer = MakeUnique<VertexBuffer>(Move(gpuBuffer), _stride);
 		UniquePtr<UploadBuffer> uploadBuffer = Renderer::GetUploadBufferPool()->RequestBuffer(_size);
 		uploadBuffer->UpdateData(_initialData, _size);
 
@@ -61,13 +61,13 @@ namespace Daydream
 				Renderer::TransitionBufferState(dest, ResourceState::VertexBuffer);
 			});
 
-		Renderer::GetUploadBufferPool()->ReturnResource(desc.size, std::move(uploadBuffer));
+		Renderer::GetUploadBufferPool()->ReturnResource(desc.size, Move(uploadBuffer));
 
 		return vertexBuffer;
 	}
 
 	IndexBuffer::IndexBuffer(UniquePtr<GPUBuffer> _buffer, UInt32 _indexCount)
-		:Buffer(std::move(_buffer)), indexCount(_indexCount)
+		:Buffer(Move(_buffer)), indexCount(_indexCount)
 	{
 	}
 
@@ -79,7 +79,7 @@ namespace Daydream
 		desc.size = sizeof(UInt32) * _count;
 
 		UniquePtr<GPUBuffer> gpuBuffer = Renderer::GetRenderDevice()->CreateGPUBuffer(desc);
-		UniquePtr<IndexBuffer> indexBuffer = MakeUnique<IndexBuffer>(std::move(gpuBuffer), _count);
+		UniquePtr<IndexBuffer> indexBuffer = MakeUnique<IndexBuffer>(Move(gpuBuffer), _count);
 		UniquePtr<UploadBuffer> uploadBuffer = Renderer::GetUploadBufferPool()->RequestBuffer(desc.size);
 		uploadBuffer->UpdateData(_indices, desc.size);
 
@@ -91,13 +91,13 @@ namespace Daydream
 			}
 		);
 
-		Renderer::GetUploadBufferPool()->ReturnResource(desc.size, std::move(uploadBuffer));
+		Renderer::GetUploadBufferPool()->ReturnResource(desc.size, Move(uploadBuffer));
 
 		return indexBuffer;
 	}
 
 	ConstantBuffer::ConstantBuffer(UniquePtr<GPUBuffer> _buffer)
-		:Buffer(std::move(_buffer))
+		:Buffer(Move(_buffer))
 	{
 	}
 
@@ -109,12 +109,12 @@ namespace Daydream
 		desc.size = _size;
 
 		UniquePtr<GPUBuffer> gpuBuffer = Renderer::GetRenderDevice()->CreateGPUBuffer(desc);
-		UniquePtr<ConstantBuffer> constantBuffer = MakeUnique<ConstantBuffer>(std::move(gpuBuffer));
+		UniquePtr<ConstantBuffer> constantBuffer = MakeUnique<ConstantBuffer>(Move(gpuBuffer));
 		return constantBuffer;
 	}
 
 	StructuredBuffer::StructuredBuffer(UniquePtr<GPUBuffer> _buffer)
-		:Buffer(std::move(_buffer))
+		:Buffer(Move(_buffer))
 	{
 	}
 
@@ -129,7 +129,7 @@ namespace Daydream
 	}
 
 	UploadBuffer::UploadBuffer(UniquePtr<GPUBuffer> _buffer)
-		:Buffer(std::move(_buffer))
+		:Buffer(Move(_buffer))
 	{
 
 	}
@@ -146,12 +146,12 @@ namespace Daydream
 		desc.size = _size;
 
 		UniquePtr<GPUBuffer> gpuBuffer = Renderer::GetRenderDevice()->CreateGPUBuffer(desc);
-		UniquePtr<UploadBuffer> uploadBuffer = MakeUnique<UploadBuffer>(std::move(gpuBuffer));
+		UniquePtr<UploadBuffer> uploadBuffer = MakeUnique<UploadBuffer>(Move(gpuBuffer));
 		return uploadBuffer;
 	}
 
 	ReadbackBuffer::ReadbackBuffer(UniquePtr<GPUBuffer> _buffer)
-		:Buffer(std::move(_buffer))
+		:Buffer(Move(_buffer))
 	{
 	}
 
@@ -167,7 +167,7 @@ namespace Daydream
 		desc.size = _size;
 
 		UniquePtr<GPUBuffer> gpuBuffer = Renderer::GetRenderDevice()->CreateGPUBuffer(desc);
-		UniquePtr<ReadbackBuffer> constantBuffer = MakeUnique<ReadbackBuffer>(std::move(gpuBuffer));
+		UniquePtr<ReadbackBuffer> constantBuffer = MakeUnique<ReadbackBuffer>(Move(gpuBuffer));
 		return constantBuffer;
 	}
 }

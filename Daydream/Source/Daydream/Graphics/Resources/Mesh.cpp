@@ -16,8 +16,8 @@ namespace Daydream
 	}
 	Mesh::Mesh(UniquePtr<VertexBuffer> _vertexBuffer, UniquePtr<IndexBuffer> _indexBuffer)
 	{
-		vertexBuffer = std::move(_vertexBuffer);
-		indexBuffer = std::move(_indexBuffer);
+		vertexBuffer = Move(_vertexBuffer);
+		indexBuffer = Move(_indexBuffer);
 	}
 
 	Mesh::~Mesh()
@@ -42,6 +42,6 @@ namespace Daydream
 
 	SharedPtr<Mesh> Mesh::Create(UniquePtr<VertexBuffer> _vertexBuffer, UniquePtr<IndexBuffer> _indexBuffer)
 	{
-		return MakeShared<Mesh>(std::move(_vertexBuffer), std::move(_indexBuffer));
+		return MakeShared<Mesh>(Move(_vertexBuffer), Move(_indexBuffer));
 	}
 }

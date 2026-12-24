@@ -59,7 +59,7 @@ namespace Daydream
 		node.width = _desc.width;
 		node.height = _desc.height;
 
-		resources.Add(std::move(node));
+		resources.Add(Move(node));
 		return { static_cast<UInt32>(resources.Size() - 1) };
 	}
 
@@ -73,7 +73,7 @@ namespace Daydream
 		node.isExternal = true;
 		node.external = &_textureAlloc;
 
-		resources.Add(std::move(node));
+		resources.Add(Move(node));
 		return { static_cast<UInt32>(resources.Size() - 1) };
 	}
 
@@ -453,7 +453,7 @@ namespace Daydream
 				UniquePtr<ConstantBuffer> constantBuffer = Renderer::GetConstantBufferPool()->RequestBuffer(size);
 				Renderer::UpdateConstantBuffer(constantBuffer.Get(), transformData);
 				Renderer::BindConstantBuffer(world, constantBuffer.Get());
-				Renderer::GetConstantBufferPool()->ReturnResource(size, std::move(constantBuffer));
+				Renderer::GetConstantBufferPool()->ReturnResource(size, Move(constantBuffer));
 			}
 
 			Renderer::BindMesh(renderItem.mesh);

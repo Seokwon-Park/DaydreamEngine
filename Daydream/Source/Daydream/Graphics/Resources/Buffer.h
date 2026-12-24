@@ -32,7 +32,7 @@ namespace Daydream
 	class Buffer
 	{
 	public:
-		Buffer(UniquePtr<GPUBuffer> _buffer) : buffer(std::move(_buffer)) {}
+		Buffer(UniquePtr<GPUBuffer> _buffer) : buffer(Move(_buffer)) {}
 		virtual ~Buffer() = default;
 
 		// Unique가 삭제할 때 부른다. GPU가 다 쓴 뒤에 삭제

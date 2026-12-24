@@ -30,10 +30,10 @@ namespace Daydream
 		{
 			PooledItem returnItem{};
 			returnItem.key = _key;
-			returnItem.payload = std::move(_handle);
+			returnItem.payload = Move(_handle);
 			returnItem.lastUsedLoop = currentLoop;
 
-			pendingQueue.Enqueue(std::move(returnItem));
+			pendingQueue.Enqueue(Move(returnItem));
 		}
 
 		void UpdatePoolState(UInt32 _currentLoop) override
@@ -48,7 +48,7 @@ namespace Daydream
 				PooledItem item = pendingQueue.Dequeue();
 				item.lastUsedLoop = currentLoop;
 				TKey bucketKey = item.key;
-				freeQueue[bucketKey].Enqueue(std::move(item));
+				freeQueue[bucketKey].Enqueue(Move(item));
 			}
 		}
 

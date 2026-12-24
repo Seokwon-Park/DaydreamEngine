@@ -57,7 +57,7 @@ namespace Daydream
 	void Gui::RenderGui()
 	{
 		// 앞에서 보낸 Prepare가 같은 그림을 쓰므로, 다 그린 뒤에 지워지도록 여기서 넘긴다
-		Renderer::EnqueueCommand([drawing = std::move(snapshot)]()
+		Renderer::EnqueueCommand([drawing = Move(snapshot)]()
 			{
 				Renderer::GetGuiRenderer()->Render(Renderer::GetActiveCommandList(), drawing->Get(), 0);
 			});
@@ -124,7 +124,7 @@ namespace Daydream
 				});
 			const UInt32 background = content.background.rgba;
 			Renderer::BeginRendering(swapchain, Color((background & 0xFF) / 255.0f, (background >> 8 & 0xFF) / 255.0f, (background >> 16 & 0xFF) / 255.0f, 1.0f));
-			Renderer::EnqueueCommand([drawing = std::move(drawing), index]()
+			Renderer::EnqueueCommand([drawing = Move(drawing), index]()
 				{
 					Renderer::GetGuiRenderer()->Render(Renderer::GetActiveCommandList(), drawing->Get(), index);
 				});

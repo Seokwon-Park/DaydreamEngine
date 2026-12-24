@@ -33,7 +33,7 @@ namespace Daydream
 			if (useRenderThread)
 			{
 				// 멀티스레드
-				commandQueues[recordingQueueIndex]->AddRenderCommand(std::forward<RenderFunction>(_command));
+				commandQueues[recordingQueueIndex]->AddRenderCommand(Forward<RenderFunction>(_command));
 			}
 			else
 			{
@@ -46,7 +46,7 @@ namespace Daydream
 		template<typename RenderFunction>
 		static void EnqueuePreFrameCommand(RenderFunction&& _command)
 		{
-			singleTimeCommandQueue.Enqueue(std::forward<RenderFunction>(_command));
+			singleTimeCommandQueue.Enqueue(Forward<RenderFunction>(_command));
 		}
 
 		static bool Init(RendererAPIType _API); // 실패해도 Shutdown을 불러야 한다
@@ -91,7 +91,7 @@ namespace Daydream
 		{
 			Array<UInt8> dataCopy = ToArray((const UInt8*)_data, _size);
 
-			EnqueueCommand([_buffer, data = std::move(dataCopy)]()
+			EnqueueCommand([_buffer, data = Move(dataCopy)]()
 				{
 					// 렌더 스레드에서 안전하게 복사된 데이터를 사용
 					_buffer->UpdateData(data.Data(), data.Size());

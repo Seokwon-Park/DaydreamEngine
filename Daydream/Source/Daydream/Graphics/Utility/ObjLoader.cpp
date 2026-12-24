@@ -418,7 +418,7 @@ namespace Daydream
 					}
 					node->meshIndex = static_cast<Int32>(model->meshes.Size());
 					node->materialIndex = FindMaterial(part.materialName);
-					model->meshes.Add(std::move(part.builder.mesh));
+					model->meshes.Add(Move(part.builder.mesh));
 				}
 			}
 

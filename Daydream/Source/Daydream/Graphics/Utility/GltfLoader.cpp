@@ -237,7 +237,7 @@ namespace Daydream
 
 						const JsonValue& material = primitives.At(j).Find("material");
 						meshPrimitives[i].Add({ static_cast<Int32>(model->meshes.Size()), material.IsNull() ? -1 : static_cast<Int32>(material.AsUInt()) });
-						model->meshes.Add(std::move(mesh));
+						model->meshes.Add(Move(mesh));
 					}
 				}
 				return true;
@@ -346,7 +346,7 @@ namespace Daydream
 					const JsonValue& color = pbr.Find("baseColorFactor");
 					material.diffuseColor = Vector3(color.At(0).AsFloat(1.0f), color.At(1).AsFloat(1.0f), color.At(2).AsFloat(1.0f));
 
-					model->materials.Add(std::move(material));
+					model->materials.Add(Move(material));
 				}
 			}
 

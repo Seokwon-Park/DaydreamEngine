@@ -136,7 +136,7 @@ namespace Daydream
 		{
 			MaterialData material;
 			material.name = "DefaultMaterial";
-			_model.materials.Add(std::move(material));
+			_model.materials.Add(Move(material));
 			SetMissingMaterials(_model.rootNode, materialCount);
 		}
 	}

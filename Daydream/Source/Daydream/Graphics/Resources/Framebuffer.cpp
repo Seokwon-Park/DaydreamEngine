@@ -25,8 +25,8 @@ namespace Daydream
 	}*/
 	//Framebuffer::Framebuffer(const FramebufferDesc& _desc)
 	//{
-	//	colorAttachments = std::move(_desc.colorAttachments);
-	//	depthAttachment = std::move(_desc.depthAttachment);
+	//	colorAttachments = Move(_desc.colorAttachments);
+	//	depthAttachment = Move(_desc.depthAttachment);
 	//}
 	//void Framebuffer::SetSize(UInt32 _width, UInt32 _height)
 	//{
