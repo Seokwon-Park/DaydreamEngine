@@ -30,20 +30,6 @@ namespace Daydream
 		CreateCommandLists();
 
 		CreateBackBufferView();
-
-		vk::SemaphoreCreateInfo semaphoreInfo{};
-		vk::FenceCreateInfo fenceInfo{};
-		fenceInfo.flags = vk::FenceCreateFlagBits::eSignaled;
-
-		imageAvailableSemaphores.Resize(imageCount);
-		inFlightFences.Resize(imageCount);
-		for (UInt32 i = 0; i < imageCount; i++)
-		{
-			imageAvailableSemaphores[i] = device->GetDevice().createSemaphoreUnique(semaphoreInfo);
-			inFlightFences[i] = device->GetDevice().createFenceUnique(fenceInfo);
-		}
-
-
 	}
 	void VulkanSwapchain::CreateSwapchain()
 	{
@@ -109,7 +95,15 @@ namespace Daydream
 	}
 	void VulkanSwapchain::CreateCommandLists()
 	{
-		commandLists = Array<SharedPtr<VulkanRenderCommandList>>(imageCount, MakeUnique<VulkanRenderCommandList>(device));
+		// 겹쳐 그리는 프레임의 수만큼 둔다. 버퍼를 다시 쓰거나 지우는 시점이 이 수에 맞춰져 있으므로,
+		// 드라이버가 스왑체인 이미지를 더 많이 주더라도 늘리지 않는다
+		commandLists.Resize(desc.imageCount);
+		imageAvailableSemaphores.Resize(desc.imageCount);
+		for (UInt32 i = 0; i < desc.imageCount; i++)
+		{
+			commandLists[i] = MakeShared<VulkanRenderCommandList>(device);
+			imageAvailableSemaphores[i] = device->GetDevice().createSemaphoreUnique({});
+		}
 	}
 
 	VulkanSwapchain::~VulkanSwapchain()
@@ -128,9 +122,10 @@ namespace Daydream
 	{
 		//EndFrame();
 
+		const UInt32 nextFrame = (currentFrame + 1) % static_cast<UInt32>(commandLists.Size());
 		if (!canPresent)
 		{
-			currentFrame = (currentFrame + 1) % imageCount;
+			currentFrame = nextFrame;
 			return;
 		}
 
@@ -152,11 +147,15 @@ namespace Daydream
 			ResizeSwapchain();
 		}
 
-		currentFrame = (currentFrame + 1) % imageCount;
+		currentFrame = nextFrame;
 	}
 
 	void VulkanSwapchain::BeginFrame()
 	{
+		// 이 자리를 쓰던 프레임이 끝나기를 먼저 기다린다. 그래야 아래에서 imageAvailableSemaphore도 다시 쓸 수 있다
+		currentCommandBuffer = commandLists[currentFrame]->GetVkCommandBuffer();
+		commandLists[currentFrame]->Begin();
+
 		if (isSwapchainResized || !canPresent)
 		{
 			ResizeSwapchain();
@@ -173,9 +172,6 @@ namespace Daydream
 			result = AcquireImage();
 		}
 		DAYDREAM_CORE_ASSERT(result == vk::Result::eSuccess || result == vk::Result::eSuboptimalKHR, "Failed to acquire swapchain image!");
-
-		currentCommandBuffer = commandLists[currentFrame]->GetVkCommandBuffer();
-		commandLists[currentFrame]->Begin();
 
 		vk::ImageMemoryBarrier barrier{};
 		barrier.image = backBufferTextures[imageIndex]->GetVkImage();

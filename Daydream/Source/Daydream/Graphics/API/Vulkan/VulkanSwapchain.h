@@ -65,15 +65,14 @@ namespace Daydream
 		
 
 		Array<vk::UniqueSemaphore> imageAvailableSemaphores;
-		Array<vk::UniqueSemaphore> renderFinishedSemaphores;
-		Array<vk::UniqueFence> inFlightFences;
+		Array<vk::UniqueSemaphore> renderFinishedSemaphores; // 스왑체인 이미지마다 하나씩
 		Array<vk::Image> swapchainImages;
 		UInt32 imageCount = 0;
 
 		// 최소화된 창은 크기가 0이라 스왑체인을 만들 수 없다. 그동안은 보이지 않는 작은 이미지에 그리고 화면에 내지 않는다
 		bool canPresent = false;
 
-		UInt32 currentFrame = 0;
+		UInt32 currentFrame = 0; // 겹쳐 그리는 프레임 중 지금 쓰는 자리. imageIndex와는 다르다
 		UInt32 imageIndex = 0;
 	};
 }
