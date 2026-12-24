@@ -16,6 +16,12 @@
     <Platform Solution="Debug|x64" Project="x64" />
     <Platform Solution="Release|x64" Project="x64" />
   </Project>
+  <Project Path="Daydream\Vendor\DreamECS\DreamECS.vcxproj" Id="E9275077-D5F4-AA82-FE0D-992AEA39E010">
+    <BuildType Solution="Debug|x64" Project="Debug" />
+    <BuildType Solution="Release|x64" Project="Release" />
+    <Platform Solution="Debug|x64" Project="x64" />
+    <Platform Solution="Release|x64" Project="x64" />
+  </Project>
   <Project Path="Daydream\Vendor\glad\Glad.vcxproj" Id="BDD6857C-A90D-870D-52FA-6C103E10030F">
     <BuildType Solution="Debug|x64" Project="Debug" />
     <BuildType Solution="Release|x64" Project="Release" />

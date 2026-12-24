@@ -40,6 +40,7 @@ workspace "Daydream"
 	IncludeDir["glm"] = "Daydream/Vendor/glm"
 	IncludeDir["DaydreamMath"] = "Daydream/Vendor/DaydreamMath"
 	IncludeDir["DreamSTL"] = "Daydream/Vendor/DreamSTL/Include"
+	IncludeDir["DreamECS"] = "Daydream/Vendor/DreamECS/Include"
 	IncludeDir["stb"] = "Daydream/Vendor/stb"
 	IncludeDir["dxcompiler"] = "Daydream/Vendor/dxcompiler/include"
 	IncludeDir["VulkanMemoryAllocator"] = "Daydream/Vendor/VulkanMemoryAllocator"
@@ -59,6 +60,10 @@ workspace "Daydream"
 	include "Daydream/Vendor/glad"
 	include "Daydream/Vendor/yaml-cpp"
 	include "Daydream/Vendor/nfd-extended"
+
+	-- DreamECS must use the engine's DreamSTL, not the folder next to it.
+	DECS_DREAMSTL_DIR = path.getabsolute("Daydream/Vendor/DreamSTL")
+	include "Daydream/Vendor/DreamECS"
 
 	-- ReverieGUI must use the engine's DaydreamMath, not its own submodule.
 	RV_DAYDREAMMATH_DIR = path.getabsolute(IncludeDir["DaydreamMath"])
@@ -107,6 +112,7 @@ project "Daydream"
 		"%{IncludeDir.glm}",
 		"%{IncludeDir.DaydreamMath}",
 		"%{IncludeDir.DreamSTL}",
+		"%{IncludeDir.DreamECS}",
 		"%{IncludeDir.stb}",
 		"%{IncludeDir.dxcompiler}",
 		"%{IncludeDir.VulkanMemoryAllocator}",
@@ -134,6 +140,7 @@ project "Daydream"
 		"glad",
 		"yaml-cpp",
 		"nfd-extended",
+		"DreamECS",
 		"ReverieGUI",
 		"ReverieGUI.OpenGL",
 		"ReverieGUI.DX11",
@@ -222,6 +229,7 @@ project "Sandbox"
 		"Daydream/Vendor",
 		"%{IncludeDir.DaydreamMath}",
 		"%{IncludeDir.DreamSTL}",
+		"%{IncludeDir.DreamECS}",
 		"%{IncludeDir.stduuid}",
 	}
 	links
@@ -277,6 +285,7 @@ project "DaydreamEditor"
 		"Daydream/Vendor",
 		"%{IncludeDir.DaydreamMath}",
 		"%{IncludeDir.DreamSTL}",
+		"%{IncludeDir.DreamECS}",
 		"%{IncludeDir.ReverieGUI}",
 		"%{IncludeDir.stduuid}",
 	}

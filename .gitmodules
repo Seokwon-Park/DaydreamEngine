@@ -19,3 +19,6 @@
 [submodule "Daydream/Vendor/ReverieGUI"]
 	path = Daydream/Vendor/ReverieGUI
 	url = https://github.com/Seokwon-Park/ReverieGUI
+[submodule "Daydream/Vendor/DreamECS"]
+	path = Daydream/Vendor/DreamECS
+	url = https://github.com/Seokwon-Park/DreamECS

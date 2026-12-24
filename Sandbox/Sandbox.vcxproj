@@ -63,7 +63,7 @@
       <PrecompiledHeader>NotUsing</PrecompiledHeader>
       <WarningLevel>Level3</WarningLevel>
       <PreprocessorDefinitions>DAYDREAM_PLATFORM_WINDOWS;DAYDREAM_DEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions>
-      <AdditionalIncludeDirectories>..\Daydream\Source;..\Daydream\Vendor;..\Daydream\Vendor\DaydreamMath;..\Daydream\Vendor\DreamSTL\Include;..\Daydream\Vendor\stduuid\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>..\Daydream\Source;..\Daydream\Vendor;..\Daydream\Vendor\DaydreamMath;..\Daydream\Vendor\DreamSTL\Include;..\Daydream\Vendor\DreamECS\Include;..\Daydream\Vendor\stduuid\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
       <DebugInformationFormat>EditAndContinue</DebugInformationFormat>
       <Optimization>Disabled</Optimization>
       <MinimalRebuild>false</MinimalRebuild>
@@ -89,7 +89,7 @@ copy /B /Y "..\Daydream\Vendor\dxcompiler\dxil.dll" "..\Build\Bin\Debug\$(Projec
       <PrecompiledHeader>NotUsing</PrecompiledHeader>
       <WarningLevel>Level3</WarningLevel>
       <PreprocessorDefinitions>DAYDREAM_PLATFORM_WINDOWS;DAYDREAM_RELEASE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
-      <AdditionalIncludeDirectories>..\Daydream\Source;..\Daydream\Vendor;..\Daydream\Vendor\DaydreamMath;..\Daydream\Vendor\DreamSTL\Include;..\Daydream\Vendor\stduuid\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>..\Daydream\Source;..\Daydream\Vendor;..\Daydream\Vendor\DaydreamMath;..\Daydream\Vendor\DreamSTL\Include;..\Daydream\Vendor\DreamECS\Include;..\Daydream\Vendor\stduuid\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
       <DebugInformationFormat>ProgramDatabase</DebugInformationFormat>
       <Optimization>MaxSpeed</Optimization>
       <FunctionLevelLinking>true</FunctionLevelLinking>

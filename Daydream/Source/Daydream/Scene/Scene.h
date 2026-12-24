@@ -1,5 +1,7 @@
 #pragma once
 
+#include "DreamECS/EntityStore.h"
+
 #include "GameEntity/GameEntity.h"
 
 #include "Daydream/Graphics/Resources/Light.h"
@@ -30,6 +32,9 @@ namespace Daydream
 
 		void AddRootEntity(EntityHandle _rootEntity);
 		void RemoveFromRootEntity(EntityHandle _rootEntity);
+
+		// Will replace GameEntity and its components. Nothing is in it yet.
+		DreamECS::EntityStore store;
 
 	private:
 		EntityHandle ProcessModelNode(const NodeData& _curNode, const Array<AssetHandle>& _meshHandles, const Array<AssetHandle>& _matHandles);
