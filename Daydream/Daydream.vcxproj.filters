@@ -109,9 +109,6 @@
     <Filter Include="Source\Daydream\Scene\Components">
       <UniqueIdentifier>{FE8B6EBB-EADC-59FD-1341-48BFFFF0EC66}</UniqueIdentifier>
     </Filter>
-    <Filter Include="Source\Daydream\Scene\GameEntity">
-      <UniqueIdentifier>{2F8019BC-1BD1-04FE-4435-F3BF30E59767}</UniqueIdentifier>
-    </Filter>
     <Filter Include="Source\Daydream\Sound">
       <UniqueIdentifier>{24470C27-90B3-C721-59A7-5F7FC5D2E989}</UniqueIdentifier>
     </Filter>
@@ -705,10 +702,16 @@
     <ClInclude Include="Source\Daydream\Scene\Components\CameraComponent.h">
       <Filter>Source\Daydream\Scene\Components</Filter>
     </ClInclude>
+    <ClInclude Include="Source\Daydream\Scene\Components\HierarchyComponent.h">
+      <Filter>Source\Daydream\Scene\Components</Filter>
+    </ClInclude>
     <ClInclude Include="Source\Daydream\Scene\Components\LightComponents.h">
       <Filter>Source\Daydream\Scene\Components</Filter>
     </ClInclude>
     <ClInclude Include="Source\Daydream\Scene\Components\MeshRendererComponent.h">
+      <Filter>Source\Daydream\Scene\Components</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Daydream\Scene\Components\NameComponent.h">
       <Filter>Source\Daydream\Scene\Components</Filter>
     </ClInclude>
     <ClInclude Include="Source\Daydream\Scene\Components\PropertyType.h">
@@ -719,9 +722,6 @@
     </ClInclude>
     <ClInclude Include="Source\Daydream\Scene\Components\TransformComponent.h">
       <Filter>Source\Daydream\Scene\Components</Filter>
-    </ClInclude>
-    <ClInclude Include="Source\Daydream\Scene\GameEntity\GameEntity.h">
-      <Filter>Source\Daydream\Scene\GameEntity</Filter>
     </ClInclude>
     <ClInclude Include="Source\Daydream\Scene\Scene.h">
       <Filter>Source\Daydream\Scene</Filter>
@@ -1372,9 +1372,6 @@
     </ClCompile>
     <ClCompile Include="Source\Daydream\Scene\Components\TransformComponent.cpp">
       <Filter>Source\Daydream\Scene\Components</Filter>
-    </ClCompile>
-    <ClCompile Include="Source\Daydream\Scene\GameEntity\GameEntity.cpp">
-      <Filter>Source\Daydream\Scene\GameEntity</Filter>
     </ClCompile>
     <ClCompile Include="Source\Daydream\Scene\Scene.cpp">
       <Filter>Source\Daydream\Scene</Filter>

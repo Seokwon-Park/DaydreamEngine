@@ -4,7 +4,7 @@
 
 namespace Daydream
 {
-	class Scene;
+	struct Scene;
 
 	// Position, rotation and scale relative to the parent.
 	struct TransformComponent

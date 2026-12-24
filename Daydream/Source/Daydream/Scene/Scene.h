@@ -2,44 +2,31 @@
 
 #include "DreamECS/EntityStore.h"
 
-#include "GameEntity/GameEntity.h"
-
-#include "Daydream/Graphics/Resources/Model.h"
+#include "Components/HierarchyComponent.h"
+#include "Components/NameComponent.h"
+#include "Daydream/Core/UUID.h"
 
 namespace Daydream
 {
-	class Scene
+	struct Scene
 	{
-	public:
-		Scene(const String& _name);
-		~Scene();
-
-		Entity CreateGameEntity(const String& _name = "Entity");
-		Entity CreateGameEntityFromModel(AssetHandle _modelHandle);
-		void DestroyEntity(Entity _entity);
-
-		// nullptr if the entity is destroyed or null.
-		GameEntity* GetEntity(Entity _entity);
-		const GameEntity* GetEntity(Entity _entity) const;
-
-		//void RenderDepth();
-
-		const Array<Entity>& GetAllEntities() const { return activeEntities; }
-		const Array<Entity>& GetRootEntities() const { return rootEntities; }
-
-		void AddRootEntity(Entity _rootEntity);
-		void RemoveFromRootEntity(Entity _rootEntity);
-
-		// The components. Create and destroy entities with the functions above.
-		DreamECS::EntityStore store;
-
-	private:
-		Entity ProcessModelNode(const NodeData& _curNode, const Array<AssetHandle>& _meshHandles, const Array<AssetHandle>& _matHandles);
 		String name;
-
-		Array<UniquePtr<GameEntity>> gameEntities;   // by Entity::GetIndex()
-
-		Array<Entity> activeEntities;
-		Array<Entity> rootEntities;
+		DreamECS::EntityStore store;    // the entities and their components
+		Array<Entity> rootEntities;     // in the order they are shown. The functions below keep it
 	};
+
+	// It gets a TransformComponent, a HierarchyComponent and a NameComponent. Without a name there is no NameComponent.
+	Entity CreateEntity(Scene& _scene, const String& _name = "");
+	// An entity for every node of the model, under the one that is returned. Null if there is no such model.
+	Entity CreateEntityFromModel(Scene& _scene, AssetHandle _model);
+	// Its children too.
+	void DestroyEntity(Scene& _scene, Entity _entity);
+
+	// A null parent moves it to the top. Nothing changes if the parent is dead or inside the entity.
+	void SetParent(Scene& _scene, Entity _entity, Entity _parent);
+	Entity GetParent(const Scene& _scene, Entity _entity);             // null at the top
+	bool IsInside(const Scene& _scene, Entity _entity, Entity _ancestor);   // true for the entity itself
+
+	// "Entity 12" if it has no name.
+	String GetDisplayName(const Scene& _scene, Entity _entity);
 }

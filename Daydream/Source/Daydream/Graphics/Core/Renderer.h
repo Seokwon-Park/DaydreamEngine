@@ -19,7 +19,7 @@
 
 namespace Daydream
 {
-	class Scene;
+	struct Scene;
 	class Renderer
 	{
 	public:

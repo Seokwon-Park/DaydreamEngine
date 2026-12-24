@@ -15,8 +15,8 @@ namespace Daydream
 	{
 	public:
 		void SetCurrentContext(Scene* _scene) { scene = _scene; }
-		void SetSelectedEntity(GameEntity* _entity) { selectedEntity = _entity ? _entity->GetHandle() : Entity{}; }
-		GameEntity* GetSelectedEntity() const { return FindEntity(selectedEntity); }
+		void SetSelectedEntity(Entity _entity) { selectedEntity = _entity; }
+		Entity GetSelectedEntity() const;   // 지워졌으면 비어 있다
 
 		void Update();
 		void OnGuiRender(Reverie::Context& _gui) override;
@@ -28,15 +28,13 @@ namespace Daydream
 		};
 
 		void DrawTree(Reverie::Context& _gui);
-		void DrawEntity(Reverie::Context& _gui, GameEntity& _entity);
+		void DrawEntity(Reverie::Context& _gui, Entity _entity);
 		void DrawSearchResult(Reverie::Context& _gui, const Array<Entity>& _entities);
 		void DrawMenu(Reverie::Context& _gui);
 		void HandleDeleteKey(const Reverie::Context& _gui);
 		void OpenMenu(Entity _entity, Reverie::WidgetId _node);
 
-		GameEntity* CreateEntity(const String& _name);
-		GameEntity* FindEntity(Entity _handle) const;   // 지워진 엔티티면 nullptr
-		bool IsInside(Entity _entity, Entity _ancestor) const;
+		Entity CreateSelected(const String& _name);   // 만들고 고른다
 
 		Scene* scene = nullptr;   // 소유하지 않음. 주인은 Editor
 		Entity selectedEntity;

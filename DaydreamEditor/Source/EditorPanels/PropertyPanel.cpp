@@ -137,7 +137,7 @@ namespace Daydream
 	void PropertyPanel::OnGuiRender(Reverie::Context& _gui)
 	{
 		const Reverie::WindowScope window(_gui, "Properties", { .rect = { 330.0f, 80.0f, 390.0f, 380.0f }, .minSize = { 280.0f, 160.0f } });
-		if (!window || selectedEntity == nullptr) return;
+		if (!window || selectedEntity.IsNull()) return;
 
 		// 콤보는 누르는 순간 열리므로 그때의 목록이면 늘 최신이다
 		if (meshes.IsEmpty() || _gui.GetInput().IsPressed(Reverie::MouseButton::Left))
@@ -153,24 +153,25 @@ namespace Daydream
 
 	void PropertyPanel::DrawName(Reverie::Context& _gui)
 	{
-		_gui.PushId(selectedEntity->GetHandle().value);
-		std::string name(ToView(selectedEntity->GetName()));
-		if (Reverie::InputText(_gui, "Name", name))
+		_gui.PushId(selectedEntity.value);
+		const NameComponent* component = scene->store.Find<NameComponent>(selectedEntity);
+		std::string name(component != nullptr ? ToView(component->name) : std::string_view());
+		const String hint = GetDisplayName(*scene, selectedEntity);
+		if (Reverie::InputText(_gui, "Name", name, { .hint = ToView(hint) }))
 		{
-			selectedEntity->SetName(name.c_str());
+			scene->store.Set(selectedEntity, NameComponent{ name.c_str() });
 		}
 		_gui.PopId();
 	}
 
 	void PropertyPanel::DrawComponents(Reverie::Context& _gui)
 	{
-		DreamECS::EntityStore& store = selectedEntity->GetScene()->store;
-		const Entity entity = selectedEntity->GetHandle();
+		DreamECS::EntityStore& store = scene->store;
 		const ComponentType* from = nullptr;
 		const ComponentType* to = nullptr;
 		for (const ComponentType& type : components.GetTypes())
 		{
-			if (!type.has(store, entity)) continue;
+			if (!type.has(store, selectedEntity)) continue;
 
 			// 다른 엔티티를 골라도 접은 것은 접힌 채로 있다
 			const Reverie::SectionScope section(_gui, ToView(type.name), { .gap = RowGap });
@@ -181,12 +182,12 @@ namespace Daydream
 				from = &type;
 				to = chosen;
 			}
-			DrawFields(_gui, type.getFields(store, entity));
+			DrawFields(_gui, type.getFields(store, selectedEntity));
 		}
 
 		if (to != nullptr)
 		{
-			ReplaceComponent(store, entity, *from, *to);
+			ReplaceComponent(store, selectedEntity, *from, *to);
 		}
 	}
 
@@ -194,8 +195,7 @@ namespace Daydream
 	{
 		if (_type.group.IsEmpty()) return nullptr;
 
-		const DreamECS::EntityStore& store = selectedEntity->GetScene()->store;
-		const Entity entity = selectedEntity->GetHandle();
+		const DreamECS::EntityStore& store = scene->store;
 		int index = 0;
 		Array<const ComponentType*> choices;
 		for (const ComponentType& type : components.GetTypes())
@@ -206,12 +206,12 @@ namespace Daydream
 			{
 				index = static_cast<int>(choices.Size());
 			}
-			else if (type.has(store, entity)) continue;   // 이미 있는 것을 덮어쓰지 않는다
+			else if (type.has(store, selectedEntity)) continue;   // 이미 있는 것을 덮어쓰지 않는다
 
 			choices.Add(&type);
 		}
 
-		_gui.PushId(entity.value);
+		_gui.PushId(selectedEntity.value);
 		const auto getName = [&choices](int _index) { return ToView(choices[static_cast<UInt32>(_index)]->name); };
 		const bool isChosen = Reverie::Combo(_gui, "Type", index, static_cast<int>(choices.Size()), getName);
 		_gui.PopId();
@@ -221,7 +221,7 @@ namespace Daydream
 	void PropertyPanel::DrawFields(Reverie::Context& _gui, const Array<Field>& _fields)
 	{
 		// 칸은 엔티티마다 달라야 편집하던 글자가 다른 엔티티로 넘어가지 않는다
-		_gui.PushId(selectedEntity->GetHandle().value);
+		_gui.PushId(selectedEntity.value);
 		for (const Field& field : _fields)
 		{
 			DrawField(_gui, field);
@@ -246,11 +246,11 @@ namespace Daydream
 
 	bool PropertyPanel::CanAdd(const ComponentType& _type) const
 	{
-		const DreamECS::EntityStore& store = selectedEntity->GetScene()->store;
+		const DreamECS::EntityStore& store = scene->store;
 		for (const ComponentType& type : components.GetTypes())
 		{
 			const bool isSame = type.name == _type.name || (!type.group.IsEmpty() && type.group == _type.group);
-			if (isSame && type.has(store, selectedEntity->GetHandle())) return false;
+			if (isSame && type.has(store, selectedEntity)) return false;
 		}
 		return true;
 	}
@@ -285,15 +285,14 @@ namespace Daydream
 				return _name.Contains(query);
 			};
 
-		DreamECS::EntityStore& store = selectedEntity->GetScene()->store;
-		const Entity entity = selectedEntity->GetHandle();
+		DreamECS::EntityStore& store = scene->store;
 		for (const ComponentType& type : components.GetTypes())
 		{
 			if (!isFound(type.name) || !CanAdd(type)) continue;
 
 			if (Reverie::MenuItem(_gui, ToView(type.name)))
 			{
-				type.add(store, entity);
+				type.add(store, selectedEntity);
 			}
 		}
 	}

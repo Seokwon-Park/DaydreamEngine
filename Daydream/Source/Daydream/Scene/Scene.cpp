@@ -1,130 +1,118 @@
-
 #include "DaydreamPCH.h"
 #include "Scene.h"
 
 #include "Daydream/Asset/AssetManager.h"
+#include "Daydream/Graphics/Resources/Model.h"
 #include "Components/MeshRendererComponent.h"
 #include "Components/TransformComponent.h"
 
 namespace Daydream
 {
-	Scene::Scene(const String& _name)
+	namespace
 	{
-		name = _name;
+		void RemoveFrom(Array<Entity>& _entities, Entity _entity)
+		{
+			const UInt32 index = _entities.Find(_entity);
+			if (index != Array<Entity>::InvalidIndex) _entities.RemoveAt(index);
+		}
+
+		Entity CreateFromNode(Scene& _scene, const NodeData& _node, const Array<AssetHandle>& _meshes, const Array<AssetHandle>& _materials)
+		{
+			const Entity entity = CreateEntity(_scene, _node.name.IsEmpty() ? String("Node") : _node.name);
+			_scene.store.Set(entity, TransformComponent{ _node.transform });
+			if (_node.meshIndex != -1)
+			{
+				_scene.store.Set(entity, MeshRendererComponent{ .mesh = _meshes[_node.meshIndex], .material = _materials[_node.materialIndex] });
+			}
+
+			for (const NodeData& child : _node.children)
+			{
+				SetParent(_scene, CreateFromNode(_scene, child, _meshes, _materials), entity);
+			}
+			return entity;
+		}
 	}
 
-	Scene::~Scene()
+	Entity CreateEntity(Scene& _scene, const String& _name)
 	{
-		
-	}
-
-	Entity Scene::CreateGameEntity(const String& _name)
-	{
-		const Entity entity = store.Create();
+		const Entity entity = _scene.store.Create();
 		DAYDREAM_CORE_ASSERT(!entity.IsNull(), "Too many entities");
 
-		const UInt32 index = entity.GetIndex();
-		if (index >= gameEntities.Size()) gameEntities.Resize(index + 1);
-		gameEntities[index] = MakeUnique<GameEntity>();
-
-		GameEntity* gameEntity = gameEntities[index].Get();
-		gameEntity->SetHandle(entity);
-		gameEntity->SetScene(this);
-		gameEntity->SetName(_name);
-
-		store.Set(entity, TransformComponent{});
-
-		activeEntities.Add(entity);
-		rootEntities.Add(entity);
-
+		if (!_name.IsEmpty()) _scene.store.Set(entity, NameComponent{ _name });
+		_scene.store.Set(entity, HierarchyComponent{});
+		_scene.store.Set(entity, TransformComponent{});
+		_scene.rootEntities.Add(entity);
 		return entity;
 	}
 
-	Entity Scene::CreateGameEntityFromModel(AssetHandle _modelHandle)
+	Entity CreateEntityFromModel(Scene& _scene, AssetHandle _model)
 	{
-		Model* model = AssetManager::GetAsset<Model>(_modelHandle);
-		if (model == nullptr)
+		Model* model = AssetManager::GetAsset<Model>(_model);
+		if (model == nullptr) return Entity{};
+
+		return CreateFromNode(_scene, model->GetRootNode(), model->GetMeshes(), model->GetMaterials());
+	}
+
+	void DestroyEntity(Scene& _scene, Entity _entity)
+	{
+		if (const HierarchyComponent* hierarchy = _scene.store.Find<HierarchyComponent>(_entity))
 		{
-			return Entity{};
+			// 자식이 지워지면서 목록에서 빠지므로 복사해서 돈다
+			const Array<Entity> children = hierarchy->children;
+			for (Entity child : children)
+			{
+				DestroyEntity(_scene, child);
+			}
+
+			SetParent(_scene, _entity, Entity{});
+			RemoveFrom(_scene.rootEntities, _entity);
 		}
-		const NodeData& rootNode = model->GetRootNode();
-		Entity modelRootEntity = ProcessModelNode(rootNode, model->GetMeshes(), model->GetMaterials());
-
-
-		return modelRootEntity;
+		_scene.store.Destroy(_entity);
 	}
 
-	void Scene::DestroyEntity(Entity _entity)
+	void SetParent(Scene& _scene, Entity _entity, Entity _parent)
 	{
-		GameEntity* gameEntity = GetEntity(_entity);
-		if (gameEntity == nullptr) return;
-
-		// 자식들을 먼저 파괴. 파괴되면서 목록에서 빠지므로 복사해서 돈다
-		const Array<Entity> children = gameEntity->GetChildrenHandles();
-		for (Entity child : children)
+		HierarchyComponent* hierarchy = _scene.store.Find<HierarchyComponent>(_entity);
+		HierarchyComponent* newParent = _scene.store.Find<HierarchyComponent>(_parent);
+		if (hierarchy == nullptr || (newParent == nullptr && !_parent.IsNull()))
 		{
-			DestroyEntity(child);
+			DAYDREAM_CORE_ERROR("[Scene] Cannot set the parent - entity not found!");
+			return;
 		}
+		if (hierarchy->parent == _parent) return;
 
-		// 부모의 자식 목록과 트랜스폼에 지워진 엔티티가 남지 않게 부모에서 떼어 루트로 옮긴 뒤 루트 목록에서 제거
-		gameEntity->RemoveParent();
-		RemoveFromRootEntity(_entity);
-
-		const UInt32 activeIndex = activeEntities.Find(_entity);
-		if (activeIndex != Array<Entity>::InvalidIndex) activeEntities.RemoveAt(activeIndex);
-
-		gameEntity->ResetSelf();
-		gameEntities[_entity.GetIndex()] = nullptr;
-		store.Destroy(_entity);
-	}
-
-	GameEntity* Scene::GetEntity(Entity _entity)
-	{
-		return store.IsAlive(_entity) ? gameEntities[_entity.GetIndex()].Get() : nullptr;
-	}
-
-	const GameEntity* Scene::GetEntity(Entity _entity) const
-	{
-		return store.IsAlive(_entity) ? gameEntities[_entity.GetIndex()].Get() : nullptr;
-	}
-
-	void Scene::AddRootEntity(Entity _rootEntity)
-	{
-		rootEntities.Add(_rootEntity);
-	}
-
-	void Scene::RemoveFromRootEntity(Entity _rootEntity)
-	{
-		const UInt32 index = rootEntities.Find(_rootEntity);
-		if (index != Array<Entity>::InvalidIndex) rootEntities.RemoveAt(index);
-	}
-
-	Entity Scene::ProcessModelNode(const NodeData& _curNode, const Array<AssetHandle>& _meshHandles, const Array<AssetHandle>& _matHandles)
-	{
-		String entityName = _curNode.name;
-		if (entityName.IsEmpty()) entityName = "Node";
-
-		Entity entityHandle = CreateGameEntity(entityName);
-		store.Set(entityHandle, TransformComponent{ _curNode.transform });
-
-		// 메쉬
-		if (_curNode.meshIndex != -1)
+		if (IsInside(_scene, _parent, _entity))
 		{
-			AssetHandle meshHandle = _meshHandles[_curNode.meshIndex];
-			AssetHandle materialHandle = _matHandles[_curNode.materialIndex];
-
-			store.Set(entityHandle, MeshRendererComponent{ .mesh = meshHandle, .material = materialHandle });
+			DAYDREAM_CORE_ERROR("[Scene] Cannot move an entity into itself!");
+			return;
 		}
 
-		// 재귀 자식 노드 순회 
-		// 여기서 넘겨주는 부모는 방금 만든 nodeEntity
-		for (const auto& childNode : _curNode.children)
-		{
-			Entity childHandle = ProcessModelNode(childNode, _meshHandles, _matHandles);
-			GameEntity* childEntity = GetEntity(childHandle);
-			childEntity->SetParent(entityHandle);
-		}
+		HierarchyComponent* oldParent = _scene.store.Find<HierarchyComponent>(hierarchy->parent);
+		RemoveFrom(oldParent != nullptr ? oldParent->children : _scene.rootEntities, _entity);
+		(newParent != nullptr ? newParent->children : _scene.rootEntities).Add(_entity);
+		hierarchy->parent = _parent;
+	}
 
-		return entityHandle;
+	Entity GetParent(const Scene& _scene, Entity _entity)
+	{
+		const HierarchyComponent* hierarchy = _scene.store.Find<HierarchyComponent>(_entity);
+		return hierarchy != nullptr ? hierarchy->parent : Entity{};
+	}
+
+	bool IsInside(const Scene& _scene, Entity _entity, Entity _ancestor)
+	{
+		for (Entity entity = _entity; !entity.IsNull(); entity = GetParent(_scene, entity))
+		{
+			if (entity == _ancestor) return true;
+		}
+		return false;
+	}
+
+	String GetDisplayName(const Scene& _scene, Entity _entity)
+	{
+		const NameComponent* name = _scene.store.Find<NameComponent>(_entity);
+		if (name != nullptr && !name->name.IsEmpty()) return name->name;
+
+		return String("Entity ") + String(std::to_string(_entity.GetIndex()).c_str());
 	}
 }

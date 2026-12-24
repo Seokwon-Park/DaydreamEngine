@@ -13,7 +13,7 @@ namespace Daydream
 			const Matrix4x4 world = transform != nullptr ? transform->local.GetLocalMatrix() * _parentWorld : _parentWorld;
 			_scene.store.Set(_entity, WorldTransformComponent{ world });
 
-			for (Entity child : _scene.GetEntity(_entity)->GetChildrenHandles())
+			for (Entity child : _scene.store.Find<HierarchyComponent>(_entity)->children)
 			{
 				UpdateWorldTransform(_scene, child, world);
 			}
@@ -27,7 +27,7 @@ namespace Daydream
 
 	void UpdateWorldTransforms(Scene& _scene)
 	{
-		for (Entity root : _scene.GetRootEntities())
+		for (Entity root : _scene.rootEntities)
 		{
 			UpdateWorldTransform(_scene, root, Matrix4x4());
 		}

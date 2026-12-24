@@ -15,9 +15,9 @@ namespace Daydream
 		};
 
 		// 이름은 겹칠 수 있고 바뀌기도 하므로 핸들을 ID로 쓴다
-		std::string GetLabel(const GameEntity& _entity)
+		std::string GetLabel(const Scene& _scene, Entity _entity)
 		{
-			return std::string(_entity.GetName().CStr(), _entity.GetName().Size()) + "###" + std::to_string(_entity.GetHandle().value);
+			return std::string(GetDisplayName(_scene, _entity).CStr()) + "###" + std::to_string(_entity.value);
 		}
 	}
 
@@ -35,10 +35,7 @@ namespace Daydream
 
 		if (parentChange)
 		{
-			if (GameEntity* entity = FindEntity(parentChange->entity))
-			{
-				entity->SetParent(parentChange->parent);
-			}
+			SetParent(*scene, parentChange->entity, parentChange->parent);
 			parentChange.reset();
 		}
 	}
@@ -58,11 +55,7 @@ namespace Daydream
 		{
 			OpenMenu(Entity{}, Reverie::InvalidWidgetId);
 		}
-		const auto hasParent = [this](const EntityDrag& _drag)
-			{
-				const GameEntity* entity = FindEntity(_drag.entity);
-				return entity != nullptr && entity->HasParent();
-			};
+		const auto hasParent = [this](const EntityDrag& _drag) { return !GetParent(*scene, _drag.entity).IsNull(); };
 		if (const auto dropped = Reverie::DropTarget<EntityDrag>(_gui, listId, hasParent))
 		{
 			parentChange = { dropped->entity, Entity{} };
@@ -70,16 +63,13 @@ namespace Daydream
 
 		if (!searchQuery.empty())
 		{
-			DrawSearchResult(_gui, scene->GetRootEntities());
+			DrawSearchResult(_gui, scene->rootEntities);
 		}
 		else
 		{
-			for (const Entity handle : scene->GetRootEntities())
+			for (const Entity entity : scene->rootEntities)
 			{
-				if (GameEntity* entity = FindEntity(handle))
-				{
-					DrawEntity(_gui, *entity);
-				}
+				DrawEntity(_gui, entity);
 			}
 		}
 
@@ -87,30 +77,28 @@ namespace Daydream
 		const Reverie::BoxScope space(_gui, { .width = Reverie::Size::Grow(), .height = Reverie::Size::Fixed(24.0f) });
 	}
 
-	void SceneHierarchyPanel::DrawEntity(Reverie::Context& _gui, GameEntity& _entity)
+	void SceneHierarchyPanel::DrawEntity(Reverie::Context& _gui, Entity _entity)
 	{
-		const Entity handle = _entity.GetHandle();
-		const Array<Entity>& children = _entity.GetChildrenHandles();
+		const Array<Entity>& children = scene->store.Find<HierarchyComponent>(_entity)->children;
 		const bool isLeaf = children.IsEmpty() || !searchQuery.empty();
 
-		const std::string label = GetLabel(_entity);
-		const Reverie::TreeScope node(_gui, label, { .selected = handle == selectedEntity, .leaf = isLeaf });
-		Reverie::DragSource(_gui, EntityDrag{ handle }, label);
+		const std::string label = GetLabel(*scene, _entity);
+		const Reverie::TreeScope node(_gui, label, { .selected = _entity == selectedEntity, .leaf = isLeaf });
+		Reverie::DragSource(_gui, EntityDrag{ _entity }, label);
 
-		const auto canBeChild = [this, handle](const EntityDrag& _drag)
+		const auto canBeChild = [this, _entity](const EntityDrag& _drag)
 			{
-				const GameEntity* entity = FindEntity(_drag.entity);
-				return entity != nullptr && entity->GetParentHandle() != handle && !IsInside(handle, _drag.entity);
+				return scene->store.IsAlive(_drag.entity) && GetParent(*scene, _drag.entity) != _entity && !IsInside(*scene, _entity, _drag.entity);
 			};
 		if (const auto dropped = Reverie::DropTarget<EntityDrag>(_gui, canBeChild))
 		{
-			parentChange = { dropped->entity, handle };
+			parentChange = { dropped->entity, _entity };
 			_gui.SetExpanded(node.GetId(), true); // 접힌 줄에 놓아도 어디로 갔는지 보인다
 		}
 
 		if (node.IsClicked())
 		{
-			selectedEntity = handle;
+			selectedEntity = _entity;
 		}
 		if (node.IsDoubleClicked() && !isLeaf)
 		{
@@ -118,18 +106,15 @@ namespace Daydream
 		}
 		if (_gui.IsRightClicked(node.GetId()))
 		{
-			selectedEntity = handle;
-			OpenMenu(handle, node.GetId());
+			selectedEntity = _entity;
+			OpenMenu(_entity, node.GetId());
 		}
 
 		if (node)
 		{
-			for (const Entity childHandle : children)
+			for (const Entity child : children)
 			{
-				if (GameEntity* child = FindEntity(childHandle))
-				{
-					DrawEntity(_gui, *child);
-				}
+				DrawEntity(_gui, child);
 			}
 		}
 	}
@@ -137,16 +122,13 @@ namespace Daydream
 	// 접힌 부모 안에 있어도 보이도록 찾은 것만 계층 없이 늘어놓는다
 	void SceneHierarchyPanel::DrawSearchResult(Reverie::Context& _gui, const Array<Entity>& _entities)
 	{
-		for (const Entity handle : _entities)
+		for (const Entity entity : _entities)
 		{
-			GameEntity* entity = FindEntity(handle);
-			if (entity == nullptr) continue;
-
-			if (entity->GetName().Contains(searchQuery.c_str()))
+			if (GetDisplayName(*scene, entity).Contains(searchQuery.c_str()))
 			{
-				DrawEntity(_gui, *entity);
+				DrawEntity(_gui, entity);
 			}
-			DrawSearchResult(_gui, entity->GetChildrenHandles());
+			DrawSearchResult(_gui, scene->store.Find<HierarchyComponent>(entity)->children);
 		}
 	}
 
@@ -172,18 +154,18 @@ namespace Daydream
 		{
 			if (Reverie::MenuItem(_gui, "Create Empty Entity"))
 			{
-				CreateEntity("Empty Entity");
+				CreateSelected("Empty Entity");
 			}
 			if (Reverie::MenuItem(_gui, "Create Camera"))
 			{
-				scene->store.Set(CreateEntity("Camera")->GetHandle(), CameraComponent{});
+				scene->store.Set(CreateSelected("Camera"), CameraComponent{});
 			}
 			return;
 		}
 
 		if (Reverie::MenuItem(_gui, "Create Child Entity"))
 		{
-			CreateEntity("Child Entity")->SetParent(menuEntity);
+			SetParent(*scene, CreateSelected("Child Entity"), menuEntity);
 			_gui.SetExpanded(menuNode, true);
 		}
 		Reverie::Separator(_gui);
@@ -215,31 +197,22 @@ namespace Daydream
 
 	void SceneHierarchyPanel::Update()
 	{
-		// 고른 엔티티나 그 조상이 지워지면 선택도 저절로 풀린다. FindEntity가 지워진 핸들을 걸러 낸다
+		// 고른 엔티티나 그 조상이 지워지면 선택도 저절로 풀린다. GetSelectedEntity가 지워진 것을 걸러 낸다
 		if (!entityToDelete.IsNull())
 		{
-			scene->DestroyEntity(entityToDelete);
+			DestroyEntity(*scene, entityToDelete);
 			entityToDelete = Entity{};
 		}
 	}
 
-	GameEntity* SceneHierarchyPanel::CreateEntity(const String& _name)
+	Entity SceneHierarchyPanel::GetSelectedEntity() const
 	{
-		selectedEntity = scene->CreateGameEntity(_name);
-		return scene->GetEntity(selectedEntity);
+		return scene != nullptr && scene->store.IsAlive(selectedEntity) ? selectedEntity : Entity{};
 	}
 
-	GameEntity* SceneHierarchyPanel::FindEntity(Entity _handle) const
+	Entity SceneHierarchyPanel::CreateSelected(const String& _name)
 	{
-		return scene != nullptr ? scene->GetEntity(_handle) : nullptr;
-	}
-
-	bool SceneHierarchyPanel::IsInside(Entity _entity, Entity _ancestor) const
-	{
-		for (const GameEntity* entity = FindEntity(_entity); entity != nullptr; entity = FindEntity(entity->GetParentHandle()))
-		{
-			if (entity->GetHandle() == _ancestor) return true;
-		}
-		return false;
+		selectedEntity = CreateEntity(*scene, _name);
+		return selectedEntity;
 	}
 }

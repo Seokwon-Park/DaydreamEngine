@@ -297,12 +297,13 @@
     <ClInclude Include="Source\Daydream\Project\Project.h" />
     <ClInclude Include="Source\Daydream\Scene\ComponentList.h" />
     <ClInclude Include="Source\Daydream\Scene\Components\CameraComponent.h" />
+    <ClInclude Include="Source\Daydream\Scene\Components\HierarchyComponent.h" />
     <ClInclude Include="Source\Daydream\Scene\Components\LightComponents.h" />
     <ClInclude Include="Source\Daydream\Scene\Components\MeshRendererComponent.h" />
+    <ClInclude Include="Source\Daydream\Scene\Components\NameComponent.h" />
     <ClInclude Include="Source\Daydream\Scene\Components\PropertyType.h" />
     <ClInclude Include="Source\Daydream\Scene\Components\SkyComponent.h" />
     <ClInclude Include="Source\Daydream\Scene\Components\TransformComponent.h" />
-    <ClInclude Include="Source\Daydream\Scene\GameEntity\GameEntity.h" />
     <ClInclude Include="Source\Daydream\Scene\Scene.h" />
     <ClInclude Include="Source\Daydream\Sound\Sound.h" />
     <ClInclude Include="Source\DaydreamPCH.h" />
@@ -521,7 +522,6 @@
     <ClCompile Include="Source\Daydream\Scene\Components\MeshRendererComponent.cpp" />
     <ClCompile Include="Source\Daydream\Scene\Components\SkyComponent.cpp" />
     <ClCompile Include="Source\Daydream\Scene\Components\TransformComponent.cpp" />
-    <ClCompile Include="Source\Daydream\Scene\GameEntity\GameEntity.cpp" />
     <ClCompile Include="Source\Daydream\Scene\Scene.cpp" />
     <ClCompile Include="Source\DaydreamPCH.cpp">
       <PrecompiledHeader>Create</PrecompiledHeader>

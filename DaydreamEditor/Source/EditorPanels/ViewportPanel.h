@@ -16,7 +16,7 @@ namespace Daydream
 		ViewportPanel(Scene* _scene, const EditorCamera* _camera, const SceneRenderer* _sceneRenderer)
 			: scene(_scene), camera(_camera), sceneRenderer(_sceneRenderer) {}
 
-		void SetSelectedEntity(GameEntity* _entity);
+		void SetSelectedEntity(Entity _entity);
 		void SetGizmoMode(GizmoMode _mode) { gizmo.SetMode(_mode); }
 
 		const Vector2& GetSize() const { return size; }   // 지난 프레임의 크기. 아직 보인 적이 없으면 0이다
