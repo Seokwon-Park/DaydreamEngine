@@ -10,9 +10,6 @@
 #define ADD_PROPERTY(type, name) \
         fields.Add({ #name, type, &name });
 
-#define ADD_PTR_PROPERTY(type, name) \
-        fields.Add({ #name, type, name });
-
 #define REFLECT_END() \
         return fields; \
     }
@@ -29,8 +26,6 @@ namespace Daydream
         Mesh,
         Material,
         Light,
-        ModelPtr,
-        PBRValue,
         FieldTypeMax
     };
 

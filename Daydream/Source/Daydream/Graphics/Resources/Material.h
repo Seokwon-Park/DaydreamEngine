@@ -34,21 +34,6 @@ namespace Daydream
 		// ... PBR 상수 값들 (metallicFactor, roughnessFactor ...)
 	};
 
-	struct MaterialConstantBufferData
-	{
-		UInt32 useAlbedoMap = 1;
-		UInt32 useNormalMap = 1;
-		UInt32 useAOMap = 1;
-		UInt32 useMetallicMap = 1;
-		UInt32 useRoughnessMap = 1;
-		Float32 exposure = 1.0f;
-		Float32 gamma = 2.2f;
-		Float32 roughness = 0;
-		Vector3 albedo = Vector3(0.0f, 0.0f, 0.0f); // baseColor
-		Float32 metallic = 0.0f;
-	};
-
-
 	class Material : public Asset
 	{
 	public:

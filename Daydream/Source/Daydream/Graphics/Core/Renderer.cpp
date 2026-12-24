@@ -3,7 +3,6 @@
 #include "Daydream/Graphics/Core/DeletionQueue.h"
 #include "Renderer2D.h"
 
-#include <Daydream/Scene/Components/ModelRendererComponent.h>
 #include "Daydream/Scene/Scene.h"
 #include "Daydream/Graphics/Utility/ModelLoader.h"
 #include "Daydream/Graphics/Utility/ShaderCompileHelper.h"

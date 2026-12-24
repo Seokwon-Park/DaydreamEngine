@@ -3,13 +3,10 @@
 #include "GameEntity/GameEntity.h"
 
 #include "Daydream/Graphics/Resources/Light.h"
+#include "Daydream/Graphics/Resources/Model.h"
 
 namespace Daydream
 {
-	class ModelRendererComponent;
-	class CameraComponent;
-	class LightComponent;
-
 	class Scene
 	{
 	public:
@@ -25,9 +22,6 @@ namespace Daydream
 
 		bool IsHandleValid(EntityHandle _handle) const;
 
-		inline void SetCurrentCameraComponent(EntityHandle _camera) { cameraEntity = _camera; }
-		inline const EntityHandle GetCurrentCamera() const { return cameraEntity; }
-
 		void Update(Float32 _deltaTime);
 		//void RenderDepth();
 
@@ -36,9 +30,6 @@ namespace Daydream
 
 		void AddRootEntity(EntityHandle _rootEntity);
 		void RemoveFromRootEntity(EntityHandle _rootEntity);
-
-		//For Editor
-		void ReorderRootEntity(EntityHandle _entityHandle, UInt64 _newIndex);
 
 	private:
 		EntityHandle ProcessModelNode(const NodeData& _curNode, const Array<AssetHandle>& _meshHandles, const Array<AssetHandle>& _matHandles);
@@ -51,7 +42,5 @@ namespace Daydream
 
 		Array<EntityHandle> activeEntities;
 		Array<EntityHandle> rootEntities;
-
-		EntityHandle cameraEntity;
 	};
 }

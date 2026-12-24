@@ -3,7 +3,6 @@
 #include "ReverieGUI/ReverieGUI.h"
 
 #include "Daydream/Scene/Components/LightComponent.h"
-//#include "Daydream/Scene/Components/ModelRendererComponent.h"
 #include "Daydream/Scene/Components/MeshRendererComponent.h"
 #include "Daydream/Scene/Components/SkyComponent.h"
 
@@ -20,10 +19,6 @@ namespace Daydream
 		sceneRenderer = MakeUnique<SceneRenderer>();
 
 		viewProjMat = ConstantBuffer::Create(sizeof(Daydream::Matrix4x4));
-
-		entityBuffer = ConstantBuffer::Create(sizeof(EntityInfo));
-		info.entityID = 0;
-		info.thickness = 3;
 
 		CreateDefaultScene();
 
@@ -65,12 +60,6 @@ namespace Daydream
 		//activeScene->CreateGameEntityFromModel(AssetManager::GetAssetHandleByPath("Asset/Model/Ceberus/Cerberus_LP.FBX"));
 		//activeScene->CreateGameEntityFromModel(AssetManager::GetAssetHandleByPath("Asset/Model/cerberusgun/scene.gltf"));
 
-		ModelRendererComponent* component = entity->AddComponent<ModelRendererComponent>();
-		component->SetModel(model.Get());
-
-		//ModelRendererComponent* component2 = entity2->AddComponent<ModelRendererComponent>();
-		//component2->SetModel(AssetManager::GetAssetByPath<Model>("Asset/Model/cerberusgun/scene.gltf"));
-
 		//MeshRendererComponent* component3 = entity->AddComponent<MeshRendererComponent>();
 
 		////////////////////////Light////////////////////////////
@@ -100,14 +89,6 @@ namespace Daydream
 		{
 			editorCamera->ControlCameraView(input, _deltaTime);
 		}
-
-		info.entityID = 0;
-		GameEntity* entity = sceneHierarchyPanel->GetSelectedEntity();
-		if (entity != nullptr)
-		{
-			info.entityID = entity->GetHandle().GetID();
-		}
-		Renderer::UpdateConstantBuffer(entityBuffer.Get(), info);
 
 		activeScene->Update(_deltaTime);
 

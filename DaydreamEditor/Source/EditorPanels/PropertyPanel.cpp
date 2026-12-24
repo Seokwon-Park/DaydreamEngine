@@ -126,44 +126,6 @@ namespace Daydream
 			return isChanged;
 		}
 
-		bool DrawFlag(Reverie::Context& _gui, std::string_view _label, UInt32& _value)
-		{
-			bool isOn = _value != 0;
-			if (!Reverie::Checkbox(_gui, _label, isOn)) return false;
-
-			_value = isOn ? 1 : 0;
-			return true;
-		}
-
-		bool DrawMaterialValues(Reverie::Context& _gui, MaterialConstantBufferData& _data)
-		{
-			const auto drawRatio = [&_gui](std::string_view _label, Float32& _value, Float32 _max = 1.0f)
-				{
-					return Reverie::DragFloat(_gui, _label, _value, { .speed = 0.005f, .min = 0.0f, .max = _max });
-				};
-
-			bool isChanged = DrawFlag(_gui, "Use Albedo Map", _data.useAlbedoMap);
-			if (_data.useAlbedoMap == 0)
-			{
-				isChanged |= DrawColor(_gui, "Albedo", _data.albedo);
-			}
-			isChanged |= DrawFlag(_gui, "Use Normal Map", _data.useNormalMap);
-			isChanged |= DrawFlag(_gui, "Use AO Map", _data.useAOMap);
-			isChanged |= DrawFlag(_gui, "Use Metallic Map", _data.useMetallicMap);
-			if (_data.useMetallicMap == 0)
-			{
-				isChanged |= drawRatio("Metallic", _data.metallic);
-			}
-			isChanged |= DrawFlag(_gui, "Use Roughness Map", _data.useRoughnessMap);
-			if (_data.useRoughnessMap == 0)
-			{
-				isChanged |= drawRatio("Roughness", _data.roughness);
-			}
-			isChanged |= drawRatio("Exposure", _data.exposure);
-			isChanged |= drawRatio("Gamma", _data.gamma, 10.0f);
-			return isChanged;
-		}
-
 		bool DrawAsset(Reverie::Context& _gui, std::string_view _label, AssetHandle& _handle, const Array<AssetMetadata>& _assets, AssetType _type)
 		{
 			int index = -1;
@@ -270,11 +232,10 @@ namespace Daydream
 		case FieldType::Vector3:   return DrawVector3(_gui, ToLabel(_field.name), *static_cast<Vector3*>(_field.data));
 		case FieldType::Transform: return DrawTransform(_gui, *static_cast<Transform*>(_field.data));
 		case FieldType::Light:     return DrawLight(_gui, *static_cast<Light*>(_field.data));
-		case FieldType::PBRValue:  return DrawMaterialValues(_gui, *static_cast<MaterialConstantBufferData*>(_field.data));
 		case FieldType::Mesh:      return DrawAsset(_gui, "Mesh", *static_cast<AssetHandle*>(_field.data), meshes, AssetType::Mesh);
 		case FieldType::Material:  return DrawAsset(_gui, "Material", *static_cast<AssetHandle*>(_field.data), materials, AssetType::Material);
 		case FieldType::Texture:   return DrawAsset(_gui, ToLabel(_field.name), *static_cast<AssetHandle*>(_field.data), textures, AssetType::Texture2D);
-		default:                   return false;   // String과 ModelPtr는 아직 고칠 수 없다
+		default:                   return false;   // String은 아직 고칠 수 없다
 		}
 	}
 

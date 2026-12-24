@@ -14,7 +14,6 @@ namespace Daydream
 		instance = new ComponentRegistry();
 
 		REGISTER_COMPONENT(LightComponent);
-		REGISTER_COMPONENT(ModelRendererComponent);
 		REGISTER_COMPONENT(MeshRendererComponent);
 		REGISTER_COMPONENT(CameraComponent);
 		REGISTER_COMPONENT(SkyComponent);

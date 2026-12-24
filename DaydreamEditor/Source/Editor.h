@@ -19,13 +19,6 @@ namespace Daydream
 		Play,
 	};
 
-	struct EntityInfo
-	{
-		UInt32 dummy[2]{};
-		UInt32 entityID;
-		Int32 thickness;
-	};
-
 	class Editor
 	{
 	public:
@@ -66,8 +59,6 @@ namespace Daydream
 		UniquePtr<Texture2D> texture;
 
 		UniquePtr<ConstantBuffer> viewProjMat;
-		EntityInfo info;
-		UniquePtr<ConstantBuffer> entityBuffer;
 
 		GraphicsPipelineState* depthPSO;
 		GraphicsPipelineState* gBufferPSO;
@@ -79,7 +70,6 @@ namespace Daydream
 		GraphicsPipelineState* maskPSO;
 
 		SharedPtr<Mesh> cubeMesh;
-		SharedPtr<Model> model;
 				
 		UniquePtr<Scene> activeScene;
 

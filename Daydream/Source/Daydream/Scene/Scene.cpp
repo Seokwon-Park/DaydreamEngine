@@ -4,7 +4,6 @@
 
 #include "Daydream/Asset/AssetManager.h"
 #include "Components/LightComponent.h"
-#include "Components/ModelRendererComponent.h"
 #include "Components/MeshRendererComponent.h"
 #include "Components/TransformComponent.h"
 
@@ -172,47 +171,6 @@ namespace Daydream
 	{
 		const UInt32 index = rootEntities.Find(_rootEntity);
 		if (index != Array<EntityHandle>::InvalidIndex) rootEntities.RemoveAt(index);
-	}
-
-	void Scene::ReorderRootEntity(EntityHandle _entityHandle, UInt64 _newIndex)
-	{
-		// 루트 목록에서 entityHandle을 찾음
-		const UInt32 currentIndex = rootEntities.Find(_entityHandle);
-
-		// 만약 루트로 옮기려는 entity가 root가 아닌 경우 일단 부모노드를 제거
-		if (currentIndex == Array<EntityHandle>::InvalidIndex)
-		{
-			GameEntity* entity = GetEntity(_entityHandle);
-			if (entity)
-			{
-				entity->RemoveParent();
-			}
-			return;
-		}
-
-		// 같은 위치면 아무것도 안 함
-		if (currentIndex == _newIndex)
-		{
-			return;
-		}
-
-		// 인덱스 범위 체크
-		if (_newIndex > rootEntities.Size())
-		{
-			_newIndex = rootEntities.Size();
-		}
-
-		// 요소를 제거하고 새 위치에 삽입
-		EntityHandle movedHandle = rootEntities[currentIndex];
-		rootEntities.RemoveAt(currentIndex);
-
-		// 제거 후 삽입 위치 조정
-		if (_newIndex > currentIndex)
-		{
-			_newIndex--;
-		}
-
-		rootEntities.Insert(static_cast<UInt32>(_newIndex), movedHandle);
 	}
 
 	EntityHandle Scene::ProcessModelNode(const NodeData& _curNode, const Array<AssetHandle>& _meshHandles, const Array<AssetHandle>& _matHandles)

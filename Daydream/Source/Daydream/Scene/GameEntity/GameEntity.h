@@ -1,7 +1,6 @@
 #pragma once
 
 #include "Daydream/Scene/Components/Component.h"
-#include "Daydream/Scene/Components/ModelRendererComponent.h"
 #include "EntityHandle.h"
 
 namespace Daydream
@@ -40,7 +39,6 @@ namespace Daydream
 
 		// 자식 핸들 목록을 반환
 		const Array<EntityHandle>& GetChildrenHandles() const { return childrenHandles; }
-		void ReorderChild(EntityHandle _childHandle, UInt64 _newIndex);
 
 		void ResetSelf();
 
