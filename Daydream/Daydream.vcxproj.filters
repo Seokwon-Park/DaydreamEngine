@@ -831,6 +831,9 @@
     <ClInclude Include="Vendor\DreamSTL\Include\DreamSTL\ListIterator.inl">
       <Filter>Vendor\DreamSTL\Include\DreamSTL</Filter>
     </ClInclude>
+    <ClInclude Include="Vendor\DreamSTL\Include\DreamSTL\Optional.h">
+      <Filter>Vendor\DreamSTL\Include\DreamSTL</Filter>
+    </ClInclude>
     <ClInclude Include="Vendor\DreamSTL\Include\DreamSTL\Queue.h">
       <Filter>Vendor\DreamSTL\Include\DreamSTL</Filter>
     </ClInclude>

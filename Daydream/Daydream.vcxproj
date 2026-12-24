@@ -341,6 +341,7 @@
     <ClInclude Include="Vendor\DreamSTL\Include\DreamSTL\List.inl" />
     <ClInclude Include="Vendor\DreamSTL\Include\DreamSTL\ListIterator.h" />
     <ClInclude Include="Vendor\DreamSTL\Include\DreamSTL\ListIterator.inl" />
+    <ClInclude Include="Vendor\DreamSTL\Include\DreamSTL\Optional.h" />
     <ClInclude Include="Vendor\DreamSTL\Include\DreamSTL\Queue.h" />
     <ClInclude Include="Vendor\DreamSTL\Include\DreamSTL\Queue.inl" />
     <ClInclude Include="Vendor\DreamSTL\Include\DreamSTL\ReverseIterator.h" />

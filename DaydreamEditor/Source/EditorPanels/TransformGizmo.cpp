@@ -314,7 +314,7 @@ namespace Daydream
 				};
 
 			const Vector3 toEye = _view.GetDirectionToEye(origin);
-			const Vector3 grabbed = *std::min_element(ring.begin(), ring.end(), [&](const Vector3& _a, const Vector3& _b)
+			const Vector3 grabbed = *DreamSTL::MinElement(ring.begin(), ring.end(), [&](const Vector3& _a, const Vector3& _b)
 				{
 					// 겹쳐 보이는 앞뒤의 점 중에서는 앞의 것을 잡는다
 					const bool isFrontA = Vector3::Dot(_a - origin, toEye) >= 0.0f;
@@ -327,7 +327,7 @@ namespace Daydream
 			// 옆에서 본 고리의 끝에서는 눈 쪽으로 움직여서 방향이 없다. 가장 앞의 점은 언제나 옆으로 움직인다
 			if (rotateDirection.Length() < 3.0f)
 			{
-				rotateDirection = getDirection(*std::max_element(ring.begin(), ring.end(), [&](const Vector3& _a, const Vector3& _b)
+				rotateDirection = getDirection(*DreamSTL::MaxElement(ring.begin(), ring.end(), [&](const Vector3& _a, const Vector3& _b)
 					{
 						return Vector3::Dot(_a - origin, toEye) < Vector3::Dot(_b - origin, toEye);
 					}));

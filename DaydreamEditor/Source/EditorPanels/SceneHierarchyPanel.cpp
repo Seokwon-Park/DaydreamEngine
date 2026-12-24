@@ -1,6 +1,5 @@
 #include "SceneHierarchyPanel.h"
 
-#include <algorithm>
 #include <variant>
 
 #include "ReverieGUI/ReverieGUI.h"
@@ -184,7 +183,8 @@ namespace Daydream
 	{
 		if (_gui.WantsTextInput()) return;
 
-		const bool isPressed = std::ranges::any_of(_gui.GetInput().keyboard, [](const Reverie::KeyboardEvent& _event)
+		const auto& events = _gui.GetInput().keyboard;
+		const bool isPressed = DreamSTL::AnyOf(events.data(), events.data() + events.size(), [](const Reverie::KeyboardEvent& _event)
 			{
 				const auto* key = std::get_if<Reverie::KeyEvent>(&_event);
 				return key != nullptr && key->key == Reverie::Key::Delete;

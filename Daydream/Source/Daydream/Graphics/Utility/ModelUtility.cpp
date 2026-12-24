@@ -11,7 +11,7 @@ namespace Daydream
 
 		void FillNormals(MeshData& _mesh)
 		{
-			if (std::none_of(_mesh.vertices.begin(), _mesh.vertices.end(), [](const Vertex& _vertex) { return IsZero(_vertex.normal); })) return;
+			if (!DreamSTL::AnyOf(_mesh.vertices.begin(), _mesh.vertices.end(), [](const Vertex& _vertex) { return IsZero(_vertex.normal); })) return;
 
 			Array<Vector3> sums(_mesh.vertices.Size());
 			for (UInt32 i = 0; i < _mesh.indices.Size(); i += 3)
@@ -34,7 +34,7 @@ namespace Daydream
 		// A tangent points to where u grows. Shaders normalize it, so it must not be zero.
 		void FillTangents(MeshData& _mesh)
 		{
-			if (std::none_of(_mesh.vertices.begin(), _mesh.vertices.end(), [](const Vertex& _vertex) { return IsZero(_vertex.tangent); })) return;
+			if (!DreamSTL::AnyOf(_mesh.vertices.begin(), _mesh.vertices.end(), [](const Vertex& _vertex) { return IsZero(_vertex.tangent); })) return;
 
 			Array<Vector3> sums(_mesh.vertices.Size());
 			for (UInt32 i = 0; i < _mesh.indices.Size(); i += 3)
@@ -72,7 +72,7 @@ namespace Daydream
 		bool HasAllMaterials(const NodeData& _node, Int32 _materialCount)
 		{
 			if (_node.meshIndex != -1 && (_node.materialIndex < 0 || _node.materialIndex >= _materialCount)) return false;
-			return std::all_of(_node.children.begin(), _node.children.end(), [&](const NodeData& _child) { return HasAllMaterials(_child, _materialCount); });
+			return DreamSTL::AllOf(_node.children.begin(), _node.children.end(), [&](const NodeData& _child) { return HasAllMaterials(_child, _materialCount); });
 		}
 
 		void SetMissingMaterials(NodeData& _node, Int32 _defaultMaterial)
