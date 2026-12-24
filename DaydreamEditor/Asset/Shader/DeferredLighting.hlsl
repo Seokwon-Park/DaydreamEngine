@@ -31,6 +31,7 @@ cbuffer LightViewProjection : register(b4)
 //// G-Buffer 샘플링을 위한 샘플러 (Point Sampler 권장)
 //SamplerState g_PointSampler : register(s8);
 
+// G-Buffer 넷은 Load로만 읽지만, combinedImageSampler는 샘플러도 선언해야 컴파일된다
 [[vk::combinedImageSampler]][[vk::binding(5, 0)]]
 Texture2D PositionTexture : register(t0);
 [[vk::combinedImageSampler]][[vk::binding(5, 0)]]
@@ -87,7 +88,10 @@ PSOutput PSMain(VSOutput input)
     PSOutput output = (PSOutput) 0;
     
     // --- 1. G-Buffer에서 데이터 샘플링 ---
-    float2 uv = input.uv;
+    // G-Buffer는 그리는 크기보다 클 수 있으므로 uv 대신 같은 자리의 픽셀을 읽는다
+    // uv를 전혀 안 쓰면 입력에서 빠져서, DX11에서 SV_Position의 자리가 정점 셰이더의 출력과 어긋난다
+    const float2 dummy = input.uv - input.uv;
+    const int3 pixel = int3(input.position.xy + dummy, 0);
 
     //int3 pixelCoord = int3(input.position.xy, 0);
     
@@ -133,7 +137,7 @@ PSOutput PSMain(VSOutput input)
     //    }
     //}
 
-    float4 posData = PositionTexture.Sample(PositionTextureSampler, uv);
+    float4 posData = PositionTexture.Load(pixel);
     float3 worldPosition = posData.xyz;
     
     // G-Buffer가 비어있는 픽셀(배경)은 스킵
@@ -143,9 +147,9 @@ PSOutput PSMain(VSOutput input)
         discard; // 또는 배경색(스카이박스) 출력
     }
 
-    float3 N = NormalTexture.Sample(NormalTextureSampler, uv).xyz;
-    float3 albedo = AlbedoTexture.Sample(AlbedoTextureSampler, uv).rgb;
-    float4 matData = RMAOTexture.Sample(RMAOTextureSampler, uv);
+    float3 N = NormalTexture.Load(pixel).xyz;
+    float3 albedo = AlbedoTexture.Load(pixel).rgb;
+    float4 matData = RMAOTexture.Load(pixel);
     float metallic = matData.b;
     float roughness = matData.g;
     float ao = matData.r;

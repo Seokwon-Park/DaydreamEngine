@@ -71,10 +71,13 @@ namespace Daydream
 
 	void SceneRenderer::RenderScene(const SceneData& _sceneData)
 	{
-		UInt32 width = _sceneData.width;
-		UInt32 height = _sceneData.height;
+		drawWidth = Math::Max(1U, _sceneData.width);
+		drawHeight = Math::Max(1U, _sceneData.height);
+		GrowResultTexture(drawWidth, drawHeight);
 
-		ValidateResultTexture(width, height);
+		// G버퍼도 결과와 같은 크기로 만들고 같은 만큼만 그린다
+		const UInt32 width = result.texture->GetWidth();
+		const UInt32 height = result.texture->GetHeight();
 
 		Scene* scene = _sceneData.scene;
 		CameraData cameraData = _sceneData.cameraData;
@@ -111,13 +114,13 @@ namespace Daydream
 		renderGraph->SetTexture("BRDFLUT", skybox->GetBRDFTexture());
 		renderGraph->SetTexture("TextureCubemap", skybox->GetSkyboxTexture());
 
-		RenderGraphResourceHandle positionHandle = renderGraph->AddResource("PositionTexture", { RenderFormat::R16G16B16A16_FLOAT, width, height });
-		RenderGraphResourceHandle albedoHandle = renderGraph->AddResource("AlbedoTexture", { RenderFormat::R8G8B8A8_UNORM, width, height });
-		RenderGraphResourceHandle normalHandle = renderGraph->AddResource("NormalTexture", { RenderFormat::R16G16B16A16_FLOAT, width, height });
-		RenderGraphResourceHandle rmaoHandle = renderGraph->AddResource("RMAOTexture", { RenderFormat::R8G8B8A8_UNORM, width, height });
-		RenderGraphResourceHandle gbufferDepthHandle = renderGraph->AddResource("GBufferDepth", { RenderFormat::R24G8_TYPELESS, width, height });
+		RenderGraphResourceHandle positionHandle = renderGraph->AddResource("PositionTexture", { RenderFormat::R16G16B16A16_FLOAT, width, height, drawWidth, drawHeight });
+		RenderGraphResourceHandle albedoHandle = renderGraph->AddResource("AlbedoTexture", { RenderFormat::R8G8B8A8_UNORM, width, height, drawWidth, drawHeight });
+		RenderGraphResourceHandle normalHandle = renderGraph->AddResource("NormalTexture", { RenderFormat::R16G16B16A16_FLOAT, width, height, drawWidth, drawHeight });
+		RenderGraphResourceHandle rmaoHandle = renderGraph->AddResource("RMAOTexture", { RenderFormat::R8G8B8A8_UNORM, width, height, drawWidth, drawHeight });
+		RenderGraphResourceHandle gbufferDepthHandle = renderGraph->AddResource("GBufferDepth", { RenderFormat::R24G8_TYPELESS, width, height, drawWidth, drawHeight });
 		RenderGraphResourceHandle shadowDepthHandle = renderGraph->AddExternalWriteResource("DepthTexture", shadowMap);
-		RenderGraphResourceHandle resultHandle = renderGraph->AddExternalWriteResource("Result", result);
+		RenderGraphResourceHandle resultHandle = renderGraph->AddExternalWriteResource("Result", result, drawWidth, drawHeight);
 
 		// Shadow
 		RenderPassDesc shadowPassDesc{};
@@ -287,19 +290,22 @@ namespace Daydream
 		}
 	}
 
-	void SceneRenderer::ValidateResultTexture(UInt32 width, UInt32 height)
+	void SceneRenderer::GrowResultTexture(UInt32 _width, UInt32 _height)
 	{
-		//만약 요구하는 크기와 현재 씬렌더러의 크기가 다르면
-		if (result.texture->GetWidth() != width || result.texture->GetHeight() != height)
+		const UInt32 oldWidth = result.texture->GetWidth();
+		const UInt32 oldHeight = result.texture->GetHeight();
+		if (_width > oldWidth || _height > oldHeight)
 		{
-			//현재의 텍스쳐는 풀에 던진다(어차피 사용안되면 없어짐)
-			//Renderer::TransitionTextureState(result.texture.get(), ResourceState::Undefined);
+			// 패널을 끌어 키우는 동안 매 프레임 만들지 않도록 넉넉하게 잡는다
+			constexpr UInt32 GrowStep = 128;
+			const auto grow = [](UInt32 _old, UInt32 _new) { return _new > _old ? (_new + GrowStep - 1) / GrowStep * GrowStep : _old; };
+
+			// 쓰던 텍스처는 풀에 돌려주면 GPU가 다 쓴 뒤에 지워진다
 			Renderer::GetTexturePool()->ReturnAllocation(result);
 
-			//크기에 맞춰서 새로운 텍스쳐를 생성한다.
 			Texture2DDesc desc;
-			desc.width = width;
-			desc.height = height;
+			desc.width = grow(oldWidth, _width);
+			desc.height = grow(oldHeight, _height);
 			desc.format = RenderFormat::R8G8B8A8_UNORM;
 			desc.textureUsage = TextureUsage::RenderTarget | TextureUsage::ShaderResource;
 			result.texture = Texture2D::Create(desc);
@@ -312,23 +318,9 @@ namespace Daydream
 			rtvDesc.baseLayer = 0;
 			rtvDesc.layerCount = 1;
 			result.renderTargetView = TextureView::Create(result.texture.Get(), rtvDesc);
-
-			//TextureViewDesc srvDesc{};
-			//srvDesc.type = TextureViewType::ShaderResource;
-			//srvDesc.baseMip = 0;
-			//srvDesc.mipLevels = 1;
-			//srvDesc.baseLayer = 0;
-			//srvDesc.layerCount = 1;
-			//result.shaderResourceView = TextureView::Create(result.texture.get(), srvDesc);
-
-			Renderer::TransitionTextureState(result.texture.Get(), ResourceState::RenderTarget);
-		}
-		else
-		{
-			Renderer::TransitionTextureState(result.texture.Get(), ResourceState::RenderTarget);
 		}
 
+		Renderer::TransitionTextureState(result.texture.Get(), ResourceState::RenderTarget);
 		Renderer::TransitionTextureState(shadowMap.texture.Get(), ResourceState::DepthWrite);
 	}
 }
-

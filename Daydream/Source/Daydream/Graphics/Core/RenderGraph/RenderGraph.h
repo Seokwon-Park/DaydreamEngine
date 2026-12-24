@@ -12,6 +12,10 @@ namespace Daydream
 		RenderFormat format;
 		UInt32 width;
 		UInt32 height;
+
+		// Only this much of the texture is drawn, from its top left. All of it if 0.
+		UInt32 drawWidth = 0;
+		UInt32 drawHeight = 0;
 	};
 
 	struct ResourceNode
@@ -20,6 +24,8 @@ namespace Daydream
 		RenderFormat format = RenderFormat::UNKNOWN;
 		UInt32 width = 0;
 		UInt32 height = 0;
+		UInt32 drawWidth = 0;
+		UInt32 drawHeight = 0;
 
 		// First and last pass that touch it, in execution order.
 		UInt32 firstPass = UINT32_MAX;
@@ -43,7 +49,7 @@ namespace Daydream
 
 		RenderGraphResourceHandle AddResource(const String& _name, const RenderGraphResourceDesc& _desc);
 		// Only borrows _texture: it has to outlive Execute.
-		RenderGraphResourceHandle AddExternalWriteResource(const String& _name, const Texture2DAllocation& _texture);
+		RenderGraphResourceHandle AddExternalWriteResource(const String& _name, const Texture2DAllocation& _texture, UInt32 _drawWidth = 0, UInt32 _drawHeight = 0);
 		RenderGraphPassHandle AddRenderPass(const String& _name, const RenderPassDesc& _desc);
 
 		// Values every pass can use. A shader gets the ones it asks for by name.

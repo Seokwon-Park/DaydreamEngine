@@ -84,7 +84,6 @@ namespace Daydream
 
 	void EditorLayer::OnUpdate(Float32 _deltaTime)
 	{
-		// 씬은 늘 같은 크기로 그려서 뷰포트에 맞춰 늘린다. 늘어난 만큼 넓게 그려야 찌그러지지 않는다
 		if (const Vector2 size = viewportPanel->GetSize(); size.x >= 1.0f && size.y >= 1.0f)
 		{
 			editorCamera->UpdateAspectRatio(static_cast<UInt32>(size.x), static_cast<UInt32>(size.y));
@@ -112,8 +111,8 @@ namespace Daydream
 		SceneData sceneData;
 		sceneData.cameraData = editorCamera->GetCameraData();
 		sceneData.scene = activeScene.Get();
-		sceneData.width = 1920;
-		sceneData.height = 1080;
+		sceneData.width = static_cast<UInt32>(viewportPanel->GetSize().x);
+		sceneData.height = static_cast<UInt32>(viewportPanel->GetSize().y);
 		sceneRenderer->RenderScene(sceneData);
 		//RenderGraph renderGraph;
 		//RenderGraphResourceDesc desc{};

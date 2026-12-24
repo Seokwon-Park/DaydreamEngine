@@ -174,7 +174,8 @@ namespace Daydream
 
 		GetD3D12ActiveCommandList()->SetGraphicsRootDescriptorTable(d3d12PipelineState->GetDescriptorTableIndex(_name), d3d12Tex->GetGPUHandle());
 		String samplerName = _name + "Sampler";
-		const ShaderReflectionData* samplerInfo = currentGraphicsPipelineState->GetBindingInfo(samplerName);
+		// Load로만 읽는 텍스처는 샘플러가 없다
+		if (!d3d12PipelineState->HasDescriptorTable(samplerName)) return;
 		GetD3D12ActiveCommandList()->SetGraphicsRootDescriptorTable(d3d12PipelineState->GetDescriptorTableIndex(samplerName), d3d12Sampler->GetSamplerHandle());
 	}
 

@@ -16,6 +16,7 @@ namespace Daydream
 		ID3D12RootSignature* GetID3D12RootSignature() const { return rootSignature.Get(); }
 		ID3D12PipelineState* GetID3D12PipelineState() const { return pipeline.Get(); }
 		UInt32 GetDescriptorTableIndex(String _resourceName) const;
+		bool HasDescriptorTable(const String& _resourceName) const { return descriptorTable.Contains(_resourceName); }
 	protected:
 
 	private:

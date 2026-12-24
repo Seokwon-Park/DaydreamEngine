@@ -17,6 +17,7 @@ namespace Daydream
     {
         Scene* scene;
         CameraData cameraData;
+        // 그릴 크기. 결과 텍스처는 이보다 클 수 있다
         UInt32 width;
         UInt32 height;
     };
@@ -43,6 +44,9 @@ namespace Daydream
         virtual void RenderScene(const SceneData& _sceneData);
         
 
+        // 결과 텍스처는 커지기만 하므로, 왼쪽 위에서 GetDrawWidth x GetDrawHeight만큼만 이번에 그린 그림이다
+        UInt32 GetDrawWidth() const { return drawWidth; }
+        UInt32 GetDrawHeight() const { return drawHeight; }
         Texture2D* GetResult() const { return result.texture.Get(); };
         TextureView* GetResultView() const { return result.texture->GetDefaultSRV(); };
 
@@ -54,13 +58,16 @@ namespace Daydream
         RenderGraphDrawList CreateDrawListFromScene(Scene* _scene, const CameraData& _cameraData);
         void PrepareSky(Scene* _scene);
         void PrepareLighting(Scene* _scene, const CameraData& _cameraData);
-        void ValidateResultTexture(UInt32 width, UInt32 height);
+        // 결과 텍스처가 작으면 더 큰 것으로 바꾼다. 크면 그대로 둔다
+        void GrowResultTexture(UInt32 _width, UInt32 _height);
 
         LightComponent* GetLightComponent() const { return mainLightComponent; }
 
         LightComponent* mainLightComponent = nullptr;
 
         Texture2DAllocation result;
+        UInt32 drawWidth = 1;
+        UInt32 drawHeight = 1;
         Texture2DAllocation shadowMap;
 
         SceneLightingData lightData;

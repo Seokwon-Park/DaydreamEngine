@@ -58,18 +58,22 @@ namespace Daydream
 		node.format = _desc.format;
 		node.width = _desc.width;
 		node.height = _desc.height;
+		node.drawWidth = _desc.drawWidth != 0 ? _desc.drawWidth : node.width;
+		node.drawHeight = _desc.drawHeight != 0 ? _desc.drawHeight : node.height;
 
 		resources.Add(std::move(node));
 		return { static_cast<UInt32>(resources.Size() - 1) };
 	}
 
-	RenderGraphResourceHandle RenderGraph::AddExternalWriteResource(const String& _name, const Texture2DAllocation& _textureAlloc)
+	RenderGraphResourceHandle RenderGraph::AddExternalWriteResource(const String& _name, const Texture2DAllocation& _textureAlloc, UInt32 _drawWidth, UInt32 _drawHeight)
 	{
 		ResourceNode node{};
 		node.name = _name;
 		node.format = _textureAlloc.texture->GetFormat();
 		node.width = _textureAlloc.texture->GetWidth();
 		node.height = _textureAlloc.texture->GetHeight();
+		node.drawWidth = _drawWidth != 0 ? _drawWidth : node.width;
+		node.drawHeight = _drawHeight != 0 ? _drawHeight : node.height;
 		node.isExternal = true;
 		node.external = &_textureAlloc;
 
@@ -150,8 +154,8 @@ namespace Daydream
 			auto prepareTarget = [&](const RenderGraphWrite& _write) -> const Texture2DAllocation&
 				{
 					ResourceNode& resource = resources[_write.resource];
-					renderingInfo.renderArea.width = resource.width;
-					renderingInfo.renderArea.height = resource.height;
+					renderingInfo.renderArea.width = resource.drawWidth;
+					renderingInfo.renderArea.height = resource.drawHeight;
 
 					if (!resource.isExternal && resource.firstPass == passId)
 					{
@@ -373,9 +377,14 @@ namespace Daydream
 				}
 
 				if (firstTarget == nullptr) firstTarget = &resource;
-				if (resource.width != firstTarget->width || resource.height != firstTarget->height)
+				if (resource.width != firstTarget->width || resource.height != firstTarget->height
+					|| resource.drawWidth != firstTarget->drawWidth || resource.drawHeight != firstTarget->drawHeight)
 				{
 					fail("writes " + firstTarget->name + " and " + resource.name + ", which have different sizes");
+				}
+				if (resource.drawWidth > resource.width || resource.drawHeight > resource.height)
+				{
+					fail("draws outside of " + resource.name);
 				}
 			});
 		if (firstTarget == nullptr) fail("writes nothing");

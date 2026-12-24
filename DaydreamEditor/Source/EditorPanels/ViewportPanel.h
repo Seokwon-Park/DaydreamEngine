@@ -24,6 +24,8 @@ namespace Daydream
 
 		void OnGuiRender(Reverie::Context& _gui) override;
 	private:
+		// 결과 텍스처에서 이번에 그린 부분
+		Reverie::Rect GetImageUV(const Reverie::Rect& _rect) const;
 		void UpdateCameraControl(Reverie::Context& _gui, Reverie::WidgetId _view);
 		void UpdateGizmo(const Reverie::Context& _gui, const Reverie::ButtonState& _view, const Reverie::Rect& _rect);
 
