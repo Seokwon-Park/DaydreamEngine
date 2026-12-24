@@ -4,6 +4,7 @@
 #include <cmath>
 #include <string_view>
 
+#include "DreamSTL/Algorithm.h"
 #include "ReverieGUI/ReverieGUI.h"
 
 namespace Daydream
@@ -36,7 +37,7 @@ namespace Daydream
 		folderAge += _gui.GetDeltaTime();
 		if (folderAge >= RefreshSeconds)
 		{
-			folders.clear();
+			folders.Clear();
 			folderAge = 0.0f;
 		}
 		if (!FileSystem::IsDirectory(currentPath))
@@ -57,7 +58,7 @@ namespace Daydream
 	void AssetBrowserPanel::DrawFolderTree(Reverie::Context& _gui, const Path& _path, std::string_view _name)
 	{
 		const Folder& folder = GetFolder(_path);
-		const Reverie::TreeScope node(_gui, _name, { .selected = _path == currentPath, .leaf = folder.folders.empty(), .defaultOpen = _path == RootPath });
+		const Reverie::TreeScope node(_gui, _name, { .selected = _path == currentPath, .leaf = folder.folders.IsEmpty(), .defaultOpen = _path == RootPath });
 		if (node.IsClicked())
 		{
 			currentPath = _path;
@@ -76,8 +77,8 @@ namespace Daydream
 		hasLoadedThumbnail = false;
 
 		const Folder& folder = GetFolder(currentPath);
-		const int folderCount = static_cast<int>(folder.folders.size());
-		const int count = folderCount + static_cast<int>(folder.files.size());
+		const int folderCount = static_cast<int>(folder.folders.Size());
+		const int count = folderCount + static_cast<int>(folder.files.Size());
 
 		const Reverie::Theme& theme = _gui.GetTheme();
 		const float rowHeight = GetCellHeight(_gui) + CellGap;
@@ -161,9 +162,11 @@ namespace Daydream
 
 	const AssetBrowserPanel::Folder& AssetBrowserPanel::GetFolder(const Path& _path)
 	{
-		const auto [found, isNew] = folders.try_emplace(_path.ToString());
-		Folder& folder = found->second;
-		if (!isNew) return folder;
+		UniquePtr<Folder>& found = folders[_path.ToString()];
+		if (found) return *found;
+
+		found = MakeUnique<Folder>();
+		Folder& folder = *found;
 
 		Array<DirectoryEntry> entries;
 		FileSystem::ReadDirectory(_path, entries);
@@ -172,7 +175,7 @@ namespace Daydream
 			Entry entry = { std::string(ToStdView(item.path.GetFileName())), item.path };
 			if (item.isDirectory)
 			{
-				folder.folders.push_back(Move(entry));
+				folder.folders.Add(Move(entry));
 				continue;
 			}
 			if (entry.path.GetExtension() == ".ddmeta") continue;   // 에셋마다 하나씩 있는 엔진의 파일
@@ -182,10 +185,12 @@ namespace Daydream
 			{
 				entry.handle = AssetManager::GetAssetHandleByPath(entry.path);
 			}
-			folder.files.push_back(Move(entry));
+			folder.files.Add(Move(entry));
 		}
-		std::ranges::sort(folder.folders, {}, &Entry::name);
-		std::ranges::sort(folder.files, {}, &Entry::name);
+
+		const auto isNameLess = [](const Entry& _a, const Entry& _b) { return _a.name < _b.name; };
+		DreamSTL::Sort(folder.folders.Data(), folder.folders.Data() + folder.folders.Size(), isNameLess);
+		DreamSTL::Sort(folder.files.Data(), folder.files.Data() + folder.files.Size(), isNameLess);
 		return folder;
 	}
 
@@ -199,16 +204,16 @@ namespace Daydream
 		Texture2D* icon = AssetManager::GetAssetByPath<Texture2D>("Resource/FileIcon.png");
 		if (_entry.type != AssetType::Texture2D || !_entry.handle.IsValid()) return icon;
 
-		const auto found = thumbnails.find(_entry.path.ToString());
+		const auto found = thumbnails.Find(_entry.path.ToString());
 		if (found != thumbnails.end())
 		{
-			return found->second != nullptr ? found->second : icon;
+			return found->GetValue() != nullptr ? found->GetValue() : icon;
 		}
 		// 큰 텍스처가 많은 폴더를 열어도 멈추지 않도록 한 프레임에 하나씩 읽는다
 		if (hasLoadedThumbnail) return icon;
 		hasLoadedThumbnail = true;
 		Texture2D* texture = AssetManager::GetAsset<Texture2D>(_entry.handle);
-		thumbnails.emplace(_entry.path.ToString(), texture);
+		thumbnails.Add(_entry.path.ToString(), texture);
 		return texture != nullptr ? texture : icon;
 	}
 }
