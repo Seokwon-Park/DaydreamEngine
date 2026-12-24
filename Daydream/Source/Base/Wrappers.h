@@ -23,15 +23,6 @@ namespace Daydream
 	// 값이 있거나 없다. 없는 상태는 {}로 쓴다
 	using DreamSTL::Optional;
 
-	template <typename T1, typename T2>
-	using Pair = std::pair<T1, T2>;
-
-	template <typename T1, typename T2>
-	constexpr Pair<T1, T2> MakePair(T1&& _first, T2&& _second)
-	{
-		return std::make_pair<T1, T2>(Forward<T1>(_first), Forward<T2>(_second));
-	}
-
 	using Byte = std::byte;
 
 	// DreamSTL의 String. 15자까지는 할당하지 않는다. 찾는 함수는 못 찾으면 InvalidIndex를 돌려준다

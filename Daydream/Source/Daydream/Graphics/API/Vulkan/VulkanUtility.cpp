@@ -4,7 +4,7 @@
 
 namespace Daydream::GraphicsUtility::Vulkan
 {
-	Pair<vk::PipelineStageFlags, vk::AccessFlags> ConvertToVulkanStageAndAccess(ResourceState _state)
+	StageAndAccess ConvertToVulkanStageAndAccess(ResourceState _state)
 	{
 		vk::PipelineStageFlags stage;
 		vk::AccessFlags access;

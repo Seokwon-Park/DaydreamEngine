@@ -529,13 +529,8 @@ namespace Daydream
 
 		const VulkanGPUTexture* vkTexture = Cast<const VulkanGPUTexture*>(_texture);
 
-		vk::PipelineStageFlags srcStage;
-		vk::AccessFlags srcAccess;
-		std::tie(srcStage, srcAccess) = GraphicsUtility::Vulkan::ConvertToVulkanStageAndAccess(beforeState);
-
-		vk::PipelineStageFlags dstStage;
-		vk::AccessFlags dstAccess;
-		std::tie(dstStage, dstAccess) = GraphicsUtility::Vulkan::ConvertToVulkanStageAndAccess(_afterState);
+		const auto [srcStage, srcAccess] = GraphicsUtility::Vulkan::ConvertToVulkanStageAndAccess(beforeState);
+		const auto [dstStage, dstAccess] = GraphicsUtility::Vulkan::ConvertToVulkanStageAndAccess(_afterState);
 
 		vk::ImageMemoryBarrier barrier{};
 		barrier.image = vkTexture->GetVkImage();
@@ -575,13 +570,8 @@ namespace Daydream
 
 		VulkanGPUBuffer* vkBuffer = Cast<VulkanGPUBuffer*>(_buffer);
 
-		vk::PipelineStageFlags srcStage;
-		vk::AccessFlags srcAccess;
-		std::tie(srcStage, srcAccess) = GraphicsUtility::Vulkan::ConvertToVulkanStageAndAccess(beforeState);
-
-		vk::PipelineStageFlags dstStage;
-		vk::AccessFlags dstAccess;
-		std::tie(dstStage, dstAccess) = GraphicsUtility::Vulkan::ConvertToVulkanStageAndAccess(_afterState);
+		const auto [srcStage, srcAccess] = GraphicsUtility::Vulkan::ConvertToVulkanStageAndAccess(beforeState);
+		const auto [dstStage, dstAccess] = GraphicsUtility::Vulkan::ConvertToVulkanStageAndAccess(_afterState);
 
 		vk::BufferMemoryBarrier barrier;
 		barrier.srcAccessMask = srcAccess;

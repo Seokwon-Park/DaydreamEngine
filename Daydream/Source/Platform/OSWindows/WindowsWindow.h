@@ -31,11 +31,11 @@ namespace Daydream
 		inline virtual int GetKeyState(int _key) const override { return windowData.keyStates[_key]; }
 		inline virtual int GetMouseState(int _button) const override { return windowData.mouseStates[_button]; }
 
-		inline Pair<Float32, Float32> GetMousePos() const override
+		inline Vector2 GetMousePos() const override
 		{
 			double xpos, ypos;
 			glfwGetCursorPos(glfwWindow, &xpos, &ypos);
-			return MakePair<Float32, Float32>(static_cast<Float32>(xpos), static_cast<Float32>(ypos));
+			return Vector2(static_cast<Float32>(xpos), static_cast<Float32>(ypos));
 		}
 		void* GetNativeWindow() const override { return glfwWindow; }
 		void* GetOSWindow() const override { return windowHandle; }

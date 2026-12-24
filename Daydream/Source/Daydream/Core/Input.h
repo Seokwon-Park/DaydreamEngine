@@ -22,7 +22,7 @@ namespace Daydream
 		bool GetMousePressed(MouseCode _button) const;
 		bool GetMouseReleased(MouseCode _button) const;
 
-		Pair<Float32, Float32> GetMousePosition() const;
+		Vector2 GetMousePosition() const;
 		Float32 GetMouseX() const;
 		Float32 GetMouseY() const;
 	private:

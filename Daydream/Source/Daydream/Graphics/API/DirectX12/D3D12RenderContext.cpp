@@ -332,7 +332,8 @@ namespace Daydream
 		bool isArray = (_texture->GetDesc().type == TextureType::TextureCube || _texture->GetDesc().layerCount > 1);
 
 		Array<D3D12_CPU_DESCRIPTOR_HANDLE> rtvHandles(mipLevels * layerCount);
-		Array<Pair<D3D12_CPU_DESCRIPTOR_HANDLE, D3D12_GPU_DESCRIPTOR_HANDLE>> srvHandles(mipLevels * layerCount);
+		Array<D3D12_CPU_DESCRIPTOR_HANDLE> srvCPUHandles(mipLevels * layerCount);
+		Array<D3D12_GPU_DESCRIPTOR_HANDLE> srvGPUHandles(mipLevels * layerCount);
 
 		D3D12_RENDER_TARGET_VIEW_DESC rtvDesc{};
 		D3D12_SHADER_RESOURCE_VIEW_DESC srvDesc{};
@@ -361,8 +362,8 @@ namespace Daydream
 					srvDesc.Texture2D.MipLevels = 1;
 				}
 
-				device->GetCBVSRVUAVHeapAlloc().Alloc(&srvHandles[currentIndex].first, &srvHandles[currentIndex].second);
-				device->GetDevice()->CreateShaderResourceView(d3d12Texture->GetID3D12Resource(), &srvDesc, srvHandles[currentIndex].first);
+				device->GetCBVSRVUAVHeapAlloc().Alloc(&srvCPUHandles[currentIndex], &srvGPUHandles[currentIndex]);
+				device->GetDevice()->CreateShaderResourceView(d3d12Texture->GetID3D12Resource(), &srvDesc, srvCPUHandles[currentIndex]);
 
 				if (baseMip > 0)
 				{
@@ -438,7 +439,7 @@ namespace Daydream
 				barrier.Transition.StateAfter = D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE;
 				GetD3D12ActiveCommandList()->ResourceBarrier(1, &barrier);
 
-				GetD3D12ActiveCommandList()->SetGraphicsRootDescriptorTable(d3d12PipelineState->GetDescriptorTableIndex("Texture"), srvHandles[prevIndex].second);
+				GetD3D12ActiveCommandList()->SetGraphicsRootDescriptorTable(d3d12PipelineState->GetDescriptorTableIndex("Texture"), srvGPUHandles[prevIndex]);
 
 				//GetD3D12ActiveCommandList()->ClearRenderTargetView(d3d12Tex->GetRTVCPUHandle(index), color, 0, nullptr);
 
@@ -458,7 +459,7 @@ namespace Daydream
 		}
 
 		// The views are only for this function.
-		for (const auto& [cpuHandle, gpuHandle] : srvHandles) device->GetCBVSRVUAVHeapAlloc().Retire(cpuHandle);
+		for (const D3D12_CPU_DESCRIPTOR_HANDLE& srvHandle : srvCPUHandles) device->GetCBVSRVUAVHeapAlloc().Retire(srvHandle);
 		for (const D3D12_CPU_DESCRIPTOR_HANDLE& rtvHandle : rtvHandles) device->GetRTVHeapAlloc().Retire(rtvHandle);
 	}
 	void D3D12RenderContext::TransitionTextureState(GPUTexture* _texture, ResourceState _afterState, UInt32 _baseMip, UInt32 _mipLevels, UInt32 _baseLayer, UInt32 _layerCount)
