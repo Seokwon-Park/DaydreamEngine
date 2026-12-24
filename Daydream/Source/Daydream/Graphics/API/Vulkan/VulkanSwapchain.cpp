@@ -36,12 +36,10 @@ namespace Daydream
 		fenceInfo.flags = vk::FenceCreateFlagBits::eSignaled;
 
 		imageAvailableSemaphores.Resize(imageCount);
-		renderFinishedSemaphores.Resize(imageCount);
 		inFlightFences.Resize(imageCount);
 		for (UInt32 i = 0; i < imageCount; i++)
 		{
 			imageAvailableSemaphores[i] = device->GetDevice().createSemaphoreUnique(semaphoreInfo);
-			renderFinishedSemaphores[i] = device->GetDevice().createSemaphoreUnique(semaphoreInfo);
 			inFlightFences[i] = device->GetDevice().createFenceUnique(fenceInfo);
 		}
 
@@ -120,6 +118,11 @@ namespace Daydream
 	}
 	void VulkanSwapchain::SetVSync(bool _enabled)
 	{
+		if (desc.isVSync == _enabled) return;
+
+		// 표시 방식은 스왑체인을 만들 때 정해지므로 다음 BeginFrame에서 다시 만든다
+		desc.isVSync = _enabled;
+		isSwapchainResized = true;
 	}
 	void VulkanSwapchain::Present()
 	{
@@ -133,7 +136,7 @@ namespace Daydream
 
 		vk::PresentInfoKHR presentInfo{};
 		presentInfo.waitSemaphoreCount = 1;
-		presentInfo.pWaitSemaphores = &renderFinishedSemaphores[currentFrame].get();
+		presentInfo.pWaitSemaphores = &renderFinishedSemaphores[imageIndex].get();
 
 		//vk::SwapchainKHR Swapchains[] = { swapchain };
 		presentInfo.swapchainCount = 1;
@@ -253,7 +256,7 @@ namespace Daydream
 		//렌더링이 끝나면 여기다가 신호를 보내라.
 		//VkSemaphore signalSemaphores[] = { renderFinishedSemaphore };
 		submitInfo.signalSemaphoreCount = canPresent ? 1 : 0;
-		submitInfo.pSignalSemaphores = &renderFinishedSemaphores[currentFrame].get();
+		submitInfo.pSignalSemaphores = &renderFinishedSemaphores[imageIndex].get();
 
 		vk::Result result = device->GetGraphicsQueue().submit(1, &submitInfo, fence);
 	}
@@ -287,11 +290,15 @@ namespace Daydream
 	}
 	vk::PresentModeKHR VulkanSwapchain::ChooseSwapPresentMode(const Array<vk::PresentModeKHR>& _availablePresentModes)
 	{
-		for (const vk::PresentModeKHR& availablePresentMode : _availablePresentModes)
+		// Fifo는 모니터 주사율에 맞춰 기다린다. 모든 장치가 지원한다
+		if (desc.isVSync) return vk::PresentModeKHR::eFifo;
+
+		// Mailbox는 기다리지 않고 화면도 찢어지지 않는다. Immediate는 찢어질 수 있다
+		for (const vk::PresentModeKHR wanted : { vk::PresentModeKHR::eMailbox, vk::PresentModeKHR::eImmediate })
 		{
-			if (availablePresentMode == vk::PresentModeKHR::eMailbox)
+			for (const vk::PresentModeKHR available : _availablePresentModes)
 			{
-				return availablePresentMode;
+				if (available == wanted) return available;
 			}
 		}
 
@@ -331,6 +338,15 @@ namespace Daydream
 		viewDesc.format = desc.format;
 		viewDesc.type = TextureViewType::RenderTarget;
 
+		// 화면에 내는 일이 끝났는지는 그 이미지를 다시 받을 때에야 알 수 있으므로 이미지마다 하나씩 둔다.
+		// 드라이버가 부탁한 것보다 이미지를 많이 줄 수 있다
+		const UInt32 backBufferCount = canPresent ? static_cast<UInt32>(swapchainImages.Size()) : 1;
+		renderFinishedSemaphores.Clear();
+		for (UInt32 i = 0; i < backBufferCount; i++)
+		{
+			renderFinishedSemaphores.Add(device->GetDevice().createSemaphoreUnique({}));
+		}
+
 		if (!canPresent)
 		{
 			backBufferTextures.Add(MakeShared<VulkanGPUTexture>(device, textureDesc));
@@ -338,9 +354,9 @@ namespace Daydream
 			return;
 		}
 
-		backBufferTextures.Resize(desc.imageCount);
-		backBufferRTVs.Resize(desc.imageCount);
-		for (UInt32 i = 0; i < desc.imageCount; i++)
+		backBufferTextures.Resize(backBufferCount);
+		backBufferRTVs.Resize(backBufferCount);
+		for (UInt32 i = 0; i < backBufferCount; i++)
 		{
 			backBufferTextures[i] = MakeShared<VulkanGPUTexture>(device, textureDesc, swapchainImages[i]);
 			backBufferRTVs[i] = MakeShared<VulkanTextureView>(device, backBufferTextures[i].Get(), viewDesc);

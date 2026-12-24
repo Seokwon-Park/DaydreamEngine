@@ -110,6 +110,7 @@ namespace Daydream
 	}
 	void D3D12Swapchain::SetVSync(bool _enabled)
 	{
+		desc.isVSync = _enabled; // 다음 Present부터 적용된다
 	}
 
 	void D3D12Swapchain::Present()
