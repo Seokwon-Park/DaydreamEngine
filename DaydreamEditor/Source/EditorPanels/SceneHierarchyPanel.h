@@ -1,6 +1,5 @@
 #pragma once
 
-#include <optional>
 #include <string>
 
 #include "Daydream.h"
@@ -39,7 +38,7 @@ namespace Daydream
 		Scene* scene = nullptr;   // 소유하지 않음. 주인은 Editor
 		Entity selectedEntity;
 		Entity entityToDelete;
-		std::optional<ParentChange> parentChange;   // 트리를 그리는 동안에는 계층을 바꿀 수 없어서 모아 둔다
+		Optional<ParentChange> parentChange;   // 트리를 그리는 동안에는 계층을 바꿀 수 없어서 모아 둔다
 
 		bool shouldOpenMenu = false;
 		Entity menuEntity;   // 우클릭한 엔티티. 비어 있으면 빈 곳을 눌렀다

@@ -248,7 +248,7 @@ namespace Daydream
 		if (!shadowLight.IsNull())
 		{
 			// The shader uses the shadow map for the first directional light.
-			std::swap(directionalLights[0], directionalLights[shadowLightPosition]);
+			Swap(directionalLights[0], directionalLights[shadowLightPosition]);
 
 			const WorldTransformComponent& world = *_scene->store.Find<WorldTransformComponent>(shadowLight);
 			lightViewProj.viewMatrix = Matrix4x4::CreateLookToLH(-world.GetForward() * 10.0f, world.GetForward(), world.GetUp());

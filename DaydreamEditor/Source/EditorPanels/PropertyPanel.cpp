@@ -1,8 +1,6 @@
 #include "PropertyPanel.h"
 #include "AssetBrowserPanel.h"
 
-#include <algorithm>
-
 #include "Daydream/Graphics/Resources/Material.h"
 
 #include "ReverieGUI/ReverieGUI.h"
@@ -301,10 +299,10 @@ namespace Daydream
 	{
 		const auto isBefore = [](const AssetMetadata& _a, const AssetMetadata& _b) { return ToView(_a.name) < ToView(_b.name); };
 		meshes = AssetManager::GetAssetsByType(AssetType::Mesh);
-		std::sort(meshes.begin(), meshes.end(), isBefore);
+		DreamSTL::Sort(meshes.begin(), meshes.end(), isBefore);
 		materials = AssetManager::GetAssetsByType(AssetType::Material);
-		std::sort(materials.begin(), materials.end(), isBefore);
+		DreamSTL::Sort(materials.begin(), materials.end(), isBefore);
 		textures = AssetManager::GetAssetsByType(AssetType::Texture2D);
-		std::sort(textures.begin(), textures.end(), isBefore);
+		DreamSTL::Sort(textures.begin(), textures.end(), isBefore);
 	}
 }

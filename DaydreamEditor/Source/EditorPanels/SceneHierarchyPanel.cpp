@@ -36,7 +36,7 @@ namespace Daydream
 		if (parentChange)
 		{
 			SetParent(*scene, parentChange->entity, parentChange->parent);
-			parentChange.reset();
+			parentChange.Reset();
 		}
 	}
 
@@ -58,7 +58,7 @@ namespace Daydream
 		const auto hasParent = [this](const EntityDrag& _drag) { return !GetParent(*scene, _drag.entity).IsNull(); };
 		if (const auto dropped = Reverie::DropTarget<EntityDrag>(_gui, listId, hasParent))
 		{
-			parentChange = { dropped->entity, Entity{} };
+			parentChange = ParentChange{ dropped->entity, Entity{} };
 		}
 
 		if (!searchQuery.empty())
@@ -92,7 +92,7 @@ namespace Daydream
 			};
 		if (const auto dropped = Reverie::DropTarget<EntityDrag>(_gui, canBeChild))
 		{
-			parentChange = { dropped->entity, _entity };
+			parentChange = ParentChange{ dropped->entity, _entity };
 			_gui.SetExpanded(node.GetId(), true); // 접힌 줄에 놓아도 어디로 갔는지 보인다
 		}
 
