@@ -38,7 +38,7 @@ namespace Daydream
 		{
 			const Vec2 line = _to - _from;
 			const Float32 lengthSq = line.LengthSq();
-			const Float32 t = lengthSq > 0.0f ? std::clamp(Vec2::Dot(_point - _from, line) / lengthSq, 0.0f, 1.0f) : 0.0f;
+			const Float32 t = lengthSq > 0.0f ? Math::Clamp(Vec2::Dot(_point - _from, line) / lengthSq, 0.0f, 1.0f) : 0.0f;
 			return Vec2::Distance(_point, _from + line * t);
 		}
 
@@ -397,13 +397,13 @@ namespace Daydream
 		{
 			if (draggedHandle == Center)
 			{
-				result.scale *= std::max(1.0f + (_mouse.x - startMouse.x + startMouse.y - _mouse.y) * ScaleSpeed, MinScaleFactor);
+				result.scale *= Math::Max(1.0f + (_mouse.x - startMouse.x + startMouse.y - _mouse.y) * ScaleSpeed, MinScaleFactor);
 			}
 			else
 			{
 				const std::optional<Float32> position = _view.FindOnAxis(_mouse, startOrigin, startNormal);
 				if (!position) return false;
-				result.scale[draggedHandle] *= std::max(*position / startAxisPosition, MinScaleFactor);
+				result.scale[draggedHandle] *= Math::Max(*position / startAxisPosition, MinScaleFactor);
 			}
 			break;
 		}
@@ -423,7 +423,7 @@ namespace Daydream
 		// 뒤로 가는 축이 앞의 것에 가려지게 한다
 		Int32 order[3] = { AxisX, AxisY, AxisZ };
 		const Vector3 toEye = view.GetDirectionToEye(origin);
-		std::sort(std::begin(order), std::end(order), [&](Int32 _a, Int32 _b) { return Vector3::Dot(axes[_a], toEye) < Vector3::Dot(axes[_b], toEye); });
+		DreamSTL::Sort(std::begin(order), std::end(order), [&](Int32 _a, Int32 _b) { return Vector3::Dot(axes[_a], toEye) < Vector3::Dot(axes[_b], toEye); });
 
 		_draw.PushClipRect(_rect);
 		if (mode == GizmoMode::Rotate)
@@ -465,7 +465,7 @@ namespace Daydream
 		if (screenLength < 1.0f) return;
 		const Vec2 direction = (*to - *from) / screenLength;
 		const Vec2 side = Vec2(-direction.y, direction.x) * ArrowWidth;
-		const Vec2 neck = *to - direction * std::min(ArrowLength, screenLength);
+		const Vec2 neck = *to - direction * Math::Min(ArrowLength, screenLength);
 		const Vec2 head[] = { *to, neck + side, neck - side };
 		_draw.AddLine(*from, neck, color, LineThickness);
 		_draw.AddConvexFilled(head, color);

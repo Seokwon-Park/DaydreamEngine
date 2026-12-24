@@ -175,7 +175,7 @@ namespace Daydream
 		inline static Queue<RenderCommand> singleTimeCommandQueue;
 		inline static Array<UniquePtr<RenderCommandQueue>> commandQueues;
 		//이 큐가 현재 렌더 스레드에서 사용중인지
-		inline static std::array<std::atomic<bool>, MaxCommandListsInFlight> commandQueueBusyFlags;
+		inline static std::atomic<bool> commandQueueBusyFlags[MaxCommandListsInFlight];
 		// 렌더스레드와 충돌 방지
 		inline static std::mutex commandQueueStateMutex;
 		inline static std::condition_variable commandQueueStateCV;

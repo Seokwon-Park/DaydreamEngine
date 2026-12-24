@@ -1,6 +1,5 @@
 #include "AssetBrowserPanel.h"
 
-#include <algorithm>
 #include <cmath>
 #include <string_view>
 
@@ -92,14 +91,14 @@ namespace Daydream
 		const Reverie::BoxScope areaBox(_gui, { .width = Reverie::Size::Grow(), .height = Reverie::Size::Grow(), .style = { .clip = true } }, areaId);
 
 		const float width = area.w - CellGap - theme.scrollbarWidth;
-		const int columns = std::max(1, static_cast<int>(width / (CellWidth + CellGap)));
+		const int columns = Math::Max(1, static_cast<int>(width / (CellWidth + CellGap)));
 		const int rows = (count + columns - 1) / columns;
 
 		// 보이는 줄만 만들고 나머지는 빈칸으로 자리만 잡는다
-		const float maxScroll = std::max(0.0f, static_cast<float>(rows) * rowHeight + CellGap - area.h);
-		const float scroll = std::min(_gui.GetScroll(listId), maxScroll);
-		const int first = std::clamp(static_cast<int>(scroll / rowHeight), 0, rows);
-		const int end = std::min(rows, first + static_cast<int>(std::ceil(area.h / rowHeight)) + 1);
+		const float maxScroll = Math::Max(0.0f, static_cast<float>(rows) * rowHeight + CellGap - area.h);
+		const float scroll = Math::Min(_gui.GetScroll(listId), maxScroll);
+		const int first = Math::Clamp(static_cast<int>(scroll / rowHeight), 0, rows);
+		const int end = Math::Min(rows, first + static_cast<int>(std::ceil(area.h / rowHeight)) + 1);
 
 		const Reverie::ScrollScope list(_gui, listName, { .padding = { CellGap, CellGap, 0.0f, 0.0f }, .style = { .background = theme.field, .border = theme.border, .rounding = theme.rounding } });
 		const auto addSpace = [&](int _rows)
@@ -111,7 +110,7 @@ namespace Daydream
 		for (int row = first; row < end; ++row)
 		{
 			const Reverie::BoxScope line(_gui, { .height = Reverie::Size::Fixed(rowHeight), .gap = CellGap });
-			for (int i = row * columns; i < std::min(count, (row + 1) * columns); ++i)
+			for (int i = row * columns; i < Math::Min(count, (row + 1) * columns); ++i)
 			{
 				const bool isFolder = i < folderCount;
 				DrawEntry(_gui, isFolder ? folder.folders[i] : folder.files[i - folderCount], isFolder);
@@ -141,9 +140,9 @@ namespace Daydream
 					// 원본의 비율을 지킨다
 					const float width = static_cast<float>(thumbnail->GetWidth());
 					const float height = static_cast<float>(thumbnail->GetHeight());
-					const float scale = ThumbnailSize / std::max({ width, height, 1.0f });
+					const float scale = ThumbnailSize / Math::Max(Math::Max(width, height), 1.0f);
 					Reverie::Image(_gui, thumbnail->GetDefaultSRV()->GetGuiTextureId(),
-						Reverie::Size::Fixed(std::max(1.0f, std::round(width * scale))), Reverie::Size::Fixed(std::max(1.0f, std::round(height * scale))));
+						Reverie::Size::Fixed(Math::Max(1.0f, std::round(width * scale))), Reverie::Size::Fixed(Math::Max(1.0f, std::round(height * scale))));
 				}
 			}
 			Reverie::TextWrapped(_gui, _entry.name);

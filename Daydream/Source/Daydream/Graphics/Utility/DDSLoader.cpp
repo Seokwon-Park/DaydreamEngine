@@ -53,8 +53,8 @@ namespace Daydream::DDSLoader
                 }
                 img.faces[face][mip].Resize(size);
                 reader.Read(img.faces[face][mip].Data(), size);
-                width = std::max(1u, width / 2);
-                height = std::max(1u, height / 2);
+                width = Math::Max(1u, width / 2);
+                height = Math::Max(1u, height / 2);
             }
         }
         return img;

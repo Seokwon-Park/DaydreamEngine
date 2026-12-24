@@ -300,7 +300,7 @@ namespace Daydream
 		UInt32 srcZ = _region.srcOffset[2] + _region.srcSubresource.baseLayer;
 		UInt32 dstZ = _region.dstOffset[2] + _region.dstSubresource.baseLayer;
 
-		UInt32 depthExtent = std::max(_region.extent[2], _region.srcSubresource.layerCount);
+		UInt32 depthExtent = Math::Max(_region.extent[2], _region.srcSubresource.layerCount);
 
 		glCopyImageSubData(
 			src->GetTextureID(),								// 원본 텍스처 이름

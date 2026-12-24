@@ -1,7 +1,5 @@
 #include "ConsolePanel.h"
 
-#include <algorithm>
-#include <array>
 #include <cmath>
 #include <chrono>
 #include <ctime>
@@ -13,7 +11,7 @@ namespace Daydream
 	namespace
 	{
 		constexpr UInt32 MaxLineCount = 2000;
-		constexpr std::array<std::string_view, 5> LevelNames = { "Trace", "Info", "Warn", "Error", "Fatal" };   // LogLevel의 순서
+		constexpr std::string_view LevelNames[] = { "Trace", "Info", "Warn", "Error", "Fatal" };   // LogLevel의 순서
 
 		Reverie::Color GetLevelColor(const Reverie::Theme& _theme, LogLevel _level)
 		{
@@ -75,7 +73,7 @@ namespace Daydream
 		Array<Line> taken;
 		{
 			std::lock_guard lock(pendingMutex);
-			std::swap(taken, pendingLines);
+			taken.Swap(pendingLines);
 		}
 		for (Line& line : taken)
 		{
@@ -114,12 +112,12 @@ namespace Daydream
 		// 보이는 줄만 만들고 나머지는 빈칸으로 자리만 잡는다. 줄의 높이가 모두 같아서 계산할 수 있다
 		const Reverie::WidgetId listId = _gui.GetId("Lines");
 		const Reverie::LayoutRect last = _gui.GetLayoutRect(listId).value_or(Reverie::LayoutRect{});
-		const float maxScroll = std::max(0.0f, last.content.y - last.rect.h);
-		const float scroll = std::min(_gui.GetScroll(listId), maxScroll);
+		const float maxScroll = Math::Max(0.0f, last.content.y - last.rect.h);
+		const float scroll = Math::Min(_gui.GetScroll(listId), maxScroll);
 		const int visibleCount = static_cast<int>(std::ceil(last.rect.h / rowHeight)) + 2;
 		const bool isAtEnd = scroll >= maxScroll - 0.5f;   // 새 줄이 오면 따라 내려간다
-		const int first = std::clamp(isAtEnd ? count - visibleCount : static_cast<int>(scroll / rowHeight), 0, count);
-		const int end = std::min(count, first + visibleCount);
+		const int first = Math::Clamp(isAtEnd ? count - visibleCount : static_cast<int>(scroll / rowHeight), 0, count);
+		const int end = Math::Min(count, first + visibleCount);
 
 		const Reverie::ScrollScope list(_gui, "Lines", { .padding = Reverie::Padding::All(1.0f), .style = { .background = theme.field, .border = theme.border, .rounding = theme.rounding }, .stickToEnd = true });
 		const auto addSpace = [&](int _rows)

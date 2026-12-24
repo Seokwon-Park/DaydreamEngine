@@ -308,8 +308,8 @@ namespace Daydream
 				Cast<UInt32>(desc.height)
 			};
 
-			actualExtent.width = std::clamp(actualExtent.width, _capabilities.minImageExtent.width, _capabilities.maxImageExtent.width);
-			actualExtent.height = std::clamp(actualExtent.height, _capabilities.minImageExtent.height, _capabilities.maxImageExtent.height);
+			actualExtent.width = Math::Clamp(actualExtent.width, _capabilities.minImageExtent.width, _capabilities.maxImageExtent.width);
+			actualExtent.height = Math::Clamp(actualExtent.height, _capabilities.minImageExtent.height, _capabilities.maxImageExtent.height);
 
 			return actualExtent;
 		}

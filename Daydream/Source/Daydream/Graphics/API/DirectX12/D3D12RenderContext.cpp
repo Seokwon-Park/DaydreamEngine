@@ -399,8 +399,8 @@ namespace Daydream
 
 		for (UInt32 mip = 1; mip < mipLevels; mip++)
 		{
-			UInt32 mipWidth = std::max(1U, _texture->GetWidth() >> mip);
-			UInt32 mipHeight = std::max(1U, _texture->GetHeight() >> mip);
+			UInt32 mipWidth = Math::Max(1U, _texture->GetWidth() >> mip);
+			UInt32 mipHeight = Math::Max(1U, _texture->GetHeight() >> mip);
 
 			D3D12_RECT rect;
 			rect.left = 0;
