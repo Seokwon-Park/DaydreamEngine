@@ -22,7 +22,7 @@
     <Platform Solution="Debug|x64" Project="x64" />
     <Platform Solution="Release|x64" Project="x64" />
   </Project>
-  <Project Path="Daydream\Vendor\glfw\GLFW.vcxproj" Id="154B857C-0182-860D-AA6E-6C109684020F">
+  <Project Path="Daydream\Vendor\Liminal\Liminal.vcxproj" Id="4B34E7DA-B713-6676-C02B-F14C2C8ACCD7">
     <BuildType Solution="Debug|x64" Project="Debug" />
     <BuildType Solution="Release|x64" Project="Release" />
     <Platform Solution="Debug|x64" Project="x64" />
@@ -47,6 +47,12 @@
     <Platform Solution="Release|x64" Project="x64" />
   </Project>
   <Project Path="Daydream\Vendor\ReverieGUI\Backends\ReverieGUI.DX12.vcxproj" Id="891CEEEF-F5A7-5BB4-FEB8-DEA86AC3B7B4">
+    <BuildType Solution="Debug|x64" Project="Debug" />
+    <BuildType Solution="Release|x64" Project="Release" />
+    <Platform Solution="Debug|x64" Project="x64" />
+    <Platform Solution="Release|x64" Project="x64" />
+  </Project>
+  <Project Path="Daydream\Vendor\ReverieGUI\Backends\ReverieGUI.Liminal.vcxproj" Id="901CABB4-7C00-6C0A-E560-665DD163568C">
     <BuildType Solution="Debug|x64" Project="Debug" />
     <BuildType Solution="Release|x64" Project="Release" />
     <Platform Solution="Debug|x64" Project="x64" />

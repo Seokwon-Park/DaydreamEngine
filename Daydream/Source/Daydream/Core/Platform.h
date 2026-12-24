@@ -16,7 +16,7 @@ namespace Daydream::Platform
 	void DestroyGLContext(GLContext* _context);
 
 	// 창을 OpenGL로 그릴 수 있게 준비한다. 실패하면 nullptr. 창보다 먼저 없애야 한다
-	// _osWindow: OS의 창 핸들 (Windows에서는 HWND). GLFWwindow*가 아니다
+	// _osWindow: OS의 창 핸들 (Windows에서는 HWND). Liminal::Window*가 아니다
 	GLSurface* CreateGLSurface(void* _osWindow);
 	void DestroyGLSurface(GLSurface* _surface);
 

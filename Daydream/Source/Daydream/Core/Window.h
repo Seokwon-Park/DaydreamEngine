@@ -4,12 +4,14 @@
 #include "Daydream/Event/Event.h"
 #include "Daydream/Graphics/Core/Swapchain.h"
 
+namespace Liminal { struct Event; }
+
 namespace Daydream
 {
 	struct WindowDesc
 	{
 		String title;
-		UInt32 width;
+		UInt32 width;	// 테두리를 뺀 안쪽 크기, 픽셀
 		UInt32 height;
 
 		WindowDesc(const String& _title = "Daydream Engine",
@@ -21,12 +23,13 @@ namespace Daydream
 		}
 	};
 
-	// why not glfw -> external .exe don't know about glfw3.h
+	// 이 헤더는 창 라이브러리(Liminal)를 드러내지 않는다. 앱 프로젝트에는 그 헤더의 경로가 없다
 	// Interface represending a desktop system based Window
 	class DaydreamWindow
 	{
 	public:
 		using EventCallbackFn = Function<void(Event&)>;
+		using EventFilterFn = Function<bool(const Liminal::Event&)>;
 
 		DaydreamWindow() {};
 		virtual ~DaydreamWindow() {}
@@ -38,13 +41,15 @@ namespace Daydream
 
 		// Window attributes
 		virtual void SetEventCallback(const EventCallbackFn& _callbackFn) = 0;
+		// 이벤트를 엔진보다 먼저 받는다. true를 돌려주면 엔진은 그 이벤트를 받지 않는다. UI가 쓴다
+		virtual void SetEventFilter(const EventFilterFn& _filterFn) = 0;
 		virtual void SetVSync(bool _enabled) = 0;
 		virtual bool IsVSync() const = 0;
 
 		virtual int GetKeyState(int _key) const = 0;
 		virtual int GetMouseState(int _mouse) const = 0;
 		virtual Pair<Float32, Float32> GetMousePos() const = 0;
-		virtual void* GetNativeWindow() const = 0;
+		virtual void* GetNativeWindow() const = 0; // Liminal::Window*
 		virtual void* GetOSWindow() const = 0; // OS의 창 핸들 (Windows에서는 HWND)
 
 		virtual void SetKeyState(int _key, int _state) = 0;

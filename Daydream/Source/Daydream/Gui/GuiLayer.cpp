@@ -7,8 +7,9 @@
 #include "Daydream/Graphics/Core/Renderer.h"
 #include "GuiRenderer.h"
 
-#include "Platform/OSWindows/WindowsGuiInput.h"
-#include "ReverieWin32.h"
+#include "Liminal/Liminal.h"
+#include "Platform/Liminal/LiminalWindow.h"
+#include "ReverieLiminal.h"
 
 namespace Daydream
 {
@@ -26,7 +27,13 @@ namespace Daydream
 	{
 	}
 
-	GuiLayer::~GuiLayer() = default;
+	GuiLayer::~GuiLayer()
+	{
+		if (platform != nullptr)
+		{
+			Application::GetInstance().GetMainWindow().SetEventFilter(nullptr);
+		}
+	}
 
 	void GuiLayer::OnAttach()
 	{
@@ -35,7 +42,11 @@ namespace Daydream
 		{
 			DAYDREAM_CORE_ERROR("Failed to load the GUI font!");
 		}
-		input = MakeUnique<WindowsGuiInput>(*context, Application::GetInstance().GetMainWindow().GetOSWindow());
+
+		DaydreamWindow& window = Application::GetInstance().GetMainWindow();
+		platform = MakeUnique<Reverie::LiminalPlatform>(*context, *static_cast<Liminal::Window*>(window.GetNativeWindow()), true);
+		platform->EnableDetaching();
+		window.SetEventFilter([this](const Liminal::Event& _event) { return platform->HandleEvent(_event); });
 	}
 
 	Reverie::Context& GuiLayer::BeginGui(Float32 _deltaTime)
@@ -48,7 +59,7 @@ namespace Daydream
 	void GuiLayer::EndGui()
 	{
 		context->EndFrame();
-		input->Update();
+		platform->Update();
 
 		// 다음 프레임을 만드는 동안 렌더 스레드가 그릴 수 있게 복사해서 넘긴다
 		const Swapchain* swapchain = Renderer::GetSwapchain(Application::GetInstance().GetMainWindowPtr());
@@ -72,18 +83,18 @@ namespace Daydream
 
 	void GuiLayer::RenderDetachedWindows()
 	{
-		const std::span<const Reverie::Win32DetachedWindow> windows = input->GetDetachedWindows();
+		const std::span<const Reverie::LiminalDetachedWindow> windows = platform->GetDetachedWindows();
 		detachedTargets.Resize(static_cast<UInt32>(windows.size()));
 		for (UInt32 i = 0; i < windows.size(); i++)
 		{
 			DetachedTarget& target = detachedTargets[i];
-			HWND handle = windows[i].handle;
+			Liminal::Window* window = windows[i].window;
 			if (windows[i].content == nullptr)
 			{
 				// 메인 창에 다시 그린 뒤에 사라지게 해서, 메인 창으로 돌아가는 패널이 깜빡이지 않게 한다
 				if (target.isRevealed)
 				{
-					Renderer::EnqueueCommand([handle]() { Reverie::Win32Platform::SetRevealed(handle, false); });
+					Renderer::EnqueueCommand([window]() { window->SetCloaked(true); });
 					target.isRevealed = false;
 				}
 				target.isFailed = false;
@@ -103,7 +114,7 @@ namespace Daydream
 				desc.format = RenderFormat::R8G8B8A8_UNORM;
 				desc.isVSync = false; // 메인 창이 이미 기다린다. 창마다 기다리면 창의 수만큼 느려진다
 				Renderer::WaitForRenderThread();
-				target.swapchain = Swapchain::Create(handle, desc);
+				target.swapchain = Swapchain::Create(LiminalWindow::GetOSHandle(*window), desc);
 				if (target.swapchain == nullptr)
 				{
 					target.isFailed = true; // 이 창이 메인 창으로 돌아갈 때까지 다시 만들지 않는다
@@ -140,7 +151,7 @@ namespace Daydream
 
 			if (!target.isRevealed)
 			{
-				Renderer::EnqueueCommand([handle]() { Reverie::Win32Platform::SetRevealed(handle, true); });
+				Renderer::EnqueueCommand([window]() { window->SetCloaked(false); });
 				target.isRevealed = true;
 			}
 		}

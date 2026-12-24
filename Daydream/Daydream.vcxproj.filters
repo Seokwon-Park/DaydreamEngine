@@ -118,11 +118,8 @@
     <Filter Include="Source\Platform">
       <UniqueIdentifier>{6A48A913-D6D3-16D8-DFE4-99CC4BEF72D8}</UniqueIdentifier>
     </Filter>
-    <Filter Include="Source\Platform\OSLinux">
-      <UniqueIdentifier>{0BD17DD0-7708-C667-8012-2A8BECC8EC60}</UniqueIdentifier>
-    </Filter>
-    <Filter Include="Source\Platform\OSMac">
-      <UniqueIdentifier>{2C4D8322-98B9-3E1D-61AD-D67ACDD86085}</UniqueIdentifier>
+    <Filter Include="Source\Platform\Liminal">
+      <UniqueIdentifier>{9FBE351F-0BF6-7DB6-1400-E2D980B6A4AF}</UniqueIdentifier>
     </Filter>
     <Filter Include="Source\Platform\OSPosix">
       <UniqueIdentifier>{0E91C9D0-7AC8-1168-83D2-758BEF883861}</UniqueIdentifier>
@@ -771,19 +768,10 @@
     <ClInclude Include="Source\DaydreamPCH.h">
       <Filter>Source</Filter>
     </ClInclude>
-    <ClInclude Include="Source\Platform\OSLinux\LinuxWindow.h">
-      <Filter>Source\Platform\OSLinux</Filter>
-    </ClInclude>
-    <ClInclude Include="Source\Platform\OSMac\MacOSWindow.h">
-      <Filter>Source\Platform\OSMac</Filter>
+    <ClInclude Include="Source\Platform\Liminal\LiminalWindow.h">
+      <Filter>Source\Platform\Liminal</Filter>
     </ClInclude>
     <ClInclude Include="Source\Platform\OSWindows\WGLContext.h">
-      <Filter>Source\Platform\OSWindows</Filter>
-    </ClInclude>
-    <ClInclude Include="Source\Platform\OSWindows\WindowsGuiInput.h">
-      <Filter>Source\Platform\OSWindows</Filter>
-    </ClInclude>
-    <ClInclude Include="Source\Platform\OSWindows\WindowsWindow.h">
       <Filter>Source\Platform\OSWindows</Filter>
     </ClInclude>
     <ClInclude Include="Vendor\DaydreamMath\DaydreamMath\BaseTypes.h">
@@ -2690,11 +2678,8 @@
     <ClCompile Include="Source\DaydreamPCH.cpp">
       <Filter>Source</Filter>
     </ClCompile>
-    <ClCompile Include="Source\Platform\OSLinux\LinuxWindow.cpp">
-      <Filter>Source\Platform\OSLinux</Filter>
-    </ClCompile>
-    <ClCompile Include="Source\Platform\OSMac\MacOSWindow.cpp">
-      <Filter>Source\Platform\OSMac</Filter>
+    <ClCompile Include="Source\Platform\Liminal\LiminalWindow.cpp">
+      <Filter>Source\Platform\Liminal</Filter>
     </ClCompile>
     <ClCompile Include="Source\Platform\OSPosix\PosixFileSystem.cpp">
       <Filter>Source\Platform\OSPosix</Filter>
@@ -2705,13 +2690,7 @@
     <ClCompile Include="Source\Platform\OSWindows\WindowsFileSystem.cpp">
       <Filter>Source\Platform\OSWindows</Filter>
     </ClCompile>
-    <ClCompile Include="Source\Platform\OSWindows\WindowsGuiInput.cpp">
-      <Filter>Source\Platform\OSWindows</Filter>
-    </ClCompile>
     <ClCompile Include="Source\Platform\OSWindows\WindowsPlatform.cpp">
-      <Filter>Source\Platform\OSWindows</Filter>
-    </ClCompile>
-    <ClCompile Include="Source\Platform\OSWindows\WindowsWindow.cpp">
       <Filter>Source\Platform\OSWindows</Filter>
     </ClCompile>
     <ClCompile Include="Vendor\D3D12MemoryAllocator\D3D12MemAlloc.cpp">

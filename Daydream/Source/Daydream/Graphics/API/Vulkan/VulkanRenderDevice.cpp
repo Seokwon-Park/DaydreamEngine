@@ -15,8 +15,9 @@
 #include "Daydream/Graphics/Utility/GraphicsUtility.h"
 #include "Daydream/Graphics/Utility/ImageLoader.h"
 
-#include "GLFW/glfw3.h"
-#include "GLFW/glfw3native.h"
+#if defined(DAYDREAM_PLATFORM_WINDOWS)
+#include "vulkan/vulkan_win32.h"
+#endif
 
 
 namespace vk
@@ -901,11 +902,12 @@ namespace Daydream
 	}
 	Array<const char*> VulkanRenderDevice::GetRequiredExtensions()
 	{
-		UInt32 glfwExtensionCount = 0;
-		const char** glfwExtensions;
-		glfwExtensions = glfwGetRequiredInstanceExtensions(&glfwExtensionCount);
-
-		Array<const char*> extensions = ToArray(glfwExtensions, glfwExtensionCount);
+		// 창에 그리려면 공통 확장과 OS의 확장이 모두 있어야 한다
+		Array<const char*> extensions;
+		extensions.Add(VK_KHR_SURFACE_EXTENSION_NAME);
+#if defined(DAYDREAM_PLATFORM_WINDOWS)
+		extensions.Add(VK_KHR_WIN32_SURFACE_EXTENSION_NAME);
+#endif
 
 		if (enableValidationLayers) {
 			extensions.Add(VK_EXT_DEBUG_UTILS_EXTENSION_NAME);

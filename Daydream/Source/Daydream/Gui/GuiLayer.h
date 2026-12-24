@@ -1,12 +1,11 @@
 #pragma once
 #include "Daydream/Core/Layer.h"
 
-namespace Reverie { class Context; class DrawDataSnapshot; }
+namespace Reverie { class Context; class DrawDataSnapshot; class LiminalPlatform; }
 
 namespace Daydream
 {
 	class Swapchain;
-	class WindowsGuiInput;
 
 	// ReverieGUI의 한 프레임을 만들어 렌더 스레드로 보낸다.
 	// 마우스와 키보드는 이 UI가 쓰는 것만 가져오고 나머지는 엔진으로 간다.
@@ -37,8 +36,8 @@ namespace Daydream
 		};
 
 		UniquePtr<Reverie::Context> context;
-		UniquePtr<WindowsGuiInput> input; // context를 쓰므로 먼저 지워져야 한다
+		UniquePtr<Reverie::LiminalPlatform> platform; // 입력과 끌어낸 창. context를 쓰므로 먼저 지워져야 한다
 		UniquePtr<Reverie::DrawDataSnapshot> snapshot; // EndGui와 RenderGui 사이에만 있다
-		Array<DetachedTarget> detachedTargets; // input의 창에 그리므로 먼저 지워져야 한다
+		Array<DetachedTarget> detachedTargets; // platform의 창에 그리므로 먼저 지워져야 한다
 	};
 }

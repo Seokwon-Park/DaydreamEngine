@@ -35,7 +35,7 @@ workspace "Daydream"
 	}
 
 	IncludeDir = {}
-	IncludeDir["GLFW"] = "Daydream/Vendor/glfw/include"
+	IncludeDir["Liminal"] = "Daydream/Vendor/Liminal/Include"
 	IncludeDir["glad"] = "Daydream/Vendor/glad/include"
 	IncludeDir["glm"] = "Daydream/Vendor/glm"
 	IncludeDir["DaydreamMath"] = "Daydream/Vendor/DaydreamMath"
@@ -53,9 +53,9 @@ workspace "Daydream"
 	IncludeDir["ReverieDX11"] = "Daydream/Vendor/ReverieGUI/Backends/Renderer/DX11"
 	IncludeDir["ReverieDX12"] = "Daydream/Vendor/ReverieGUI/Backends/Renderer/DX12"
 	IncludeDir["ReverieVulkan"] = "Daydream/Vendor/ReverieGUI/Backends/Renderer/Vulkan"
-	IncludeDir["ReverieWin32"] = "Daydream/Vendor/ReverieGUI/Backends/Platform/Win32"
+	IncludeDir["ReverieLiminal"] = "Daydream/Vendor/ReverieGUI/Backends/Platform/Liminal"
 
-	include "Daydream/Vendor/glfw"
+	include "Daydream/Vendor/Liminal"
 	include "Daydream/Vendor/glad"
 	include "Daydream/Vendor/yaml-cpp"
 	include "Daydream/Vendor/nfd-extended"
@@ -102,7 +102,7 @@ project "Daydream"
 	includedirs
 	{
 		"%{prj.name}/Source",
-		"%{IncludeDir.GLFW}",
+		"%{IncludeDir.Liminal}",
 		"%{IncludeDir.glad}",
 		"%{IncludeDir.glm}",
 		"%{IncludeDir.DaydreamMath}",
@@ -120,7 +120,7 @@ project "Daydream"
 		"%{IncludeDir.ReverieDX11}",
 		"%{IncludeDir.ReverieDX12}",
 		"%{IncludeDir.ReverieVulkan}",
-		"%{IncludeDir.ReverieWin32}",
+		"%{IncludeDir.ReverieLiminal}",
 		"$(VULKAN_SDK)/Include",
 	}
 	libdirs 
@@ -130,7 +130,7 @@ project "Daydream"
     }
 	links
 	{
-		"GLFW",
+		"Liminal",
 		"glad",
 		"yaml-cpp",
 		"nfd-extended",
@@ -139,7 +139,7 @@ project "Daydream"
 		"ReverieGUI.DX11",
 		"ReverieGUI.DX12",
 		"ReverieGUI.Vulkan",
-		"ReverieGUI.Win32",
+		"ReverieGUI.Liminal",
 		"vulkan-1.lib",
 		"dxcompiler.lib",
 		"dxil.lib",
@@ -162,7 +162,6 @@ project "Daydream"
 		defines
 		{
 			"DAYDREAM_PLATFORM_WINDOWS",
-			"GLFW_INCLUDE_NONE"
 		}
 		buildoptions { "/utf-8" }
 		multiprocessorcompile "On"
