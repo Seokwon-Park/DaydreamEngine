@@ -1,0 +1,174 @@
+#include "DaydreamPCH.h"
+#include "Engine.h"
+
+#include "Base/IO/FileSystem.h"
+#include "Daydream/Asset/AssetManager.h"
+#include "Daydream/Graphics/Cache/GraphicsCacheRegistry.h"
+#include "Daydream/Graphics/Core/Renderer.h"
+#include "Daydream/Gui/Gui.h"
+#include "Daydream/Scene/Components/ComponentRegistry.h"
+
+namespace Daydream
+{
+	Engine::Engine() = default;
+
+	Engine::~Engine()
+	{
+		// 창과 GUI를 지우는 동안에도 창 이벤트가 온다. 이미 지운 것을 부르지 않게 먼저 끊는다
+		if (window != nullptr)
+		{
+			window->SetEventCallback([](Event&) {});
+		}
+
+		// 시작하다가 실패하면 BeginFrame을 거치지 않고 여기로 온다
+		Renderer::EnableRenderThread(false);
+
+		ComponentRegistry::Shutdown();
+		gui.Reset();
+		Renderer::WaitGPUIdle();
+		AssetManager::Shutdown();
+		GraphicsCacheRegistry::Shutdown();
+		Renderer::Shutdown();
+		window.Reset();
+	}
+
+	bool Engine::Start(const EngineOptions& _options)
+	{
+		// 셰이더가 없으면 아무것도 그릴 수 없다. 작업 폴더를 잘못 잡고 켰을 때 여기서 걸린다
+		if (!FileSystem::IsDirectory("Asset"))
+		{
+			DAYDREAM_CORE_ERROR("Asset folder not found: {0}", FileSystem::GetAbsolutePath("Asset").ToString());
+			return false;
+		}
+
+		if (!CreateMainWindow(_options))
+		{
+			DAYDREAM_CORE_ERROR("Failed To Initialize Main Window!");
+			return false;
+		}
+
+		if (!InitRenderer(_options.rendererAPI))
+		{
+			DAYDREAM_CORE_ERROR("Failed To Initialize Renderer!");
+			return false;
+		}
+
+		GraphicsCacheRegistry::Init();
+
+		AssetManager::Init();
+		AssetManager::LoadAssetMetadataFromDirectory("Asset");
+		AssetManager::LoadAssetMetadataFromDirectory("Resource");
+		AssetManager::CreateBuiltinAssets();
+
+		gui = MakeUnique<Gui>(*window);
+
+		ComponentRegistry::Init();
+		Renderer::PostInit();
+
+		frameLimit = _options.frameCount;
+		isRunning = true;
+		return true;
+	}
+
+	bool Engine::BeginFrame()
+	{
+		if (!isRunning)
+		{
+			// 렌더 스레드가 아직 그리는 중일 수 있으므로, 부른 쪽이 쓰던 것을 지우기 전에 멈춘다
+			Renderer::EnableRenderThread(false);
+			return false;
+		}
+
+		timeStep.UpdateTime();
+
+		Renderer::BeginFrame(window.Get());
+		Renderer::ExecutePreFrameCommands();
+
+		gui->BeginGui(timeStep.GetDeltaTime());
+		return true;
+	}
+
+	void Engine::EndFrame()
+	{
+		// 패널이 방금 불러온 텍스처도 이번 프레임에 그리므로, 그리기 전에 데이터를 올린다
+		Renderer::ExecutePreFrameCommands();
+		gui->EndGui();
+
+		Renderer::BeginRendering(window.Get(), Color::Blue);
+		gui->RenderGui();
+		Renderer::EndRendering(RenderingInfo());
+		Renderer::EndFrame(window.Get());
+		gui->RenderDetachedWindows();
+		Renderer::Submit();
+
+		window->OnUpdateInputState();
+		window->OnUpdate();
+
+		drawnFrameCount++;
+		if (drawnFrameCount == frameLimit)
+		{
+			RequestExit();
+		}
+	}
+
+	Reverie::Context& Engine::GetGuiContext()
+	{
+		return gui->GetContext();
+	}
+
+	bool Engine::CreateMainWindow(const EngineOptions& _options)
+	{
+		window = DaydreamWindow::Create(WindowDesc(_options.windowTitle, _options.width, _options.height));
+		if (window == nullptr)
+		{
+			return false;
+		}
+		window->SetEventCallback(BIND_EVENT_FN(OnEvent));
+		window->SetVSync(true);
+		return true;
+	}
+
+	bool Engine::InitRenderer(RendererAPIType _rendererAPI)
+	{
+		return Renderer::Init(_rendererAPI) && Renderer::CreateSwapchain(*window);
+	}
+
+	void Engine::OnEvent(Event& _event)
+	{
+		EventDispatcher dispatcher(_event);
+		dispatcher.Dispatch<WindowFocusEvent>(BIND_EVENT_FN(OnWindowFocused));
+		dispatcher.Dispatch<WindowCloseEvent>(BIND_EVENT_FN(OnWindowClosed));
+		dispatcher.Dispatch<WindowResizeEvent>(BIND_EVENT_FN(OnWindowResized));
+
+		if (!_event.handled && eventCallback)
+		{
+			eventCallback(_event);
+		}
+	}
+
+	bool Engine::OnWindowClosed(WindowCloseEvent& _event)
+	{
+		RequestExit();
+		return true;
+	}
+
+	bool Engine::OnWindowResized(WindowResizeEvent& _event)
+	{
+		if (_event.GetWidth() == 0 || _event.GetHeight() == 0)
+		{
+			return false;
+		}
+
+		Renderer::OnSwapchainResize(window.Get(), _event.GetWidth(), _event.GetHeight());
+		return false;
+	}
+
+	bool Engine::OnWindowFocused(WindowFocusEvent& _event)
+	{
+		if (_event.GetIsFocused())
+		{
+			DAYDREAM_CORE_INFO("{0} Window is now focused", _event.GetWindowName());
+		}
+		return false;
+	}
+}

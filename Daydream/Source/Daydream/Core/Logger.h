@@ -63,7 +63,6 @@ namespace Daydream
 		static constexpr int MaxSinkCount = 8;
 
 		static void Init();
-		static void Shutdown();
 
 		// 소유하지 않는다. RemoveSink가 끝나면 그 sink의 Write는 더 불리지 않는다
 		static void AddSink(LogSink* _sink);

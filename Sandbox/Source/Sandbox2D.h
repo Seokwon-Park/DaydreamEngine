@@ -4,13 +4,12 @@
 
 namespace Daydream
 {
-	class Sandbox2D : public Layer
+	class Sandbox2D
 	{
 	public:
 		Sandbox2D();
-		virtual ~Sandbox2D() = default;
 
-		virtual void OnUpdate(Float32 _deltaTime) override;
+		void Update(Float32 _deltaTime);
 
 	private:
 		UniquePtr<VertexBuffer> squareVB;

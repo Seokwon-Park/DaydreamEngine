@@ -1,7 +1,6 @@
 #include "DaydreamPCH.h"
 #include "GraphicsPipelineState.h"
 
-#include "Daydream/Core/Application.h"
 
 #include "Daydream/Graphics/Core/Renderer.h"
 

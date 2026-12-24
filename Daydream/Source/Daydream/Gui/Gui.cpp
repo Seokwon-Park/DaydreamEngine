@@ -1,5 +1,5 @@
 #include "DaydreamPCH.h"
-#include "GuiLayer.h"
+#include "Gui.h"
 
 #include "ReverieGUI/ReverieGUI.h"
 
@@ -21,16 +21,9 @@ namespace Daydream
 		}
 	}
 
-	GuiLayer::GuiLayer(DaydreamWindow& _window)
-		: Layer("GuiLayer"), window(_window)
+	Gui::Gui(DaydreamWindow& _window)
+		: window(_window), context(MakeUnique<Reverie::Context>())
 	{
-	}
-
-	GuiLayer::~GuiLayer() = default;
-
-	void GuiLayer::OnAttach()
-	{
-		context = MakeUnique<Reverie::Context>();
 		if (context->AddFont(ReadBinaryFile("Asset/Font/NotoSansKR-Regular.ttf"), 18.0f) == nullptr)
 		{
 			DAYDREAM_CORE_ERROR("Failed to load the GUI font!");
@@ -38,13 +31,14 @@ namespace Daydream
 		input = MakeUnique<WindowsGuiInput>(*context, window.GetOSWindow());
 	}
 
-	Reverie::Context& GuiLayer::BeginGui(Float32 _deltaTime)
+	Gui::~Gui() = default;
+
+	void Gui::BeginGui(Float32 _deltaTime)
 	{
 		context->BeginFrame(_deltaTime, { static_cast<Float32>(window.GetWidth()), static_cast<Float32>(window.GetHeight()) });
-		return *context;
 	}
 
-	void GuiLayer::EndGui()
+	void Gui::EndGui()
 	{
 		context->EndFrame();
 		input->Update();
@@ -60,7 +54,7 @@ namespace Daydream
 			});
 	}
 
-	void GuiLayer::RenderGui()
+	void Gui::RenderGui()
 	{
 		// 앞에서 보낸 Prepare가 같은 그림을 쓰므로, 다 그린 뒤에 지워지도록 여기서 넘긴다
 		Renderer::EnqueueCommand([drawing = std::move(snapshot)]()
@@ -69,7 +63,7 @@ namespace Daydream
 			});
 	}
 
-	void GuiLayer::RenderDetachedWindows()
+	void Gui::RenderDetachedWindows()
 	{
 		const std::span<const Reverie::Win32DetachedWindow> windows = input->GetDetachedWindows();
 		detachedTargets.Resize(static_cast<UInt32>(windows.size()));

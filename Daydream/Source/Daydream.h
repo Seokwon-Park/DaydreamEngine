@@ -2,9 +2,8 @@
 
 #include "Base/Base.h"
 
-#include "Daydream/Core/Application.h"
+#include "Daydream/Core/Engine.h"
 #include "Daydream/Core/Logger.h"
-#include "Daydream/Core/Layer.h"
 #include "Daydream/Core/Core.h"
 
 #include "Daydream/Core/Input.h"

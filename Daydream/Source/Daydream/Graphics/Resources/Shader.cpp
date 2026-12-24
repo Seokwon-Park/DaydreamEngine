@@ -1,7 +1,6 @@
 #include "DaydreamPCH.h"
 #include "Daydream/Graphics/Resources/Shader.h"
 
-#include "Daydream/Core/Application.h"
 #include "Daydream/Graphics/Core/Renderer.h"
 #include "Daydream/Graphics/Utility/GraphicsUtility.h"
 

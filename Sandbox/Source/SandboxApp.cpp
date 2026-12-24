@@ -1,30 +1,33 @@
 #include <Daydream.h>
-#include "Daydream/Core/EntryPoint.h"
-
 
 #include "Sandbox2D.h"
 
-class Sandbox : public Daydream::Application
+int main(int argc, char** argv)
 {
-public:
-	Sandbox(const Daydream::ApplicationSpecification& _specification)
-		:Daydream::Application(_specification)
+	using namespace Daydream;
+
+	// 지우지 않은 메모리가 있으면 끝날 때 디버거의 출력 창에 알린다
+	_CrtSetDbgFlag(_CRTDBG_ALLOC_MEM_DF | _CRTDBG_LEAK_CHECK_DF);
+	Logger::Init();
+
+	EngineOptions options;
+	options.windowTitle = "Sandbox";
+	options.rendererAPI = RendererAPIType::DirectX12;
+	if (!ParseArguments(argc, argv, options)) return 2;
+	if (options.isHelpRequested)
 	{
-		//AttachLayer(new ExampleLayer());
-		AttachLayer(new Daydream::Sandbox2D());
+		PrintUsage();
+		return 0;
 	}
 
-	virtual ~Sandbox() override
+	Engine engine;
+	if (!engine.Start(options)) return 1;
+
+	Sandbox2D sandbox;
+	while (engine.BeginFrame())
 	{
-
+		sandbox.Update(engine.GetDeltaTime());
+		engine.EndFrame();
 	}
-};
-
-Daydream::Application* Daydream::CreateApplication()
-{
-	ApplicationSpecification spec;
-	spec.Name = "Sandbox";
-	spec.rendererAPI = RendererAPIType::DirectX12;
-
-	return new Sandbox(spec); 
+	return 0;
 }

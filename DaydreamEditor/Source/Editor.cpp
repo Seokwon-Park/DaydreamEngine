@@ -1,4 +1,4 @@
-#include "EditorLayer.h"
+#include "Editor.h"
 
 #include "ReverieGUI/ReverieGUI.h"
 
@@ -9,15 +9,9 @@
 
 namespace Daydream
 {
-	EditorLayer::EditorLayer(UniquePtr<ConsolePanel> _consolePanel, DaydreamWindow& _window, Function<void()> _requestExit)
-		:Layer("Editor Layer"), input(_window), requestExit(std::move(_requestExit)), consolePanel(std::move(_consolePanel))
+	Editor::Editor(Engine& _engine, ConsolePanel& _consolePanel)
+		: input(_engine.GetWindow()), gui(_engine.GetGuiContext()), requestExit([&_engine]() { _engine.RequestExit(); })
 	{
-	}
-
-	void EditorLayer::OnAttach()
-	{
-		//AssetManager::LoadAssetMetadataFromDirectory("Resource");
-
 		editorCamera = MakeUnique<EditorCamera>();
 		editorCamera->SetPosition({ 0.0f,0.0f,-2.0f });
 
@@ -31,9 +25,31 @@ namespace Daydream
 		info.entityID = 0;
 		info.thickness = 3;
 
-		RenderingInfo renderingInfo{};
+		CreateDefaultScene();
 
-		///////////////////////////////////////////////////////
+		viewportPanel = MakeUnique<ViewportPanel>(activeScene.Get(), editorCamera.Get(), sceneRenderer.Get());
+		propertyPanel = MakeUnique<PropertyPanel>();
+		sceneHierarchyPanel = MakeUnique<SceneHierarchyPanel>();
+		sceneHierarchyPanel->SetCurrentContext(activeScene.Get());
+		assetBrowserPanel = MakeUnique<AssetBrowserPanel>();
+
+		editorPanels.Add(&_consolePanel);
+		editorPanels.Add(viewportPanel.Get());
+		editorPanels.Add(propertyPanel.Get());
+		editorPanels.Add(sceneHierarchyPanel.Get());
+		editorPanels.Add(assetBrowserPanel.Get());
+
+		_engine.SetEventCallback(BIND_EVENT_FN(OnEvent));
+	}
+
+	void Editor::Update(Float32 _deltaTime)
+	{
+		UpdateScene(_deltaTime);
+		DrawGui();
+	}
+
+	void Editor::CreateDefaultScene()
+	{
 		auto entity = activeScene->GetEntity(activeScene->CreateGameEntity());
 		entity->SetName("Test");
 
@@ -66,21 +82,9 @@ namespace Daydream
 		//lightBuffer = Daydream::ConstantBuffer::Create(sizeof(LightData));
 
 		//material3d->SetConstantBuffer("Lights", lightBuffer);
-
-		viewportPanel = MakeUnique<ViewportPanel>(activeScene.Get(), editorCamera.Get(), sceneRenderer.Get());
-		propertyPanel = MakeUnique<PropertyPanel>();
-		sceneHierarchyPanel = MakeUnique<SceneHierarchyPanel>();
-		sceneHierarchyPanel->SetCurrentContext(activeScene.Get());
-		assetBrowserPanel = MakeUnique<AssetBrowserPanel>();
-
-		editorPanels.Add(consolePanel.Get());
-		editorPanels.Add(viewportPanel.Get());
-		editorPanels.Add(propertyPanel.Get());
-		editorPanels.Add(sceneHierarchyPanel.Get());
-		editorPanels.Add(assetBrowserPanel.Get());
 	}
 
-	void EditorLayer::OnUpdate(Float32 _deltaTime)
+	void Editor::UpdateScene(Float32 _deltaTime)
 	{
 		// 씬은 늘 같은 크기로 그려서 뷰포트에 맞춰 늘린다. 늘어난 만큼 넓게 그려야 찌그러지지 않는다
 		if (const Vector2 size = viewportPanel->GetSize(); size.x >= 1.0f && size.y >= 1.0f)
@@ -255,32 +259,32 @@ namespace Daydream
 		//}
 	}
 
-	void EditorLayer::OnGuiRender(Reverie::Context& _gui)
+	void Editor::DrawGui()
 	{
 		// 배치는 다음 프레임부터 적용되므로 그때부터 그린다
 		if (!isDockLayoutSet)
 		{
-			SetDefaultDockLayout(_gui);
+			SetDefaultDockLayout(gui);
 			isDockLayoutSet = true;
 			return;
 		}
 
-		_gui.BeginLayout("Main", _gui.GetDisplayRect(), { .direction = Reverie::Direction::Column, .style = { .background = _gui.GetTheme().background } });
-		DrawMenuBar(_gui);
-		Reverie::DockSpace(_gui);
-		_gui.EndLayout();
+		gui.BeginLayout("Main", gui.GetDisplayRect(), { .direction = Reverie::Direction::Column, .style = { .background = gui.GetTheme().background } });
+		DrawMenuBar(gui);
+		Reverie::DockSpace(gui);
+		gui.EndLayout();
 
 		GameEntity* selectedEntity = sceneHierarchyPanel->GetSelectedEntity();
 		propertyPanel->SetSelectedEntity(selectedEntity);
 		viewportPanel->SetSelectedEntity(selectedEntity);
 		for (UIPanel* panel : editorPanels)
 		{
-			panel->OnGuiRender(_gui);
+			panel->OnGuiRender(gui);
 		}
-		if (isTestOpen) DrawTestWindow(_gui);
+		if (isTestOpen) DrawTestWindow(gui);
 	}
 
-	void EditorLayer::SetDefaultDockLayout(Reverie::Context& _gui)
+	void Editor::SetDefaultDockLayout(Reverie::Context& _gui)
 	{
 		using Reverie::DockNode;
 		_gui.SetDockLayout(DockNode::Row(
@@ -294,7 +298,7 @@ namespace Daydream
 		}));
 	}
 
-	void EditorLayer::DrawMenuBar(Reverie::Context& _gui)
+	void Editor::DrawMenuBar(Reverie::Context& _gui)
 	{
 		// 아직 만들지 않은 기능은 누를 수 없게 둔다
 		const Reverie::MenuBarScope bar(_gui);
@@ -322,7 +326,7 @@ namespace Daydream
 		}
 	}
 
-	void EditorLayer::DrawTestWindow(Reverie::Context& _gui)
+	void Editor::DrawTestWindow(Reverie::Context& _gui)
 	{
 		// 프레임마다 흔들리지 않게 고른다
 		smoothedFrameTime = smoothedFrameTime > 0.0f ? Math::Lerp(smoothedFrameTime, _gui.GetDeltaTime(), 0.02f) : _gui.GetDeltaTime();
@@ -340,22 +344,13 @@ namespace Daydream
 		Reverie::Image(_gui, sceneRenderer->GetShadowMapView()->GetGuiTextureId(), width, height);
 	}
 
-	void EditorLayer::OnDetach()
-	{
-		//viewportPanel = nullptr;
-		//propertyPanel = nullptr;
-		//sceneHierarchyPanel = nullptr;
-		//assetBrowserPanel = nullptr;
-		//viewportFramebuffer = nullptr;
-	}
-
-	void EditorLayer::OnEvent(Event& _event)
+	void Editor::OnEvent(Event& _event)
 	{
 		EventDispatcher dispatcher(_event);
-		dispatcher.Dispatch<KeyPressedEvent>(BIND_EVENT_FN(EditorLayer::OnKeyPressed));
+		dispatcher.Dispatch<KeyPressedEvent>(BIND_EVENT_FN(OnKeyPressed));
 	}
 
-	bool EditorLayer::OnKeyPressed(KeyPressedEvent& _event)
+	bool Editor::OnKeyPressed(KeyPressedEvent& _event)
 	{
 		if (viewportPanel->IsControllingCamera())
 		{

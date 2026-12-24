@@ -1,5 +1,4 @@
 #pragma once
-#include "Daydream/Core/Layer.h"
 
 namespace Reverie { class Context; class DrawDataSnapshot; }
 
@@ -11,16 +10,19 @@ namespace Daydream
 
 	// ReverieGUI의 한 프레임을 만들어 렌더 스레드로 보낸다.
 	// 마우스와 키보드는 이 UI가 쓰는 것만 가져오고 나머지는 엔진으로 간다.
-	class GuiLayer : public Layer
+	class Gui
 	{
 	public:
-		explicit GuiLayer(DaydreamWindow& _window);
-		~GuiLayer() override;
+		explicit Gui(DaydreamWindow& _window); // 렌더러를 만든 뒤에 만든다
+		~Gui();
 
-		void OnAttach() override;
+		Gui(const Gui&) = delete;
+		Gui& operator=(const Gui&) = delete;
 
-		// BeginGui와 EndGui 사이에서 모든 레이어의 OnGuiRender를 부른다
-		Reverie::Context& BeginGui(Float32 _deltaTime);
+		Reverie::Context& GetContext() { return *context; }
+
+		// BeginGui와 EndGui 사이에서 GetContext에 화면을 그린다
+		void BeginGui(Float32 _deltaTime);
 		void EndGui();
 		// EndGui에서 만든 그림을 그린다. EndGui는 렌더 타겟을 열기 전에, 이것은 연 뒤에 부른다
 		void RenderGui();

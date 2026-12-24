@@ -38,7 +38,7 @@ namespace Daydream
 		GameEntity* FindEntity(EntityHandle _handle) const;   // 지워진 엔티티면 nullptr
 		bool IsInside(EntityHandle _entity, EntityHandle _ancestor) const;
 
-		Scene* scene = nullptr;   // 소유하지 않음. 주인은 EditorLayer
+		Scene* scene = nullptr;   // 소유하지 않음. 주인은 Editor
 		EntityHandle selectedEntity;
 		EntityHandle entityToDelete;
 		std::optional<ParentChange> parentChange;   // 트리를 그리는 동안에는 계층을 바꿀 수 없어서 모아 둔다

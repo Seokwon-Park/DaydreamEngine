@@ -264,9 +264,6 @@
     <ClInclude Include="Source\Daydream\Asset\Texture2DRegistry.h">
       <Filter>Source\Daydream\Asset</Filter>
     </ClInclude>
-    <ClInclude Include="Source\Daydream\Core\Application.h">
-      <Filter>Source\Daydream\Core</Filter>
-    </ClInclude>
     <ClInclude Include="Source\Daydream\Core\Assert.h">
       <Filter>Source\Daydream\Core</Filter>
     </ClInclude>
@@ -276,10 +273,10 @@
     <ClInclude Include="Source\Daydream\Core\Core.h">
       <Filter>Source\Daydream\Core</Filter>
     </ClInclude>
-    <ClInclude Include="Source\Daydream\Core\EngineOptions.h">
+    <ClInclude Include="Source\Daydream\Core\Engine.h">
       <Filter>Source\Daydream\Core</Filter>
     </ClInclude>
-    <ClInclude Include="Source\Daydream\Core\EntryPoint.h">
+    <ClInclude Include="Source\Daydream\Core\EngineOptions.h">
       <Filter>Source\Daydream\Core</Filter>
     </ClInclude>
     <ClInclude Include="Source\Daydream\Core\FileDialog.h">
@@ -289,12 +286,6 @@
       <Filter>Source\Daydream\Core</Filter>
     </ClInclude>
     <ClInclude Include="Source\Daydream\Core\KeyCodes.h">
-      <Filter>Source\Daydream\Core</Filter>
-    </ClInclude>
-    <ClInclude Include="Source\Daydream\Core\Layer.h">
-      <Filter>Source\Daydream\Core</Filter>
-    </ClInclude>
-    <ClInclude Include="Source\Daydream\Core\LayerStack.h">
       <Filter>Source\Daydream\Core</Filter>
     </ClInclude>
     <ClInclude Include="Source\Daydream\Core\Logger.h">
@@ -717,7 +708,7 @@
     <ClInclude Include="Source\Daydream\Graphics\Utility\ShaderCompileHelper.h">
       <Filter>Source\Daydream\Graphics\Utility</Filter>
     </ClInclude>
-    <ClInclude Include="Source\Daydream\Gui\GuiLayer.h">
+    <ClInclude Include="Source\Daydream\Gui\Gui.h">
       <Filter>Source\Daydream\Gui</Filter>
     </ClInclude>
     <ClInclude Include="Source\Daydream\Gui\GuiRenderer.h">
@@ -2264,10 +2255,10 @@
     <ClCompile Include="Source\Daydream\Asset\Texture2DRegistry.cpp">
       <Filter>Source\Daydream\Asset</Filter>
     </ClCompile>
-    <ClCompile Include="Source\Daydream\Core\Application.cpp">
+    <ClCompile Include="Source\Daydream\Core\ConsoleLogSink.cpp">
       <Filter>Source\Daydream\Core</Filter>
     </ClCompile>
-    <ClCompile Include="Source\Daydream\Core\ConsoleLogSink.cpp">
+    <ClCompile Include="Source\Daydream\Core\Engine.cpp">
       <Filter>Source\Daydream\Core</Filter>
     </ClCompile>
     <ClCompile Include="Source\Daydream\Core\EngineOptions.cpp">
@@ -2277,12 +2268,6 @@
       <Filter>Source\Daydream\Core</Filter>
     </ClCompile>
     <ClCompile Include="Source\Daydream\Core\Input.cpp">
-      <Filter>Source\Daydream\Core</Filter>
-    </ClCompile>
-    <ClCompile Include="Source\Daydream\Core\Layer.cpp">
-      <Filter>Source\Daydream\Core</Filter>
-    </ClCompile>
-    <ClCompile Include="Source\Daydream\Core\LayerStack.cpp">
       <Filter>Source\Daydream\Core</Filter>
     </ClCompile>
     <ClCompile Include="Source\Daydream\Core\Logger.cpp">
@@ -2648,7 +2633,7 @@
     <ClCompile Include="Source\Daydream\Graphics\Utility\ShaderCompileHelper.cpp">
       <Filter>Source\Daydream\Graphics\Utility</Filter>
     </ClCompile>
-    <ClCompile Include="Source\Daydream\Gui\GuiLayer.cpp">
+    <ClCompile Include="Source\Daydream\Gui\Gui.cpp">
       <Filter>Source\Daydream\Gui</Filter>
     </ClCompile>
     <ClCompile Include="Source\Daydream\Project\Project.cpp">

@@ -8,6 +8,8 @@
 #include "EditorPanels/AssetBrowserPanel.h"
 #include "EditorCamera.h"
 
+#include "Daydream/Event/KeyEvent.h"
+
 
 namespace Daydream
 {
@@ -24,25 +26,31 @@ namespace Daydream
 		Int32 thickness;
 	};
 
-	class EditorLayer : public Layer
+	class Editor
 	{
 	public:
-		// 콘솔 패널은 엔진이 초기화되면서 남기는 로그부터 모으려고 먼저 만들어서 넘긴다
-		EditorLayer(UniquePtr<ConsolePanel> _consolePanel, DaydreamWindow& _window, Function<void()> _requestExit);
+		// 둘 다 에디터보다 오래 살아야 한다. 콘솔 패널은 엔진이 시작하면서 남기는 로그부터 모으려고 밖에서 먼저 만든다
+		Editor(Engine& _engine, ConsolePanel& _consolePanel);
 
-		virtual void OnAttach() override;
-		virtual void OnUpdate(Float32 _deltaTime) override;
-		virtual void OnGuiRender(Reverie::Context& _gui) override;
-		virtual void OnDetach() override;
-		virtual void OnEvent(Event& _event) override;
+		Editor(const Editor&) = delete;
+		Editor& operator=(const Editor&) = delete;
 
-		bool OnKeyPressed(KeyPressedEvent& _e);
+		// 씬을 갱신하고 그린 뒤 패널을 그린다. Engine의 BeginFrame과 EndFrame 사이에서 부른다
+		void Update(Float32 _deltaTime);
 	private:
+		void CreateDefaultScene();
+		void UpdateScene(Float32 _deltaTime);
+		void DrawGui();
+
+		void OnEvent(Event& _event);
+		bool OnKeyPressed(KeyPressedEvent& _e);
+
 		void SetDefaultDockLayout(Reverie::Context& _gui);
 		void DrawMenuBar(Reverie::Context& _gui);
 		void DrawTestWindow(Reverie::Context& _gui);
 
 		Input input;
+		Reverie::Context& gui;
 		Function<void()> requestExit;   // 메뉴에서 끝내기를 골랐을 때 부른다
 
 		bool isDockLayoutSet = false;
@@ -85,7 +93,6 @@ namespace Daydream
 		//Panels
 		Array<UIPanel*> editorPanels;
 
-		UniquePtr<ConsolePanel> consolePanel;
 		UniquePtr<ViewportPanel> viewportPanel;
 		UniquePtr<PropertyPanel> propertyPanel;
 		UniquePtr<SceneHierarchyPanel> sceneHierarchyPanel;
