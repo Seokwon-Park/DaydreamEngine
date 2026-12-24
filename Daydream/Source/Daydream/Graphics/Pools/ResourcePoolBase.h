@@ -20,6 +20,8 @@ namespace Daydream
 	public:
 		virtual ~ResourcePoolBase() = default;
 
+		// _maxFramesInFlight: 돌려받은 것을 몇 프레임 뒤에 다시 내줄지. CPU가 쓰는 리소스는 GPU가 다 읽을 때까지 기다려야 한다.
+		// 0이면 바로 내준다. GPU만 쓰는 리소스는 GPU가 명령을 순서대로 처리하므로 배리어만 있으면 된다
 		void Setup(UInt32 _maxFramesInFlight, UInt32 _removeLimit) 
 		{
 			maxFramesInFlight = _maxFramesInFlight;
@@ -33,6 +35,11 @@ namespace Daydream
 			returnItem.payload = std::move(_handle);
 			returnItem.lastUsedLoop = currentLoop;
 
+			if (maxFramesInFlight == 0)
+			{
+				freeLists[_key].Add(std::move(returnItem));
+				return;
+			}
 			pendingQueue.Enqueue(std::move(returnItem));
 		}
 
@@ -48,22 +55,34 @@ namespace Daydream
 				PooledItem item = pendingQueue.Dequeue();
 				item.lastUsedLoop = currentLoop;
 				TKey bucketKey = item.key;
-				freeQueue[bucketKey].Enqueue(std::move(item));
+				freeLists[bucketKey].Add(std::move(item));
 			}
 		}
 
 		void CleanUp() override
 		{
-			for (auto& [bucketKey, handles] : freeQueue)
+			for (auto& [bucketKey, items] : freeLists)
 			{
-				while (!handles.IsEmpty() && handles.First().lastUsedLoop + removeLimit <= currentLoop)
+				while (!items.IsEmpty() && items.First().lastUsedLoop + removeLimit <= currentLoop)
 				{
-					handles.Dequeue();
+					items.RemoveAt(0);
 				}
 			}
 		}
 
 	protected:
+		// 내줄 것이 없으면 false
+		bool TakeFree(const TKey& _key, TPayload& _payload)
+		{
+			auto& items = freeLists[_key];
+			if (items.IsEmpty()) return false;
+
+			_payload = std::move(items.Last().payload);
+			items.Pop();
+			return true;
+		}
+
+	private:
 		struct PooledItem
 		{
 			TKey key;
@@ -75,6 +94,7 @@ namespace Daydream
 		UInt32 removeLimit = 100;
 		UInt32 maxFramesInFlight = 3;
 		Queue<PooledItem> pendingQueue;
-		HashMap<TKey, Queue<PooledItem>> freeQueue;
+		// 돌려받은 순서대로 있다. 뒤에서 꺼내야 남아도는 것이 앞에 모여 CleanUp에서 지워진다
+		HashMap<TKey, Array<PooledItem>> freeLists;
 	};
 }

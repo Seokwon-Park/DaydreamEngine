@@ -531,12 +531,8 @@ namespace Daydream
 
 	void Daydream::VulkanRenderContext::TransitionTextureState(GPUTexture* _texture, ResourceState _afterState, UInt32 _baseMip, UInt32 _mipLevels, UInt32 _baseLayer, UInt32 _layerCount)
 	{
+		// 상태가 같으면 레이아웃은 그대로 두고 앞의 쓰기만 기다리는 배리어가 된다
 		ResourceState beforeState = _texture->GetState();
-		if (beforeState == _afterState)
-		{
-			DAYDREAM_RENDERER_WARN("Before State == After State");
-			return;
-		}
 
 		const VulkanGPUTexture* vkTexture = Cast<const VulkanGPUTexture*>(_texture);
 

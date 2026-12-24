@@ -319,8 +319,5 @@ namespace Daydream
 			rtvDesc.layerCount = 1;
 			result.renderTargetView = TextureView::Create(result.texture.Get(), rtvDesc);
 		}
-
-		Renderer::TransitionTextureState(result.texture.Get(), ResourceState::RenderTarget);
-		Renderer::TransitionTextureState(shadowMap.texture.Get(), ResourceState::DepthWrite);
 	}
 }

@@ -451,12 +451,9 @@ namespace Daydream
 	}
 	void D3D12RenderContext::TransitionTextureState(GPUTexture* _texture, ResourceState _afterState, UInt32 _baseMip, UInt32 _mipLevels, UInt32 _baseLayer, UInt32 _layerCount)
 	{
+		// DX12는 같은 렌더 타깃과 깊이 버퍼에 쓰는 순서를 스스로 지키므로 배리어가 필요 없다
 		ResourceState beforeState = _texture->GetState();
-		if (beforeState == _afterState)
-		{
-			DAYDREAM_RENDERER_WARN("Before State == After State");
-			return;
-		}
+		if (beforeState == _afterState) return;
 
 		D3D12GPUTexture* d3d12Texture = Cast<D3D12GPUTexture*>(_texture);
 		ID3D12Resource* resource = d3d12Texture->GetID3D12Resource();

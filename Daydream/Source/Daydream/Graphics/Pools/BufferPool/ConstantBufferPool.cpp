@@ -14,11 +14,7 @@ namespace Daydream
 	UniquePtr<ConstantBuffer> ConstantBufferPool::RequestBuffer(UInt32 _size)
 	{
 		UniquePtr<ConstantBuffer> buffer;
-		if (!freeQueue[_size].IsEmpty())
-		{
-			buffer = freeQueue[_size].Dequeue().payload;
-		}
-		else
+		if (!TakeFree(_size, buffer))
 		{
 			buffer = ConstantBuffer::Create(_size);
 		}

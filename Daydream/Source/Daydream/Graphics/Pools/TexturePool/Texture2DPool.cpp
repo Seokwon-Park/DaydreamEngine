@@ -33,12 +33,8 @@ namespace Daydream
 
 		Texture2DAllocation resource;
 
-		//렌더타겟 풀에서 key에 해당하는 렌더타겟 큐에 할당할 렌더타겟이 있으면 할당, 없으면 생성해서 리턴
-		if (!freeQueue[key].IsEmpty())
-		{
-			resource = freeQueue[key].Dequeue().payload; // PoolItem.Payload
-		}
-		else
+		//풀에 key에 해당하는 렌더타겟이 있으면 할당, 없으면 생성해서 리턴
+		if (!TakeFree(key, resource))
 		{
 			Texture2DDesc textureDesc{};
 			textureDesc.width = _width;

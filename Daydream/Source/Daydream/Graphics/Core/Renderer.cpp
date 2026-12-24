@@ -32,6 +32,8 @@ namespace Daydream
 		guiRenderer = renderDevice->CreateGuiRenderer();
 
 		texturePool = MakeUnique<Texture2DPool>();
+		// 렌더 타깃은 GPU만 쓰므로 기다리지 않는다. 같은 프레임의 뒤 패스도 바로 다시 쓴다
+		texturePool->Setup(0, 100);
 		pools.Add(texturePool.Get());
 		uploadBufferPool = MakeUnique<UploadBufferPool>();
 		// 업로드 버퍼는 메인 스레드가 바로 쓰므로 GPU가 다 읽은 뒤에 다시 내줘야 한다.
@@ -465,7 +467,9 @@ namespace Daydream
 	{
 		EnqueueCommand([_texture, _afterState, _baseMip, _mipLevels, _baseLayer, _layerCount]()
 			{
-				if (_texture->GetGPUTexture()->GetState() == _afterState)
+				// 그리던 곳에 이어서 그릴 때는 상태가 같아도 앞의 쓰기가 끝나기를 기다려야 한다
+				const bool isWrite = _afterState == ResourceState::RenderTarget || _afterState == ResourceState::DepthWrite;
+				if (_texture->GetGPUTexture()->GetState() == _afterState && !isWrite)
 				{
 					return;
 				}

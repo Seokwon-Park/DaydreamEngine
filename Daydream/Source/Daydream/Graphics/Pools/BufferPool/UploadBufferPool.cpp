@@ -13,11 +13,7 @@ namespace Daydream
 	UniquePtr<UploadBuffer> UploadBufferPool::RequestBuffer(UInt32 _size)
 	{
 		UniquePtr<UploadBuffer> buffer;
-		if (!freeQueue[_size].IsEmpty())
-		{
-			buffer = freeQueue[_size].Dequeue().payload;
-		}
-		else
+		if (!TakeFree(_size, buffer))
 		{
 			buffer = UploadBuffer::Create(_size);
 		}
