@@ -222,6 +222,9 @@
     <ClInclude Include="Source\Base\Math\TypeTraits.h">
       <Filter>Source\Base\Math</Filter>
     </ClInclude>
+    <ClInclude Include="Source\Base\StringID.h">
+      <Filter>Source\Base</Filter>
+    </ClInclude>
     <ClInclude Include="Source\Base\Time\TimeStep.h">
       <Filter>Source\Base\Time</Filter>
     </ClInclude>
@@ -2230,6 +2233,9 @@
     </ClCompile>
     <ClCompile Include="Source\Base\Math\Transform.cpp">
       <Filter>Source\Base\Math</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Base\StringID.cpp">
+      <Filter>Source\Base</Filter>
     </ClCompile>
     <ClCompile Include="Source\Base\Time\TimeStep.cpp">
       <Filter>Source\Base\Time</Filter>

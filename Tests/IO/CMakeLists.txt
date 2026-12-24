@@ -12,7 +12,9 @@ set(DREAMSTL ${ROOT}/Daydream/Vendor/DreamSTL)
 add_executable(IOTests
 	Source/PathTests.cpp
 	Source/FileSystemTests.cpp
+	Source/StringIDTests.cpp
 	${DREAMSTL}/Tests/Source/main.cpp
+	${SOURCE}/Base/StringID.cpp
 	${SOURCE}/Base/Unicode.cpp
 	${SOURCE}/Base/IO/Path.cpp
 	${SOURCE}/Base/IO/File.cpp
