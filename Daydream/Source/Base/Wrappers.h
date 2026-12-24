@@ -7,6 +7,7 @@
 #include "DreamSTL/UniquePtr.h"
 #include "DreamSTL/SharedPtr.h"
 #include "DreamSTL/Function.h"
+#include "DreamSTL/Optional.h"
 #include "DreamSTL/String.h"
 #include "DreamSTL/ToString.h"
 #include "DreamSTL/Utility.h"
@@ -18,6 +19,9 @@ namespace Daydream
 	using DreamSTL::Forward;
 
 	using DreamSTL::Swap;   // 두 값을 맞바꾼다
+
+	// 값이 있거나 없다. 없는 상태는 {}로 쓴다
+	using DreamSTL::Optional;
 
 	template <typename T1, typename T2>
 	using Pair = std::pair<T1, T2>;

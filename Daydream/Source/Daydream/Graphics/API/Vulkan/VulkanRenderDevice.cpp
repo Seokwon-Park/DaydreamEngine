@@ -113,7 +113,7 @@ namespace Daydream
 
 		vk::CommandPoolCreateInfo poolCreateInfo{};
 		poolCreateInfo.flags = vk::CommandPoolCreateFlagBits::eResetCommandBuffer;
-		poolCreateInfo.queueFamilyIndex = queueFamilyIndices.graphicsFamily.value();
+		poolCreateInfo.queueFamilyIndex = *queueFamilyIndices.graphicsFamily;
 
 		commandPool = device->createCommandPoolUnique(poolCreateInfo, nullptr);
 
@@ -845,7 +845,7 @@ namespace Daydream
 		queueFamilyIndices = FindQueueFamilies(physicalDevice);
 		vk::DeviceQueueCreateInfo queueCreateInfo(
 			{},
-			queueFamilyIndices.graphicsFamily.value(),
+			*queueFamilyIndices.graphicsFamily,
 			1,
 			&queuePriority
 		);
@@ -875,7 +875,7 @@ namespace Daydream
 		createInfo.pNext = &deviceFeatures;
 
 		device = physicalDevice.createDeviceUnique(createInfo);
-		graphicsQueue = device->getQueue(queueFamilyIndices.graphicsFamily.value(), 0);
+		graphicsQueue = device->getQueue(*queueFamilyIndices.graphicsFamily, 0);
 	}
 
 	bool VulkanRenderDevice::CheckValidationLayerSupport()

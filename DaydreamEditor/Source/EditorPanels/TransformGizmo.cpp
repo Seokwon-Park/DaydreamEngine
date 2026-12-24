@@ -79,9 +79,9 @@ namespace Daydream
 		Float32 GetDepth(const Vector3& _point) const { return Vector3::Dot(_point - camera.GetPosition(), camera.GetForward()); }
 
 		// 카메라 뒤에 있으면 값이 없다
-		std::optional<Vec2> Project(const Vector3& _point) const
+		Optional<Vec2> Project(const Vector3& _point) const
 		{
-			if (GetDepth(_point) < 0.01f) return std::nullopt;
+			if (GetDepth(_point) < 0.01f) return {};
 			const Vector3 clip = Matrix4x4::TransformPosition(_point, camera.GetViewProjectionMatrix());
 			return Vec2(rect.x + (clip.x * 0.5f + 0.5f) * rect.w, rect.y + (0.5f - clip.y * 0.5f) * rect.h);
 		}
@@ -92,7 +92,7 @@ namespace Daydream
 			Array<Vec2> result;
 			for (const Vector3& point : _points)
 			{
-				const std::optional<Vec2> projected = Project(point);
+				const Optional<Vec2> projected = Project(point);
 				if (!projected) return {};
 				result.Add(*projected);
 			}
@@ -114,28 +114,28 @@ namespace Daydream
 		Vector3 GetDirectionToEye(const Vector3& _point) const { return (camera.GetPosition() - _point).Normalized(); }
 
 		// 마우스 아래의 선과 가장 가까운 축 위의 위치. 카메라 뒤쪽이거나 축과 나란하면 값이 없다
-		std::optional<Float32> FindOnAxis(Vec2 _mouse, const Vector3& _origin, const Vector3& _axis) const
+		Optional<Float32> FindOnAxis(Vec2 _mouse, const Vector3& _origin, const Vector3& _axis) const
 		{
 			const Vector3 ray = GetRay(_mouse);
 			const Vector3 toOrigin = _origin - camera.GetPosition();
 			const Float32 alignment = Vector3::Dot(_axis, ray);
 			const Float32 denominator = 1.0f - alignment * alignment;
-			if (denominator < 0.0001f) return std::nullopt;
+			if (denominator < 0.0001f) return {};
 
 			const Float32 position = (alignment * Vector3::Dot(ray, toOrigin) - Vector3::Dot(_axis, toOrigin)) / denominator;
 			const Float32 distance = Vector3::Dot(ray, toOrigin) + position * alignment;
-			if (distance <= 0.0f) return std::nullopt;
+			if (distance <= 0.0f) return {};
 			return position;
 		}
 
-		std::optional<Vector3> FindOnPlane(Vec2 _mouse, const Vector3& _origin, const Vector3& _normal) const
+		Optional<Vector3> FindOnPlane(Vec2 _mouse, const Vector3& _origin, const Vector3& _normal) const
 		{
 			const Vector3 ray = GetRay(_mouse);
 			const Float32 slope = Vector3::Dot(ray, _normal);
-			if (std::abs(slope) < 0.0001f) return std::nullopt;
+			if (std::abs(slope) < 0.0001f) return {};
 
 			const Float32 distance = Vector3::Dot(_origin - camera.GetPosition(), _normal) / slope;
-			if (distance <= 0.0f) return std::nullopt;
+			if (distance <= 0.0f) return {};
 			return camera.GetPosition() + ray * distance;
 		}
 	};
@@ -148,7 +148,7 @@ namespace Daydream
 
 		Place(_parentWorld, _local);
 		const View view{ _rect, _camera };
-		isVisible = mode != GizmoMode::None && !_rect.IsEmpty() && IsFinite(origin) && view.Project(origin).has_value();
+		isVisible = mode != GizmoMode::None && !_rect.IsEmpty() && IsFinite(origin) && view.Project(origin).HasValue();
 		hoveredHandle = None;
 		if (!isVisible)
 		{
@@ -237,7 +237,7 @@ namespace Daydream
 		for (const Vector3& point : GetRing(_view, _handle))
 		{
 			const bool isFront = isWhole || Vector3::Dot((point - origin).Normalized(), toEye) > -0.05f;
-			const std::optional<Vec2> projected = isFront ? _view.Project(point) : std::nullopt;
+			const Optional<Vec2> projected = isFront ? _view.Project(point) : Optional<Vec2>();
 			if (projected) lines.Last().Add(*projected);
 			else if (!lines.Last().IsEmpty()) lines.Emplace();
 		}
@@ -282,8 +282,8 @@ namespace Daydream
 		const Float32 length = _view.GetPixelSize(origin) * AxisLength;
 		for (Int32 axis = 0; axis < 3; axis++)
 		{
-			const std::optional<Vec2> from = _view.Project(origin + axes[axis] * length * AxisStart);
-			const std::optional<Vec2> to = _view.Project(origin + axes[axis] * length);
+			const Optional<Vec2> from = _view.Project(origin + axes[axis] * length * AxisStart);
+			const Optional<Vec2> to = _view.Project(origin + axes[axis] * length);
 			if (from && to) addSegment(static_cast<Handle>(axis), *from, *to);
 		}
 		return nearest;
@@ -302,14 +302,14 @@ namespace Daydream
 			Array<Vector3> ring = GetRing(_view, _handle);
 			const auto getDistance = [&](const Vector3& _point)
 				{
-					const std::optional<Vec2> projected = _view.Project(_point);
+					const Optional<Vec2> projected = _view.Project(_point);
 					return projected ? Vec2::Distance(*projected, _mouse) : std::numeric_limits<Float32>::max();
 				};
 			const auto getDirection = [&](const Vector3& _point)
 				{
 					const Matrix4x4 step = Matrix4x4::CreateRotation(Quaternion::FromAxisAngle(startNormal, 0.1f));
-					const std::optional<Vec2> from = _view.Project(_point);
-					const std::optional<Vec2> to = _view.Project(origin + Matrix4x4::TransformDirection(_point - origin, step));
+					const Optional<Vec2> from = _view.Project(_point);
+					const Optional<Vec2> to = _view.Project(origin + Matrix4x4::TransformDirection(_point - origin, step));
 					return from && to ? *to - *from : Vec2();
 				};
 
@@ -337,13 +337,13 @@ namespace Daydream
 		}
 		else if (_handle <= AxisZ)
 		{
-			const std::optional<Float32> position = _view.FindOnAxis(_mouse, origin, startNormal);
+			const Optional<Float32> position = _view.FindOnAxis(_mouse, origin, startNormal);
 			if (!position || std::abs(*position) < Math::Epsilon) return;
 			startAxisPosition = *position;
 		}
 		else if (mode == GizmoMode::Translate)
 		{
-			const std::optional<Vector3> hit = _view.FindOnPlane(_mouse, origin, startNormal);
+			const Optional<Vector3> hit = _view.FindOnPlane(_mouse, origin, startNormal);
 			if (!hit) return;
 			startHit = *hit;
 		}
@@ -367,13 +367,13 @@ namespace Daydream
 			Vector3 movement;
 			if (draggedHandle <= AxisZ)
 			{
-				const std::optional<Float32> position = _view.FindOnAxis(_mouse, startOrigin, startNormal);
+				const Optional<Float32> position = _view.FindOnAxis(_mouse, startOrigin, startNormal);
 				if (!position) return false;
 				movement = startNormal * (*position - startAxisPosition);
 			}
 			else
 			{
-				const std::optional<Vector3> hit = _view.FindOnPlane(_mouse, startOrigin, startNormal);
+				const Optional<Vector3> hit = _view.FindOnPlane(_mouse, startOrigin, startNormal);
 				if (!hit) return false;
 				movement = *hit - startHit;
 			}
@@ -401,7 +401,7 @@ namespace Daydream
 			}
 			else
 			{
-				const std::optional<Float32> position = _view.FindOnAxis(_mouse, startOrigin, startNormal);
+				const Optional<Float32> position = _view.FindOnAxis(_mouse, startOrigin, startNormal);
 				if (!position) return false;
 				result.scale[draggedHandle] *= Math::Max(*position / startAxisPosition, MinScaleFactor);
 			}
@@ -417,7 +417,7 @@ namespace Daydream
 	void TransformGizmo::Draw(Reverie::DrawList& _draw, const Reverie::Rect& _rect, const EditorCamera& _camera) const
 	{
 		const View view{ _rect, _camera };
-		const std::optional<Vec2> center = view.Project(origin);
+		const Optional<Vec2> center = view.Project(origin);
 		if (!isVisible || !center) return;
 
 		// 뒤로 가는 축이 앞의 것에 가려지게 한다
@@ -448,8 +448,8 @@ namespace Daydream
 	void TransformGizmo::DrawAxis(Reverie::DrawList& _draw, const View& _view, Int32 _axis) const
 	{
 		const Float32 length = _view.GetPixelSize(origin) * AxisLength;
-		const std::optional<Vec2> from = _view.Project(origin + axes[_axis] * length * AxisStart);
-		const std::optional<Vec2> to = _view.Project(origin + axes[_axis] * length);
+		const Optional<Vec2> from = _view.Project(origin + axes[_axis] * length * AxisStart);
+		const Optional<Vec2> to = _view.Project(origin + axes[_axis] * length);
 		if (!from || !to) return;
 
 		const GuiColor color = hoveredHandle == _axis || draggedHandle == _axis ? ActiveColor : AxisColors[_axis];

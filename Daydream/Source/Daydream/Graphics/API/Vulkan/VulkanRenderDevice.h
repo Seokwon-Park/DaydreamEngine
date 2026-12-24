@@ -14,12 +14,12 @@ namespace Daydream
 {
 	struct QueueFamilyIndices
 	{
-		std::optional<UInt32> graphicsFamily;
+		Optional<UInt32> graphicsFamily;
 		//std::optional<UInt32> presentFamily; // 지금은 필요없는듯.
 
 		bool IsComplete()
 		{
-			return graphicsFamily.has_value();
+			return graphicsFamily.HasValue();
 		}
 	};
 
@@ -71,7 +71,7 @@ namespace Daydream
 		vk::PhysicalDevice GetPhysicalDevice() const { return physicalDevice; }
 		vk::Device GetDevice() const { return device.get(); }
 		vma::Allocator GetAllocator() const { return allocator.get(); }
-		UInt32 GetGraphicsFamilyIndex() const { return queueFamilyIndices.graphicsFamily.value(); }
+		UInt32 GetGraphicsFamilyIndex() const { return *queueFamilyIndices.graphicsFamily; }
 		vk::Queue GetGraphicsQueue() const { return graphicsQueue; }
 		vk::CommandBuffer GetCommandBuffer() const { return currentCommandBuffer; }
 		void SetCommandBuffer(const vk::CommandBuffer& _commandBuffer) { currentCommandBuffer = _commandBuffer; }
