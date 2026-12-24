@@ -163,7 +163,7 @@ namespace Daydream
 	//	const ShaderReflectionData* resourceInfo = activePipelineState->GetBindingInfo(_name);
 	//	if (resourceInfo == nullptr) return;
 
-	void D3D12RenderContext::BindShaderResourceView(const String& _name, const TextureView* _textureView, const Sampler* _sampler)
+	void D3D12RenderContext::BindShaderResourceView(StringID _name, const TextureView* _textureView, const Sampler* _sampler)
 	{
 		const D3D12GraphicsPipelineState* d3d12PipelineState = Cast<const D3D12GraphicsPipelineState*>(currentGraphicsPipelineState);
 		const ShaderReflectionData* resourceInfo = currentGraphicsPipelineState->GetBindingInfo(_name);
@@ -173,12 +173,13 @@ namespace Daydream
 		const D3D12Sampler* d3d12Sampler = Cast<const D3D12Sampler*>(_sampler);
 
 		GetD3D12ActiveCommandList()->SetGraphicsRootDescriptorTable(d3d12PipelineState->GetDescriptorTableIndex(_name), d3d12Tex->GetGPUHandle());
-		String samplerName = _name + "Sampler";
-		const ShaderReflectionData* samplerInfo = currentGraphicsPipelineState->GetBindingInfo(samplerName);
-		GetD3D12ActiveCommandList()->SetGraphicsRootDescriptorTable(d3d12PipelineState->GetDescriptorTableIndex(samplerName), d3d12Sampler->GetSamplerHandle());
+
+		const UInt32 samplerIndex = d3d12PipelineState->GetSamplerTableIndex(_name);
+		if (samplerIndex == UINT32_MAX) return;
+		GetD3D12ActiveCommandList()->SetGraphicsRootDescriptorTable(samplerIndex, d3d12Sampler->GetSamplerHandle());
 	}
 
-	void D3D12RenderContext::BindStructuredBuffer(const String& _name, const GPUBuffer* _buffer)
+	void D3D12RenderContext::BindStructuredBuffer(StringID _name, const GPUBuffer* _buffer)
 	{
 		if (currentGraphicsPipelineState->GetBindingInfo(_name) == nullptr) return;
 
@@ -187,7 +188,7 @@ namespace Daydream
 		GetD3D12ActiveCommandList()->SetGraphicsRootShaderResourceView(d3d12PipelineState->GetDescriptorTableIndex(_name), structuredBuffer->GetID3D12Resource()->GetGPUVirtualAddress());
 	}
 
-	void D3D12RenderContext::BindConstantBuffer(const String& _name, const GPUBuffer* _buffer)
+	void D3D12RenderContext::BindConstantBuffer(StringID _name, const GPUBuffer* _buffer)
 	{
 		if (_buffer == nullptr) return;
 		const D3D12GraphicsPipelineState* d3d12PipelineState = Cast<const D3D12GraphicsPipelineState*>(currentGraphicsPipelineState);

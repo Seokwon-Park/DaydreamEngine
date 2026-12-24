@@ -1,5 +1,6 @@
 #pragma once
 
+#include "Base/StringID.h"
 #include "RenderCommandList.h"
 #include "RenderCommandQueue.h"
 #include "RenderThread.h"
@@ -81,10 +82,10 @@ namespace Daydream
 
 		//static void SetTexture2D(const String& _name, SharedPtr<Texture2D> _texture);
 		//static void SetTextureCube(const String& _name, SharedPtr<TextureCube> _textureCube);
-		static void BindShaderResourceView(const String& _name, const Texture* _texture);
-		static void BindShaderResourceView(const String& _name, const TextureView* _textureView, const Sampler* _samplerState);
-		static void BindConstantBuffer(const String& _name, const ConstantBuffer* _buffer);
-		static void BindStructuredBuffer(const String& _name, const StructuredBuffer* _buffer);
+		static void BindShaderResourceView(StringID _name, const Texture* _texture);
+		static void BindShaderResourceView(StringID _name, const TextureView* _textureView, const Sampler* _samplerState);
+		static void BindConstantBuffer(StringID _name, const ConstantBuffer* _buffer);
+		static void BindStructuredBuffer(StringID _name, const StructuredBuffer* _buffer);
 
 		static void UpdateConstantBuffer(ConstantBuffer* _buffer, const void* _data, UInt32 _size)
 		{

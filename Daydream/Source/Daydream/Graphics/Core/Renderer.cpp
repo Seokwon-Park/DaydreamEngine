@@ -314,7 +314,7 @@ namespace Daydream
 
 
 
-	void Renderer::BindShaderResourceView(const String& _name, const Texture* _texture)
+	void Renderer::BindShaderResourceView(StringID _name, const Texture* _texture)
 	{
 		BindShaderResourceView(_name, _texture->GetDefaultSRV(), _texture->GetSampler());
 	}
@@ -333,26 +333,25 @@ namespace Daydream
 	//			renderContext->SetTextureCube(_name, _textureCube);
 	//		});
 	//}
-	void Renderer::BindShaderResourceView(const String& _name, const TextureView* _textureView, const Sampler* _samplerState)
+	void Renderer::BindShaderResourceView(StringID _name, const TextureView* _textureView, const Sampler* _samplerState)
 	{
-		// [_name]으로 담으면 const String이 되어 이동되지 않고 복사되므로, 명령이 힙으로 가고 이름도 여러 번 복사된다
-		EnqueueCommand([_name = _name, _textureView, _samplerState]()
+		EnqueueCommand([_name, _textureView, _samplerState]()
 			{
 				renderContext->BindShaderResourceView(_name, _textureView, _samplerState);
 			});
 	}
 
-	void Renderer::BindConstantBuffer(const String& _name, const ConstantBuffer* _buffer)
+	void Renderer::BindConstantBuffer(StringID _name, const ConstantBuffer* _buffer)
 	{
-		EnqueueCommand([_name = _name, _buffer]()
+		EnqueueCommand([_name, _buffer]()
 			{
 				renderContext->BindConstantBuffer(_name, _buffer->GetGPUBuffer());
 			});
 	}
 
-	void Renderer::BindStructuredBuffer(const String& _name, const StructuredBuffer* _buffer)
+	void Renderer::BindStructuredBuffer(StringID _name, const StructuredBuffer* _buffer)
 	{
-		EnqueueCommand([_name = _name, _buffer]()
+		EnqueueCommand([_name, _buffer]()
 			{
 				renderContext->BindStructuredBuffer(_name, _buffer->GetGPUBuffer());
 			});

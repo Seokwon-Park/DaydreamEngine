@@ -282,7 +282,7 @@ namespace Daydream
 	//	writeSet.descriptorType = vk::DescriptorType::eCombinedImageSampler;
 	//	writeSet.pImageInfo = &imageInfo;
 
-	void VulkanRenderContext::BindShaderResourceView(const String& _name, const TextureView* _textureView, const Sampler* _sampler)
+	void VulkanRenderContext::BindShaderResourceView(StringID _name, const TextureView* _textureView, const Sampler* _sampler)
 	{
 		const ShaderReflectionData* resourceInfo = currentGraphicsPipelineState->GetBindingInfo(_name);
 		if (resourceInfo == nullptr) return;
@@ -312,7 +312,7 @@ namespace Daydream
 		);
 	}
 
-	void VulkanRenderContext::BindStructuredBuffer(const String& _name, const GPUBuffer* _buffer)
+	void VulkanRenderContext::BindStructuredBuffer(StringID _name, const GPUBuffer* _buffer)
 	{
 		const ShaderReflectionData* resourceInfo = currentGraphicsPipelineState->GetBindingInfo(_name);
 		if (resourceInfo == nullptr) return;
@@ -339,7 +339,7 @@ namespace Daydream
 		);
 	}
 
-	void Daydream::VulkanRenderContext::BindConstantBuffer(const String& _name, const GPUBuffer* _buffer)
+	void Daydream::VulkanRenderContext::BindConstantBuffer(StringID _name, const GPUBuffer* _buffer)
 	{
 		if (_buffer == nullptr) return;
 		const ShaderReflectionData* resourceInfo = currentGraphicsPipelineState->GetBindingInfo(_name);

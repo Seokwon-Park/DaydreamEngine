@@ -1,5 +1,6 @@
 #pragma once
 
+#include "Base/StringID.h"
 #include <DaydreamMath/BaseTypes.h>
 #include <Daydream/Enum/RendererEnums.h>
 
@@ -25,7 +26,7 @@ namespace Daydream
 	struct RenderGraphRead
 	{
 		UInt32 resource = UINT32_MAX; 
-		String bindName; 
+		StringID bindName;
 	};
 	struct RenderGraphWrite 
 	{

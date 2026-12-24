@@ -201,7 +201,7 @@ namespace Daydream
 		glGetIntegerv(GL_VERTEX_ARRAY_BINDING, &currentVAO);
 		glVertexArrayElementBuffer(currentVAO, indexBuffer->GetBufferID());
 	}
-	void OpenGLRenderContext::BindShaderResourceView(const String& _name, const TextureView* _textureView, const Sampler* _sampler)
+	void OpenGLRenderContext::BindShaderResourceView(StringID _name, const TextureView* _textureView, const Sampler* _sampler)
 	{
 		const ShaderReflectionData* bindingInfo = currentGraphicsPipelineState->GetBindingInfo(_name);
 		if (bindingInfo == nullptr) return;
@@ -232,7 +232,7 @@ namespace Daydream
 		glBindTextureUnit(bindingInfo->binding, glTexture->GetTextureID());
 		glBindSampler(bindingInfo->binding, glTexture->GetSamplerID());
 	}*/
-	void OpenGLRenderContext::BindStructuredBuffer(const String& _name, const GPUBuffer* _buffer)
+	void OpenGLRenderContext::BindStructuredBuffer(StringID _name, const GPUBuffer* _buffer)
 	{
 		const ShaderReflectionData* bindingInfo = currentGraphicsPipelineState->GetBindingInfo(_name);
 		if (bindingInfo == nullptr) return;
@@ -240,7 +240,7 @@ namespace Daydream
 		glBindBufferBase(GL_SHADER_STORAGE_BUFFER, bindingInfo->binding, Cast<const OpenGLGPUBuffer*>(_buffer)->GetBufferID());
 	}
 
-	void Daydream::OpenGLRenderContext::BindConstantBuffer(const String& _name, const GPUBuffer* _buffer)
+	void Daydream::OpenGLRenderContext::BindConstantBuffer(StringID _name, const GPUBuffer* _buffer)
 	{
 		const ShaderReflectionData* bindingInfo = currentGraphicsPipelineState->GetBindingInfo(_name);
 		if (bindingInfo == nullptr) return;

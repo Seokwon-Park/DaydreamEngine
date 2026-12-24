@@ -15,26 +15,26 @@ namespace Daydream
 		}
 	}
 
-	void RenderGraphBlackboard::SetConstant(const String& _name, const void* _data, UInt32 _size)
+	void RenderGraphBlackboard::SetConstant(StringID _name, const void* _data, UInt32 _size)
 	{
 		CopyBytes(constants[_name], _data, _size);
 	}
 
-	void RenderGraphBlackboard::SetBuffer(const String& _name, const void* _data, UInt32 _size)
+	void RenderGraphBlackboard::SetBuffer(StringID _name, const void* _data, UInt32 _size)
 	{
 		CopyBytes(buffers[_name], _data, _size);
 	}
 
-	void RenderGraphBlackboard::SetTexture(const String& _name, const Texture* _texture)
+	void RenderGraphBlackboard::SetTexture(StringID _name, const Texture* _texture)
 	{
 		SetTexture(_name, _texture ? _texture->GetDefaultSRV() : nullptr, _texture ? _texture->GetSampler() : nullptr);
 	}
 
-	void RenderGraphBlackboard::SetTexture(const String& _name, const TextureView* _srv, const Sampler* _sampler)
+	void RenderGraphBlackboard::SetTexture(StringID _name, const TextureView* _srv, const Sampler* _sampler)
 	{
 		if (_srv == nullptr || _sampler == nullptr)
 		{
-			DAYDREAM_CORE_ERROR("[RenderGraph] Texture {} has no {}", _name, _srv ? "sampler" : "view");
+			DAYDREAM_CORE_ERROR("[RenderGraph] Texture {} has no {}", _name.ToString(), _srv ? "sampler" : "view");
 			textures.Remove(_name);
 			return;
 		}

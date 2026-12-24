@@ -32,7 +32,7 @@ namespace Daydream
 		samplerRanges.Reserve(resourceSize);
 		
 		UInt32 index = 0;
-		for (auto [name, data] : shaderPipeline->GetShaderBindingMap())
+		for (const auto& [name, data] : shaderPipeline->GetShaderBindingMap())
 		{
 			switch (data.shaderResourceType)
 			{
@@ -98,6 +98,16 @@ namespace Daydream
 				break;
 			}
 			descriptorTable[name] = Cast<UInt32>(rootParameters.Size()-1);
+		}
+
+		// 그릴 때마다 이름을 만들지 않도록 텍스처마다 샘플러를 미리 찾아 둔다
+		for (const auto& [name, data] : shaderPipeline->GetShaderBindingMap())
+		{
+			if (data.shaderResourceType != ShaderReflectionDataType::Texture) continue;
+
+			auto itr = descriptorTable.Find(name.ToString() + "Sampler");
+			if (itr != descriptorTable.end()) samplerTable.Add(name, itr->GetValue());
+			else DAYDREAM_CORE_WARN("Texture {0} has no sampler. It must be named {0}Sampler", name.ToString());
 		}
 
 		D3D12_ROOT_DESCRIPTOR rootDescriptor;
@@ -222,14 +232,16 @@ namespace Daydream
 	{
 	}
 
-	UInt32 D3D12GraphicsPipelineState::GetDescriptorTableIndex(String _resourceName) const
+	UInt32 D3D12GraphicsPipelineState::GetDescriptorTableIndex(StringID _resourceName) const
 	{
 		auto itr = descriptorTable.Find(_resourceName);
-		if (itr == descriptorTable.end())
-		{
-			DAYDREAM_CORE_WARN("{} is not valid resource name", _resourceName);
-		}
-		return itr->GetValue();
+		return itr != descriptorTable.end() ? itr->GetValue() : UINT32_MAX;
+	}
+
+	UInt32 D3D12GraphicsPipelineState::GetSamplerTableIndex(StringID _textureName) const
+	{
+		auto itr = samplerTable.Find(_textureName);
+		return itr != samplerTable.end() ? itr->GetValue() : UINT32_MAX;
 	}
 	//SharedPtr<Material> D3D12PipelineState::CreateMaterial()
 	//{

@@ -48,18 +48,18 @@ namespace Daydream
 
 		// Values every pass can use. A shader gets the ones it asks for by name.
 		template<typename T>
-		void SetConstant(const String& _name, const T& _data) { blackboard.SetConstant(_name, _data); }
+		void SetConstant(StringID _name, const T& _data) { blackboard.SetConstant(_name, _data); }
 		// Shaders read it as StructuredBuffer<T>. They do not know its length, so pass that in a constant.
 		template<typename T>
-		void SetBuffer(const String& _name, const Array<T>& _elements) { blackboard.SetBuffer(_name, _elements); }
-		void SetTexture(const String& _name, const Texture* _texture) { blackboard.SetTexture(_name, _texture); }
-		void SetTexture(const String& _name, const TextureView* _srv, const Sampler* _sampler) { blackboard.SetTexture(_name, _srv, _sampler); }
+		void SetBuffer(StringID _name, const Array<T>& _elements) { blackboard.SetBuffer(_name, _elements); }
+		void SetTexture(StringID _name, const Texture* _texture) { blackboard.SetTexture(_name, _texture); }
+		void SetTexture(StringID _name, const TextureView* _srv, const Sampler* _sampler) { blackboard.SetTexture(_name, _srv, _sampler); }
 
 		const Array<ResourceNode>& GetResourceNodes() const { return resources; }
 		const Array<RenderGraphPass>& GetRenderPasses() const { return passes; }
 
 		// Bound to the shader as _bindName, or as the resource's own name if empty.
-		void Read(RenderGraphPassHandle _pass, RenderGraphResourceHandle _resource, const String& _bindName = "");
+		void Read(RenderGraphPassHandle _pass, RenderGraphResourceHandle _resource, StringID _bindName = StringID());
 		// Goes to the shader's outputs in call order.
 		void Write(RenderGraphPassHandle _pass, RenderGraphResourceHandle _resource, AttachmentLoadOp _loadOp = AttachmentLoadOp::Clear, AttachmentStoreOp _storeOp = AttachmentStoreOp::Store);
 		void WriteDepthStencil(RenderGraphPassHandle _pass, RenderGraphResourceHandle _resource, AttachmentLoadOp _loadOp = AttachmentLoadOp::Clear, AttachmentStoreOp _storeOp = AttachmentStoreOp::Store);

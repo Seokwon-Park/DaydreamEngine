@@ -253,7 +253,7 @@ namespace Daydream
 				out << YAML::BeginMap;
 				for (const auto& [name, textureBinding] : newMaterial->GetTextureBindings())
 				{
-					out << YAML::Key << name << YAML::Value << textureBinding.cache->GetAssetHandle().ToString();
+					out << YAML::Key << name.ToString() << YAML::Value << textureBinding.cache->GetAssetHandle().ToString();
 				}
 				out << YAML::EndMap;
 				out << YAML::EndMap;

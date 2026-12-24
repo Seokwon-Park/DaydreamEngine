@@ -42,11 +42,11 @@ namespace Daydream
 		Material(const ShaderPipeline* _shaderGroup);
 		~Material();
 
-		void SetTextureBinding(const String& _name, AssetHandle _textureHandle);
+		void SetTextureBinding(StringID _name, AssetHandle _textureHandle);
 		//void SetTextureCube(const String& _name, SharedPtr<TextureCube> _textureCube);
 		//void SetConstantBuffer(const String& _name, SharedPtr<ConstantBuffer> _constantBuffer);
 
-		inline const HashMap<String, TextureBinding>& GetTextureBindings() const { return textures; }
+		inline const HashMap<StringID, TextureBinding>& GetTextureBindings() const { return textures; }
 		//inline const HashMap<String, SharedPtr<TextureCube>>& GetAllTextureCube() { return textureCubes; }
 		//inline const HashMap<String, SharedPtr<ConstantBuffer>>& GetAllConstantBuffer() { return cbuffers; }
 
@@ -58,8 +58,8 @@ namespace Daydream
 		bool isOverrideDSS = false;
 		bool isOverrideBS = false;
 
-		HashMap<String, ShaderReflectionDataType> textureBindingMap;
-		HashMap<String, TextureBinding> textures;
+		HashMap<StringID, ShaderReflectionDataType> textureBindingMap;
+		HashMap<StringID, TextureBinding> textures;
 
 	private:
 	};

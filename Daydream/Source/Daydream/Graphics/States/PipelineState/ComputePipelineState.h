@@ -10,7 +10,7 @@ namespace Daydream
 
 		inline const ShaderPipeline* GetShaderPipeline() const { return shaderPipeline; }
 		inline const Array<Shader*>& GetShaders() const { return shaderPipeline->GetShaders(); };
-		inline const ShaderReflectionData* GetBindingInfo(const String& _name) const
+		inline const ShaderReflectionData* GetBindingInfo(StringID _name) const
 		{
 			return shaderPipeline->GetShaderBindingInfo(_name);
 		}

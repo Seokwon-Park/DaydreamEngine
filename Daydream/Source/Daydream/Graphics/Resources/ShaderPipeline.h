@@ -50,9 +50,9 @@ namespace Daydream
 
 		const Array<ShaderLayoutData>& GetInputLayoutData() const { return pipelineInputData; }
 		const Array<ShaderLayoutData>& GetOutputLayoutData() const { return pipelineOutputData; }
-		const HashMap<String, ShaderReflectionData>& GetShaderBindingMap() const { return shaderBindingMap; }
-		const HashMap<String, ShaderReflectionDataType>& GetMaterialMap() const { return materialMap; }
-		const ShaderReflectionData* GetShaderBindingInfo(const String& _name) const;
+		const HashMap<StringID, ShaderReflectionData>& GetShaderBindingMap() const { return shaderBindingMap; }
+		const HashMap<StringID, ShaderReflectionDataType>& GetMaterialMap() const { return materialMap; }
+		const ShaderReflectionData* GetShaderBindingInfo(StringID _name) const;
 
 		const RasterizerStateDesc& GetRS() const { return rasterizerState; }
 		const DepthStencilStateDesc& GetDSS() const { return depthStencilState; }
@@ -76,8 +76,8 @@ namespace Daydream
 
 		Array<ShaderLayoutData> pipelineInputData;
 		Array<ShaderLayoutData> pipelineOutputData;
-		HashMap<String, ShaderReflectionData> shaderBindingMap;
-		HashMap<String, ShaderReflectionDataType> materialMap;
+		HashMap<StringID, ShaderReflectionData> shaderBindingMap;
+		HashMap<StringID, ShaderReflectionDataType> materialMap;
 
 		RasterizerStateDesc rasterizerState{};
 		DepthStencilStateDesc depthStencilState{};
