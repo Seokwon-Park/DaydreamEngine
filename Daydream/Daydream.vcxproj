@@ -130,6 +130,7 @@
     <ClInclude Include="Source\Base\Math\Color.h" />
     <ClInclude Include="Source\Base\Math\Transform.h" />
     <ClInclude Include="Source\Base\Math\TypeTraits.h" />
+    <ClInclude Include="Source\Base\StringID.h" />
     <ClInclude Include="Source\Base\Time\TimeStep.h" />
     <ClInclude Include="Source\Base\TypeCast.h" />
     <ClInclude Include="Source\Base\Unicode.h" />
@@ -816,6 +817,7 @@
     <ClCompile Include="Source\Base\IO\Path.cpp" />
     <ClCompile Include="Source\Base\Math\Color.cpp" />
     <ClCompile Include="Source\Base\Math\Transform.cpp" />
+    <ClCompile Include="Source\Base\StringID.cpp" />
     <ClCompile Include="Source\Base\Time\TimeStep.cpp" />
     <ClCompile Include="Source\Base\Unicode.cpp" />
     <ClCompile Include="Source\Daydream\Asset\Asset.cpp" />
