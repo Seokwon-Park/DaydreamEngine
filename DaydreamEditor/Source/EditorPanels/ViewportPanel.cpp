@@ -37,7 +37,7 @@ namespace Daydream
 			});
 		if (const auto dropped = Reverie::DropTarget<AssetDrag>(_gui, view, [](const AssetDrag& _drag) { return _drag.type == AssetType::Model; }))
 		{
-			CreateEntityFromModel(*scene, dropped->handle);
+			CreateEntityFromModel(*scene, assetManager, dropped->handle);
 		}
 	}
 

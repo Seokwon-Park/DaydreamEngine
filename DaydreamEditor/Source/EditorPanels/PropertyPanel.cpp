@@ -298,11 +298,11 @@ namespace Daydream
 	void PropertyPanel::RefreshAssets()
 	{
 		const auto isBefore = [](const AssetMetadata& _a, const AssetMetadata& _b) { return ToView(_a.name) < ToView(_b.name); };
-		meshes = AssetManager::GetAssetsByType(AssetType::Mesh);
+		meshes = assetManager.GetAssetsByType(AssetType::Mesh);
 		DreamSTL::Sort(meshes.begin(), meshes.end(), isBefore);
-		materials = AssetManager::GetAssetsByType(AssetType::Material);
+		materials = assetManager.GetAssetsByType(AssetType::Material);
 		DreamSTL::Sort(materials.begin(), materials.end(), isBefore);
-		textures = AssetManager::GetAssetsByType(AssetType::Texture2D);
+		textures = assetManager.GetAssetsByType(AssetType::Texture2D);
 		DreamSTL::Sort(textures.begin(), textures.end(), isBefore);
 	}
 }

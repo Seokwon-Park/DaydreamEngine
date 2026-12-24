@@ -20,37 +20,36 @@ namespace Daydream
 		}
 	};
 
+	// From the extension of the file. None if it is not an asset.
+	AssetType GetAssetTypeFromPath(const Path& _path);
+
+	// Finds assets, loads them and keeps them until it is destroyed. Engine owns the only one, and whoever needs it gets it as an argument.
+	// The assets hold GPU resources, so it has to be destroyed before the renderer.
 	class AssetManager
 	{
 	public:
-		static void Init();
-		static void Shutdown();
+		AssetManager() = default;
 
-		static void LoadAssetMetadataFromDirectory(const Path& _directoryPath, bool _isRecursive = true);
-		static void CreateBuiltinAssets();
+		AssetManager(const AssetManager&) = delete;
+		AssetManager& operator=(const AssetManager&) = delete;
 
-		static const AssetMetadata& GetAssetMetadata(AssetHandle _handle);
-		static AssetHandle GetAssetHandleByPath(const Path& _path);
+		void LoadAssetMetadataFromDirectory(const Path& _directoryPath, bool _isRecursive = true);
+		void CreateBuiltinAssets();
 
-		static AssetType GetAssetTypeFromExtension(String _ext);
-
-		inline static AssetType GetAssetTypeFromPath(const Path& _path)
-		{
-			String ext = _path.GetExtension();
-			return GetAssetTypeFromExtension(ext);
-		}
-
+		const AssetMetadata& GetAssetMetadata(AssetHandle _handle) const;
+		AssetHandle GetAssetHandleByPath(const Path& _path) const;
+		Array<AssetMetadata> GetAssetsByType(AssetType _type) const;
 
 		template<typename AssetType>
-		static AssetType* GetAsset(AssetHandle _uuid)
+		AssetType* GetAsset(AssetHandle _uuid)
 		{
-			auto itr = instance->loadedAssetCache.Find(_uuid);
-			if (itr != instance->loadedAssetCache.end())
+			auto itr = loadedAssetCache.Find(_uuid);
+			if (itr != loadedAssetCache.end())
 			{
 				return Cast<AssetType*>(itr->GetValue().Get());
 			}
 
-			SharedPtr<Asset> newAsset = instance->LoadAssetCache(_uuid);
+			SharedPtr<Asset> newAsset = LoadAssetCache(_uuid);
 
 			if (newAsset == nullptr)
 			{
@@ -58,18 +57,18 @@ namespace Daydream
 			}
 
 			newAsset->SetAssetHandle(_uuid);
-			instance->loadedAssetCache[_uuid] = Move(newAsset);
+			loadedAssetCache[_uuid] = Move(newAsset);
 
-			return Cast<AssetType*>(instance->loadedAssetCache[_uuid].Get());
+			return Cast<AssetType*>(loadedAssetCache[_uuid].Get());
 		}
 
 		template<typename AssetType>
-		static AssetType* GetAssetByPath(const Path& _path)
+		AssetType* GetAssetByPath(const Path& _path)
 		{
 			if (_path.IsEmpty()) return nullptr;
 			String path = _path.ToString();
-			auto itr = instance->assetPathMap.Find(path);
-			if (itr == instance->assetPathMap.end())
+			auto itr = assetPathMap.Find(path);
+			if (itr == assetPathMap.end())
 			{
 				DAYDREAM_CORE_WARN("Wrong Path");
 				return nullptr;
@@ -78,50 +77,22 @@ namespace Daydream
 			return GetAsset<AssetType>(uuid);
 		}
 
-		inline static void Register(const AssetMetadata& _assetMetadata)
-		{
-			instance->RegisterAsset(_assetMetadata);
-		}
-
-		inline static void AddLoadedAsset(AssetHandle _handle, SharedPtr<Asset> _asset)
-		{
-			instance->loadedAssetCache[_handle] = _asset;
-		}
-
-		inline static void CreateMetaDataFile(const AssetMetadata& _metadata)
-		{
-			instance->CreateMetaDataFileInternal(_metadata);
-		}
-		static String AssetTypeToString(AssetType _type);
-
-		static Array<AssetMetadata> GetAssetsByType(AssetType type);
-	protected:
+		void Register(const AssetMetadata& _metadata);   // its sub assets too
+		void AddLoadedAsset(AssetHandle _handle, SharedPtr<Asset> _asset);
+		void CreateMetaDataFile(const AssetMetadata& _metadata);
 	private:
-		AssetManager();
-
 		void CreateBuiltinTexture2D();
 		void CreateBuiltinMesh();
 		void CreateBuiltinShaderPipeline();
 
 		void ProcessDirectory(const Path& _directoryPath, bool _isRecursive = true);
 		void ProcessFile(const Path& _filePath, AssetType _assetType);
-		void RegisterAsset(const AssetMetadata& _metadata);
 		AssetMetadata LoadMetadata(const Path& _path);
 		SharedPtr<Asset> LoadAssetCache(AssetHandle _uuid);
-		void CreateMetaDataFileInternal(const AssetMetadata& _metadata);
-
-		AssetType StringToAssetType(const String& _typeString);
 
 		HashMap<AssetHandle, AssetMetadata> assetRegistry;
 		HashMap<String, AssetHandle> assetPathMap;
 		HashMap<AssetHandle, SharedPtr<Asset>> loadedAssetCache;
-
-		inline static AssetManager* instance = nullptr;
-
-		inline static Path defaultShaderPath = "Asset/Shader";
-
-		static const HashMap<String, AssetType> assetExtensionMap;
-		static const HashMap<String, AssetType> assetTypeMap;
 	};
 
 }

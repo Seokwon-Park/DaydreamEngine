@@ -59,7 +59,7 @@ namespace Daydream
 		return newTexture;
 	}
 
-	SharedPtr<Model> AssetImporter::LoadModel(const AssetMetadata& _metaData)
+	SharedPtr<Model> AssetImporter::LoadModel(const AssetMetadata& _metaData, AssetManager& _assetManager)
 	{
 		Path modelPath = _metaData.filePath;
 
@@ -125,7 +125,7 @@ namespace Daydream
 				metadata.handle = meshHandle;
 				metadata.filePath = pathMapKey;
 				metadata.type = AssetType::Mesh;
-				AssetManager::Register(metadata);
+				_assetManager.Register(metadata);
 
 				// 새로운 노드 객체 생성
 				YAML::Node newEntry;
@@ -141,7 +141,7 @@ namespace Daydream
 			SharedPtr<Mesh> mesh = Mesh::Create(meshData);
 			mesh->SetAssetHandle(meshHandle);
 			mesh->SetAssetName(meshName);
-			AssetManager::AddLoadedAsset(meshHandle, mesh);
+			_assetManager.AddLoadedAsset(meshHandle, mesh);
 			newModel->AddMesh(meshHandle);
 		}
 
@@ -172,7 +172,7 @@ namespace Daydream
 			AssetHandle materialHandle;
 			if (FileSystem::IsExist(matFilePath))
 			{
-				Material* existingMaterial = AssetManager::GetAssetByPath<Material>(materialPathString);
+				Material* existingMaterial = _assetManager.GetAssetByPath<Material>(materialPathString);
 				if (existingMaterial)
 				{
 					materialHandle = existingMaterial->GetAssetHandle();
@@ -185,12 +185,12 @@ namespace Daydream
 			}
 			else
 			{
-				SharedPtr<Material> newMaterial = Material::Create(AssetManager::GetAsset<ShaderPipeline>(AssetDefaults::GBufferPipelineHandle));
-				AssetHandle albedo = AssetManager::GetAssetHandleByPath(modelData->materials[i].albedoMapPath);
-				AssetHandle normal = AssetManager::GetAssetHandleByPath(modelData->materials[i].normalMapPath);
-				AssetHandle roughness = AssetManager::GetAssetHandleByPath(modelData->materials[i].roughnessMapPath);
-				AssetHandle metallic = AssetManager::GetAssetHandleByPath(modelData->materials[i].metallicMapPath);
-				AssetHandle ao = AssetManager::GetAssetHandleByPath(modelData->materials[i].AOMapPath);
+				SharedPtr<Material> newMaterial = Material::Create(_assetManager.GetAsset<ShaderPipeline>(AssetDefaults::GBufferPipelineHandle));
+				AssetHandle albedo = _assetManager.GetAssetHandleByPath(modelData->materials[i].albedoMapPath);
+				AssetHandle normal = _assetManager.GetAssetHandleByPath(modelData->materials[i].normalMapPath);
+				AssetHandle roughness = _assetManager.GetAssetHandleByPath(modelData->materials[i].roughnessMapPath);
+				AssetHandle metallic = _assetManager.GetAssetHandleByPath(modelData->materials[i].metallicMapPath);
+				AssetHandle ao = _assetManager.GetAssetHandleByPath(modelData->materials[i].AOMapPath);
 
 				if (!albedo.IsValid())
 				{
@@ -216,11 +216,11 @@ namespace Daydream
 					ao = AssetDefaults::AOHandle;
 				}
 
-				newMaterial->SetTextureBinding("mat_AlbedoMap", AssetManager::GetAsset<Texture2D>(albedo));
-				newMaterial->SetTextureBinding("mat_NormalMap", AssetManager::GetAsset<Texture2D>(normal));
-				newMaterial->SetTextureBinding("mat_RoughnessMap", AssetManager::GetAsset<Texture2D>(roughness));
-				newMaterial->SetTextureBinding("mat_MetallicMap", AssetManager::GetAsset<Texture2D>(metallic));
-				newMaterial->SetTextureBinding("mat_AOMap", AssetManager::GetAsset<Texture2D>(ao));
+				newMaterial->SetTextureBinding("mat_AlbedoMap", _assetManager.GetAsset<Texture2D>(albedo));
+				newMaterial->SetTextureBinding("mat_NormalMap", _assetManager.GetAsset<Texture2D>(normal));
+				newMaterial->SetTextureBinding("mat_RoughnessMap", _assetManager.GetAsset<Texture2D>(roughness));
+				newMaterial->SetTextureBinding("mat_MetallicMap", _assetManager.GetAsset<Texture2D>(metallic));
+				newMaterial->SetTextureBinding("mat_AOMap", _assetManager.GetAsset<Texture2D>(ao));
 
 				materialHandle = AssetHandle::Generate();
 				newMaterial->SetAssetHandle(materialHandle);
@@ -231,9 +231,9 @@ namespace Daydream
 				matMetadata.filePath = materialPathString;
 				matMetadata.type = AssetType::Material;
 				matMetadata.name = materialName;
-				AssetManager::CreateMetaDataFile(matMetadata);
-				AssetManager::Register(matMetadata); // 여기서 .ddmat.ddmeta 파일이 생성
-				AssetManager::AddLoadedAsset(materialHandle, newMaterial);
+				_assetManager.CreateMetaDataFile(matMetadata);
+				_assetManager.Register(matMetadata); // 여기서 .ddmat.ddmeta 파일이 생성
+				_assetManager.AddLoadedAsset(materialHandle, newMaterial);
 
 				YAML::Emitter out;
 				out << YAML::BeginMap;
@@ -291,7 +291,7 @@ namespace Daydream
 		return ShaderFile::Create(cache);
 	}
 
-	SharedPtr<Material> AssetImporter::LoadMaterial(const AssetMetadata& _metaData)
+	SharedPtr<Material> AssetImporter::LoadMaterial(const AssetMetadata& _metaData, AssetManager& _assetManager)
 	{
 		Path materialPath = _metaData.filePath;
 
@@ -309,7 +309,7 @@ namespace Daydream
 		SharedPtr<Material> newMaterial;
 		if (!matNode["ShaderPipeline"]) // when changed file form, this will rewrite new file
 		{
-			newMaterial = Material::Create(AssetManager::GetAsset<ShaderPipeline>(AssetDefaults::GBufferPipelineHandle));
+			newMaterial = Material::Create(_assetManager.GetAsset<ShaderPipeline>(AssetDefaults::GBufferPipelineHandle));
 
 			// Only the pipeline entry changes. The textures stay as they are.
 			matNode.remove("PSO");
@@ -319,7 +319,7 @@ namespace Daydream
 		}
 		else
 		{
-			newMaterial = Material::Create(AssetManager::GetAssetByPath<ShaderPipeline>(matNode["ShaderPipeline"].as<String>()));
+			newMaterial = Material::Create(_assetManager.GetAssetByPath<ShaderPipeline>(matNode["ShaderPipeline"].as<String>()));
 		}
 		YAML::Node textureNode = matNode["Textures"];
 		if (textureNode)
@@ -335,7 +335,7 @@ namespace Daydream
 
 				if (handle.IsValid())
 				{
-					newMaterial->SetTextureBinding(slotName, AssetManager::GetAsset<Texture2D>(handle));
+					newMaterial->SetTextureBinding(slotName, _assetManager.GetAsset<Texture2D>(handle));
 				}
 			}
 		}

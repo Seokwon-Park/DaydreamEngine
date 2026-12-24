@@ -8,6 +8,8 @@
 
 namespace Daydream
 {
+	class AssetManager;
+
 	struct Scene
 	{
 		String name;
@@ -18,7 +20,7 @@ namespace Daydream
 	// It gets a TransformComponent, a HierarchyComponent and a NameComponent. Without a name there is no NameComponent.
 	Entity CreateEntity(Scene& _scene, const String& _name = "");
 	// An entity for every node of the model, under the one that is returned. Null if there is no such model.
-	Entity CreateEntityFromModel(Scene& _scene, AssetHandle _model);
+	Entity CreateEntityFromModel(Scene& _scene, AssetManager& _assetManager, AssetHandle _model);
 	// Its children too.
 	void DestroyEntity(Scene& _scene, Entity _entity);
 

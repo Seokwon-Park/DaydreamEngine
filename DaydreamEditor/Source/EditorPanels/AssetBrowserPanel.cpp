@@ -179,10 +179,10 @@ namespace Daydream
 			}
 			if (entry.path.GetExtension() == ".ddmeta") continue;   // 에셋마다 하나씩 있는 엔진의 파일
 
-			entry.type = AssetManager::GetAssetTypeFromPath(entry.path);
+			entry.type = GetAssetTypeFromPath(entry.path);
 			if (entry.type != AssetType::None)
 			{
-				entry.handle = AssetManager::GetAssetHandleByPath(entry.path);
+				entry.handle = assetManager.GetAssetHandleByPath(entry.path);
 			}
 			folder.files.Add(Move(entry));
 		}
@@ -197,10 +197,10 @@ namespace Daydream
 	{
 		if (_isFolder)
 		{
-			return AssetManager::GetAssetByPath<Texture2D>("Resource/DirectoryIcon.png");
+			return assetManager.GetAssetByPath<Texture2D>("Resource/DirectoryIcon.png");
 		}
 
-		Texture2D* icon = AssetManager::GetAssetByPath<Texture2D>("Resource/FileIcon.png");
+		Texture2D* icon = assetManager.GetAssetByPath<Texture2D>("Resource/FileIcon.png");
 		if (_entry.type != AssetType::Texture2D || !_entry.handle.IsValid()) return icon;
 
 		const auto found = thumbnails.Find(_entry.path.ToString());
@@ -211,7 +211,7 @@ namespace Daydream
 		// 큰 텍스처가 많은 폴더를 열어도 멈추지 않도록 한 프레임에 하나씩 읽는다
 		if (hasLoadedThumbnail) return icon;
 		hasLoadedThumbnail = true;
-		Texture2D* texture = AssetManager::GetAsset<Texture2D>(_entry.handle);
+		Texture2D* texture = assetManager.GetAsset<Texture2D>(_entry.handle);
 		thumbnails.Add(_entry.path.ToString(), texture);
 		return texture != nullptr ? texture : icon;
 	}

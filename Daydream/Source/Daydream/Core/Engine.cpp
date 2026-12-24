@@ -11,18 +11,18 @@ namespace Daydream
 {
 	namespace
 	{
-		RendererAssets FindRendererAssets()
+		RendererAssets FindRendererAssets(AssetManager& _assetManager)
 		{
 			return
 			{
-				.equirectangularPipeline = AssetManager::GetAsset<ShaderPipeline>(AssetDefaults::EquirectangularPipelineHandle),
-				.irradiancePipeline = AssetManager::GetAsset<ShaderPipeline>(AssetDefaults::IrradiancePipelineHandle),
-				.prefilterPipeline = AssetManager::GetAsset<ShaderPipeline>(AssetDefaults::PrefilterPipelineHandle),
-				.brdfPipeline = AssetManager::GetAsset<ShaderPipeline>(AssetDefaults::BRDFPipelineHandle),
-				.resizePipeline = AssetManager::GetAsset<ShaderPipeline>(AssetDefaults::ResizePipelineHandle),
-				.quadMesh = AssetManager::GetAsset<Mesh>(AssetDefaults::QuadMeshHandle),
-				.boxMesh = AssetManager::GetAsset<Mesh>(AssetDefaults::BoxMeshHandle),
-				.defaultSky = AssetManager::GetAsset<Texture2D>(AssetDefaults::SkyPanoramaHandle),
+				.equirectangularPipeline = _assetManager.GetAsset<ShaderPipeline>(AssetDefaults::EquirectangularPipelineHandle),
+				.irradiancePipeline = _assetManager.GetAsset<ShaderPipeline>(AssetDefaults::IrradiancePipelineHandle),
+				.prefilterPipeline = _assetManager.GetAsset<ShaderPipeline>(AssetDefaults::PrefilterPipelineHandle),
+				.brdfPipeline = _assetManager.GetAsset<ShaderPipeline>(AssetDefaults::BRDFPipelineHandle),
+				.resizePipeline = _assetManager.GetAsset<ShaderPipeline>(AssetDefaults::ResizePipelineHandle),
+				.quadMesh = _assetManager.GetAsset<Mesh>(AssetDefaults::QuadMeshHandle),
+				.boxMesh = _assetManager.GetAsset<Mesh>(AssetDefaults::BoxMeshHandle),
+				.defaultSky = _assetManager.GetAsset<Texture2D>(AssetDefaults::SkyPanoramaHandle),
 			};
 		}
 	}
@@ -42,7 +42,7 @@ namespace Daydream
 
 		gui.Reset();
 		Renderer::WaitGPUIdle();
-		AssetManager::Shutdown();
+		assetManager.Reset();
 		GraphicsCacheRegistry::Shutdown();
 		Renderer::Shutdown();
 		window.Reset();
@@ -71,14 +71,14 @@ namespace Daydream
 
 		GraphicsCacheRegistry::Init();
 
-		AssetManager::Init();
-		AssetManager::LoadAssetMetadataFromDirectory("Asset");
-		AssetManager::LoadAssetMetadataFromDirectory("Resource");
-		AssetManager::CreateBuiltinAssets();
+		assetManager = MakeUnique<AssetManager>();
+		assetManager->LoadAssetMetadataFromDirectory("Asset");
+		assetManager->LoadAssetMetadataFromDirectory("Resource");
+		assetManager->CreateBuiltinAssets();
 
 		gui = MakeUnique<Gui>(*window);
 
-		Renderer::PostInit(FindRendererAssets());
+		Renderer::PostInit(FindRendererAssets(*assetManager));
 
 		frameLimit = _options.frameCount;
 		isRunning = true;

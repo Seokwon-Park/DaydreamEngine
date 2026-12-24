@@ -10,10 +10,11 @@
 
 namespace Daydream
 {
-	SceneRenderer::SceneRenderer()
+	SceneRenderer::SceneRenderer(AssetManager& _assetManager)
+		: assetManager(_assetManager)
 	{
-		renderGraph = MakeUnique<RenderGraph>(AssetManager::GetAsset<Mesh>(AssetDefaults::QuadMeshHandle));
-		skyboxMesh = AssetManager::GetAsset<Mesh>(AssetDefaults::SkyboxSphereHandle);
+		renderGraph = MakeUnique<RenderGraph>(assetManager.GetAsset<Mesh>(AssetDefaults::QuadMeshHandle));
+		skyboxMesh = assetManager.GetAsset<Mesh>(AssetDefaults::SkyboxSphereHandle);
 
 		Texture2DDesc desc;
 		desc.width = 1;
@@ -124,14 +125,14 @@ namespace Daydream
 
 		// Shadow
 		RenderPassDesc shadowPassDesc{};
-		shadowPassDesc.psoDesc.InitWithShaderPipeline(AssetManager::GetAsset<ShaderPipeline>(AssetDefaults::DepthPipelineHandle));
+		shadowPassDesc.psoDesc.InitWithShaderPipeline(assetManager.GetAsset<ShaderPipeline>(AssetDefaults::DepthPipelineHandle));
 		shadowPassDesc.drawList = opaqueDrawList;
 		RenderGraphPassHandle shadowPass = renderGraph->AddRenderPass("ShadowPass", shadowPassDesc);
 		renderGraph->WriteDepthStencil(shadowPass, shadowDepthHandle);
 
 		// GBuffer
 		RenderPassDesc gBufferPassDesc{};
-		gBufferPassDesc.psoDesc.InitWithShaderPipeline(AssetManager::GetAsset<ShaderPipeline>(AssetDefaults::GBufferPipelineHandle));
+		gBufferPassDesc.psoDesc.InitWithShaderPipeline(assetManager.GetAsset<ShaderPipeline>(AssetDefaults::GBufferPipelineHandle));
 		gBufferPassDesc.drawList = opaqueDrawList;
 		RenderGraphPassHandle gBufferPass = renderGraph->AddRenderPass("GBufferPass", gBufferPassDesc);
 		renderGraph->Write(gBufferPass, positionHandle);
@@ -142,7 +143,7 @@ namespace Daydream
 
 		// Deferred lighting
 		RenderPassDesc lightingPassDesc{};
-		lightingPassDesc.psoDesc.InitWithShaderPipeline(AssetManager::GetAsset<ShaderPipeline>(AssetDefaults::DeferredPBRPipelineHandle));
+		lightingPassDesc.psoDesc.InitWithShaderPipeline(assetManager.GetAsset<ShaderPipeline>(AssetDefaults::DeferredPBRPipelineHandle));
 		RenderGraphPassHandle lightingPass = renderGraph->AddRenderPass("DeferredLightingPass", lightingPassDesc);
 		renderGraph->Read(lightingPass, positionHandle);
 		renderGraph->Read(lightingPass, normalHandle);
@@ -155,7 +156,7 @@ namespace Daydream
 		if (lightData.skyIntensity > 0.0f)
 		{
 			RenderPassDesc skyboxPassDesc{};
-			skyboxPassDesc.psoDesc.InitWithShaderPipeline(AssetManager::GetAsset<ShaderPipeline>(AssetDefaults::EnvironmentPipelineHandle));
+			skyboxPassDesc.psoDesc.InitWithShaderPipeline(assetManager.GetAsset<ShaderPipeline>(AssetDefaults::EnvironmentPipelineHandle));
 			skyboxPassDesc.drawList.AddDrawObject(skyboxMesh);
 			skyboxPassDesc.overrides.SetConstant("Camera", skyboxViewProjection);
 			skyboxPassDesc.overrides.SetConstant("Sky", Vector4(lightData.skyIntensity, 0.0f, 0.0f, 0.0f));
@@ -179,8 +180,8 @@ namespace Daydream
 		Vector3 cameraPos = _cameraData.transform.position;
 		_scene->store.ForEach<MeshRendererComponent, WorldTransformComponent>([&](Entity, const MeshRendererComponent& _renderer, const WorldTransformComponent& _world)
 			{
-				Mesh* mesh = AssetManager::GetAsset<Mesh>(_renderer.mesh);
-				Material* material = AssetManager::GetAsset<Material>(_renderer.material);
+				Mesh* mesh = assetManager.GetAsset<Mesh>(_renderer.mesh);
+				Material* material = assetManager.GetAsset<Material>(_renderer.material);
 				if (mesh == nullptr || material == nullptr) return;
 
 				drawList.AddDrawObject(mesh, material, _world.matrix, Vector3::Distance(cameraPos, _world.GetPosition()));
@@ -201,7 +202,7 @@ namespace Daydream
 			});
 
 		lightData.skyIntensity = 0.0f;
-		Texture2D* panorama = sky ? AssetManager::GetAsset<Texture2D>(sky->panorama) : nullptr;
+		Texture2D* panorama = sky ? assetManager.GetAsset<Texture2D>(sky->panorama) : nullptr;
 		if (panorama != nullptr)
 		{
 			Renderer::GetSkybox()->SetEnvironment(panorama);

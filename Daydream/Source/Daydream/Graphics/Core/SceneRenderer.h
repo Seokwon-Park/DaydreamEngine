@@ -7,6 +7,8 @@
 
 namespace Daydream
 {
+    class AssetManager;
+
     struct CameraData
     {
         Transform transform;
@@ -63,7 +65,7 @@ namespace Daydream
     class SceneRenderer
     {
     public:
-        SceneRenderer();
+        explicit SceneRenderer(AssetManager& _assetManager);   // has to outlive this
         virtual ~SceneRenderer();
 
         virtual void RenderScene(const SceneData& _sceneData);
@@ -81,6 +83,8 @@ namespace Daydream
         void PrepareSky(Scene* _scene);
         void PrepareLighting(Scene* _scene, const CameraData& _cameraData);
         void ValidateResultTexture(UInt32 width, UInt32 height);
+
+        AssetManager& assetManager;
 
         Texture2DAllocation result;
         Texture2DAllocation shadowMap;

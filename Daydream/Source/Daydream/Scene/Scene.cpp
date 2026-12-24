@@ -45,9 +45,9 @@ namespace Daydream
 		return entity;
 	}
 
-	Entity CreateEntityFromModel(Scene& _scene, AssetHandle _model)
+	Entity CreateEntityFromModel(Scene& _scene, AssetManager& _assetManager, AssetHandle _model)
 	{
-		Model* model = AssetManager::GetAsset<Model>(_model);
+		Model* model = _assetManager.GetAsset<Model>(_model);
 		if (model == nullptr) return Entity{};
 
 		return CreateFromNode(_scene, model->GetRootNode(), model->GetMeshes(), model->GetMaterials());
