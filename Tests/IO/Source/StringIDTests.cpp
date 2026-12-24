@@ -55,7 +55,7 @@ TEST(StringID, StringStaysInPlace)
 	const StringID id = "Stays";
 	const String* address = &id.ToString();
 	const char* characters = address->CStr();
-	for (int i = 0; i < 5000; ++i) StringID added = "Stays" + ToString(i);
+	for (int i = 0; i < 5000; ++i) [[maybe_unused]] const StringID added = "Stays" + ToString(i);
 
 	CHECK(&id.ToString() == address);
 	CHECK(id.ToString().CStr() == characters);
