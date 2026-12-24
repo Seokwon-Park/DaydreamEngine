@@ -17,6 +17,7 @@
 #include "Daydream/Project/Project.h"
 
 #include "Daydream/Scene/Scene.h"
+#include "Daydream/Scene/ComponentList.h"
 #include "Daydream/Scene/Components/Component.h"
 #include "Daydream/Scene/Components/CameraComponent.h"
 #include "Daydream/Scene/Components/TransformComponent.h"

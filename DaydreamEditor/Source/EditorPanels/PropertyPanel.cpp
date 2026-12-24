@@ -3,7 +3,6 @@
 
 #include <algorithm>
 #include <array>
-#include <optional>
 
 #include "Daydream/Graphics/Resources/Light.h"
 #include "Daydream/Graphics/Resources/Material.h"
@@ -16,11 +15,6 @@ namespace Daydream
 	namespace
 	{
 		constexpr float RowGap = 4.0f;
-
-		struct ComponentDrag
-		{
-			UInt32 index;
-		};
 
 		std::string_view ToView(const String& _text)
 		{
@@ -188,47 +182,47 @@ namespace Daydream
 
 	void PropertyPanel::DrawComponents(Reverie::Context& _gui)
 	{
-		std::optional<Pair<UInt32, UInt32>> swapped;   // 도는 동안에는 순서를 바꿀 수 없다
-
-		auto& components = selectedEntity->GetAllComponents();
-		for (UInt32 i = 0; i < components.Size(); ++i)
+		for (const auto& component : selectedEntity->GetAllComponents())
 		{
-			Component* component = components[i].Get();
-
-			// 다른 엔티티를 골라도 접은 것은 접힌 채로 있다
-			const Reverie::SectionScope section(_gui, component->GetName(), { .gap = RowGap });
-			Reverie::DragSource(_gui, ComponentDrag{ i }, component->GetName());
-			if (const auto dropped = Reverie::DropTarget<ComponentDrag>(_gui))
-			{
-				swapped = { dropped->index, i };
-			}
-			if (!section) continue;
-
-			// 칸은 엔티티마다 달라야 편집하던 글자가 다른 엔티티로 넘어가지 않는다
-			_gui.PushId(selectedEntity->GetHandle().value);
-			bool isChanged = false;
-			for (const Field& field : component->GetFields())
-			{
-				isChanged |= DrawField(_gui, field);
-			}
-			_gui.PopId();
-			if (isChanged)
+			if (DrawSection(_gui, component->GetName(), component->GetFields()))
 			{
 				component->OnPropertyChanged();
 			}
 		}
 
-		if (swapped)
+		DreamECS::EntityStore& store = selectedEntity->GetScene()->store;
+		const Entity entity = selectedEntity->GetHandle();
+		for (const ComponentType& type : components.GetTypes())
 		{
-			selectedEntity->SwapComponentOrder(swapped->first, swapped->second);
+			if (type.has(store, entity))
+			{
+				DrawSection(_gui, ToView(type.name), type.getFields(store, entity));
+			}
 		}
+	}
+
+	bool PropertyPanel::DrawSection(Reverie::Context& _gui, std::string_view _name, const Array<Field>& _fields)
+	{
+		// 다른 엔티티를 골라도 접은 것은 접힌 채로 있다
+		const Reverie::SectionScope section(_gui, _name, { .gap = RowGap });
+		if (!section) return false;
+
+		// 칸은 엔티티마다 달라야 편집하던 글자가 다른 엔티티로 넘어가지 않는다
+		_gui.PushId(selectedEntity->GetHandle().value);
+		bool isChanged = false;
+		for (const Field& field : _fields)
+		{
+			isChanged |= DrawField(_gui, field);
+		}
+		_gui.PopId();
+		return isChanged;
 	}
 
 	bool PropertyPanel::DrawField(Reverie::Context& _gui, const Field& _field)
 	{
 		switch (_field.type)
 		{
-		case FieldType::Float:     return Reverie::DragFloat(_gui, ToLabel(_field.name), *static_cast<Float32*>(_field.data));
+		case FieldType::Float:     return Reverie::DragFloat(_gui, ToLabel(_field.name), *static_cast<Float32*>(_field.data), { .min = _field.min });
 		case FieldType::Vector3:   return DrawVector3(_gui, ToLabel(_field.name), *static_cast<Vector3*>(_field.data));
 		case FieldType::Transform: return DrawTransform(_gui, *static_cast<Transform*>(_field.data));
 		case FieldType::Light:     return DrawLight(_gui, *static_cast<Light*>(_field.data));
@@ -263,15 +257,31 @@ namespace Daydream
 
 		String query(componentQuery.c_str());
 		query.ToLower();
+		const auto isFound = [&query](String _name)
+			{
+				_name.ToLower();
+				return _name.Contains(query);
+			};
+
 		for (const auto& [name, functions] : ComponentRegistry::GetComponentMap())
 		{
-			String lowerName = name;
-			lowerName.ToLower();
-			if (!lowerName.Contains(query) || functions.hasFunc(selectedEntity)) continue;
+			if (!isFound(name) || functions.hasFunc(selectedEntity)) continue;
 
 			if (Reverie::MenuItem(_gui, ToView(name)))
 			{
 				functions.createFunc(selectedEntity);
+			}
+		}
+
+		DreamECS::EntityStore& store = selectedEntity->GetScene()->store;
+		const Entity entity = selectedEntity->GetHandle();
+		for (const ComponentType& type : components.GetTypes())
+		{
+			if (!isFound(type.name) || type.has(store, entity)) continue;
+
+			if (Reverie::MenuItem(_gui, ToView(type.name)))
+			{
+				type.add(store, entity);
 			}
 		}
 	}

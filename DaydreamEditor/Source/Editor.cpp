@@ -4,11 +4,11 @@
 
 #include "Daydream/Scene/Components/LightComponent.h"
 #include "Daydream/Scene/Components/MeshRendererComponent.h"
-#include "Daydream/Scene/Components/SkyComponent.h"
+#include "Daydream/Scene/Components/Sky.h"
 
 namespace Daydream
 {
-	Editor::Editor(Engine& _engine, ConsolePanel& _consolePanel)
+	Editor::Editor(Engine& _engine, ConsolePanel& _consolePanel, const ComponentList& _components)
 		: input(_engine.GetWindow()), gui(_engine.GetGuiContext()), requestExit([&_engine]() { _engine.RequestExit(); })
 	{
 		editorCamera = MakeUnique<EditorCamera>();
@@ -23,7 +23,7 @@ namespace Daydream
 		CreateDefaultScene();
 
 		viewportPanel = MakeUnique<ViewportPanel>(activeScene.Get(), editorCamera.Get(), sceneRenderer.Get());
-		propertyPanel = MakeUnique<PropertyPanel>();
+		propertyPanel = MakeUnique<PropertyPanel>(_components);
 		sceneHierarchyPanel = MakeUnique<SceneHierarchyPanel>();
 		sceneHierarchyPanel->SetCurrentContext(activeScene.Get());
 		assetBrowserPanel = MakeUnique<AssetBrowserPanel>();
@@ -66,8 +66,7 @@ namespace Daydream
 		auto lightEntity = activeScene->GetEntity(activeScene->CreateGameEntity("Directional Light"));
 		lightEntity->AddComponent<LightComponent>();
 
-		auto skyEntity = activeScene->GetEntity(activeScene->CreateGameEntity("Sky"));
-		skyEntity->AddComponent<SkyComponent>();
+		activeScene->store.Set(activeScene->CreateGameEntity("Sky"), CreateDefaultSky());
 		//lightBuffer = Daydream::ConstantBuffer::Create(sizeof(LightData));
 
 		//material3d->SetConstantBuffer("Lights", lightBuffer);

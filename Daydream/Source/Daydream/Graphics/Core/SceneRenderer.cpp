@@ -5,7 +5,7 @@
 #include "Daydream/Scene/Components/TransformComponent.h"
 #include "Daydream/Scene/Components/LightComponent.h"
 #include "Daydream/Scene/Components/MeshRendererComponent.h"
-#include "Daydream/Scene/Components/SkyComponent.h"
+#include "Daydream/Scene/Components/Sky.h"
 #include "Daydream/Asset/AssetManager.h"
 
 namespace Daydream
@@ -202,19 +202,22 @@ namespace Daydream
 
 	void SceneRenderer::PrepareSky(Scene* _scene)
 	{
-		lightData.skyIntensity = 0.0f;
-		for (Entity handle : _scene->GetAllEntities())
-		{
-			GameEntity* entity = _scene->GetEntity(handle);
-			SkyComponent* sky = entity ? entity->GetComponent<SkyComponent>() : nullptr;
-			if (sky == nullptr) continue;
-
-			if (Texture2D* panorama = AssetManager::GetAsset<Texture2D>(sky->GetPanorama()))
+		const Sky* sky = nullptr;
+		UInt32 skyIndex = 0;
+		_scene->store.ForEach<Sky>([&](Entity _entity, const Sky& _sky)
 			{
-				Renderer::GetSkybox()->SetEnvironment(panorama);
-				lightData.skyIntensity = sky->GetIntensity();
-			}
-			return;
+				if (sky != nullptr && skyIndex < _entity.GetIndex()) return;
+
+				sky = &_sky;
+				skyIndex = _entity.GetIndex();
+			});
+
+		lightData.skyIntensity = 0.0f;
+		Texture2D* panorama = sky ? AssetManager::GetAsset<Texture2D>(sky->panorama) : nullptr;
+		if (panorama != nullptr)
+		{
+			Renderer::GetSkybox()->SetEnvironment(panorama);
+			lightData.skyIntensity = sky->intensity;
 		}
 	}
 

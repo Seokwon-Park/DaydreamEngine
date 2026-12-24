@@ -4,7 +4,6 @@
 #include "LightComponent.h"
 #include "MeshRendererComponent.h"
 #include "CameraComponent.h"
-#include "SkyComponent.h"
 
 namespace Daydream
 {
@@ -16,7 +15,6 @@ namespace Daydream
 		REGISTER_COMPONENT(LightComponent);
 		REGISTER_COMPONENT(MeshRendererComponent);
 		REGISTER_COMPONENT(CameraComponent);
-		REGISTER_COMPONENT(SkyComponent);
 	}
 
 	void ComponentRegistry::Shutdown()

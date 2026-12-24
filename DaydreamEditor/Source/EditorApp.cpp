@@ -24,7 +24,10 @@ int main(int argc, char** argv)
 	Engine engine;
 	if (!engine.Start(options)) return 1;
 
-	Editor editor(engine, consolePanel);
+	ComponentList components;
+	AddEngineComponents(components);
+
+	Editor editor(engine, consolePanel, components);
 	while (engine.BeginFrame())
 	{
 		editor.Update(engine.GetDeltaTime());

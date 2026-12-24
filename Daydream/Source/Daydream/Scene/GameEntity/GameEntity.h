@@ -86,15 +86,6 @@ namespace Daydream
 
 		const Array<UniquePtr<Component>>& GetAllComponents() const { return components; };
 
-		void SwapComponentOrder(UInt64 _indexA, UInt64 _indexB)
-		{
-			if (_indexA < components.Size() && _indexB < components.Size())
-			{
-				std::swap(components[_indexA], components[_indexB]);
-			}
-		}
-
-
 	protected:
 
 	private:

@@ -1,5 +1,7 @@
 #pragma once
 
+#include <limits>
+
 #include <Base/Base.h>
 
 #define REFLECT_START() \
@@ -34,6 +36,7 @@ namespace Daydream
         String name;    
         FieldType type;
         void* data; 
+        Float32 min = std::numeric_limits<Float32>::lowest();   // Float만 사용
     };
 
     class IReflectable

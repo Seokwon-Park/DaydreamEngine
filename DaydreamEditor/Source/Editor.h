@@ -22,8 +22,8 @@ namespace Daydream
 	class Editor
 	{
 	public:
-		// 둘 다 에디터보다 오래 살아야 한다. 콘솔 패널은 엔진이 시작하면서 남기는 로그부터 모으려고 밖에서 먼저 만든다
-		Editor(Engine& _engine, ConsolePanel& _consolePanel);
+		// 셋 다 에디터보다 오래 살아야 한다. 콘솔 패널은 엔진이 시작하면서 남기는 로그부터 모으려고 밖에서 먼저 만든다
+		Editor(Engine& _engine, ConsolePanel& _consolePanel, const ComponentList& _components);
 
 		Editor(const Editor&) = delete;
 		Editor& operator=(const Editor&) = delete;
