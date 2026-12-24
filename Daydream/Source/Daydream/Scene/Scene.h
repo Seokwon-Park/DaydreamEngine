@@ -15,37 +15,34 @@ namespace Daydream
 		Scene(const String& _name);
 		~Scene();
 
-		EntityHandle CreateGameEntity(const String& _name = "Entity");
-		EntityHandle CreateGameEntityFromModel(AssetHandle _modelHandle);
-		void DestroyEntity(EntityHandle _handle);
+		Entity CreateGameEntity(const String& _name = "Entity");
+		Entity CreateGameEntityFromModel(AssetHandle _modelHandle);
+		void DestroyEntity(Entity _entity);
 
-		GameEntity* GetEntity(EntityHandle _handle);
-		const GameEntity* GetEntity(EntityHandle _handle) const;
-
-		bool IsHandleValid(EntityHandle _handle) const;
+		// nullptr if the entity is destroyed or null.
+		GameEntity* GetEntity(Entity _entity);
+		const GameEntity* GetEntity(Entity _entity) const;
 
 		void Update(Float32 _deltaTime);
 		//void RenderDepth();
 
-		const Array<EntityHandle>& GetAllEntities() const { return activeEntities; }
-		const Array<EntityHandle>& GetRootEntities() const { return rootEntities; }
+		const Array<Entity>& GetAllEntities() const { return activeEntities; }
+		const Array<Entity>& GetRootEntities() const { return rootEntities; }
 
-		void AddRootEntity(EntityHandle _rootEntity);
-		void RemoveFromRootEntity(EntityHandle _rootEntity);
+		void AddRootEntity(Entity _rootEntity);
+		void RemoveFromRootEntity(Entity _rootEntity);
 
-		// Will replace GameEntity and its components. Nothing is in it yet.
+		// Gives out the entities. Components will move here from GameEntity.
+		// Until then, create and destroy entities with the functions above.
 		DreamECS::EntityStore store;
 
 	private:
-		EntityHandle ProcessModelNode(const NodeData& _curNode, const Array<AssetHandle>& _meshHandles, const Array<AssetHandle>& _matHandles);
+		Entity ProcessModelNode(const NodeData& _curNode, const Array<AssetHandle>& _meshHandles, const Array<AssetHandle>& _matHandles);
 		String name;
 
-		Array<UniquePtr<GameEntity>> entityPool;
+		Array<UniquePtr<GameEntity>> gameEntities;   // by Entity::GetIndex()
 
-		Array<UInt32> generations; //index의 generation
-		Queue<UInt32> freeIndices; //사용가능한 인덱스
-
-		Array<EntityHandle> activeEntities;
-		Array<EntityHandle> rootEntities;
+		Array<Entity> activeEntities;
+		Array<Entity> rootEntities;
 	};
 }

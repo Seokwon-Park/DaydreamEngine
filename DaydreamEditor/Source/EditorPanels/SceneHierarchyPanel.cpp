@@ -11,13 +11,13 @@ namespace Daydream
 	{
 		struct EntityDrag
 		{
-			EntityHandle entity;
+			Entity entity;
 		};
 
 		// 이름은 겹칠 수 있고 바뀌기도 하므로 핸들을 ID로 쓴다
 		std::string GetLabel(const GameEntity& _entity)
 		{
-			return std::string(_entity.GetName().CStr(), _entity.GetName().Size()) + "###" + std::to_string(_entity.GetHandle().GetID());
+			return std::string(_entity.GetName().CStr(), _entity.GetName().Size()) + "###" + std::to_string(_entity.GetHandle().value);
 		}
 	}
 
@@ -52,11 +52,11 @@ namespace Daydream
 		// 빈 곳에서 받는 것은 줄보다 먼저 부른다. 그래야 줄 위에서는 줄이 대신 받는다
 		if (_gui.ButtonBehavior(listId).clicked)
 		{
-			selectedEntity = EntityHandle();
+			selectedEntity = Entity{};
 		}
 		if (_gui.IsRightClicked(listId))
 		{
-			OpenMenu(EntityHandle(), Reverie::InvalidWidgetId);
+			OpenMenu(Entity{}, Reverie::InvalidWidgetId);
 		}
 		const auto hasParent = [this](const EntityDrag& _drag)
 			{
@@ -65,7 +65,7 @@ namespace Daydream
 			};
 		if (const auto dropped = Reverie::DropTarget<EntityDrag>(_gui, listId, hasParent))
 		{
-			parentChange = { dropped->entity, EntityHandle() };
+			parentChange = { dropped->entity, Entity{} };
 		}
 
 		if (!searchQuery.empty())
@@ -74,7 +74,7 @@ namespace Daydream
 		}
 		else
 		{
-			for (const EntityHandle handle : scene->GetRootEntities())
+			for (const Entity handle : scene->GetRootEntities())
 			{
 				if (GameEntity* entity = FindEntity(handle))
 				{
@@ -89,8 +89,8 @@ namespace Daydream
 
 	void SceneHierarchyPanel::DrawEntity(Reverie::Context& _gui, GameEntity& _entity)
 	{
-		const EntityHandle handle = _entity.GetHandle();
-		const Array<EntityHandle>& children = _entity.GetChildrenHandles();
+		const Entity handle = _entity.GetHandle();
+		const Array<Entity>& children = _entity.GetChildrenHandles();
 		const bool isLeaf = children.IsEmpty() || !searchQuery.empty();
 
 		const std::string label = GetLabel(_entity);
@@ -124,7 +124,7 @@ namespace Daydream
 
 		if (node)
 		{
-			for (const EntityHandle childHandle : children)
+			for (const Entity childHandle : children)
 			{
 				if (GameEntity* child = FindEntity(childHandle))
 				{
@@ -135,9 +135,9 @@ namespace Daydream
 	}
 
 	// 접힌 부모 안에 있어도 보이도록 찾은 것만 계층 없이 늘어놓는다
-	void SceneHierarchyPanel::DrawSearchResult(Reverie::Context& _gui, const Array<EntityHandle>& _entities)
+	void SceneHierarchyPanel::DrawSearchResult(Reverie::Context& _gui, const Array<Entity>& _entities)
 	{
-		for (const EntityHandle handle : _entities)
+		for (const Entity handle : _entities)
 		{
 			GameEntity* entity = FindEntity(handle);
 			if (entity == nullptr) continue;
@@ -150,7 +150,7 @@ namespace Daydream
 		}
 	}
 
-	void SceneHierarchyPanel::OpenMenu(EntityHandle _entity, Reverie::WidgetId _node)
+	void SceneHierarchyPanel::OpenMenu(Entity _entity, Reverie::WidgetId _node)
 	{
 		shouldOpenMenu = true;
 		menuEntity = _entity;
@@ -168,7 +168,7 @@ namespace Daydream
 		const Reverie::PopupScope popup(_gui, "Menu", { .minWidth = 180.0f });
 		if (!popup) return;
 
-		if (!menuEntity.IsValid())
+		if (menuEntity.IsNull())
 		{
 			if (Reverie::MenuItem(_gui, "Create Empty Entity"))
 			{
@@ -216,10 +216,10 @@ namespace Daydream
 	void SceneHierarchyPanel::Update()
 	{
 		// 고른 엔티티나 그 조상이 지워지면 선택도 저절로 풀린다. FindEntity가 지워진 핸들을 걸러 낸다
-		if (entityToDelete.IsValid())
+		if (!entityToDelete.IsNull())
 		{
 			scene->DestroyEntity(entityToDelete);
-			entityToDelete = EntityHandle();
+			entityToDelete = Entity{};
 		}
 	}
 
@@ -229,12 +229,12 @@ namespace Daydream
 		return scene->GetEntity(selectedEntity);
 	}
 
-	GameEntity* SceneHierarchyPanel::FindEntity(EntityHandle _handle) const
+	GameEntity* SceneHierarchyPanel::FindEntity(Entity _handle) const
 	{
-		return scene != nullptr && scene->IsHandleValid(_handle) ? scene->GetEntity(_handle) : nullptr;
+		return scene != nullptr ? scene->GetEntity(_handle) : nullptr;
 	}
 
-	bool SceneHierarchyPanel::IsInside(EntityHandle _entity, EntityHandle _ancestor) const
+	bool SceneHierarchyPanel::IsInside(Entity _entity, Entity _ancestor) const
 	{
 		for (const GameEntity* entity = FindEntity(_entity); entity != nullptr; entity = FindEntity(entity->GetParentHandle()))
 		{

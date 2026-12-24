@@ -1,10 +1,13 @@
 #pragma once
 
+#include "DreamECS/Entity.h"
+
 #include "Daydream/Scene/Components/Component.h"
-#include "EntityHandle.h"
 
 namespace Daydream
 {
+	using DreamECS::Entity;
+
 	class Scene;
 	class Component;
 
@@ -23,22 +26,22 @@ namespace Daydream
 		inline void SetScene(Scene* _scene) { scene = _scene; }
 
 		// 자신의 핸들을 설정하고 가져오는 함수
-		inline const EntityHandle& GetHandle() const { return handle; }
-		inline void SetHandle(EntityHandle _handle) { handle = _handle; }
+		inline Entity GetHandle() const { return handle; }
+		inline void SetHandle(Entity _handle) { handle = _handle; }
 
-		bool IsValid() const { return handle.IsValid(); }
+		bool IsValid() const { return !handle.IsNull(); }
 
 		void Init();
 		void Update(Float32 _deltaTime);
 
-		EntityHandle GetParentHandle() const { return parentHandle; }
-		bool HasParent() const { return parentHandle.IsValid(); }
+		Entity GetParentHandle() const { return parentHandle; }
+		bool HasParent() const { return !parentHandle.IsNull(); }
 
-		void SetParent(EntityHandle _parentHandle);
+		void SetParent(Entity _parentHandle);
 		void RemoveParent();
 
 		// 자식 핸들 목록을 반환
-		const Array<EntityHandle>& GetChildrenHandles() const { return childrenHandles; }
+		const Array<Entity>& GetChildrenHandles() const { return childrenHandles; }
 
 		void ResetSelf();
 
@@ -96,8 +99,8 @@ namespace Daydream
 
 	private:
 		// 자식 추가/제거
-		void AddChildInternal(EntityHandle _childHandle);
-		void DetachChildInternal(EntityHandle _childHandle);
+		void AddChildInternal(Entity _childHandle);
+		void DetachChildInternal(Entity _childHandle);
 
 		//Target is Descendant of this Entity
 		bool IsDescendant(GameEntity* _target);
@@ -109,10 +112,10 @@ namespace Daydream
 		HashMap<std::type_index, Component*> componentMap;
 
 		Scene* scene;
-		EntityHandle handle; 
+		Entity handle;
 
-		EntityHandle parentHandle;
-		Array<EntityHandle> childrenHandles;
+		Entity parentHandle;
+		Array<Entity> childrenHandles;
 
 	};
 }

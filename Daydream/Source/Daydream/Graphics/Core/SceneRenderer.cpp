@@ -177,7 +177,7 @@ namespace Daydream
 		RenderGraphDrawList drawList{};
 
 		Vector3 cameraPos = _cameraData.transform.position;
-		for (EntityHandle entityHandle : _scene->GetAllEntities())
+		for (Entity entityHandle : _scene->GetAllEntities())
 		{
 			GameEntity* entity = _scene->GetEntity(entityHandle);
 			MeshRendererComponent* meshRenderer = entity->GetComponent<MeshRendererComponent>();
@@ -203,7 +203,7 @@ namespace Daydream
 	void SceneRenderer::PrepareSky(Scene* _scene)
 	{
 		lightData.skyIntensity = 0.0f;
-		for (EntityHandle handle : _scene->GetAllEntities())
+		for (Entity handle : _scene->GetAllEntities())
 		{
 			GameEntity* entity = _scene->GetEntity(handle);
 			SkyComponent* sky = entity ? entity->GetComponent<SkyComponent>() : nullptr;
@@ -224,7 +224,7 @@ namespace Daydream
 		pointLights.Clear();
 		spotLights.Clear();
 		lightData.eyePos = _cameraData.transform.position;
-		for (EntityHandle handle : _scene->GetAllEntities())
+		for (Entity handle : _scene->GetAllEntities())
 		{
 			GameEntity* entity = _scene->GetEntity(handle);
 			if (!entity) continue;

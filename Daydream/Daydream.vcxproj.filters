@@ -744,9 +744,6 @@
     <ClInclude Include="Source\Daydream\Scene\Components\TransformComponent.h">
       <Filter>Source\Daydream\Scene\Components</Filter>
     </ClInclude>
-    <ClInclude Include="Source\Daydream\Scene\GameEntity\EntityHandle.h">
-      <Filter>Source\Daydream\Scene\GameEntity</Filter>
-    </ClInclude>
     <ClInclude Include="Source\Daydream\Scene\GameEntity\GameEntity.h">
       <Filter>Source\Daydream\Scene\GameEntity</Filter>
     </ClInclude>
@@ -2659,9 +2656,6 @@
     </ClCompile>
     <ClCompile Include="Source\Daydream\Scene\Components\TransformComponent.cpp">
       <Filter>Source\Daydream\Scene\Components</Filter>
-    </ClCompile>
-    <ClCompile Include="Source\Daydream\Scene\GameEntity\EntityHandle.cpp">
-      <Filter>Source\Daydream\Scene\GameEntity</Filter>
     </ClCompile>
     <ClCompile Include="Source\Daydream\Scene\GameEntity\GameEntity.cpp">
       <Filter>Source\Daydream\Scene\GameEntity</Filter>

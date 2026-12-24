@@ -30,7 +30,7 @@ namespace Daydream
 		Scene* scene = nullptr;
 		const EditorCamera* camera = nullptr;
 		const SceneRenderer* sceneRenderer = nullptr;
-		EntityHandle selectedEntity;
+		Entity selectedEntity;
 
 		TransformGizmo gizmo;
 		Vector2 size;

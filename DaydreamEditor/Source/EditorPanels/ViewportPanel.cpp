@@ -8,7 +8,7 @@ namespace Daydream
 {
 	void ViewportPanel::SetSelectedEntity(GameEntity* _entity)
 	{
-		const EntityHandle handle = _entity ? _entity->GetHandle() : EntityHandle();
+		const Entity handle = _entity ? _entity->GetHandle() : Entity{};
 		if (handle != selectedEntity) gizmo.Hide();
 		selectedEntity = handle;
 	}
@@ -58,7 +58,7 @@ namespace Daydream
 
 	void ViewportPanel::UpdateGizmo(const Reverie::Context& _gui, const Reverie::ButtonState& _view, const Reverie::Rect& _rect)
 	{
-		GameEntity* entity = scene->IsHandleValid(selectedEntity) ? scene->GetEntity(selectedEntity) : nullptr;
+		GameEntity* entity = scene->GetEntity(selectedEntity);
 		if (entity == nullptr)
 		{
 			gizmo.Hide();

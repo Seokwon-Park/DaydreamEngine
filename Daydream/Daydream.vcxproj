@@ -304,7 +304,6 @@
     <ClInclude Include="Source\Daydream\Scene\Components\PropertyType.h" />
     <ClInclude Include="Source\Daydream\Scene\Components\SkyComponent.h" />
     <ClInclude Include="Source\Daydream\Scene\Components\TransformComponent.h" />
-    <ClInclude Include="Source\Daydream\Scene\GameEntity\EntityHandle.h" />
     <ClInclude Include="Source\Daydream\Scene\GameEntity\GameEntity.h" />
     <ClInclude Include="Source\Daydream\Scene\Scene.h" />
     <ClInclude Include="Source\Daydream\Sound\Sound.h" />
@@ -944,7 +943,6 @@
     <ClCompile Include="Source\Daydream\Scene\Components\MeshRendererComponent.cpp" />
     <ClCompile Include="Source\Daydream\Scene\Components\SkyComponent.cpp" />
     <ClCompile Include="Source\Daydream\Scene\Components\TransformComponent.cpp" />
-    <ClCompile Include="Source\Daydream\Scene\GameEntity\EntityHandle.cpp" />
     <ClCompile Include="Source\Daydream\Scene\GameEntity\GameEntity.cpp" />
     <ClCompile Include="Source\Daydream\Scene\Scene.cpp" />
     <ClCompile Include="Source\DaydreamPCH.cpp">

@@ -45,8 +45,8 @@ namespace Daydream
 				return true;
 			}
 
-			EntityHandle nextParentHandle = current->GetParentHandle();
-			if (!nextParentHandle.IsValid())
+			Entity nextParentHandle = current->GetParentHandle();
+			if (nextParentHandle.IsNull())
 			{
 				break; // 루트 도달
 			}
@@ -61,7 +61,7 @@ namespace Daydream
 		return false;
 	}
 
-	void GameEntity::SetParent(EntityHandle _parentHandle)
+	void GameEntity::SetParent(Entity _parentHandle)
 	{
 		if (!scene)
 		{
@@ -81,7 +81,7 @@ namespace Daydream
 		}
 
 		GameEntity* newParent = nullptr;
-		if (_parentHandle.IsValid()) // 새로운 부모의 핸들이 유효한지 확인
+		if (!_parentHandle.IsNull()) // 새로운 부모의 핸들이 유효한지 확인
 		{
 			newParent = scene->GetEntity(_parentHandle);
 			if (!newParent) // 새로운 부모의 핸들로 가져온 포인터가 유효한지 확인
@@ -151,7 +151,7 @@ namespace Daydream
 
 	void GameEntity::RemoveParent()
 	{
-		SetParent(EntityHandle());
+		SetParent(Entity{});
 	}
 
 	void GameEntity::ResetSelf()
@@ -159,13 +159,13 @@ namespace Daydream
 		components.Clear();
 		componentMap.Clear();
 		scene = nullptr;
-		parentHandle = EntityHandle();
+		parentHandle = Entity{};
 		childrenHandles.Clear();
 		name = "";
-		handle = EntityHandle();
+		handle = Entity{};
 	}
 
-	void GameEntity::AddChildInternal(EntityHandle _childHandle)
+	void GameEntity::AddChildInternal(Entity _childHandle)
 	{
 		if (!scene)
 		{
@@ -179,7 +179,7 @@ namespace Daydream
 			return;
 		}
 
-		if (!_childHandle.IsValid())
+		if (_childHandle.IsNull())
 		{
 			DAYDREAM_CORE_WARN("Invalid child handle.");
 			return;
@@ -195,7 +195,7 @@ namespace Daydream
 		// 자식 엔티티 포인터가 유효한지 확인
 		if (!newChild)
 		{
-			// 핸들은 유효(IsValid)했지만 Scene에서 엔티티를 찾지 못함 (예: 이미 파괴됨)
+			// 핸들은 비어 있지 않지만 Scene에서 엔티티를 찾지 못함 (예: 이미 파괴됨)
 			DAYDREAM_CORE_ERROR("Child entity not found in scene!");
 			return;
 		}
@@ -203,10 +203,10 @@ namespace Daydream
 		childrenHandles.Add(_childHandle);
 	}
 
-	void GameEntity::DetachChildInternal(EntityHandle _childHandle)
+	void GameEntity::DetachChildInternal(Entity _childHandle)
 	{
 		// AddChildInternal이 중복을 막으므로 하나만 찾아서 지우면 된다
 		const UInt32 index = childrenHandles.Find(_childHandle);
-		if (index != Array<EntityHandle>::InvalidIndex) childrenHandles.RemoveAt(index);
+		if (index != Array<Entity>::InvalidIndex) childrenHandles.RemoveAt(index);
 	}
 }

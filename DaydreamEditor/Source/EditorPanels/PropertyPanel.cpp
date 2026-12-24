@@ -177,7 +177,7 @@ namespace Daydream
 
 	void PropertyPanel::DrawName(Reverie::Context& _gui)
 	{
-		_gui.PushId(static_cast<std::uint64_t>(selectedEntity->GetHandle().GetID()));
+		_gui.PushId(selectedEntity->GetHandle().value);
 		std::string name(ToView(selectedEntity->GetName()));
 		if (Reverie::InputText(_gui, "Name", name))
 		{
@@ -205,7 +205,7 @@ namespace Daydream
 			if (!section) continue;
 
 			// 칸은 엔티티마다 달라야 편집하던 글자가 다른 엔티티로 넘어가지 않는다
-			_gui.PushId(static_cast<std::uint64_t>(selectedEntity->GetHandle().GetID()));
+			_gui.PushId(selectedEntity->GetHandle().value);
 			bool isChanged = false;
 			for (const Field& field : component->GetFields())
 			{
