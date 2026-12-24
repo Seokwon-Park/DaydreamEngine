@@ -37,7 +37,6 @@ workspace "Daydream"
 	IncludeDir = {}
 	IncludeDir["GLFW"] = "Daydream/Vendor/glfw/include"
 	IncludeDir["glad"] = "Daydream/Vendor/glad/include"
-	IncludeDir["glm"] = "Daydream/Vendor/glm"
 	IncludeDir["DaydreamMath"] = "Daydream/Vendor/DaydreamMath"
 	IncludeDir["DreamSTL"] = "Daydream/Vendor/DreamSTL/Include"
 	IncludeDir["DreamECS"] = "Daydream/Vendor/DreamECS/Include"
@@ -89,8 +88,6 @@ project "Daydream"
 		"%{prj.name}/Source/**.cpp",
 		"%{prj.name}/Vendor/stb/**.h",
 		"%{prj.name}/Vendor/stb/**.cpp",
-		"%{prj.name}/Vendor/glm/glm/**.hpp",
- 		"%{prj.name}/Vendor/glm/glm/**.inl",
  		"%{prj.name}/Vendor/DaydreamMath/DaydreamMath/**.h",
  		"%{prj.name}/Vendor/DreamSTL/Include/**.h",
  		"%{prj.name}/Vendor/DreamSTL/Include/**.inl",
@@ -109,7 +106,6 @@ project "Daydream"
 		"%{prj.name}/Source",
 		"%{IncludeDir.GLFW}",
 		"%{IncludeDir.glad}",
-		"%{IncludeDir.glm}",
 		"%{IncludeDir.DaydreamMath}",
 		"%{IncludeDir.DreamSTL}",
 		"%{IncludeDir.DreamECS}",
