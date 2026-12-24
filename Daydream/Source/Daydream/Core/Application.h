@@ -15,22 +15,9 @@ int main(int argc, char** argv);
 
 namespace Daydream
 {
-	struct ApplicationCommandLineArgs
-	{
-		int count = 0;
-		char** args = nullptr;
-
-		const char* operator[](int _index) const
-		{
-			DAYDREAM_CORE_ASSERT(_index < count, "Out of index");
-			return args[_index];
-		}
-	};
-
 	struct ApplicationSpecification
 	{
 		String Name = "Daydream Application";
-		String WorkingDirectory = "";
 		UInt32 width = 1280;
 		UInt32 height = 720;
 		RendererAPIType rendererAPI = RendererAPIType::OpenGL;
@@ -51,8 +38,6 @@ namespace Daydream
 
 		void AttachLayer(Layer* _layer);
 		void AttachOverlay(Layer* _overlay);
-
-		void ReadConfig(const String& _fileName);
 
 		ImGuiLayer* GetImGuiLayer() { return imGuiLayer; }
 
@@ -76,10 +61,8 @@ namespace Daydream
 		bool OnWindowFocused(WindowFocusEvent& _e);
 
 		UniquePtr<DaydreamWindow> mainWindow;
-		//UniquePtr<DaydreamWindow> testWindow;
 
 		bool isRunning = false;
-		bool isMinimized = false;
 		static Application* instance;
 
 		ApplicationSpecification appSpec;
@@ -90,8 +73,6 @@ namespace Daydream
 		LayerStack layerStack;
 
 		TimeStep timeStep;
-
-		inline static std::thread::id mainThreadID;
 	};
 
 	// To be defined in client

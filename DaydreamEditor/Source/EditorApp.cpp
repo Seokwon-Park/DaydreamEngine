@@ -22,7 +22,6 @@ namespace Daydream
 				return false;
 			}
 			AttachLayer(editorLayer.Release());
-			//Application::GetMainWindow().ReleaseContext();
 			return true;
 		}
 	};
@@ -31,7 +30,6 @@ namespace Daydream
 	{
 		ApplicationSpecification spec;
 		spec.Name = "Daydream Engine Editor";
-		spec.WorkingDirectory = "../Lab";
 		spec.rendererAPI = RendererAPIType::OpenGL;
 		return new EditorApplication(spec);
 	}

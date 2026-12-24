@@ -11,8 +11,6 @@ namespace Daydream
 		~LayerStack();
 		void PushLayer(Layer* _layer);
 		void PushOverlay(Layer* _overlay);
-		void PopLayer(Layer* _layer);
-		void PopOverlay(Layer* _overlay);
 
 		void Release();
 

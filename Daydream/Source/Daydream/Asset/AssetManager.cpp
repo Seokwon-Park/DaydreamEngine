@@ -13,36 +13,6 @@
 
 namespace Daydream
 {
-	namespace
-	{
-		LoadPhase GetAssetLoadPhase(AssetType type)
-		{
-			switch (type)
-			{
-				// [Early] 의존성이 없는 원시 데이터
-			case AssetType::Texture2D:
-			case AssetType::Shader:
-				//case AssetType::Mesh:
-				//case AssetType::Audio:
-				return LoadPhase::Early;
-
-				// [Normal] 원시 데이터를 참조하는 데이터
-			case AssetType::Model:
-			case AssetType::Material: // Texture, Shader 참조
-				//case AssetType::Animation:
-				//case AssetType::PhysicsMaterial:
-				return LoadPhase::Normal;
-
-				// [Late] 모든 것이 준비된 후 로드해야 하는 데이터
-			//case AssetType::Prefab:   // Mesh, Material 등 모든걸 참조
-			case AssetType::Scene:
-				return LoadPhase::Late;
-			}
-
-			return LoadPhase::MAX; // 기본값
-		}
-	}
-
 	const HashMap<String, AssetType> AssetManager::assetExtensionMap = {
 		// 텍스처
 		{".png", AssetType::Texture2D},
@@ -160,33 +130,6 @@ namespace Daydream
 	void AssetManager::LoadAssetMetadataFromDirectory(const Path& _directoryPath, bool _isRecursive)
 	{
 		instance->ProcessDirectory(_directoryPath, _isRecursive);
-	}
-
-	void AssetManager::LoadAssets(LoadPhase _phase)
-	{
-
-		for (auto [handle, metadata] : instance->assetRegistry)
-		{
-			if (instance->loadedAssetCache.Find(handle) != instance->loadedAssetCache.end())
-			{
-				continue;
-			}
-
-			LoadPhase phase = GetAssetLoadPhase(metadata.type);
-			//if (phase != _phase) continue;
-		}
-
-		//	SharedPtr<Asset> newAsset = instance->LoadAssetCache(metadata.handle);
-		//	newAsset->SetAssetHandle(metadata.handle);
-
-		//	if (newAsset == nullptr)
-		//	{
-		//		return;
-		//	}
-
-		//	newAsset->SetAssetHandle(metadata.handle);
-		//	instance->loadedAssetCache[metadata.handle] = newAsset;
-		//}
 	}
 
 	void AssetManager::CreateBuiltinAssets()

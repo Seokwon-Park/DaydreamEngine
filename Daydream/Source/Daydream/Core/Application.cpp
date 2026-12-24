@@ -2,8 +2,6 @@
 
 #include "Application.h"
 
-#include "Input.h"
-#include "KeyCodes.h"
 #include "Base/IO/FileSystem.h"
 #include "Daydream/ImGui/ImGuiLayer.h"
 #include "Daydream/Gui/GuiLayer.h"
@@ -26,10 +24,6 @@ namespace Daydream
 
 		imGuiLayer = nullptr;
 		guiLayer = nullptr;
-		mainThreadID = std::this_thread::get_id();
-
-		//testWindow = DaydreamWindow::Create(prop);
-		//testWindow->SetEventCallback(BIND_EVENT_FN(OnEvent));
 	}
 
 	Application::~Application()
@@ -53,21 +47,6 @@ namespace Daydream
 	void Application::AttachOverlay(Layer* _overlay)
 	{
 		layerStack.PushOverlay(_overlay);
-	}
-
-	void Application::ReadConfig(const String& _fileName)
-	{
-		std::ifstream file(_fileName.CStr());
-		DAYDREAM_CORE_ASSERT(!file.is_open(), "Cannot Open Configuration File!");
-
-		String line;
-
-		/*while (std::getline(file, line)) {
-			if (line.find("API=") != std::string::npos) {
-				api = line.substr(line.find("=") + 1);
-				break;
-			}
-		}*/
 	}
 
 	bool Application::Init()
@@ -100,8 +79,6 @@ namespace Daydream
 		AssetManager::LoadAssetMetadataFromDirectory("Resource");
 
 		AssetManager::CreateBuiltinAssets();
-		AssetManager::LoadAssets(LoadPhase::Early);// 셰이더 때문에 renderer초기화 이후로 미룸
-
 
 		imGuiLayer = new ImGuiLayer();
 		AttachOverlay(imGuiLayer);
@@ -143,42 +120,12 @@ namespace Daydream
 			imGuiLayer->RenderImGui();
 			guiLayer->RenderGui();
 			Renderer::EndRendering(RenderingInfo());
-			//Renderer::EndSwapchainRenderPass(mainWindow->GetSwapchain());
-			//auto [x, y] = Input::GetMousePosition();
-			////DAYDREAM_CORE_TRACE("{0}, {1}", x, y);
-
-			//if (Input::GetMouseDown(Mouse::ButtonLeft))
-			//{
-			//	DAYDREAM_CORE_TRACE("MOUSE BUTTON DOWN TEST");
-			//}
-
-			//if (Input::GetMouseReleased(Mouse::ButtonLeft))
-			//{
-			//	DAYDREAM_CORE_TRACE("MOUSE BUTTON RELEASE TEST");
-			//}
-
-			//if (Input::GetMousePressed(Mouse::ButtonLeft))
-			//{
-			//	DAYDREAM_CORE_TRACE("MOUSE DOWN TEST");
-			//}
-
-			//if (Input::GetKeyPress(Key::B))
-			//{
-			//	DAYDREAM_CORE_TRACE("KEY PRESS TEST");
-			//}
-
-			//if (Input::GetKeyUp(Key::C))
-			//{
-			//	DAYDREAM_CORE_TRACE("KEY UP TEST");
-			//}
 			Renderer::EndFrame(GetMainWindowPtr());
 			Renderer::Submit();
 			imGuiLayer->UpdateImGuiWindows();
 
 			mainWindow->OnUpdateInputState();
 			mainWindow->OnUpdate();
-
-			//testWindow->OnUpdate();
 
 			drawnFrameCount++;
 			if (drawnFrameCount == appSpec.frameCount)
@@ -218,9 +165,6 @@ namespace Daydream
 		mainWindow->SetEventCallback(BIND_EVENT_FN(OnEvent));
 		mainWindow->SetVSync(true);
 
-		//렌더러가 사용할 윈도우 설정
-		//Renderer::RegisterWindow("TestWindow", testWindow.get());
-
 		WindowManager::RegisterWindow(appSpec.Name, &GetMainWindow());
 		return true;
 	}
@@ -255,8 +199,6 @@ namespace Daydream
 			//check event for layer
 			(*--itr)->OnEvent(_event);
 		}
-
-		//DAYDREAM_CORE_TRACE("{0}", _event.ToString());
 	}
 
 	bool Application::OnWindowClosed(WindowCloseEvent& _event)
@@ -268,12 +210,9 @@ namespace Daydream
 	{
 		if (_event.GetWidth() == 0 || _event.GetHeight() == 0)
 		{
-			isMinimized = true;
 			return false;
 		}
 
-		//DAYDREAM_CORE_INFO("Window Resized : [ {0} , {1} ]", _event.GetWidth(), _event.GetHeight());
-		isMinimized = false;
 		DaydreamWindow* window = WindowManager::GetWindow(_event.GetWindowName());
 		if (window == nullptr)
 		{
@@ -289,7 +228,6 @@ namespace Daydream
 		if (_e.GetIsFocused() == true)
 		{
 			DAYDREAM_CORE_INFO("{0} Window is now focused", _e.GetWindowName());
-			//	Renderer::SetWindow(_e.GetWindowName());
 		}
 		return false;
 	}

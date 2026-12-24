@@ -5,13 +5,6 @@
 
 namespace Daydream
 {
-	enum class LoadPhase {
-		Early,		// 0: 텍스처, 쉐이더 등 (가장 먼저)
-		Normal,     // 1: 메테리얼, 스크립트
-		Late,		// 2: 레벨, 캐릭터 (마지막)
-		MAX
-	};
-
 	struct AssetMetadata
 	{
 		AssetHandle handle; // 이 에셋의 고유 ID
@@ -30,16 +23,10 @@ namespace Daydream
 	class AssetManager
 	{
 	public:
-		static AssetManager& GetInstance()
-		{
-			return *instance;
-		}
-
 		static void Init();
 		static void Shutdown();
 
 		static void LoadAssetMetadataFromDirectory(const Path& _directoryPath, bool _isRecursive = true);
-		static void LoadAssets(LoadPhase _phase);
 		static void CreateBuiltinAssets();
 
 		static const AssetMetadata& GetAssetMetadata(AssetHandle _handle);
