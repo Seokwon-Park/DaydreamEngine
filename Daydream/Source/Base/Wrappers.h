@@ -17,6 +17,8 @@ namespace Daydream
 	using DreamSTL::Move;
 	using DreamSTL::Forward;
 
+	using DreamSTL::Swap;   // 두 값을 맞바꾼다
+
 	template <typename T1, typename T2>
 	using Pair = std::pair<T1, T2>;
 
