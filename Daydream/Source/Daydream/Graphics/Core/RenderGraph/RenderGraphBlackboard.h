@@ -40,8 +40,14 @@ namespace Daydream
 		// A name found in _overrides wins. Names found in neither are skipped.
 		void BindFor(const ShaderPipeline* _pipeline, const RenderGraphBlackboard* _overrides = nullptr) const;
 	private:
+		struct TextureBinding
+		{
+			const TextureView* view = nullptr;
+			const Sampler* sampler = nullptr;
+		};
+
 		HashMap<StringID, Array<UInt8>> constants;
 		HashMap<StringID, Array<UInt8>> buffers;
-		HashMap<StringID, Pair<const TextureView*, const Sampler*>> textures;
+		HashMap<StringID, TextureBinding> textures;
 	};
 }

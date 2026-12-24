@@ -37,7 +37,7 @@ namespace Daydream
 
 		int GetKeyState(int _key) const override { return keyStates[_key]; }
 		int GetMouseState(int _button) const override { return mouseStates[_button]; }
-		Pair<Float32, Float32> GetMousePos() const override;
+		Vector2 GetMousePos() const override;
 
 		void* GetNativeWindow() const override { return window; }
 		void* GetOSWindow() const override { return GetOSHandle(*window); }

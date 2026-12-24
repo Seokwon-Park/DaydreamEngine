@@ -10,6 +10,7 @@ namespace Reverie { class Context; }
 
 namespace Daydream
 {
+	class AssetManager;
 	class Gui;
 
 	// 창, 렌더러, 에셋, GUI를 순서대로 만들고 거꾸로 지운다. 프로그램에 하나만 만든다.
@@ -46,6 +47,7 @@ namespace Daydream
 
 		Float32 GetDeltaTime() const { return timeStep.GetDeltaTime(); }
 		DaydreamWindow& GetWindow() { return *window; }
+		AssetManager& GetAssetManager() { return *assetManager; }
 		Reverie::Context& GetGuiContext();   // BeginFrame과 EndFrame 사이에서만 그린다
 	private:
 		bool CreateMainWindow(const EngineOptions& _options);
@@ -57,6 +59,7 @@ namespace Daydream
 		bool OnWindowFocused(WindowFocusEvent& _event);
 
 		UniquePtr<DaydreamWindow> window;
+		UniquePtr<AssetManager> assetManager;
 		UniquePtr<Gui> gui;
 		EventCallback eventCallback;
 

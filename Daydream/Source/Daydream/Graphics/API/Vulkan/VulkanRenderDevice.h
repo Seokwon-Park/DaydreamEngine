@@ -76,11 +76,6 @@ namespace Daydream
 
 		SwapchainSupportDetails QuerySwapchainSupport(vk::SurfaceKHR _surface);
 		UInt32 FindMemoryType(UInt32 _typeFilter, vk::MemoryPropertyFlags _properties);
-		//Create a VkBuffer
-		Pair<vma::UniqueBuffer, vma::UniqueAllocation> CreateBuffer(vk::DeviceSize _size, vk::BufferUsageFlags _usage,
-			vma::MemoryUsage _memoryUsage, vma::AllocationCreateFlags _flags);
-		Pair<vma::UniqueBuffer, vma::UniqueAllocation> CreateBuffer(vk::BufferCreateInfo _bufferInfo, vma::AllocationCreateInfo _allocInfo);
-		Pair<vma::UniqueImage, vma::UniqueAllocation> CreateImage(vk::ImageCreateInfo _imageInfo, vma::AllocationCreateInfo _allocInfo);
 
 		vk::UniqueImageView CreateImageView(vk::Image _image, vk::Format _format, vk::ImageAspectFlags _aspectMask);
 		vk::UniqueImageView CreateImageView(vk::ImageViewCreateInfo _viewCreateInfo);

@@ -3,7 +3,7 @@
 
 ## Features
 - **Traditional Entity-Component Architecture**
-- **Cross-Platform Support:** Powered by Liminal (Currently Windows 10)
+- **Cross-Platform Support:** Powered by GLFW (Currently Windows 10)
 - **Multi-Backend Rendering:**
   - OpenGL 4.5
   - DirectX 11 & 12

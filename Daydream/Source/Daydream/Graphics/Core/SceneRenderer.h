@@ -7,6 +7,8 @@
 
 namespace Daydream
 {
+    class AssetManager;
+
     struct CameraData
     {
         Transform transform;
@@ -64,7 +66,7 @@ namespace Daydream
     class SceneRenderer
     {
     public:
-        SceneRenderer();
+        explicit SceneRenderer(AssetManager& _assetManager);   // has to outlive this
         virtual ~SceneRenderer();
 
         virtual void RenderScene(const SceneData& _sceneData);
@@ -86,6 +88,8 @@ namespace Daydream
         void PrepareLighting(Scene* _scene, const CameraData& _cameraData);
         // 결과 텍스처가 작으면 더 큰 것으로 바꾼다. 크면 그대로 둔다
         void GrowResultTexture(UInt32 _width, UInt32 _height);
+
+        AssetManager& assetManager;
 
         Texture2DAllocation result;
         UInt32 drawWidth = 1;

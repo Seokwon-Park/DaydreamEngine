@@ -15,7 +15,13 @@
 
 namespace Daydream::GraphicsUtility::Vulkan
 {
-	Pair<vk::PipelineStageFlags, vk::AccessFlags> ConvertToVulkanStageAndAccess(ResourceState _state);
+	// What a resource state means to a barrier: the stages that use it, and how.
+	struct StageAndAccess
+	{
+		vk::PipelineStageFlags stage;
+		vk::AccessFlags access;
+	};
+	StageAndAccess ConvertToVulkanStageAndAccess(ResourceState _state);
 	vk::ImageLayout ConvertToVulkanImageLayout(ResourceState _state);
 	vk::ImageAspectFlags GetImageAspectFlags(RenderFormat _format);
 

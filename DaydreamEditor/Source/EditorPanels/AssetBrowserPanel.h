@@ -17,6 +17,8 @@ namespace Daydream
 	class AssetBrowserPanel : public UIPanel
 	{
 	public:
+		explicit AssetBrowserPanel(AssetManager& _assetManager) : assetManager(_assetManager) {}   // 이 패널보다 오래 살아야 한다
+
 		void OnGuiRender(Reverie::Context& _gui) override;
 	private:
 		struct Entry
@@ -40,6 +42,7 @@ namespace Daydream
 		void DrawGrid(Reverie::Context& _gui);
 		void DrawEntry(Reverie::Context& _gui, const Entry& _entry, bool _isFolder);
 
+		AssetManager& assetManager;
 		Path currentPath = "Asset";
 
 		// 매 프레임 디스크를 읽지 않도록 잠시 기억한다. 트리를 그리는 도중에도 폴더가 추가되는데,

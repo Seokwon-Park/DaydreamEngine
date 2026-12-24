@@ -12,8 +12,9 @@ namespace Daydream
 	class PropertyPanel : public UIPanel
 	{
 	public:
-		// 둘 다 이 패널보다 오래 살아야 한다
-		PropertyPanel(Scene* _scene, const ComponentList& _components) : scene(_scene), components(_components) {}
+		// 셋 다 이 패널보다 오래 살아야 한다
+		PropertyPanel(Scene* _scene, const ComponentList& _components, const AssetManager& _assetManager)
+			: scene(_scene), components(_components), assetManager(_assetManager) {}
 
 		void OnGuiRender(Reverie::Context& _gui) override;
 
@@ -31,6 +32,7 @@ namespace Daydream
 
 		Scene* scene = nullptr;
 		const ComponentList& components;
+		const AssetManager& assetManager;
 		Entity selectedEntity;
 
 		// 이름순. 매 프레임 모으면 느려서 목록을 열 수 있을 때만 다시 모은다

@@ -8,7 +8,7 @@
 namespace Daydream
 {
 	Editor::Editor(Engine& _engine, ConsolePanel& _consolePanel, const ComponentList& _components)
-		: window(_engine.GetWindow()), input(_engine.GetWindow()), gui(_engine.GetGuiContext()), requestExit([&_engine]() { _engine.RequestExit(); })
+		: window(_engine.GetWindow()), assetManager(_engine.GetAssetManager()), input(_engine.GetWindow()), gui(_engine.GetGuiContext()), requestExit([&_engine]() { _engine.RequestExit(); })
 	{
 		editorCamera = MakeUnique<EditorCamera>();
 		editorCamera->SetPosition({ 0.0f,0.0f,-2.0f });
@@ -16,17 +16,17 @@ namespace Daydream
 		activeScene = MakeUnique<Scene>();
 		activeScene->name = "MainScene";
 
-		sceneRenderer = MakeUnique<SceneRenderer>();
+		sceneRenderer = MakeUnique<SceneRenderer>(assetManager);
 
 		viewProjMat = ConstantBuffer::Create(sizeof(Daydream::Matrix4x4));
 
 		CreateDefaultScene();
 
-		viewportPanel = MakeUnique<ViewportPanel>(activeScene.Get(), editorCamera.Get(), sceneRenderer.Get());
-		propertyPanel = MakeUnique<PropertyPanel>(activeScene.Get(), _components);
+		viewportPanel = MakeUnique<ViewportPanel>(activeScene.Get(), editorCamera.Get(), sceneRenderer.Get(), assetManager);
+		propertyPanel = MakeUnique<PropertyPanel>(activeScene.Get(), _components, assetManager);
 		sceneHierarchyPanel = MakeUnique<SceneHierarchyPanel>();
 		sceneHierarchyPanel->SetCurrentContext(activeScene.Get());
-		assetBrowserPanel = MakeUnique<AssetBrowserPanel>();
+		assetBrowserPanel = MakeUnique<AssetBrowserPanel>(assetManager);
 
 		editorPanels.Add(&_consolePanel);
 		editorPanels.Add(viewportPanel.Get());
@@ -54,9 +54,9 @@ namespace Daydream
 
 		/////////////////////////////////////////////////////////////////////////////////////
 
-		CreateEntityFromModel(scene, AssetManager::GetAssetHandleByPath("Asset/Model/scene.gltf"));
-		//CreateEntityFromModel(scene, AssetManager::GetAssetHandleByPath("Asset/Model/Ceberus/Cerberus_LP.FBX"));
-		//CreateEntityFromModel(scene, AssetManager::GetAssetHandleByPath("Asset/Model/cerberusgun/scene.gltf"));
+		CreateEntityFromModel(scene, assetManager, assetManager.GetAssetHandleByPath("Asset/Model/scene.gltf"));
+		//CreateEntityFromModel(scene, assetManager, assetManager.GetAssetHandleByPath("Asset/Model/Ceberus/Cerberus_LP.FBX"));
+		//CreateEntityFromModel(scene, assetManager, assetManager.GetAssetHandleByPath("Asset/Model/cerberusgun/scene.gltf"));
 
 		////////////////////////Light////////////////////////////
 		scene.store.Set(CreateEntity(scene, "Directional Light"), DirectionalLightComponent{});
@@ -176,7 +176,7 @@ namespace Daydream
 
 		const Reverie::Size width = Reverie::Size::Fixed(viewportPanel->GetSize().x / 3.0f);
 		const Reverie::Size height = Reverie::Size::Fixed(viewportPanel->GetSize().y / 3.0f);
-		Reverie::Image(_gui, AssetManager::GetAssetByPath<Texture2D>("Resource/skybox.hdr")->GetDefaultSRV()->GetGuiTextureId(), width, height);
+		Reverie::Image(_gui, assetManager.GetAssetByPath<Texture2D>("Resource/skybox.hdr")->GetDefaultSRV()->GetGuiTextureId(), width, height);
 		Reverie::Image(_gui, sceneRenderer->GetShadowMapView()->GetGuiTextureId(), width, height);
 	}
 

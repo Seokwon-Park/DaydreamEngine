@@ -43,6 +43,7 @@ namespace Daydream
 		void DrawTestWindow(Reverie::Context& _gui);
 
 		DaydreamWindow& window;
+		AssetManager& assetManager;
 		Input input;
 		Reverie::Context& gui;
 		Function<void()> requestExit;   // 메뉴에서 끝내기를 골랐을 때 부른다
@@ -76,8 +77,6 @@ namespace Daydream
 
 		UniquePtr<EditorCamera> editorCamera;
 		SharedPtr<Project> currentProject;
-
-		UniquePtr<AssetManager> editorAssetManager;
 
 		UInt32 viewIndex = 0;
 

@@ -13,7 +13,7 @@ namespace Daydream
 		vk::BufferCreateInfo bufferInfo = GraphicsUtility::Vulkan::ConvertToVkImageCreateInfo(_desc);
 		vma::AllocationCreateInfo allocInfo = GraphicsUtility::Vulkan::ConvertToVMAAllocationInfo(_desc);
 
-		std::tie(buffer, bufferAllocation) = device->CreateBuffer(bufferInfo, allocInfo);
+		std::tie(buffer, bufferAllocation) = device->GetAllocator().createBufferUnique(bufferInfo, allocInfo);
 
 		vma::AllocationInfo allocationInfo;
 		device->GetAllocator().getAllocationInfo(bufferAllocation.get(), &allocationInfo);

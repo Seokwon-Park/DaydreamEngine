@@ -13,85 +13,115 @@
 
 namespace Daydream
 {
-	const HashMap<String, AssetType> AssetManager::assetExtensionMap = {
-		// 텍스처
-		{".png", AssetType::Texture2D},
-		{".jpg", AssetType::Texture2D},
-		{".jpeg", AssetType::Texture2D},
-		{".tga", AssetType::Texture2D},
-		{".hdr", AssetType::Texture2D},
-
-		// 씬
-		{".ddscene", AssetType::Scene}, // 예시
-
-		{".ddps", AssetType::ShaderPipeline},
-
-		// 셰이더
-		{".hlsl", AssetType::Shader},
-
-		// 메쉬
-		{".fbx", AssetType::Model},
-		{".FBX", AssetType::Model},
-		{".gltf", AssetType::Model},
-		{".obj", AssetType::Model},
-
-		//머티리얼
-		{".ddmat", AssetType::Material},
-
-
-		// 스크립트
-	};
-
-	const HashMap<String, AssetType> AssetManager::assetTypeMap =
+	namespace
 	{
-		{"Texture2D", AssetType::Texture2D},
-		{"Model", AssetType::Model},
-		{"Shader", AssetType::Shader},
-		{"ShaderPipeline", AssetType::ShaderPipeline},
-		{"Mesh", AssetType::Mesh},
-		{"Material", AssetType::Material},
-	};
+		const Path defaultShaderPath = "Asset/Shader";
+
+		const HashMap<String, AssetType> assetExtensionMap = {
+			// 텍스처
+			{".png", AssetType::Texture2D},
+			{".jpg", AssetType::Texture2D},
+			{".jpeg", AssetType::Texture2D},
+			{".tga", AssetType::Texture2D},
+			{".hdr", AssetType::Texture2D},
+
+			// 씬
+			{".ddscene", AssetType::Scene}, // 예시
+
+			{".ddps", AssetType::ShaderPipeline},
+
+			// 셰이더
+			{".hlsl", AssetType::Shader},
+
+			// 메쉬
+			{".fbx", AssetType::Model},
+			{".FBX", AssetType::Model},
+			{".gltf", AssetType::Model},
+			{".obj", AssetType::Model},
+
+			//머티리얼
+			{".ddmat", AssetType::Material},
 
 
-	String AssetManager::AssetTypeToString(AssetType _type)
-	{
-		switch (_type)
+			// 스크립트
+		};
+
+		const HashMap<String, AssetType> assetTypeMap =
 		{
-		case AssetType::None:
-			return "None";
-			break;
-		case AssetType::Texture2D:
-			return "Texture2D";
-			break;
-		case AssetType::Scene:
-			break;
-		case AssetType::Shader:
-			return "Shader";
-			break;
-		case AssetType::Model:
-			return "Model";
-			break;
-		case AssetType::Mesh:
-			return "Mesh";
-			break;
-		case AssetType::Material:
-			return "Material";
-			break;
-		case AssetType::Script:
-			break;
-		default:
-			break;
+			{"Texture2D", AssetType::Texture2D},
+			{"Model", AssetType::Model},
+			{"Shader", AssetType::Shader},
+			{"ShaderPipeline", AssetType::ShaderPipeline},
+			{"Mesh", AssetType::Mesh},
+			{"Material", AssetType::Material},
+		};
+
+		String AssetTypeToString(AssetType _type)
+		{
+			switch (_type)
+			{
+			case AssetType::None:
+				return "None";
+				break;
+			case AssetType::Texture2D:
+				return "Texture2D";
+				break;
+			case AssetType::Scene:
+				break;
+			case AssetType::Shader:
+				return "Shader";
+				break;
+			case AssetType::Model:
+				return "Model";
+				break;
+			case AssetType::Mesh:
+				return "Mesh";
+				break;
+			case AssetType::Material:
+				return "Material";
+				break;
+			case AssetType::Script:
+				break;
+			default:
+				break;
+			}
+			DAYDREAM_CORE_ERROR("case is not valid");
+			return "";
 		}
-		DAYDREAM_CORE_ERROR("case is not valid");
-		return "";
+
+		AssetType StringToAssetType(const String& _typeString)
+		{
+			auto itr = assetTypeMap.Find(_typeString);
+			if (itr == assetTypeMap.end())
+			{
+				DAYDREAM_ASSET_ERROR("Unknown asset type: {}", _typeString);
+				return AssetType::None;
+			}
+			return itr->GetValue();
+		}
+
+		AssetType GetAssetTypeFromExtension(const String& _ext)
+		{
+			auto itr = assetExtensionMap.Find(_ext);
+			if (itr == assetExtensionMap.end())
+			{
+				return AssetType::None;
+			}
+			return itr->GetValue();
+		}
 	}
 
-	Array<AssetMetadata> AssetManager::GetAssetsByType(AssetType type)
+	AssetType GetAssetTypeFromPath(const Path& _path)
+	{
+		return GetAssetTypeFromExtension(_path.GetExtension());
+	}
+
+	Array<AssetMetadata> AssetManager::GetAssetsByType(AssetType _type) const
 	{
 		Array<AssetMetadata> result;
-		for (const auto& [handle, metadata] : instance->assetRegistry)
+		for (const auto& [handle, metadata] : assetRegistry)
 		{
-			if (metadata.type == type)
+			if (metadata.type == _type)
 			{
 				result.Add(metadata);
 			}
@@ -99,47 +129,19 @@ namespace Daydream
 		return result;
 	}
 
-	AssetManager::AssetManager()
-	{
-
-	}
-
-	void AssetManager::Init()
-	{
-		if (instance == nullptr)
-		{
-			DAYDREAM_ASSET_INFO("AssetManager initialize");
-			instance = new AssetManager();
-		}
-		else
-		{
-			DAYDREAM_ASSET_WARN("AssetManager is already initialized!");
-		}
-	}
-
-	void AssetManager::Shutdown()
-	{
-		if (instance != nullptr)
-		{
-			DAYDREAM_ASSET_INFO("AssetManager shutdown");
-			delete instance;
-			instance = nullptr;
-		}
-	}
-
 	void AssetManager::LoadAssetMetadataFromDirectory(const Path& _directoryPath, bool _isRecursive)
 	{
-		instance->ProcessDirectory(_directoryPath, _isRecursive);
+		ProcessDirectory(_directoryPath, _isRecursive);
 	}
 
 	void AssetManager::CreateBuiltinAssets()
 	{
-		instance->CreateBuiltinTexture2D();
-		instance->CreateBuiltinMesh();
-		instance->CreateBuiltinShaderPipeline();
+		CreateBuiltinTexture2D();
+		CreateBuiltinMesh();
+		CreateBuiltinShaderPipeline();
 
 		// GetAsset gives an asset its ID when it loads it, but these are already loaded. A material file is written with the IDs of its textures.
-		for (const auto& [handle, asset] : instance->loadedAssetCache)
+		for (const auto& [handle, asset] : loadedAssetCache)
 		{
 			asset->SetAssetHandle(handle);
 		}
@@ -150,13 +152,13 @@ namespace Daydream
 		metadata.type = AssetType::Material;
 		metadata.name = "";
 
-		instance->assetRegistry[AssetDefaults::MaterialHandle] = metadata;
+		assetRegistry[AssetDefaults::MaterialHandle] = metadata;
 	}
 
-	const AssetMetadata& AssetManager::GetAssetMetadata(AssetHandle _handle)
+	const AssetMetadata& AssetManager::GetAssetMetadata(AssetHandle _handle) const
 	{
-		auto itr = instance->assetRegistry.Find(_handle);
-		if (itr == instance->assetRegistry.end())
+		auto itr = assetRegistry.Find(_handle);
+		if (itr == assetRegistry.end())
 		{
 			static const AssetMetadata empty;
 			return empty;
@@ -164,33 +166,12 @@ namespace Daydream
 		return itr->GetValue();
 	}
 
-	AssetHandle AssetManager::GetAssetHandleByPath(const Path& _path)
+	AssetHandle AssetManager::GetAssetHandleByPath(const Path& _path) const
 	{
-		auto itr = instance->assetPathMap.Find(_path.ToString());
-		if (itr == instance->assetPathMap.end())
+		auto itr = assetPathMap.Find(_path.ToString());
+		if (itr == assetPathMap.end())
 		{
 			return AssetHandle();
-		}
-		return itr->GetValue();
-	}
-
-	AssetType AssetManager::GetAssetTypeFromExtension(String _ext)
-	{
-		auto itr = assetExtensionMap.Find(_ext);
-		if (itr == assetExtensionMap.end())
-		{
-			return AssetType::None;
-		}
-		return itr->GetValue();
-	}
-
-	AssetType AssetManager::StringToAssetType(const String& _typeString)
-	{
-		auto itr = assetTypeMap.Find(_typeString);
-		if (itr == assetTypeMap.end())
-		{
-			DAYDREAM_ASSET_ERROR("Unknown asset type: {}", _typeString);
-			return AssetType::None;
 		}
 		return itr->GetValue();
 	}
@@ -270,11 +251,11 @@ namespace Daydream
 			//loadedAsset = AssetImporter::LoadTextureCube(metadata.filePath);
 			break;
 		case AssetType::Model:
-			loadedAsset = AssetImporter::LoadModel(metadata);
+			loadedAsset = AssetImporter::LoadModel(metadata, *this);
 			break;
 			// ... 기타 애셋 타입
 		case AssetType::Material:
-			loadedAsset = AssetImporter::LoadMaterial(metadata);
+			loadedAsset = AssetImporter::LoadMaterial(metadata, *this);
 			break;
 		case AssetType::Shader:
 			loadedAsset = AssetImporter::LoadShader(metadata);
@@ -548,12 +529,12 @@ namespace Daydream
 			metadata.type = _assetType;
 			metadata.name = _filePath.GetFileNameWithoutExt();
 			//Create metafile
-			CreateMetaDataFileInternal(metadata);
+			CreateMetaDataFile(metadata);
 		}
 
 		//metaFile이 존재한다는 사실이 무조건 보장
 		metadata = LoadMetadata(metafilePath);
-		RegisterAsset(metadata);
+		Register(metadata);
 
 		if (!metadata.IsValid())
 		{
@@ -562,7 +543,7 @@ namespace Daydream
 		}
 	}
 
-	void AssetManager::RegisterAsset(const AssetMetadata& _metadata)
+	void AssetManager::Register(const AssetMetadata& _metadata)
 	{
 		// 레지스트리에 등록
 		if (assetRegistry.Find(_metadata.handle) == assetRegistry.end())
@@ -574,12 +555,17 @@ namespace Daydream
 		{
 			for (auto [key, subMetadata] : _metadata.subAssets)
 			{
-				RegisterAsset(subMetadata);
+				Register(subMetadata);
 			}
 		}
 	}
 
-	void AssetManager::CreateMetaDataFileInternal(const AssetMetadata& _metadata)
+	void AssetManager::AddLoadedAsset(AssetHandle _handle, SharedPtr<Asset> _asset)
+	{
+		loadedAssetCache[_handle] = Move(_asset);
+	}
+
+	void AssetManager::CreateMetaDataFile(const AssetMetadata& _metadata)
 	{
 		Path metafilePath = _metadata.filePath;
 		metafilePath += ".ddmeta";

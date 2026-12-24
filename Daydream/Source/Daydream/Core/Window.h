@@ -48,7 +48,7 @@ namespace Daydream
 
 		virtual int GetKeyState(int _key) const = 0;
 		virtual int GetMouseState(int _mouse) const = 0;
-		virtual Pair<Float32, Float32> GetMousePos() const = 0;
+		virtual Vector2 GetMousePos() const = 0;
 		virtual void* GetNativeWindow() const = 0; // Liminal::Window*
 		virtual void* GetOSWindow() const = 0; // OS의 창 핸들 (Windows에서는 HWND)
 

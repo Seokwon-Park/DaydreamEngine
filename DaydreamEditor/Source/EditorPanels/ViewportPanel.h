@@ -12,9 +12,9 @@ namespace Daydream
 	class ViewportPanel : public UIPanel
 	{
 	public:
-		// 셋 다 이 패널보다 오래 살아야 한다
-		ViewportPanel(Scene* _scene, const EditorCamera* _camera, const SceneRenderer* _sceneRenderer)
-			: scene(_scene), camera(_camera), sceneRenderer(_sceneRenderer) {}
+		// 넷 다 이 패널보다 오래 살아야 한다
+		ViewportPanel(Scene* _scene, const EditorCamera* _camera, const SceneRenderer* _sceneRenderer, AssetManager& _assetManager)
+			: scene(_scene), camera(_camera), sceneRenderer(_sceneRenderer), assetManager(_assetManager) {}
 
 		void SetSelectedEntity(Entity _entity);
 		void SetGizmoMode(GizmoMode _mode) { gizmo.SetMode(_mode); }
@@ -32,6 +32,7 @@ namespace Daydream
 		Scene* scene = nullptr;
 		const EditorCamera* camera = nullptr;
 		const SceneRenderer* sceneRenderer = nullptr;
+		AssetManager& assetManager;
 		Entity selectedEntity;
 
 		TransformGizmo gizmo;

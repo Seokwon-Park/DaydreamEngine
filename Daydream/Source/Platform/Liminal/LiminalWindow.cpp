@@ -270,7 +270,7 @@ namespace Daydream
 		if (eventCallback) eventCallback(_event);
 	}
 
-	Pair<Float32, Float32> LiminalWindow::GetMousePos() const
+	Vector2 LiminalWindow::GetMousePos() const
 	{
 		// 이벤트로 받은 위치는 마우스가 UI의 다른 창 위에 있는 동안 멈춰 있으므로 OS에 묻는다
 		Int32 mouseX = 0;
@@ -280,7 +280,7 @@ namespace Daydream
 		Liminal::GetGlobalCursorPosition(mouseX, mouseY);
 		window->GetContentPosition(windowX, windowY);
 		const Float32 scale = Liminal::DesktopUsesPixels() ? 1.0f : window->GetContentScale();
-		return MakePair<Float32, Float32>(static_cast<Float32>(mouseX - windowX) * scale, static_cast<Float32>(mouseY - windowY) * scale);
+		return Vector2(static_cast<Float32>(mouseX - windowX) * scale, static_cast<Float32>(mouseY - windowY) * scale);
 	}
 
 	void LiminalWindow::OnUpdateInputState()

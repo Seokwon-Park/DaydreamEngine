@@ -62,17 +62,16 @@ namespace Daydream
 		int state = window.GetMouseState(_button);
 		return state == DAYDREAM_RELEASE;
 	}
-	Pair<Float32, Float32> Input::GetMousePosition() const
+	Vector2 Input::GetMousePosition() const
 	{
-		Pair<Float32, Float32> mousePos = window.GetMousePos();
-		return mousePos;
+		return window.GetMousePos();
 	}
 	Float32 Input::GetMouseX() const
 	{
-		return GetMousePosition().first;
+		return GetMousePosition().x;
 	}
 	Float32 Input::GetMouseY() const
 	{
-		return GetMousePosition().second;
+		return GetMousePosition().y;
 	}
 }

@@ -565,40 +565,6 @@ namespace Daydream
 		return 0;
 	}
 
-	Pair<vma::UniqueBuffer, vma::UniqueAllocation> VulkanRenderDevice::CreateBuffer(vk::DeviceSize _size, vk::BufferUsageFlags _usage,
-		vma::MemoryUsage _memoryUsage, vma::AllocationCreateFlags _flags)
-	{
-		vk::BufferCreateInfo bufferInfo{};
-		bufferInfo.size = _size;
-		bufferInfo.usage = _usage;
-		bufferInfo.sharingMode = vk::SharingMode::eExclusive;
-
-		vma::AllocationCreateInfo allocInfo{};
-		allocInfo.usage = _memoryUsage;
-		allocInfo.flags = _flags;
-
-		//vk::MemoryRequirements memRequirements = device->getBufferMemoryRequirements(buffer);
-
-		//vk::MemoryAllocateInfo allocInfo{};
-		//allocInfo.allocationSize = memRequirements.size;
-		//allocInfo.memoryTypeIndex = FindMemoryType(memRequirements.memoryTypeBits, _properties);
-
-		//vk::DeviceMemory bufferMemory = device->allocateMemory(allocInfo);
-		//device->bindBufferMemory(buffer, bufferMemory, 0);
-
-		return allocator->createBufferUnique(bufferInfo, allocInfo);
-	}
-
-	Pair<vma::UniqueBuffer, vma::UniqueAllocation> VulkanRenderDevice::CreateBuffer(vk::BufferCreateInfo _bufferInfo, vma::AllocationCreateInfo _allocInfo)
-	{
-		return allocator->createBufferUnique(_bufferInfo, _allocInfo);
-	}
-
-	Pair<vma::UniqueImage, vma::UniqueAllocation> VulkanRenderDevice::CreateImage(vk::ImageCreateInfo _imageInfo, vma::AllocationCreateInfo _allocInfo)
-	{
-		return allocator->createImageUnique(_imageInfo, _allocInfo);
-	}
-
 	vk::UniqueImageView VulkanRenderDevice::CreateImageView(vk::Image _image, vk::Format _format, vk::ImageAspectFlags _aspectMask)
 	{
 		vk::ImageViewCreateInfo viewInfo{};
