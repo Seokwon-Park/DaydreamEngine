@@ -7,7 +7,7 @@ namespace Daydream
 	namespace Mouse
 	{
 		enum : MouseCode {
-			// From glfw3.h
+			// 번호는 GLFW에서 쓰던 것을 그대로 둔다. Liminal의 번호는 LiminalWindow.cpp가 이것으로 바꾼다
 			Button0 = 0,
 			Button1 = 1,
 			Button2 = 2,

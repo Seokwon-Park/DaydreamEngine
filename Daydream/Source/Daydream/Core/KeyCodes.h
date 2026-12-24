@@ -7,7 +7,7 @@ namespace Daydream
 	{
 		enum : KeyCode
 		{
-			// From glfw3.h
+			// 번호는 GLFW에서 쓰던 것을 그대로 둔다. Liminal의 번호는 LiminalWindow.cpp가 이것으로 바꾼다
 			Space = 32,
 			Apostrophe = 39, /* ' */
 			Comma = 44, /* , */
