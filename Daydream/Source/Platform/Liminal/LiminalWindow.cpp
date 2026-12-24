@@ -171,7 +171,10 @@ namespace Daydream
 
 	void LiminalWindow::OnUpdate()
 	{
-		Liminal::PollEvents();
+		// 최소화하면 화면에 낼 것이 없어 수직 동기화로도 기다리지 않는다. 메시지가 오면 바로 깨어난다
+		constexpr double MinimizedFrameSeconds = 0.1;
+		if (window->IsMinimized()) Liminal::WaitEvents(MinimizedFrameSeconds);
+		else Liminal::PollEvents();
 
 		Liminal::Event event;
 		while (Liminal::NextEvent(event))
