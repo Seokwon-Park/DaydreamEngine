@@ -5,6 +5,7 @@
 #include "Components/LightComponents.h"
 #include "Components/MeshRendererComponent.h"
 #include "Components/SkyComponent.h"
+#include "Components/TransformComponent.h"
 
 namespace Daydream
 {
@@ -54,6 +55,7 @@ namespace Daydream
 
 	void AddEngineComponents(ComponentList& _components)
 	{
+		_components.Add<TransformComponent>("Transform");
 		_components.Add<MeshRendererComponent>("MeshRenderer");
 		_components.Add<CameraComponent>("Camera");
 		_components.Add("DirectionalLight", DirectionalLightComponent{}, "Light");

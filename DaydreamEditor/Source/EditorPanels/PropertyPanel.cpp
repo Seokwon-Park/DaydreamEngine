@@ -164,16 +164,6 @@ namespace Daydream
 
 	void PropertyPanel::DrawComponents(Reverie::Context& _gui)
 	{
-		// 다른 엔티티를 골라도 접은 것은 접힌 채로 있다
-		for (const auto& component : selectedEntity->GetAllComponents())
-		{
-			const Reverie::SectionScope section(_gui, component->GetName(), { .gap = RowGap });
-			if (section && DrawFields(_gui, component->GetFields()))
-			{
-				component->OnPropertyChanged();
-			}
-		}
-
 		DreamECS::EntityStore& store = selectedEntity->GetScene()->store;
 		const Entity entity = selectedEntity->GetHandle();
 		const ComponentType* from = nullptr;
@@ -182,6 +172,7 @@ namespace Daydream
 		{
 			if (!type.has(store, entity)) continue;
 
+			// 다른 엔티티를 골라도 접은 것은 접힌 채로 있다
 			const Reverie::SectionScope section(_gui, ToView(type.name), { .gap = RowGap });
 			if (!section) continue;
 
@@ -227,17 +218,15 @@ namespace Daydream
 		return isChosen ? choices[static_cast<UInt32>(index)] : nullptr;
 	}
 
-	bool PropertyPanel::DrawFields(Reverie::Context& _gui, const Array<Field>& _fields)
+	void PropertyPanel::DrawFields(Reverie::Context& _gui, const Array<Field>& _fields)
 	{
 		// 칸은 엔티티마다 달라야 편집하던 글자가 다른 엔티티로 넘어가지 않는다
 		_gui.PushId(selectedEntity->GetHandle().value);
-		bool isChanged = false;
 		for (const Field& field : _fields)
 		{
-			isChanged |= DrawField(_gui, field);
+			DrawField(_gui, field);
 		}
 		_gui.PopId();
-		return isChanged;
 	}
 
 	bool PropertyPanel::DrawField(Reverie::Context& _gui, const Field& _field)

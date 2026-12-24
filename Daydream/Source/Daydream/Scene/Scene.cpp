@@ -31,9 +31,8 @@ namespace Daydream
 		gameEntity->SetHandle(entity);
 		gameEntity->SetScene(this);
 		gameEntity->SetName(_name);
-		gameEntity->Init();
 
-		gameEntity->AddComponent<TransformComponent>();
+		store.Set(entity, TransformComponent{});
 
 		activeEntities.Add(entity);
 		rootEntities.Add(entity);
@@ -89,18 +88,6 @@ namespace Daydream
 		return store.IsAlive(_entity) ? gameEntities[_entity.GetIndex()].Get() : nullptr;
 	}
 
-	void Scene::Update(Float32 _deltaTime)
-	{
-		for (Entity handle : activeEntities)
-		{
-			GameEntity* entity = GetEntity(handle);
-			if (entity)
-			{
-				entity->Update(_deltaTime);
-			}
-		}
-	}
-
 	void Scene::AddRootEntity(Entity _rootEntity)
 	{
 		rootEntities.Add(_rootEntity);
@@ -118,12 +105,7 @@ namespace Daydream
 		if (entityName.IsEmpty()) entityName = "Node";
 
 		Entity entityHandle = CreateGameEntity(entityName);
-		GameEntity* nodeEntity = GetEntity(entityHandle);
-		//nodeEntity->GetComponent<TransformComponent>()->SetTransform(_curNode.transform);
-
-		// 트랜스폼 컴포넌트 가져와서 설정 (Matrix Decompose 등)
-		TransformComponent* transform = nodeEntity->GetComponent<TransformComponent>();
-		transform->SetTransform(_curNode.transform);
+		store.Set(entityHandle, TransformComponent{ _curNode.transform });
 
 		// 메쉬
 		if (_curNode.meshIndex != -1)

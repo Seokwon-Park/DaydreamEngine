@@ -2,14 +2,11 @@
 
 #include "DreamECS/Entity.h"
 
-#include "Daydream/Scene/Components/Component.h"
-
 namespace Daydream
 {
 	using DreamECS::Entity;
 
 	class Scene;
-	class Component;
 
 	class GameEntity
 	{
@@ -31,9 +28,6 @@ namespace Daydream
 
 		bool IsValid() const { return !handle.IsNull(); }
 
-		void Init();
-		void Update(Float32 _deltaTime);
-
 		Entity GetParentHandle() const { return parentHandle; }
 		bool HasParent() const { return !parentHandle.IsNull(); }
 
@@ -44,47 +38,6 @@ namespace Daydream
 		const Array<Entity>& GetChildrenHandles() const { return childrenHandles; }
 
 		void ResetSelf();
-
-
-		template <class ComponentType>
-		ComponentType* GetComponent()
-		{
-			auto it = componentMap.Find(std::type_index(typeid(ComponentType)));
-			if (it == componentMap.end())
-			{
-				return nullptr; // 해당 타입의 컴포넌트가 없음
-			}
-
-			return static_cast<ComponentType*>(it->GetValue());
-		}
-
-		template <class ComponentType>
-		ComponentType* AddComponent()
-		{
-			static_assert(std::is_base_of<Component, ComponentType>::value, "Template argument must inherit from Component!");
-			UniquePtr<ComponentType> newComponent = MakeUnique<ComponentType>();
-			newComponent->SetOwner(this);
-			newComponent->Init();
-			ComponentType* rawPtr = newComponent.Get();
-			std::type_index id = std::type_index(typeid(ComponentType));
-			if (componentMap.Find(id) != componentMap.end())
-			{
-				DAYDREAM_CORE_WARN("Component is Alreay Exist!");
-				return nullptr;
-			}
-			componentMap[id] = rawPtr;
-			components.Add(std::move(newComponent));
-			return rawPtr;
-		};
-
-		template <class ComponentType>
-		bool HasComponent()
-		{
-			auto itr = componentMap.Find(std::type_index(typeid(ComponentType)));
-			return itr != componentMap.end();
-		}
-
-		const Array<UniquePtr<Component>>& GetAllComponents() const { return components; };
 
 	protected:
 
@@ -98,9 +51,6 @@ namespace Daydream
 		
 		// 객체의 이름(에디터에 표시될 이름)
 		String name;
-
-		Array<UniquePtr<Component>> components;
-		HashMap<std::type_index, Component*> componentMap;
 
 		Scene* scene;
 		Entity handle;

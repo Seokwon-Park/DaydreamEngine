@@ -1,59 +1,30 @@
 #pragma once
 
-#include "Component.h"
-#include "Daydream/Graphics/Resources/Buffer.h"
+#include "PropertyType.h"
 
 namespace Daydream
 {
-	class TransformComponent : public Component
+	class Scene;
+
+	// Position, rotation and scale relative to the parent.
+	struct TransformComponent
 	{
-	public:
-		DEFINE_COMPONENT_NAME(TransformComponent);
-
-		TransformComponent();
-		virtual ~TransformComponent();
-
-		virtual void Init() override;
-		virtual void Update(Float32 _deltaTime) override;
-
-		virtual void OnPropertyChanged() override;
-
-		const Matrix4x4& GetWorldMatrix() const;
-
-		 void SetParent(TransformComponent* _newParent);
-
-		inline void SetTransform(const Transform& _transform) 
-		{ 
-			transform = _transform; 
-			SetDirty();   // 자식의 월드 행렬도 바뀐다
-		}
-
-		inline void SetTransform(Vector3 _position, Vector3 _rotation, Vector3 _scale)
-		{
-			transform.position = _position;
-			transform.rotation = _rotation;
-			transform.scale = _scale;
-			SetDirty();   // 자식의 월드 행렬도 바뀐다
-		}
-		Vector3 GetPosition() const { return transform.position; }
-		Vector3 GetRotation() const { return transform.rotation; }
-		Vector3 GetScale() const { return transform.scale; }
-		Vector3 GetForward() const { return transform.GetForward(); }
-		Vector3 GetUp() const { return transform.GetUp(); }
-		Vector3 GetRight() const { return transform.GetRight(); }
-		const Transform& GetTransform() const { return transform; }
-
-		REFLECT_START()
-			ADD_PROPERTY(FieldType::Transform, transform)
-			REFLECT_END()
-	private:
-		void SetDirty();
-
-		Transform transform = Transform();
-		mutable Matrix4x4 worldMatrix = Matrix4x4();
-		mutable bool isDirty = false;
-
-		TransformComponent* parent = nullptr;
-		Array<TransformComponent*> childs;
+		Transform local;
 	};
+
+	Array<Field> GetFields(TransformComponent& _transform);
+
+	// The place in the world, made by UpdateWorldTransforms. Do not change it, change TransformComponent.
+	struct WorldTransformComponent
+	{
+		Matrix4x4 matrix;
+
+		Vector3 GetPosition() const { return Vector3(matrix[3][0], matrix[3][1], matrix[3][2]); }
+		Vector3 GetForward() const { return Vector3(matrix[2][0], matrix[2][1], matrix[2][2]).Normalized(); }
+		Vector3 GetUp() const { return Vector3(matrix[1][0], matrix[1][1], matrix[1][2]).Normalized(); }
+	};
+
+	// Call it once a frame, after the scene has changed and before it is drawn.
+	// An entity without a TransformComponent is where its parent is.
+	void UpdateWorldTransforms(Scene& _scene);
 }

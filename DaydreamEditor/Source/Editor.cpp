@@ -85,7 +85,7 @@ namespace Daydream
 			editorCamera->ControlCameraView(input, _deltaTime);
 		}
 
-		activeScene->Update(_deltaTime);
+		UpdateWorldTransforms(*activeScene);
 
 		SceneData sceneData;
 		sceneData.cameraData = editorCamera->GetCameraData();

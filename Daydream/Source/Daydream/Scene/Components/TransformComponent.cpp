@@ -1,76 +1,35 @@
 #include "DaydreamPCH.h"
 #include "TransformComponent.h"
 
-#include "Daydream/Scene/GameEntity/GameEntity.h"
+#include "Daydream/Scene/Scene.h"
 
 namespace Daydream
 {
-	TransformComponent::TransformComponent()
+	namespace
 	{
-	}
-	TransformComponent::~TransformComponent()
-	{
-	}
-	void TransformComponent::Init()
-	{
-	}
-
-	void TransformComponent::Update(Float32 _deltaTime)
-	{
-
-	}
-
-	void TransformComponent::OnPropertyChanged()
-	{
-		SetDirty();
-	}
-
-	const Matrix4x4& TransformComponent::GetWorldMatrix() const
-	{
-		if (isDirty)
+		void UpdateWorldTransform(Scene& _scene, Entity _entity, const Matrix4x4& _parentWorld)
 		{
-			Matrix4x4 localMat = transform.GetLocalMatrix();
+			const TransformComponent* transform = _scene.store.Find<TransformComponent>(_entity);
+			const Matrix4x4 world = transform != nullptr ? transform->local.GetLocalMatrix() * _parentWorld : _parentWorld;
+			_scene.store.Set(_entity, WorldTransformComponent{ world });
 
-			if (parent)
+			for (Entity child : _scene.GetEntity(_entity)->GetChildrenHandles())
 			{
-				worldMatrix = localMat * parent->GetWorldMatrix();
+				UpdateWorldTransform(_scene, child, world);
 			}
-			else
-			{
-				// 최상위 루트 오브젝트인 경우
-				worldMatrix = localMat;
-			}
-
-			isDirty = false;
 		}
-		return worldMatrix;
 	}
 
-	void TransformComponent::SetParent(TransformComponent* _newParent)
+	Array<Field> GetFields(TransformComponent& _transform)
 	{
-		if (parent)
-		{
-			const UInt32 index = parent->childs.Find(this);
-			if (index != Array<TransformComponent*>::InvalidIndex) parent->childs.RemoveAt(index);
-		}
-
-		parent = _newParent;
-
-		if (parent)
-		{
-			parent->childs.Add(this);
-		}
-
-		SetDirty();
+		return { { "local", FieldType::Transform, &_transform.local } };
 	}
 
-	void TransformComponent::SetDirty()
+	void UpdateWorldTransforms(Scene& _scene)
 	{
-		isDirty = true;
-
-		for (auto child : childs)
+		for (Entity root : _scene.GetRootEntities())
 		{
-			child->SetDirty();
+			UpdateWorldTransform(_scene, root, Matrix4x4());
 		}
 	}
 }

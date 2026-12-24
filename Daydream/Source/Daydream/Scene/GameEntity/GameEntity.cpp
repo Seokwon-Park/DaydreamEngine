@@ -1,6 +1,5 @@
 #include "DaydreamPCH.h"
 #include "GameEntity.h"
-#include "Daydream/Scene/Components/TransformComponent.h"
 #include "Daydream/Scene/Scene.h"
 
 namespace Daydream
@@ -14,19 +13,6 @@ namespace Daydream
 	{
 	}
 
-	void GameEntity::Init()
-	{
-	
-	}
-
-	void GameEntity::Update(Float32 _deltaTime)
-	{
-		//DAYDREAM_CORE_TRACE("{0} is Updated", name);
-		for (auto& component : components)
-		{
-			component->Update(_deltaTime);
-		}
-	}
 	//GameEntity* GameEntity::GetParent()
 	//{
 	//	if (!scene) return nullptr;
@@ -118,34 +104,15 @@ namespace Daydream
 		// this의 부모 핸들을 새 핸들로 갱신
 		parentHandle = _parentHandle;
 
-		auto transformComponent = GetComponent<TransformComponent>();
 		// 새 부모에 this를 자식으로 추가
 		if (newParent) // 새로운 부모가 있는경우
 		{
 			newParent->AddChildInternal(handle); // newParent의 자식 목록에 'this' 추가
-
-			if (transformComponent)
-			{
-				if (newParent->HasComponent<TransformComponent>())
-				{
-					transformComponent->SetParent(newParent->GetComponent<TransformComponent>());
-				}
-				else
-				{
-					// 논리적 부모는 생겼지만 공간적(Transform) 부모가 없는 경우, 
-					// 기존 트랜스폼 부모와의 연결은 끊음
-					transformComponent->SetParent(nullptr);
-				}
-			}
 		}
 		else //없는경우
 		{
 			// _parentHandle이 유효하지 않은 경우(nullptr), 'this'는 루트 엔티티가 됨
 			scene->AddRootEntity(handle); // 씬의 루트 목록에 'this' 추가
-			if (transformComponent)
-			{
-				transformComponent->SetParent(nullptr);
-			}
 		}
 	}
 
@@ -156,8 +123,6 @@ namespace Daydream
 
 	void GameEntity::ResetSelf()
 	{
-		components.Clear();
-		componentMap.Clear();
 		scene = nullptr;
 		parentHandle = Entity{};
 		childrenHandles.Clear();

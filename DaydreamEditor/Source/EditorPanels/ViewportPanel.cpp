@@ -58,20 +58,15 @@ namespace Daydream
 
 	void ViewportPanel::UpdateGizmo(const Reverie::Context& _gui, const Reverie::ButtonState& _view, const Reverie::Rect& _rect)
 	{
-		GameEntity* entity = scene->GetEntity(selectedEntity);
-		if (entity == nullptr)
+		const GameEntity* entity = scene->GetEntity(selectedEntity);
+		TransformComponent* transform = scene->store.Find<TransformComponent>(selectedEntity);
+		if (entity == nullptr || transform == nullptr)
 		{
 			gizmo.Hide();
 			return;
 		}
 
-		GameEntity* parent = scene->GetEntity(entity->GetParentHandle());
-		const Matrix4x4 parentWorld = parent ? parent->GetComponent<TransformComponent>()->GetWorldMatrix() : Matrix4x4();
-		TransformComponent* component = entity->GetComponent<TransformComponent>();
-		Transform transform = component->GetTransform();
-		if (gizmo.Update(_gui.GetInput(), _view, _rect, *camera, parentWorld, transform))
-		{
-			component->SetTransform(transform);
-		}
+		const WorldTransformComponent* parent = scene->store.Find<WorldTransformComponent>(entity->GetParentHandle());
+		gizmo.Update(_gui.GetInput(), _view, _rect, *camera, parent != nullptr ? parent->matrix : Matrix4x4(), transform->local);
 	}
 }

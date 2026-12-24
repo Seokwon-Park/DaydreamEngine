@@ -177,15 +177,13 @@ namespace Daydream
 		RenderGraphDrawList drawList{};
 
 		Vector3 cameraPos = _cameraData.transform.position;
-		_scene->store.ForEach<MeshRendererComponent>([&](Entity _entity, const MeshRendererComponent& _renderer)
+		_scene->store.ForEach<MeshRendererComponent, WorldTransformComponent>([&](Entity, const MeshRendererComponent& _renderer, const WorldTransformComponent& _world)
 			{
 				Mesh* mesh = AssetManager::GetAsset<Mesh>(_renderer.mesh);
 				Material* material = AssetManager::GetAsset<Material>(_renderer.material);
 				if (mesh == nullptr || material == nullptr) return;
 
-				const TransformComponent* transform = _scene->GetEntity(_entity)->GetComponent<TransformComponent>();
-				const Float32 distanceToCamera = Vector3::Distance(cameraPos, transform->GetTransform().position);
-				drawList.AddDrawObject(mesh, material, transform->GetWorldMatrix(), distanceToCamera);
+				drawList.AddDrawObject(mesh, material, _world.matrix, Vector3::Distance(cameraPos, _world.GetPosition()));
 			});
 		return drawList;
 	}
@@ -218,32 +216,29 @@ namespace Daydream
 		spotLights.Clear();
 		lightData.eyePos = _cameraData.transform.position;
 
-		const auto getTransform = [_scene](Entity _entity) { return _scene->GetEntity(_entity)->GetComponent<TransformComponent>()->GetTransform(); };
-
 		Entity shadowLight;
 		UInt64 shadowLightPosition = 0;
-		_scene->store.ForEach<DirectionalLightComponent>([&](Entity _entity, const DirectionalLightComponent& _light)
+		_scene->store.ForEach<DirectionalLightComponent, WorldTransformComponent>([&](Entity _entity, const DirectionalLightComponent& _light, const WorldTransformComponent& _world)
 			{
 				if (shadowLight.IsNull() || _entity.GetIndex() < shadowLight.GetIndex())
 				{
 					shadowLight = _entity;
 					shadowLightPosition = directionalLights.Size();
 				}
-				directionalLights.Add({ .direction = getTransform(_entity).GetForward(), .intensity = _light.intensity, .color = _light.color });
+				directionalLights.Add({ .direction = _world.GetForward(), .intensity = _light.intensity, .color = _light.color });
 			});
 
-		_scene->store.ForEach<PointLightComponent>([&](Entity _entity, const PointLightComponent& _light)
+		_scene->store.ForEach<PointLightComponent, WorldTransformComponent>([&](Entity, const PointLightComponent& _light, const WorldTransformComponent& _world)
 			{
-				pointLights.Add({ .position = getTransform(_entity).position, .range = _light.range, .color = _light.color, .intensity = _light.intensity });
+				pointLights.Add({ .position = _world.GetPosition(), .range = _light.range, .color = _light.color, .intensity = _light.intensity });
 			});
 
-		_scene->store.ForEach<SpotLightComponent>([&](Entity _entity, const SpotLightComponent& _light)
+		_scene->store.ForEach<SpotLightComponent, WorldTransformComponent>([&](Entity, const SpotLightComponent& _light, const WorldTransformComponent& _world)
 			{
-				const Transform transform = getTransform(_entity);
 				spotLights.Add({
-					.position = transform.position,
+					.position = _world.GetPosition(),
 					.range = _light.range,
-					.direction = transform.GetForward(),
+					.direction = _world.GetForward(),
 					.intensity = _light.intensity,
 					.color = _light.color,
 					.innerConeCos = Math::CosDegree(_light.innerAngle),
@@ -255,8 +250,8 @@ namespace Daydream
 			// The shader uses the shadow map for the first directional light.
 			std::swap(directionalLights[0], directionalLights[shadowLightPosition]);
 
-			const Transform transform = getTransform(shadowLight);
-			lightViewProj.viewMatrix = Matrix4x4::CreateLookToLH(-transform.GetForward() * 10.0f, transform.GetForward(), transform.GetUp());
+			const WorldTransformComponent& world = *_scene->store.Find<WorldTransformComponent>(shadowLight);
+			lightViewProj.viewMatrix = Matrix4x4::CreateLookToLH(-world.GetForward() * 10.0f, world.GetForward(), world.GetUp());
 			lightViewProj.projectionMatrix = Matrix4x4::CreateOrthographicLH(-20.0f, 20.0f, -20.0f, 20.0f, -200.0f, 200.0f);
 			lightViewProj.viewProjectionMatrix = lightViewProj.viewMatrix * lightViewProj.projectionMatrix;
 			lightViewProj.viewMatrix.Transpose();
