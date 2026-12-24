@@ -71,15 +71,6 @@ namespace Daydream
 		//Array<SharedPtr<Material>> prefilterMaterials;
 		//SharedPtr<Material> resizeMaterial;
 
-		//SharedPtr<Framebuffer> captureFramebuffer;
-		//SharedPtr<Framebuffer> resizeFramebuffer;
-		//SharedPtr<Framebuffer> irradianceFramebuffer;
-		//Array<SharedPtr<Framebuffer>> prefilterFramebuffers;
-
-		//SharedPtr<RenderPass> equirectangularRenderPass;
-		//SharedPtr<RenderPass> resizeRenderPass;
-		//SharedPtr<RenderPass> irradianceRenderPass;
-
 		GraphicsPipelineState* equirectangularPSO = nullptr;
 		GraphicsPipelineState* irradiancePSO = nullptr;
 		GraphicsPipelineState* prefilterPSO = nullptr;

@@ -1,5 +1,6 @@
 #pragma once
 
+#include "Base/StringID.h"
 #include "Daydream/Enum/RendererEnums.h"
 #include "Daydream/Asset/Asset.h"
 
@@ -31,7 +32,7 @@ namespace Daydream
 
 	struct ShaderReflectionData
 	{
-		String name;
+		StringID name;
 		UInt32 set;
 		UInt32 binding;
 		UInt32 count;
@@ -42,7 +43,7 @@ namespace Daydream
 
 		void Save(FileWriter& _writer) const
 		{
-			_writer.Write(name);
+			_writer.Write(name.ToString()); // 번호는 실행할 때마다 달라질 수 있다
 			_writer.Write(set);
 			_writer.Write(binding);
 			_writer.Write(count);
@@ -52,7 +53,9 @@ namespace Daydream
 
 		void Load(FileReader& _reader)
 		{
-			_reader.Read(name);
+			String nameText;
+			_reader.Read(nameText);
+			name = nameText;
 			_reader.Read(set);
 			_reader.Read(binding);
 			_reader.Read(count);

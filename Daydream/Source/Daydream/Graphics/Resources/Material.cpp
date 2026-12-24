@@ -20,7 +20,7 @@ namespace Daydream
 		//textureCubes.clear();
 	}
 
-	void Material::SetTextureBinding(const String& _name, AssetHandle _textureHandle)
+	void Material::SetTextureBinding(StringID _name, AssetHandle _textureHandle)
 	{
 		if (textureBindingMap.Find(_name) == textureBindingMap.end())
 		{
@@ -28,7 +28,7 @@ namespace Daydream
 			//{
 			//	_texture->SetSampler(ResourceManager::GetResource<Sampler>("LinearRepeat"));
 			//}
-			DAYDREAM_CORE_ERROR("[Material] There is no material Texture. Binding Name : {}", _name);
+			DAYDREAM_CORE_ERROR("[Material] There is no material Texture. Binding Name : {}", _name.ToString());
 			return;
 		}
 		textures[_name].handle = _textureHandle;

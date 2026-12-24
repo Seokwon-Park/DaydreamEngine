@@ -5,7 +5,6 @@
 #include "VulkanTexture.h"
 #include "VulkanTextureView.h"
 #include "VulkanBuffer.h"
-#include "VulkanFramebuffer.h"
 #include "VulkanUtility.h"
 #include "Daydream/Graphics/Resources/Mesh.h"
 
@@ -172,43 +171,6 @@ namespace Daydream
 	{
 		GetActiveCommandBuffer().endRendering();
 	}
-	//void VulkanRenderContext::BeginRenderPass(SharedPtr<RenderPass> _renderPass, SharedPtr<Framebuffer> _framebuffer)
-	//{
-	//	SharedPtr<VulkanFramebuffer> currentFramebuffer = static_pointer_cast<VulkanFramebuffer>(_framebuffer);
-	//	SharedPtr<VulkanRenderPass> renderPass = static_pointer_cast<VulkanRenderPass>(_renderPass);
-
-	//	vk::RenderPassBeginInfo renderPassInfo{};
-	//	renderPassInfo.renderPass = renderPass->GetVkRenderPass();
-	//	renderPassInfo.framebuffer = currentFramebuffer->GetFramebuffer();
-	//	renderPassInfo.renderArea.offset = vk::Offset2D(0, 0);
-	//	renderPassInfo.renderArea.extent = currentFramebuffer->GetExtent();
-
-	//	Array<vk::ClearValue> colors{};
-	//	for (UInt32 i = 0; i < _framebuffer->GetColorAttachmentSize(); i++)
-	//	{
-	//		vk::ClearValue vulkanClearColor;
-	//		memcpy(vulkanClearColor.color.float32, _renderPass->GetClearColor().color, sizeof(Color));
-	//		colors.push_back(vulkanClearColor);
-	//	}
-
-	//	if (currentFramebuffer->HasDepthAttachment())
-	//	{
-	//		vk::ClearValue vulkanClearDepthStencil;
-	//		vulkanClearDepthStencil.depthStencil.depth = 1.0f; // 또는 0.0f
-	//		vulkanClearDepthStencil.depthStencil.stencil = 0;   // 스텐실 값도 함께 초기화
-	//		colors.push_back(vulkanClearDepthStencil);
-	//	}
-
-	//	renderPassInfo.clearValueCount = (UInt32)colors.size();
-	//	renderPassInfo.pClearValues = colors.data();
-
-	//	SetViewport(0, 0, currentFramebuffer->GetWidth(), currentFramebuffer->GetHeight());
-
-	//	GetActiveCommandBuffer().beginRenderPass(renderPassInfo, vk::SubpassContents::eInline);
-	//}
-	//void VulkanRenderContext::EndRenderPass(SharedPtr<RenderPass> _renderPass)
-	//{
-	//	GetActiveCommandBuffer().endRenderPass();
 	//}
 	void VulkanRenderContext::BindPipelineState(const GraphicsPipelineState* _pipelineState)
 	{
@@ -282,7 +244,7 @@ namespace Daydream
 	//	writeSet.descriptorType = vk::DescriptorType::eCombinedImageSampler;
 	//	writeSet.pImageInfo = &imageInfo;
 
-	void VulkanRenderContext::BindShaderResourceView(const String& _name, const TextureView* _textureView, const Sampler* _sampler)
+	void VulkanRenderContext::BindShaderResourceView(StringID _name, const TextureView* _textureView, const Sampler* _sampler)
 	{
 		const ShaderReflectionData* resourceInfo = currentGraphicsPipelineState->GetBindingInfo(_name);
 		if (resourceInfo == nullptr) return;
@@ -312,7 +274,34 @@ namespace Daydream
 		);
 	}
 
-	void Daydream::VulkanRenderContext::BindConstantBuffer(const String& _name, const GPUBuffer* _buffer)
+	void VulkanRenderContext::BindStructuredBuffer(StringID _name, const GPUBuffer* _buffer)
+	{
+		const ShaderReflectionData* resourceInfo = currentGraphicsPipelineState->GetBindingInfo(_name);
+		if (resourceInfo == nullptr) return;
+
+		const VulkanGraphicsPipelineState* vulkanPSO = Cast<const VulkanGraphicsPipelineState*>(currentGraphicsPipelineState);
+
+		vk::DescriptorBufferInfo bufferInfo{};
+		bufferInfo.buffer = Cast<const VulkanGPUBuffer*>(_buffer)->GetVkBuffer();
+		bufferInfo.offset = 0;
+		bufferInfo.range = _buffer->GetSize();
+
+		vk::WriteDescriptorSet writeSet = {};
+		writeSet.dstBinding = resourceInfo->binding;
+		writeSet.descriptorCount = 1;
+		writeSet.descriptorType = vk::DescriptorType::eStorageBuffer;
+		writeSet.pBufferInfo = &bufferInfo;
+
+		GetActiveCommandBuffer().pushDescriptorSet(
+			vk::PipelineBindPoint::eGraphics,
+			vulkanPSO->GetPipelineLayout(),
+			resourceInfo->set,
+			1,
+			&writeSet
+		);
+	}
+
+	void Daydream::VulkanRenderContext::BindConstantBuffer(StringID _name, const GPUBuffer* _buffer)
 	{
 		if (_buffer == nullptr) return;
 		const ShaderReflectionData* resourceInfo = currentGraphicsPipelineState->GetBindingInfo(_name);

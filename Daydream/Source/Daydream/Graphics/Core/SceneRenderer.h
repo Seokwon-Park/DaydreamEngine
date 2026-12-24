@@ -24,15 +24,41 @@ namespace Daydream
 
     struct SceneLightingData
     {
-        DirectionalLight dirLights[2] = {};
-        PointLight pointLights[4] = {};
-        SpotLight spotLights[4] = {}; // 최대 32개 라이트
         Vector3 eyePos; 
         UInt32 dirLightCount = 0;
         Float32 skyIntensity = 0.0f;
         Float32 padding1 = 0.0f;
         UInt32 pointLightCount = 0;
         UInt32 spotLightCount = 0;
+    };
+
+    // Same layout as DirectionalLight, PointLight and SpotLight in Lighting.hlsli
+    struct DirectionalLightData
+    {
+        Vector3 direction;
+        Float32 intensity = 0.0f;
+        Vector3 color;
+        Float32 padding1 = 0.0f;
+    };
+
+    struct PointLightData
+    {
+        Vector3 position;
+        Float32 range = 0.0f;
+        Vector3 color;
+        Float32 intensity = 0.0f;
+    };
+
+    struct SpotLightData
+    {
+        Vector3 position;
+        Float32 range = 0.0f;
+        Vector3 direction;
+        Float32 intensity = 0.0f;
+        Vector3 color;
+        Float32 innerConeCos = 0.0f;
+        Vector3 padding1;
+        Float32 outerConeCos = 0.0f;
     };
 
     class SceneRenderer
@@ -61,16 +87,15 @@ namespace Daydream
         // 결과 텍스처가 작으면 더 큰 것으로 바꾼다. 크면 그대로 둔다
         void GrowResultTexture(UInt32 _width, UInt32 _height);
 
-        LightComponent* GetLightComponent() const { return mainLightComponent; }
-
-        LightComponent* mainLightComponent = nullptr;
-
         Texture2DAllocation result;
         UInt32 drawWidth = 1;
         UInt32 drawHeight = 1;
         Texture2DAllocation shadowMap;
 
         SceneLightingData lightData;
+        Array<DirectionalLightData> directionalLights;
+        Array<PointLightData> pointLights;
+        Array<SpotLightData> spotLights;
         ViewProjectionData lightViewProj;
         ViewProjectionData cameraViewProj;
         UniquePtr<RenderGraph> renderGraph;

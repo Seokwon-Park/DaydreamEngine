@@ -1,7 +1,5 @@
 #include "ConsolePanel.h"
 
-#include <algorithm>
-#include <array>
 #include <cmath>
 #include <chrono>
 #include <ctime>
@@ -13,7 +11,7 @@ namespace Daydream
 	namespace
 	{
 		constexpr UInt32 MaxLineCount = 2000;
-		constexpr std::array<std::string_view, 5> LevelNames = { "Trace", "Info", "Warn", "Error", "Fatal" };   // LogLevel의 순서
+		constexpr std::string_view LevelNames[] = { "Trace", "Info", "Warn", "Error", "Fatal" };   // LogLevel의 순서
 
 		Reverie::Color GetLevelColor(const Reverie::Theme& _theme, LogLevel _level)
 		{
@@ -47,7 +45,7 @@ namespace Daydream
 		std::string text(ToStdView(DreamSTL::Format("[{:02}:{:02}:{:02}] {}: {}", local.tm_hour, local.tm_min, local.tm_sec, _record.category, _record.message)));
 
 		std::lock_guard lock(pendingMutex);
-		pendingLines.Add({ 0, _record.level, std::move(text) });
+		pendingLines.Add({ 0, _record.level, Move(text) });
 	}
 
 	void ConsolePanel::OnGuiRender(Reverie::Context& _gui)
@@ -75,19 +73,19 @@ namespace Daydream
 		Array<Line> taken;
 		{
 			std::lock_guard lock(pendingMutex);
-			std::swap(taken, pendingLines);
+			taken.Swap(pendingLines);
 		}
 		for (Line& line : taken)
 		{
 			line.id = nextLineId++;
-			lines.Add(std::move(line));
+			lines.Add(Move(line));
 		}
 
 		if (lines.Size() > MaxLineCount)
 		{
 			// 한 줄씩 지우면 로그가 올 때마다 전부 옮겨야 하므로 한꺼번에 덜어 낸다
 			const UInt32 removed = lines.Size() - MaxLineCount * 3 / 4;
-			std::move(lines.begin() + removed, lines.end(), lines.begin());
+			DreamSTL::MoveForward(lines.Data() + removed, lines.Data() + lines.Size(), lines.Data());
 			while (lines.Size() > MaxLineCount * 3 / 4)
 			{
 				lines.Pop();
@@ -114,12 +112,12 @@ namespace Daydream
 		// 보이는 줄만 만들고 나머지는 빈칸으로 자리만 잡는다. 줄의 높이가 모두 같아서 계산할 수 있다
 		const Reverie::WidgetId listId = _gui.GetId("Lines");
 		const Reverie::LayoutRect last = _gui.GetLayoutRect(listId).value_or(Reverie::LayoutRect{});
-		const float maxScroll = std::max(0.0f, last.content.y - last.rect.h);
-		const float scroll = std::min(_gui.GetScroll(listId), maxScroll);
+		const float maxScroll = Math::Max(0.0f, last.content.y - last.rect.h);
+		const float scroll = Math::Min(_gui.GetScroll(listId), maxScroll);
 		const int visibleCount = static_cast<int>(std::ceil(last.rect.h / rowHeight)) + 2;
 		const bool isAtEnd = scroll >= maxScroll - 0.5f;   // 새 줄이 오면 따라 내려간다
-		const int first = std::clamp(isAtEnd ? count - visibleCount : static_cast<int>(scroll / rowHeight), 0, count);
-		const int end = std::min(count, first + visibleCount);
+		const int first = Math::Clamp(isAtEnd ? count - visibleCount : static_cast<int>(scroll / rowHeight), 0, count);
+		const int end = Math::Min(count, first + visibleCount);
 
 		const Reverie::ScrollScope list(_gui, "Lines", { .padding = Reverie::Padding::All(1.0f), .style = { .background = theme.field, .border = theme.border, .rounding = theme.rounding }, .stickToEnd = true });
 		const auto addSpace = [&](int _rows)

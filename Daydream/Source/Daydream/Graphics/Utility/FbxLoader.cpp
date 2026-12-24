@@ -188,7 +188,7 @@ namespace Daydream
 					material.normalMapPath = GetTexturePath(object, "NormalMap");
 					material.diffuseColor = GetVector(object, "DiffuseColor", 0.8f);
 					materialIndices[GetId(object)] = static_cast<Int32>(model->materials.Size());
-					model->materials.Add(std::move(material));
+					model->materials.Add(Move(material));
 				}
 			}
 
@@ -261,7 +261,7 @@ namespace Daydream
 				for (UInt32 i = 0; i < meshes.Size(); i++)
 				{
 					_outParts[i].meshIndex = static_cast<Int32>(model->meshes.Size());
-					model->meshes.Add(std::move(meshes[i].mesh));
+					model->meshes.Add(Move(meshes[i].mesh));
 				}
 				return true;
 			}

@@ -1,15 +1,18 @@
 #include "DaydreamPCH.h"
 #include "Input.h"
 
-#include "Application.h"
 #include "Daydream/Core/Window.h"
 #include "Daydream/Event/KeyEvent.h"
 
 namespace Daydream
 {
+	Input::Input(DaydreamWindow& _window)
+		: window(_window)
+	{
+	}
+
 	bool Input::GetKeyDown(KeyCode _key)
 	{
-		DaydreamWindow& window = Application::GetInstance().GetMainWindow();
 		int state = window.GetKeyState(_key);
 		//_key가 눌려 있지 않으면
 		if (state == DAYDREAM_PRESS && window.GetIsKeyDown(_key) == false)
@@ -20,15 +23,13 @@ namespace Daydream
 		}
 		return false;
 	}
-	bool Input::GetKeyPressed(KeyCode _key)
+	bool Input::GetKeyPressed(KeyCode _key) const
 	{
-		DaydreamWindow& window = Application::GetInstance().GetMainWindow();
 		int state = window.GetKeyState(_key);
 		return state == DAYDREAM_PRESS || state == DAYDREAM_REPEAT;
 	}
-	bool Input::GetKeyUp(KeyCode _key)
+	bool Input::GetKeyUp(KeyCode _key) const
 	{
-		DaydreamWindow& window = Application::GetInstance().GetMainWindow();
 		int state = window.GetKeyState(_key);
 		if (state == DAYDREAM_RELEASE)
 		{
@@ -39,7 +40,6 @@ namespace Daydream
 
 	bool Input::GetMouseDown(MouseCode _button)
 	{
-		DaydreamWindow& window = Application::GetInstance().GetMainWindow();
 		int state = window.GetMouseState(_button);
 		//_key가 눌려 있지 않으면
 		if (state == DAYDREAM_PRESS && window.GetIsMouseDown(_button) == false)
@@ -51,30 +51,27 @@ namespace Daydream
 		return false;
 	}
 
-	bool Input::GetMousePressed(MouseCode _button)
+	bool Input::GetMousePressed(MouseCode _button) const
 	{
-		DaydreamWindow& window = Application::GetInstance().GetMainWindow();
 		int state = window.GetMouseState(_button);
 		return state == DAYDREAM_PRESS;
 	}
 
-	bool Input::GetMouseReleased(MouseCode _button)
+	bool Input::GetMouseReleased(MouseCode _button) const
 	{
-		DaydreamWindow& window = Application::GetInstance().GetMainWindow();
 		int state = window.GetMouseState(_button);
 		return state == DAYDREAM_RELEASE;
 	}
-	Pair<Float32, Float32> Input::GetMousePosition()
+	Pair<Float32, Float32> Input::GetMousePosition() const
 	{
-		DaydreamWindow& window = Application::GetInstance().GetMainWindow();
 		Pair<Float32, Float32> mousePos = window.GetMousePos();
 		return mousePos;
 	}
-	Float32 Input::GetMouseX()
+	Float32 Input::GetMouseX() const
 	{
 		return GetMousePosition().first;
 	}
-	Float32 Input::GetMouseY()
+	Float32 Input::GetMouseY() const
 	{
 		return GetMousePosition().second;
 	}

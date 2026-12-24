@@ -1,6 +1,3 @@
-[submodule "Daydream/Vendor/glm"]
-	path = Daydream/Vendor/glm
-	url = https://github.com/g-truc/glm
 [submodule "Daydream/Vendor/yaml-cpp"]
 	path = Daydream/Vendor/yaml-cpp
 	url = https://github.com/Seokwon-Park/yaml-cpp
@@ -19,3 +16,6 @@
 [submodule "Daydream/Vendor/Liminal"]
 	path = Daydream/Vendor/Liminal
 	url = https://github.com/Seokwon-Park/Liminal
+[submodule "Daydream/Vendor/DreamECS"]
+	path = Daydream/Vendor/DreamECS
+	url = https://github.com/Seokwon-Park/DreamECS

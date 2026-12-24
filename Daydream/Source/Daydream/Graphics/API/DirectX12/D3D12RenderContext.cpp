@@ -6,7 +6,6 @@
 #include "D3D12TextureView.h"
 #include "D3D12TextureCube.h"
 #include "D3D12Buffer.h"
-#include "D3D12Framebuffer.h"
 #include "D3D12Utility.h"
 #include "Daydream/Asset/AssetManager.h"
 #include "Daydream/Graphics/Resources/Mesh.h"
@@ -163,7 +162,7 @@ namespace Daydream
 	//	const ShaderReflectionData* resourceInfo = activePipelineState->GetBindingInfo(_name);
 	//	if (resourceInfo == nullptr) return;
 
-	void D3D12RenderContext::BindShaderResourceView(const String& _name, const TextureView* _textureView, const Sampler* _sampler)
+	void D3D12RenderContext::BindShaderResourceView(StringID _name, const TextureView* _textureView, const Sampler* _sampler)
 	{
 		const D3D12GraphicsPipelineState* d3d12PipelineState = Cast<const D3D12GraphicsPipelineState*>(currentGraphicsPipelineState);
 		const ShaderReflectionData* resourceInfo = currentGraphicsPipelineState->GetBindingInfo(_name);
@@ -173,13 +172,22 @@ namespace Daydream
 		const D3D12Sampler* d3d12Sampler = Cast<const D3D12Sampler*>(_sampler);
 
 		GetD3D12ActiveCommandList()->SetGraphicsRootDescriptorTable(d3d12PipelineState->GetDescriptorTableIndex(_name), d3d12Tex->GetGPUHandle());
-		String samplerName = _name + "Sampler";
-		// Load로만 읽는 텍스처는 샘플러가 없다
-		if (!d3d12PipelineState->HasDescriptorTable(samplerName)) return;
-		GetD3D12ActiveCommandList()->SetGraphicsRootDescriptorTable(d3d12PipelineState->GetDescriptorTableIndex(samplerName), d3d12Sampler->GetSamplerHandle());
+
+		const UInt32 samplerIndex = d3d12PipelineState->GetSamplerTableIndex(_name);
+		if (samplerIndex == UINT32_MAX) return; // Load로만 읽는 텍스처는 샘플러가 없다
+		GetD3D12ActiveCommandList()->SetGraphicsRootDescriptorTable(samplerIndex, d3d12Sampler->GetSamplerHandle());
 	}
 
-	void D3D12RenderContext::BindConstantBuffer(const String& _name, const GPUBuffer* _buffer)
+	void D3D12RenderContext::BindStructuredBuffer(StringID _name, const GPUBuffer* _buffer)
+	{
+		if (currentGraphicsPipelineState->GetBindingInfo(_name) == nullptr) return;
+
+		const D3D12GraphicsPipelineState* d3d12PipelineState = Cast<const D3D12GraphicsPipelineState*>(currentGraphicsPipelineState);
+		const D3D12GPUBuffer* structuredBuffer = Cast<const D3D12GPUBuffer*>(_buffer);
+		GetD3D12ActiveCommandList()->SetGraphicsRootShaderResourceView(d3d12PipelineState->GetDescriptorTableIndex(_name), structuredBuffer->GetID3D12Resource()->GetGPUVirtualAddress());
+	}
+
+	void D3D12RenderContext::BindConstantBuffer(StringID _name, const GPUBuffer* _buffer)
 	{
 		if (_buffer == nullptr) return;
 		const D3D12GraphicsPipelineState* d3d12PipelineState = Cast<const D3D12GraphicsPipelineState*>(currentGraphicsPipelineState);
@@ -390,8 +398,8 @@ namespace Daydream
 
 		for (UInt32 mip = 1; mip < mipLevels; mip++)
 		{
-			UInt32 mipWidth = std::max(1U, _texture->GetWidth() >> mip);
-			UInt32 mipHeight = std::max(1U, _texture->GetHeight() >> mip);
+			UInt32 mipWidth = Math::Max(1U, _texture->GetWidth() >> mip);
+			UInt32 mipHeight = Math::Max(1U, _texture->GetHeight() >> mip);
 
 			D3D12_RECT rect;
 			rect.left = 0;

@@ -14,7 +14,7 @@ namespace Daydream
 
 		void SkipSpaces(StringView& _text)
 		{
-			_text = _text.Substring(std::min(_text.FindNotAnyOf(spaces), _text.Size()));
+			_text = _text.Substring(Math::Min(_text.FindNotAnyOf(spaces), _text.Size()));
 		}
 
 		// Takes the next word off the front. Empty at the end of the line
@@ -90,7 +90,7 @@ namespace Daydream
 			{
 				line++;
 				StringView result = text.Substring(0, text.Find("\n"));
-				text = text.Substring(std::min(result.Size() + 1, text.Size()));
+				text = text.Substring(Math::Min(result.Size() + 1, text.Size()));
 				if (result.EndsWith("\r")) result = result.Left(result.Size() - 1);
 				return result;
 			}
@@ -219,7 +219,7 @@ namespace Daydream
 					for (StringView& part : words)
 					{
 						part = word.Substring(0, word.Find("/"));
-						word = word.Substring(std::min(part.Size() + 1, word.Size()));
+						word = word.Substring(Math::Min(part.Size() + 1, word.Size()));
 					}
 
 					Int64 position = -1, uv = -1, normal = -1;
@@ -418,7 +418,7 @@ namespace Daydream
 					}
 					node->meshIndex = static_cast<Int32>(model->meshes.Size());
 					node->materialIndex = FindMaterial(part.materialName);
-					model->meshes.Add(std::move(part.builder.mesh));
+					model->meshes.Add(Move(part.builder.mesh));
 				}
 			}
 

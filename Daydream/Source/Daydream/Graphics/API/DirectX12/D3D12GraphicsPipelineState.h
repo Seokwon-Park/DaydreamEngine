@@ -15,8 +15,10 @@ namespace Daydream
 
 		ID3D12RootSignature* GetID3D12RootSignature() const { return rootSignature.Get(); }
 		ID3D12PipelineState* GetID3D12PipelineState() const { return pipeline.Get(); }
-		UInt32 GetDescriptorTableIndex(String _resourceName) const;
-		bool HasDescriptorTable(const String& _resourceName) const { return descriptorTable.Contains(_resourceName); }
+		// 셰이더에 없는 이름이면 UINT32_MAX
+		UInt32 GetDescriptorTableIndex(StringID _resourceName) const;
+		// 텍스처와 함께 쓰는 샘플러의 자리. 셰이더에서 이름이 "텍스처 이름 + Sampler"인 것이다. 없으면 UINT32_MAX
+		UInt32 GetSamplerTableIndex(StringID _textureName) const;
 	protected:
 
 	private:
@@ -24,7 +26,8 @@ namespace Daydream
 		ComPtr<ID3D12RootSignature> rootSignature;
 		ComPtr<ID3D12PipelineState> pipeline;
 
-		HashMap<String, UInt32> descriptorTable;
+		HashMap<StringID, UInt32> descriptorTable;
+		HashMap<StringID, UInt32> samplerTable; // 텍스처 이름으로 찾는다
 
 		Array<D3D12_ROOT_PARAMETER> rootParameters;
 		Array<D3D12_DESCRIPTOR_RANGE> srvRanges;

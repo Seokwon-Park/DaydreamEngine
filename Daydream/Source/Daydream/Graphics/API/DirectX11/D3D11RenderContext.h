@@ -15,9 +15,6 @@ namespace Daydream
 		virtual void SetViewport(UInt32 _x, UInt32 _y, UInt32 _width, UInt32 _height)  override;
 		virtual void DrawIndexed(UInt32 _indexCount, UInt32 _startIndex = 0, UInt32 _baseVertex = 0)  override;
 
-		//virtual void BeginRenderPass(SharedPtr<RenderPass> _renderPass, SharedPtr<Framebuffer> _framebuffer) override {};
-		//virtual void EndRenderPass(SharedPtr<RenderPass> _renderPass) override {};
-
 		virtual void BeginRendering(const RenderingInfo& _renderingInfo) override;
 		virtual void EndRendering(const RenderingInfo& _renderingInfo) override;
 
@@ -28,8 +25,9 @@ namespace Daydream
 
 		//virtual void SetTexture2D(const String& _name, SharedPtr<Texture2D> _texture) override;
 		//virtual void SetTextureCube(const String& _name, SharedPtr<TextureCube> _textureCube) override;
-		virtual void BindShaderResourceView(const String& _name, const TextureView* _textureView, const Sampler* _sampler) override;
-		virtual void BindConstantBuffer(const String& _name, const GPUBuffer* _buffer) override;
+		virtual void BindShaderResourceView(StringID _name, const TextureView* _textureView, const Sampler* _sampler) override;
+		virtual void BindConstantBuffer(StringID _name, const GPUBuffer* _buffer) override;
+		virtual void BindStructuredBuffer(StringID _name, const GPUBuffer* _buffer) override;
 
 		virtual void CopyBuffer(const GPUBuffer* _src, const GPUBuffer* _dst, UInt32 _copySize, UInt32 _srcOffset, UInt32 _dstOffset) override;
 		virtual void CopyBufferToTexture(const GPUBuffer* _src, const GPUTexture* _dst) override;

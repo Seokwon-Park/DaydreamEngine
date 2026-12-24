@@ -5,7 +5,7 @@ namespace Daydream
 {
 	void RenderCommandQueue::AddRenderCommand(RenderCommand _command)
 	{
-		renderCommandQueue.Enqueue(std::move(_command));
+		renderCommandQueue.Enqueue(Move(_command));
 	}
 
 	void RenderCommandQueue::Execute()

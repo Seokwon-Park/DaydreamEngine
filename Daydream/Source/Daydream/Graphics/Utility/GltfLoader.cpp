@@ -171,9 +171,9 @@ namespace Daydream
 				// Normalized integers stand for 0..1, or -1..1 if signed.
 				switch (_view.componentType)
 				{
-				case 5120: return std::max(ReadValue<Int8>(_data) / 127.0f, -1.0f);
+				case 5120: return Math::Max(ReadValue<Int8>(_data) / 127.0f, -1.0f);
 				case 5121: return ReadValue<UInt8>(_data) / 255.0f;
-				case 5122: return std::max(ReadValue<Int16>(_data) / 32767.0f, -1.0f);
+				case 5122: return Math::Max(ReadValue<Int16>(_data) / 32767.0f, -1.0f);
 				case 5123: return ReadValue<UInt16>(_data) / 65535.0f;
 				default: return ReadValue<Float32>(_data);
 				}
@@ -237,7 +237,7 @@ namespace Daydream
 
 						const JsonValue& material = primitives.At(j).Find("material");
 						meshPrimitives[i].Add({ static_cast<Int32>(model->meshes.Size()), material.IsNull() ? -1 : static_cast<Int32>(material.AsUInt()) });
-						model->meshes.Add(std::move(mesh));
+						model->meshes.Add(Move(mesh));
 					}
 				}
 				return true;
@@ -300,7 +300,7 @@ namespace Daydream
 				}
 				for (UInt32 i = 0; i < _mesh.indices.Size(); i += 3)
 				{
-					std::swap(_mesh.indices[i + 1], _mesh.indices[i + 2]);
+					Swap(_mesh.indices[i + 1], _mesh.indices[i + 2]);
 				}
 				return true;
 			}
@@ -346,7 +346,7 @@ namespace Daydream
 					const JsonValue& color = pbr.Find("baseColorFactor");
 					material.diffuseColor = Vector3(color.At(0).AsFloat(1.0f), color.At(1).AsFloat(1.0f), color.At(2).AsFloat(1.0f));
 
-					model->materials.Add(std::move(material));
+					model->materials.Add(Move(material));
 				}
 			}
 

@@ -71,7 +71,7 @@ namespace Daydream
 			}
 			entry.isLink = type == DT_LNK;
 			entry.isDirectory = entry.isLink ? IsDirectory(entry.path) : type == DT_DIR;
-			_outEntries.Add(std::move(entry));
+			_outEntries.Add(Move(entry));
 		}
 
 		const bool isFinished = errno == 0;

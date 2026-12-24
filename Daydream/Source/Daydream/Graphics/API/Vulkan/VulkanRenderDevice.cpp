@@ -3,7 +3,6 @@
 #include "VulkanRenderContext.h"
 #include "VulkanRenderCommandList.h"
 #include "VulkanBuffer.h"
-#include "VulkanFramebuffer.h"
 #include "VulkanGraphicsPipelineState.h"
 #include "VulkanShader.h"
 #include "VulkanSwapchain.h"
@@ -114,7 +113,7 @@ namespace Daydream
 
 		vk::CommandPoolCreateInfo poolCreateInfo{};
 		poolCreateInfo.flags = vk::CommandPoolCreateFlagBits::eResetCommandBuffer;
-		poolCreateInfo.queueFamilyIndex = queueFamilyIndices.graphicsFamily.value();
+		poolCreateInfo.queueFamilyIndex = *queueFamilyIndices.graphicsFamily;
 
 		commandPool = device->createCommandPoolUnique(poolCreateInfo, nullptr);
 
@@ -231,14 +230,6 @@ namespace Daydream
 	//}
 
 
-	//SharedPtr<RenderPass> VulkanRenderDevice::CreateRenderPass(const RenderPassDesc& _desc)
-	//{
-	//	return MakeShared<VulkanRenderPass>(this, _desc);
-	//}
-
-	//SharedPtr<Framebuffer> VulkanRenderDevice::CreateFramebuffer(SharedPtr<RenderPass> _renderPass, const FramebufferDesc& _desc)
-	//{
-	//	return _renderPass->CreateFramebuffer(_desc);
 	//}
 
 	UniquePtr<GraphicsPipelineState> VulkanRenderDevice::CreatePipelineState(const GraphicsPipelineStateDesc& _desc)
@@ -846,7 +837,7 @@ namespace Daydream
 		queueFamilyIndices = FindQueueFamilies(physicalDevice);
 		vk::DeviceQueueCreateInfo queueCreateInfo(
 			{},
-			queueFamilyIndices.graphicsFamily.value(),
+			*queueFamilyIndices.graphicsFamily,
 			1,
 			&queuePriority
 		);
@@ -876,7 +867,7 @@ namespace Daydream
 		createInfo.pNext = &deviceFeatures;
 
 		device = physicalDevice.createDeviceUnique(createInfo);
-		graphicsQueue = device->getQueue(queueFamilyIndices.graphicsFamily.value(), 0);
+		graphicsQueue = device->getQueue(*queueFamilyIndices.graphicsFamily, 0);
 	}
 
 	bool VulkanRenderDevice::CheckValidationLayerSupport()

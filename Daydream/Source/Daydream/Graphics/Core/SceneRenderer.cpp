@@ -3,7 +3,7 @@
 
 #include "Renderer.h"
 #include "Daydream/Scene/Components/TransformComponent.h"
-#include "Daydream/Scene/Components/LightComponent.h"
+#include "Daydream/Scene/Components/LightComponents.h"
 #include "Daydream/Scene/Components/MeshRendererComponent.h"
 #include "Daydream/Scene/Components/SkyComponent.h"
 #include "Daydream/Asset/AssetManager.h"
@@ -109,6 +109,9 @@ namespace Daydream
 		renderGraph->SetConstant("Camera", cameraData.viewProj);
 		renderGraph->SetConstant("LightViewProjection", lightViewProj);
 		renderGraph->SetConstant("Lights", lightData);
+		renderGraph->SetBuffer("DirectionalLights", directionalLights);
+		renderGraph->SetBuffer("PointLights", pointLights);
+		renderGraph->SetBuffer("SpotLights", spotLights);
 		renderGraph->SetTexture("IrradianceTexture", skybox->GetIrradianceTexture());
 		renderGraph->SetTexture("Prefilter", skybox->GetPrefilterTexture());
 		renderGraph->SetTexture("BRDFLUT", skybox->GetBRDFTexture());
@@ -177,117 +180,91 @@ namespace Daydream
 		RenderGraphDrawList drawList{};
 
 		Vector3 cameraPos = _cameraData.transform.position;
-		for (EntityHandle entityHandle : _scene->GetAllEntities())
-		{
-			GameEntity* entity = _scene->GetEntity(entityHandle);
-			MeshRendererComponent* meshRenderer = entity->GetComponent<MeshRendererComponent>();
-
-			TransformComponent* transform = entity->GetComponent<TransformComponent>();
-
-			if (meshRenderer)
+		_scene->store.ForEach<MeshRendererComponent, WorldTransformComponent>([&](Entity, const MeshRendererComponent& _renderer, const WorldTransformComponent& _world)
 			{
-				Mesh* mesh = AssetManager::GetAsset<Mesh>(meshRenderer->GetMeshHandle());
-				Material* material = AssetManager::GetAsset<Material>(meshRenderer->GetMaterialHandle());
+				Mesh* mesh = AssetManager::GetAsset<Mesh>(_renderer.mesh);
+				Material* material = AssetManager::GetAsset<Material>(_renderer.material);
+				if (mesh == nullptr || material == nullptr) return;
 
-				if (mesh && material)
-				{
-					Float32 distanceToCamera = Vector3::Distance(cameraPos, transform->GetTransform().position);
-
-					drawList.AddDrawObject(mesh, material, transform->GetWorldMatrix(), distanceToCamera);
-				}
-			}
-		}
+				drawList.AddDrawObject(mesh, material, _world.matrix, Vector3::Distance(cameraPos, _world.GetPosition()));
+			});
 		return drawList;
 	}
 
 	void SceneRenderer::PrepareSky(Scene* _scene)
 	{
-		lightData.skyIntensity = 0.0f;
-		for (EntityHandle handle : _scene->GetAllEntities())
-		{
-			GameEntity* entity = _scene->GetEntity(handle);
-			SkyComponent* sky = entity ? entity->GetComponent<SkyComponent>() : nullptr;
-			if (sky == nullptr) continue;
-
-			if (Texture2D* panorama = AssetManager::GetAsset<Texture2D>(sky->GetPanorama()))
+		const SkyComponent* sky = nullptr;
+		UInt32 skyIndex = 0;
+		_scene->store.ForEach<SkyComponent>([&](Entity _entity, const SkyComponent& _sky)
 			{
-				Renderer::GetSkybox()->SetEnvironment(panorama);
-				lightData.skyIntensity = sky->GetIntensity();
-			}
-			return;
+				if (sky != nullptr && skyIndex < _entity.GetIndex()) return;
+
+				sky = &_sky;
+				skyIndex = _entity.GetIndex();
+			});
+
+		lightData.skyIntensity = 0.0f;
+		Texture2D* panorama = sky ? AssetManager::GetAsset<Texture2D>(sky->panorama) : nullptr;
+		if (panorama != nullptr)
+		{
+			Renderer::GetSkybox()->SetEnvironment(panorama);
+			lightData.skyIntensity = sky->intensity;
 		}
 	}
 
 	void SceneRenderer::PrepareLighting(Scene* _scene, const CameraData& _cameraData)
 	{
-		lightData.dirLightCount = 0;
-		lightData.pointLightCount = 0;
-		lightData.spotLightCount = 0;
+		directionalLights.Clear();
+		pointLights.Clear();
+		spotLights.Clear();
 		lightData.eyePos = _cameraData.transform.position;
-		for (EntityHandle handle : _scene->GetAllEntities())
+
+		Entity shadowLight;
+		UInt64 shadowLightPosition = 0;
+		_scene->store.ForEach<DirectionalLightComponent, WorldTransformComponent>([&](Entity _entity, const DirectionalLightComponent& _light, const WorldTransformComponent& _world)
+			{
+				if (shadowLight.IsNull() || _entity.GetIndex() < shadowLight.GetIndex())
+				{
+					shadowLight = _entity;
+					shadowLightPosition = directionalLights.Size();
+				}
+				directionalLights.Add({ .direction = _world.GetForward(), .intensity = _light.intensity, .color = _light.color });
+			});
+
+		_scene->store.ForEach<PointLightComponent, WorldTransformComponent>([&](Entity, const PointLightComponent& _light, const WorldTransformComponent& _world)
+			{
+				pointLights.Add({ .position = _world.GetPosition(), .range = _light.range, .color = _light.color, .intensity = _light.intensity });
+			});
+
+		_scene->store.ForEach<SpotLightComponent, WorldTransformComponent>([&](Entity, const SpotLightComponent& _light, const WorldTransformComponent& _world)
+			{
+				spotLights.Add({
+					.position = _world.GetPosition(),
+					.range = _light.range,
+					.direction = _world.GetForward(),
+					.intensity = _light.intensity,
+					.color = _light.color,
+					.innerConeCos = Math::CosDegree(_light.innerAngle),
+					.outerConeCos = Math::CosDegree(_light.outerAngle) });
+			});
+
+		if (!shadowLight.IsNull())
 		{
-			GameEntity* entity = _scene->GetEntity(handle);
-			if (!entity) continue;
+			// The shader uses the shadow map for the first directional light.
+			Swap(directionalLights[0], directionalLights[shadowLightPosition]);
 
-			LightComponent* lightComponent = entity->GetComponent<LightComponent>();
-			Transform transform = entity->GetComponent<TransformComponent>()->GetTransform();
-
-			//TODO : Fix Later
-			if (mainLightComponent == nullptr && lightComponent)
-			{
-				mainLightComponent = lightComponent;
-			}
-
-			if (lightComponent == mainLightComponent)
-			{
-				lightViewProj.viewMatrix = Matrix4x4::CreateLookToLH(-transform.GetForward() * 10.0f, transform.GetForward(), transform.GetUp());
-				lightViewProj.projectionMatrix = Matrix4x4::CreateOrthographicLH(-20.0f, 20.0f, -20.0f, 20.0f, -200.0f, 200.0f);
-				lightViewProj.viewProjectionMatrix = lightViewProj.viewMatrix * lightViewProj.projectionMatrix;
-				lightViewProj.viewMatrix.Transpose();
-				lightViewProj.projectionMatrix.Transpose();
-				lightViewProj.viewProjectionMatrix.Transpose();
-			}
-
-			if (lightComponent != nullptr)
-			{
-				Light light = lightComponent->GetLight();
-				switch (light.type)
-				{
-				case Directional:
-				{
-					DirectionalLight dirLight;
-					dirLight.color = light.color;
-					dirLight.direction = transform.GetForward();
-					dirLight.intensity = light.intensity;
-					lightData.dirLights[lightData.dirLightCount++] = dirLight;
-					break;
-				}
-				case Point:
-				{
-					PointLight pointLight;
-					pointLight.color = light.color;
-					pointLight.range = light.range;
-					pointLight.intensity = light.intensity;
-					pointLight.position = transform.position;
-					lightData.pointLights[lightData.pointLightCount++] = pointLight;
-					break;
-				}
-				case Spot:
-				{
-					SpotLight spotLight;
-					spotLight.position = transform.position;
-					spotLight.range = light.range;
-					spotLight.direction = transform.GetForward();
-					spotLight.intensity = light.intensity;
-					spotLight.color = light.color;
-					spotLight.innerConeCos = Math::CosDegree(light.spotInnerAngle);
-					spotLight.outerConeCos = Math::CosDegree(light.spotOuterAngle);
-					lightData.spotLights[lightData.spotLightCount++] = spotLight;
-					break;
-				}
-				}
-			}
+			const WorldTransformComponent& world = *_scene->store.Find<WorldTransformComponent>(shadowLight);
+			lightViewProj.viewMatrix = Matrix4x4::CreateLookToLH(-world.GetForward() * 10.0f, world.GetForward(), world.GetUp());
+			lightViewProj.projectionMatrix = Matrix4x4::CreateOrthographicLH(-20.0f, 20.0f, -20.0f, 20.0f, -200.0f, 200.0f);
+			lightViewProj.viewProjectionMatrix = lightViewProj.viewMatrix * lightViewProj.projectionMatrix;
+			lightViewProj.viewMatrix.Transpose();
+			lightViewProj.projectionMatrix.Transpose();
+			lightViewProj.viewProjectionMatrix.Transpose();
 		}
+
+		lightData.dirLightCount = static_cast<UInt32>(directionalLights.Size());
+		lightData.pointLightCount = static_cast<UInt32>(pointLights.Size());
+		lightData.spotLightCount = static_cast<UInt32>(spotLights.Size());
 	}
 
 	void SceneRenderer::GrowResultTexture(UInt32 _width, UInt32 _height)

@@ -58,7 +58,7 @@ namespace Daydream
 			}
 
 			newAsset->SetAssetHandle(_uuid);
-			instance->loadedAssetCache[_uuid] = std::move(newAsset);
+			instance->loadedAssetCache[_uuid] = Move(newAsset);
 
 			return Cast<AssetType*>(instance->loadedAssetCache[_uuid].Get());
 		}

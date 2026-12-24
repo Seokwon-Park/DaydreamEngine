@@ -55,7 +55,7 @@ namespace Daydream
 
 		{
 			std::lock_guard<std::mutex> lock(queueMutex);
-			submitQueue.Enqueue({ _queue, std::move(_onComplete) });
+			submitQueue.Enqueue({ _queue, Move(_onComplete) });
 			++inFlightCount;
 		}
 

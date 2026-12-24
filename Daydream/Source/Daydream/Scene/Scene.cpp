@@ -1,279 +1,118 @@
-
 #include "DaydreamPCH.h"
 #include "Scene.h"
 
 #include "Daydream/Asset/AssetManager.h"
-#include "Components/LightComponent.h"
-#include "Components/ModelRendererComponent.h"
+#include "Daydream/Graphics/Resources/Model.h"
 #include "Components/MeshRendererComponent.h"
 #include "Components/TransformComponent.h"
 
 namespace Daydream
 {
-	Scene::Scene(const String& _name)
+	namespace
 	{
-		name = _name;
-
-		entityPool.Add(nullptr);
-		generations.Add(0); // 0번 인덱스의 generation은 0
-	}
-
-	Scene::~Scene()
-	{
-		
-	}
-
-	EntityHandle Scene::CreateGameEntity(const String& _name)
-	{
-		UInt32 index = 0;
-
-		if (!freeIndices.IsEmpty()) // 남은 indices가 있으면
+		void RemoveFrom(Array<Entity>& _entities, Entity _entity)
 		{
-			index = freeIndices.Dequeue();
-			entityPool[index] = MakeUnique<GameEntity>();
-		}
-		else
-		{
-			index = static_cast<UInt32>(entityPool.Size());
-
-			entityPool.Add(MakeUnique<GameEntity>());
-			generations.Add(0);
-		}
-		UInt32 generation = generations[index];
-		EntityHandle newHandle = EntityHandle::Create(index, generation);
-
-		GameEntity* newEntity = entityPool[index].Get();
-		newEntity->SetHandle(newHandle);
-		newEntity->SetScene(this);
-		newEntity->SetName(_name);
-		newEntity->Init();
-
-		newEntity->AddComponent<TransformComponent>();
-
-		activeEntities.Add(newHandle);
-		rootEntities.Add(newHandle);
-
-		return newHandle;
-	}
-
-	EntityHandle Scene::CreateGameEntityFromModel(AssetHandle _modelHandle)
-	{
-		Model* model = AssetManager::GetAsset<Model>(_modelHandle);
-		if (model == nullptr)
-		{
-			return EntityHandle();
-		}
-		const NodeData& rootNode = model->GetRootNode();
-		EntityHandle modelRootEntity = ProcessModelNode(rootNode, model->GetMeshes(), model->GetMaterials());
-
-
-		return modelRootEntity;
-	}
-
-	void Scene::DestroyEntity(EntityHandle _handle)
-	{
-		if (!IsHandleValid(_handle))
-		{
-			return; // 이미 파괴되었거나 유효하지 않은 핸들
+			const UInt32 index = _entities.Find(_entity);
+			if (index != Array<Entity>::InvalidIndex) _entities.RemoveAt(index);
 		}
 
-		GameEntity* entity = GetEntity(_handle);
-		if (!entity)
+		Entity CreateFromNode(Scene& _scene, const NodeData& _node, const Array<AssetHandle>& _meshes, const Array<AssetHandle>& _materials)
 		{
-			return;
-		}
-
-		// 재귀 호출로 자식들을 먼저 파괴
-		Array<EntityHandle> childrenCopy = entity->GetChildrenHandles();
-		for (EntityHandle childHandle : childrenCopy)
-		{
-			DestroyEntity(childHandle); 
-		}
-
-		// 부모의 자식 목록과 트랜스폼에 지워진 엔티티가 남지 않게 부모에서 떼어 루트로 옮긴 뒤 루트 목록에서 제거
-		entity->RemoveParent();
-		RemoveFromRootEntity(_handle);
-
-		UInt32 index = _handle.GetIndex();
-
-		// 1. 엔티티 데이터 리셋 
-		entityPool[index]->ResetSelf();
-
-		// 2. 풀에서 엔티티 파괴 (UniquePtr이 nullptr이 됨)
-		entityPool[index] = nullptr;
-
-		// 3. Generation 증가 (이전 핸들을 모두 무효화)
-		generations[index]++;
-
-		// 4. 인덱스를 재사용 큐에 반환
-		freeIndices.Enqueue(index);
-
-		// 5. 모든 특수 목록에서 제거
-		//removeHandleFromAllLists(_handle);
-
-		// 6. 활성 목록에서 제거 O(N)
-		const UInt32 activeIndex = activeEntities.Find(_handle);
-		if (activeIndex != Array<EntityHandle>::InvalidIndex) activeEntities.RemoveAt(activeIndex);
-	}
-
-	GameEntity* Scene::GetEntity(EntityHandle _handle)
-	{
-		if (!_handle.IsValid())
-		{
-			return nullptr;
-		}
-		return entityPool[_handle.GetIndex()].Get();
-	}
-
-	const GameEntity* Scene::GetEntity(EntityHandle _handle) const
-	{
-		if (!_handle.IsValid())
-		{
-			return nullptr;
-		}
-		return entityPool[_handle.GetIndex()].Get();
-	}
-
-	bool Scene::IsHandleValid(EntityHandle _handle) const
-	{
-		if (!_handle.IsValid()) // ID가 0인지 체크
-		{
-			return false;
-		}
-
-		UInt32 index = _handle.GetIndex();
-		if (index >= generations.Size()) // 인덱스 범위 체크
-		{
-			return false;
-		}
-
-		// 핸들의 generation과 슬롯의 generation이 일치하는지 확인
-		return generations[index] == _handle.GetGeneration();
-	}
-
-	void Scene::Update(Float32 _deltaTime)
-	{
-		for (EntityHandle handle : activeEntities)
-		{
-			GameEntity* entity = GetEntity(handle);
-			if (entity)
+			const Entity entity = CreateEntity(_scene, _node.name.IsEmpty() ? String("Node") : _node.name);
+			_scene.store.Set(entity, TransformComponent{ _node.transform });
+			if (_node.meshIndex != -1)
 			{
-				entity->Update(_deltaTime);
+				_scene.store.Set(entity, MeshRendererComponent{ .mesh = _meshes[_node.meshIndex], .material = _materials[_node.materialIndex] });
 			}
-		}
-	}
 
-	void Scene::AddRootEntity(EntityHandle _rootEntity)
-	{
-		rootEntities.Add(_rootEntity);
-	}
-
-	void Scene::RemoveFromRootEntity(EntityHandle _rootEntity)
-	{
-		const UInt32 index = rootEntities.Find(_rootEntity);
-		if (index != Array<EntityHandle>::InvalidIndex) rootEntities.RemoveAt(index);
-	}
-
-	void Scene::ReorderRootEntity(EntityHandle _entityHandle, UInt64 _newIndex)
-	{
-		// 루트 목록에서 entityHandle을 찾음
-		const UInt32 currentIndex = rootEntities.Find(_entityHandle);
-
-		// 만약 루트로 옮기려는 entity가 root가 아닌 경우 일단 부모노드를 제거
-		if (currentIndex == Array<EntityHandle>::InvalidIndex)
-		{
-			GameEntity* entity = GetEntity(_entityHandle);
-			if (entity)
+			for (const NodeData& child : _node.children)
 			{
-				entity->RemoveParent();
+				SetParent(_scene, CreateFromNode(_scene, child, _meshes, _materials), entity);
 			}
-			return;
+			return entity;
 		}
-
-		// 같은 위치면 아무것도 안 함
-		if (currentIndex == _newIndex)
-		{
-			return;
-		}
-
-		// 인덱스 범위 체크
-		if (_newIndex > rootEntities.Size())
-		{
-			_newIndex = rootEntities.Size();
-		}
-
-		// 요소를 제거하고 새 위치에 삽입
-		EntityHandle movedHandle = rootEntities[currentIndex];
-		rootEntities.RemoveAt(currentIndex);
-
-		// 제거 후 삽입 위치 조정
-		if (_newIndex > currentIndex)
-		{
-			_newIndex--;
-		}
-
-		rootEntities.Insert(static_cast<UInt32>(_newIndex), movedHandle);
 	}
 
-	EntityHandle Scene::ProcessModelNode(const NodeData& _curNode, const Array<AssetHandle>& _meshHandles, const Array<AssetHandle>& _matHandles)
+	Entity CreateEntity(Scene& _scene, const String& _name)
 	{
-		String entityName = _curNode.name;
-		if (entityName.IsEmpty()) entityName = "Node";
+		const Entity entity = _scene.store.Create();
+		DAYDREAM_CORE_ASSERT(!entity.IsNull(), "Too many entities");
 
-		EntityHandle entityHandle = CreateGameEntity(entityName);
-		GameEntity* nodeEntity = GetEntity(entityHandle);
-		//nodeEntity->GetComponent<TransformComponent>()->SetTransform(_curNode.transform);
+		if (!_name.IsEmpty()) _scene.store.Set(entity, NameComponent{ _name });
+		_scene.store.Set(entity, HierarchyComponent{});
+		_scene.store.Set(entity, TransformComponent{});
+		_scene.rootEntities.Add(entity);
+		return entity;
+	}
 
-		// 트랜스폼 컴포넌트 가져와서 설정 (Matrix Decompose 등)
-		TransformComponent* transform = nodeEntity->GetComponent<TransformComponent>();
-		transform->SetTransform(_curNode.transform);
+	Entity CreateEntityFromModel(Scene& _scene, AssetHandle _model)
+	{
+		Model* model = AssetManager::GetAsset<Model>(_model);
+		if (model == nullptr) return Entity{};
 
-		// 3. 메쉬 처리 로직 (1개 vs N개)
-		if (_curNode.meshIndex != -1)
+		return CreateFromNode(_scene, model->GetRootNode(), model->GetMeshes(), model->GetMaterials());
+	}
+
+	void DestroyEntity(Scene& _scene, Entity _entity)
+	{
+		if (const HierarchyComponent* hierarchy = _scene.store.Find<HierarchyComponent>(_entity))
 		{
-			UInt32 index = _curNode.meshIndex;
-			AssetHandle meshHandle = _meshHandles[_curNode.meshIndex];
-			AssetHandle materialHandle = _matHandles[_curNode.materialIndex];
+			// 자식이 지워지면서 목록에서 빠지므로 복사해서 돈다
+			const Array<Entity> children = hierarchy->children;
+			for (Entity child : children)
+			{
+				DestroyEntity(_scene, child);
+			}
 
-			MeshRendererComponent* meshRenderer = nodeEntity->AddComponent<MeshRendererComponent>();
-			meshRenderer->SetMesh(meshHandle);
-			meshRenderer->SetMaterial(materialHandle);
+			SetParent(_scene, _entity, Entity{});
+			RemoveFrom(_scene.rootEntities, _entity);
 		}
-		//else if (_curNode.meshIndices.size() > 1)
-		//{
-		//	// [Case B] 메쉬가 여러 개 -> 자식 엔티티(Sub-mesh)로 분리
-		//	for (auto meshIndex : _curNode.meshIndices)
-		//	{
-		//		AssetHandle meshHandle = _model->GetMeshes()[meshIndex];
-		//		AssetHandle materialHandle = _model->GetMaterials()[modelData->meshes[meshIndex].materialIndex];
+		_scene.store.Destroy(_entity);
+	}
 
-		//		SharedPtr<Mesh> meshAsset = AssetManager::GetAsset<Mesh>(meshHandle);
-
-		//		// 이름 결정: "노드이름_메쉬이름" 혹은 그냥 "메쉬이름"
-		//		String subName = meshAsset ? meshAsset->GetAssetName() : "SubMesh";
-
-		//		// 주인(nodeEntity)의 자식으로 생성
-		//		GameEntity* subEntity = CreateGameEntity(entityName + "_" + subName);
-		//		subEntity->SetParent(nodeEntity->GetHandle());
-
-		//		// 서브 엔티티의 트랜스폼은 Identity (부모인 nodeEntity가 위치를 잡고 있으므로)
-		//		nodeEntity->GetComponent<TransformComponent>()->SetTransform(Transform());
-		//		auto meshRenderer = subEntity->AddComponent<MeshRendererComponent>();
-		//		meshRenderer->SetMesh(meshHandle);
-		//		meshRenderer->SetMaterial(materialHandle);
-		//		// materialHandle 설정...
-		//	}
-		//}
-
-		// 재귀 자식 노드 순회 
-		// 여기서 넘겨주는 부모는 방금 만든 nodeEntity
-		for (const auto& childNode : _curNode.children)
+	void SetParent(Scene& _scene, Entity _entity, Entity _parent)
+	{
+		HierarchyComponent* hierarchy = _scene.store.Find<HierarchyComponent>(_entity);
+		HierarchyComponent* newParent = _scene.store.Find<HierarchyComponent>(_parent);
+		if (hierarchy == nullptr || (newParent == nullptr && !_parent.IsNull()))
 		{
-			EntityHandle childHandle = ProcessModelNode(childNode, _meshHandles, _matHandles);
-			GameEntity* childEntity = GetEntity(childHandle);
-			childEntity->SetParent(entityHandle);
+			DAYDREAM_CORE_ERROR("[Scene] Cannot set the parent - entity not found!");
+			return;
+		}
+		if (hierarchy->parent == _parent) return;
+
+		if (IsInside(_scene, _parent, _entity))
+		{
+			DAYDREAM_CORE_ERROR("[Scene] Cannot move an entity into itself!");
+			return;
 		}
 
-		return entityHandle;
+		HierarchyComponent* oldParent = _scene.store.Find<HierarchyComponent>(hierarchy->parent);
+		RemoveFrom(oldParent != nullptr ? oldParent->children : _scene.rootEntities, _entity);
+		(newParent != nullptr ? newParent->children : _scene.rootEntities).Add(_entity);
+		hierarchy->parent = _parent;
+	}
+
+	Entity GetParent(const Scene& _scene, Entity _entity)
+	{
+		const HierarchyComponent* hierarchy = _scene.store.Find<HierarchyComponent>(_entity);
+		return hierarchy != nullptr ? hierarchy->parent : Entity{};
+	}
+
+	bool IsInside(const Scene& _scene, Entity _entity, Entity _ancestor)
+	{
+		for (Entity entity = _entity; !entity.IsNull(); entity = GetParent(_scene, entity))
+		{
+			if (entity == _ancestor) return true;
+		}
+		return false;
+	}
+
+	String GetDisplayName(const Scene& _scene, Entity _entity)
+	{
+		const NameComponent* name = _scene.store.Find<NameComponent>(_entity);
+		if (name != nullptr && !name->name.IsEmpty()) return name->name;
+
+		return String("Entity ") + String(std::to_string(_entity.GetIndex()).c_str());
 	}
 }

@@ -1,8 +1,6 @@
 #include "Sandbox2D.h"
 
 
-static Daydream::Renderer2D r2d;
-
 namespace Daydream
 {
 	Sandbox2D::Sandbox2D()
@@ -122,7 +120,7 @@ namespace Daydream
 		//model->Load("Asset/Model/Lowpoly_tree_sample.fbx");
 	}
 
-	void Sandbox2D::OnUpdate(Float32 _deltaTime)
+	void Sandbox2D::Update(Float32 _deltaTime)
 	{
 		//Daydream::RenderCommand::SetClearColor(Daydream::Color::White);
 		//Daydream::RenderCommand::Clear();

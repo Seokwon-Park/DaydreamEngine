@@ -24,7 +24,7 @@ namespace Daydream::GraphicsUtility::DirectX11
 
 		bufferDesc.MiscFlags = 0;
 		if (HasFlag(_desc.bufferUsage, BufferUsage::Indirect))	bufferDesc.MiscFlags |= D3D11_RESOURCE_MISC_DRAWINDIRECT_ARGS;
-		if (HasFlag(_desc.bufferUsage, BufferUsage::Storage))	bufferDesc.MiscFlags |= D3D11_RESOURCE_MISC_BUFFER_ALLOW_RAW_VIEWS;
+		if (HasFlag(_desc.bufferUsage, BufferUsage::Storage) || HasFlag(_desc.bufferUsage, BufferUsage::ShaderResource))	bufferDesc.MiscFlags |= D3D11_RESOURCE_MISC_BUFFER_ALLOW_RAW_VIEWS;
 
 		bufferDesc.StructureByteStride = 0;
 
@@ -77,6 +77,7 @@ namespace Daydream::GraphicsUtility::DirectX11
 		if (HasFlag(_usage, BufferUsage::Index)) d3d11Flags |= D3D11_BIND_INDEX_BUFFER;
 		if (HasFlag(_usage, BufferUsage::Constant)) d3d11Flags |= D3D11_BIND_CONSTANT_BUFFER;
 		if (HasFlag(_usage, BufferUsage::Storage)) d3d11Flags |= D3D11_BIND_UNORDERED_ACCESS;
+		if (HasFlag(_usage, BufferUsage::ShaderResource)) d3d11Flags |= D3D11_BIND_SHADER_RESOURCE;
 		
 		return d3d11Flags;
 	}

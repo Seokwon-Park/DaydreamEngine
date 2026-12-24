@@ -6,7 +6,6 @@
 #include "OpenGLTextureCube.h"
 #include "OpenGLSampler.h"
 #include "OpenGLSwapchain.h"
-#include "OpenGLFramebuffer.h"
 #include "OpenGLRenderDevice.h"
 #include "OpenGLRenderContext.h"
 #include "OpenGLGraphicsPipelineState.h"
@@ -149,14 +148,6 @@ namespace Daydream
 		return MakeShared<OpenGLConstantBuffer>(_size);
 	}*/
 
-	//SharedPtr<RenderPass> OpenGLRenderDevice::CreateRenderPass(const RenderPassDesc& _desc)
-	//{
-	//	return MakeShared<OpenGLRenderPass>(_desc);
-	//}
-
-	//SharedPtr<Framebuffer> OpenGLRenderDevice::CreateFramebuffer(SharedPtr<RenderPass> _renderPass, const FramebufferDesc& _desc)
-	//{
-	//	return _renderPass->CreateFramebuffer(_desc);
 	//}
 
 	UniquePtr<GraphicsPipelineState> OpenGLRenderDevice::CreatePipelineState(const GraphicsPipelineStateDesc& _desc)

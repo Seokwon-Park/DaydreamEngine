@@ -7,7 +7,6 @@
 #include "OpenGLTextureView.h"
 #include "OpenGLTextureCube.h"
 #include "OpenGLBuffer.h"
-#include "OpenGLFramebuffer.h"
 #include "OpenGLUtility.h"
 
 #include "glad/glad.h"
@@ -144,36 +143,6 @@ namespace Daydream
 
 		glBindFramebuffer(GL_FRAMEBUFFER, 0);
 	}
-	//void OpenGLRenderContext::BeginRenderPass(SharedPtr<RenderPass> _renderPass, SharedPtr<Framebuffer> _framebuffer)
-	//{
-	//	OpenGLFramebuffer* currentFramebuffer = Cast<OpenGLFramebuffer*>(_framebuffer.get());
-	//	//if (currentFramebuffer->IsSwapchainBuffer() == true)
-	//	//{
-	//	//	glBindFramebuffer(GL_FRAMEBUFFER, 0);
-	//	//	glClearColor(0.0f, 0.0f, 1.0f, 1.0f);
-	//	//	//glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
-	//	//}
-	//	//else
-	//	//{
-	//	glBindFramebuffer(GL_FRAMEBUFFER, currentFramebuffer->GetFramebufferID());
-	//	SetViewport(0, 0, currentFramebuffer->GetWidth(), currentFramebuffer->GetHeight());
-	//	if (currentFramebuffer->HasDepthAttachment())
-	//	{
-	//		glEnable(GL_DEPTH_TEST);
-	//		glDepthFunc(GL_LESS);
-	//		glClear(GL_DEPTH_BUFFER_BIT);
-	//	}
-	//	else
-	//	{
-	//		glDisable(GL_DEPTH_TEST);
-	//	}
-
-	//	Color clearColor = _renderPass->GetClearColor();
-	//	glClearColor(clearColor.r, clearColor.g, clearColor.b, clearColor.a);
-	//	glClear(GL_COLOR_BUFFER_BIT);
-	//	//}
-	//}
-	//void OpenGLRenderContext::EndRenderPass(SharedPtr<RenderPass> _renderPass)
 	//{
 	//	glBindFramebuffer(GL_FRAMEBUFFER, 0);
 	//}
@@ -201,7 +170,7 @@ namespace Daydream
 		glGetIntegerv(GL_VERTEX_ARRAY_BINDING, &currentVAO);
 		glVertexArrayElementBuffer(currentVAO, indexBuffer->GetBufferID());
 	}
-	void OpenGLRenderContext::BindShaderResourceView(const String& _name, const TextureView* _textureView, const Sampler* _sampler)
+	void OpenGLRenderContext::BindShaderResourceView(StringID _name, const TextureView* _textureView, const Sampler* _sampler)
 	{
 		const ShaderReflectionData* bindingInfo = currentGraphicsPipelineState->GetBindingInfo(_name);
 		if (bindingInfo == nullptr) return;
@@ -232,7 +201,15 @@ namespace Daydream
 		glBindTextureUnit(bindingInfo->binding, glTexture->GetTextureID());
 		glBindSampler(bindingInfo->binding, glTexture->GetSamplerID());
 	}*/
-	void Daydream::OpenGLRenderContext::BindConstantBuffer(const String& _name, const GPUBuffer* _buffer)
+	void OpenGLRenderContext::BindStructuredBuffer(StringID _name, const GPUBuffer* _buffer)
+	{
+		const ShaderReflectionData* bindingInfo = currentGraphicsPipelineState->GetBindingInfo(_name);
+		if (bindingInfo == nullptr) return;
+
+		glBindBufferBase(GL_SHADER_STORAGE_BUFFER, bindingInfo->binding, Cast<const OpenGLGPUBuffer*>(_buffer)->GetBufferID());
+	}
+
+	void Daydream::OpenGLRenderContext::BindConstantBuffer(StringID _name, const GPUBuffer* _buffer)
 	{
 		const ShaderReflectionData* bindingInfo = currentGraphicsPipelineState->GetBindingInfo(_name);
 		if (bindingInfo == nullptr) return;
@@ -292,7 +269,7 @@ namespace Daydream
 		UInt32 srcZ = _region.srcOffset[2] + _region.srcSubresource.baseLayer;
 		UInt32 dstZ = _region.dstOffset[2] + _region.dstSubresource.baseLayer;
 
-		UInt32 depthExtent = std::max(_region.extent[2], _region.srcSubresource.layerCount);
+		UInt32 depthExtent = Math::Max(_region.extent[2], _region.srcSubresource.layerCount);
 
 		glCopyImageSubData(
 			src->GetTextureID(),								// 원본 텍스처 이름

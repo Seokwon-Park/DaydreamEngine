@@ -17,6 +17,9 @@ namespace Daydream
 		case ShaderReflectionDataType::ConstantBuffer:
 			return vk::DescriptorType::eUniformBuffer;
 			break;
+		case ShaderReflectionDataType::StructuredBuffer:
+			return vk::DescriptorType::eStorageBuffer;
+			break;
 		case ShaderReflectionDataType::Texture:
 			return vk::DescriptorType::eCombinedImageSampler;
 			break;
@@ -223,7 +226,7 @@ namespace Daydream
 		pipelineInfo.pNext = &renderingInfo;
 
 		vk::ResultValue<vk::UniquePipeline> resultValue = device->GetDevice().createGraphicsPipelineUnique({}, pipelineInfo);
-		pipeline = std::move(resultValue.value);
+		pipeline = Move(resultValue.value);
 	}
 
 	VulkanGraphicsPipelineState::~VulkanGraphicsPipelineState()

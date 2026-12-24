@@ -5,13 +5,17 @@
 
 namespace Daydream
 {
-	void SkyComponent::Init()
+	SkyComponent CreateDefaultSky()
 	{
-		panorama = AssetManager::GetAssetHandleByPath("Resource/skybox.hdr");
+		return { .panorama = AssetManager::GetAssetHandleByPath("Resource/skybox.hdr") };
 	}
 
-	void SkyComponent::OnPropertyChanged()
+	Array<Field> GetFields(SkyComponent& _sky)
 	{
-		intensity = Math::Max(0.0f, intensity);
+		return
+		{
+			{ "panorama", FieldType::Texture, &_sky.panorama },
+			{ "intensity", FieldType::Float, &_sky.intensity, 0.0f },
+		};
 	}
 }

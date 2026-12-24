@@ -1,19 +1,18 @@
 #pragma once
 
-#include <optional>
-
 #include "Daydream/Enum/RendererEnums.h"
 
 namespace Daydream
 {
-	// 명령줄에서 정한 값. 정하지 않은 것은 비어 있고, 그때는 앱이 정한 값을 쓴다
+	// 엔진을 어떻게 켤지. 앱이 먼저 값을 정하고, ParseArguments가 명령줄에 적힌 것만 덮어쓴다
 	struct EngineOptions
 	{
-		std::optional<RendererAPIType> rendererAPI; // --api
-		std::optional<UInt32> width;                // --size
-		std::optional<UInt32> height;
-		std::optional<UInt32> frameCount;           // --frames
-		bool isHelpRequested = false;               // --help
+		String windowTitle = "Daydream Engine";
+		RendererAPIType rendererAPI = RendererAPIType::OpenGL; // --api
+		UInt32 width = 1280;                                   // --size
+		UInt32 height = 720;
+		UInt32 frameCount = 0;                                 // --frames. 이만큼 그리고 끝낸다. 0이면 창을 닫을 때까지 그린다
+		bool isHelpRequested = false;                          // --help
 	};
 
 	// 모르는 옵션이나 잘못된 값이 있으면 이유를 로그에 남기고 false를 돌려준다

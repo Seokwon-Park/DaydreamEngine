@@ -14,12 +14,12 @@ namespace Daydream
 {
 	struct QueueFamilyIndices
 	{
-		std::optional<UInt32> graphicsFamily;
+		Optional<UInt32> graphicsFamily;
 		//std::optional<UInt32> presentFamily; // 지금은 필요없는듯.
 
 		bool IsComplete()
 		{
-			return graphicsFamily.has_value();
+			return graphicsFamily.HasValue();
 		}
 	};
 
@@ -51,12 +51,6 @@ namespace Daydream
 		virtual UniquePtr<GPUTexture> CreateGPUTexture(const TextureDesc & _desc) override;
 		virtual UniquePtr<TextureView> CreateTextureView(Texture* _texture, const TextureViewDesc& _desc) override;
 
-		//virtual SharedPtr<VertexBuffer> CreateDynamicVertexBuffer(UInt32 _size, UInt32 _stride, UInt32 _initialDataSize = 0, const void* _initialData = nullptr) override;
-		//virtual SharedPtr<VertexBuffer> CreateStaticVertexBuffer(UInt32 _size, UInt32 _stride, const void * _initialData) override;
-		//virtual SharedPtr<IndexBuffer> CreateIndexBuffer(const UInt32 * _indices, UInt32 _count) override;
-		//virtual SharedPtr<ConstantBuffer> CreateConstantBuffer(UInt32 _size) override;
-		//virtual SharedPtr<RenderPass> CreateRenderPass(const RenderPassDesc& _desc) override;
-		//virtual SharedPtr<Framebuffer> CreateFramebuffer(SharedPtr<RenderPass> _renderPass, const FramebufferDesc& _desc) override;
 		virtual UniquePtr<GraphicsPipelineState> CreatePipelineState(const GraphicsPipelineStateDesc& _desc)override;
 		virtual SharedPtr<Shader> CreateShader(const ShaderType& _type) override;
 		virtual UniquePtr<Swapchain> CreateSwapchain(void* _osWindow, const SwapchainDesc& _desc)override;
@@ -71,13 +65,11 @@ namespace Daydream
 		vk::PhysicalDevice GetPhysicalDevice() const { return physicalDevice; }
 		vk::Device GetDevice() const { return device.get(); }
 		vma::Allocator GetAllocator() const { return allocator.get(); }
-		UInt32 GetGraphicsFamilyIndex() const { return queueFamilyIndices.graphicsFamily.value(); }
+		UInt32 GetGraphicsFamilyIndex() const { return *queueFamilyIndices.graphicsFamily; }
 		vk::Queue GetGraphicsQueue() const { return graphicsQueue; }
 		vk::CommandBuffer GetCommandBuffer() const { return currentCommandBuffer; }
 		void SetCommandBuffer(const vk::CommandBuffer& _commandBuffer) { currentCommandBuffer = _commandBuffer; }
 		vk::CommandPool GetCommandPool() const { return commandPool.get(); }
-		void SetCurrentRenderPass(vk::RenderPass _renderPass) { currentRenderPass = _renderPass; }
-		vk::RenderPass GetCurrentRenderPass() const { return currentRenderPass; }
 
 		vk::CommandBuffer BeginSingleTimeCommands();
 		void EndSingleTimeCommands(vk::CommandBuffer _commandBuffer);
@@ -134,8 +126,6 @@ namespace Daydream
 		vk::Queue graphicsQueue; // vulkan graphics Queue
 		vk::UniqueCommandPool commandPool;
 		vk::CommandBuffer currentCommandBuffer;
-
-		vk::RenderPass currentRenderPass;
 
 		vma::UniqueAllocator allocator;
 

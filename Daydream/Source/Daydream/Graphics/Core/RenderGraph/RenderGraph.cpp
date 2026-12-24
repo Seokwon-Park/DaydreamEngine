@@ -61,7 +61,7 @@ namespace Daydream
 		node.drawWidth = _desc.drawWidth != 0 ? _desc.drawWidth : node.width;
 		node.drawHeight = _desc.drawHeight != 0 ? _desc.drawHeight : node.height;
 
-		resources.Add(std::move(node));
+		resources.Add(Move(node));
 		return { static_cast<UInt32>(resources.Size() - 1) };
 	}
 
@@ -77,7 +77,7 @@ namespace Daydream
 		node.isExternal = true;
 		node.external = &_textureAlloc;
 
-		resources.Add(std::move(node));
+		resources.Add(Move(node));
 		return { static_cast<UInt32>(resources.Size() - 1) };
 	}
 
@@ -87,10 +87,10 @@ namespace Daydream
 		return { static_cast<UInt32>(passes.Size() - 1) };
 	}
 
-	void RenderGraph::Read(RenderGraphPassHandle _pass, RenderGraphResourceHandle _resource, const String& _bindName)
+	void RenderGraph::Read(RenderGraphPassHandle _pass, RenderGraphResourceHandle _resource, StringID _bindName)
 	{
 		if (!IsValid(_pass, _resource)) return;
-		passes[_pass.id].AddRead({ _resource.id, _bindName.IsEmpty() ? resources[_resource.id].name : _bindName });
+		passes[_pass.id].AddRead({ _resource.id, _bindName.IsEmpty() ? StringID(resources[_resource.id].name) : _bindName });
 	}
 
 	void RenderGraph::Write(RenderGraphPassHandle _pass, RenderGraphResourceHandle _resource, AttachmentLoadOp _loadOp, AttachmentStoreOp _storeOp)
@@ -397,17 +397,22 @@ namespace Daydream
 	{
 		const RenderGraphBlackboard& overrides = _pass.GetDesc().overrides;
 		const auto& materialMap = _pass.GetPipeline()->GetMaterialMap();
+		static const StringID world = "World";
 
 		for (const auto& [name, binding] : _pass.GetPipeline()->GetShaderBindingMap())
 		{
 			// Samplers come with their texture, "World" and material textures with each mesh.
 			if (binding.shaderResourceType == ShaderReflectionDataType::Sampler) continue;
-			if (name == "World" || materialMap.Contains(name)) continue;
+			if (name == world || materialMap.Contains(name)) continue;
 
 			bool isFound = false;
 			if (binding.shaderResourceType == ShaderReflectionDataType::ConstantBuffer)
 			{
 				isFound = overrides.HasConstant(name) || blackboard.HasConstant(name);
+			}
+			else if (binding.shaderResourceType == ShaderReflectionDataType::StructuredBuffer)
+			{
+				isFound = overrides.HasBuffer(name) || blackboard.HasBuffer(name);
 			}
 			else
 			{
@@ -415,9 +420,9 @@ namespace Daydream
 				for (const RenderGraphRead& read : _pass.GetReads()) isFound |= read.bindName == name;
 			}
 
-			if (!isFound && IsFirstReport("Pass " + _pass.GetName() + " misses " + name))
+			if (!isFound && IsFirstReport("Pass " + _pass.GetName() + " misses " + name.ToString()))
 			{
-				DAYDREAM_CORE_WARN("[RenderGraph] Pass {}: nothing is set for {}, which its shader uses", _pass.GetName(), name);
+				DAYDREAM_CORE_WARN("[RenderGraph] Pass {}: nothing is set for {}, which its shader uses", _pass.GetName(), name.ToString());
 			}
 		}
 	}
@@ -444,6 +449,7 @@ namespace Daydream
 		const bool usesWorld = pipeline->GetPipelineType() == PipelineType::Geometry;
 		const bool usesMaterial = !pipeline->GetMaterialMap().IsEmpty();
 
+		static const StringID world = "World"; // 물체마다 쓰므로 한 번만 만든다
 		for (const RenderItem& renderItem : _pass.GetDesc().drawList)
 		{
 			if (usesWorld)
@@ -455,8 +461,8 @@ namespace Daydream
 				const UInt32 size = sizeof(TransformConstantBufferData);
 				UniquePtr<ConstantBuffer> constantBuffer = Renderer::GetConstantBufferPool()->RequestBuffer(size);
 				Renderer::UpdateConstantBuffer(constantBuffer.Get(), transformData);
-				Renderer::BindConstantBuffer("World", constantBuffer.Get());
-				Renderer::GetConstantBufferPool()->ReturnResource(size, std::move(constantBuffer));
+				Renderer::BindConstantBuffer(world, constantBuffer.Get());
+				Renderer::GetConstantBufferPool()->ReturnResource(size, Move(constantBuffer));
 			}
 
 			Renderer::BindMesh(renderItem.mesh);

@@ -21,13 +21,13 @@ namespace Daydream
 		return shaderPipeline;
 	}
 
-	const ShaderReflectionData* ShaderPipeline::GetShaderBindingInfo(const String& _name) const
+	const ShaderReflectionData* ShaderPipeline::GetShaderBindingInfo(StringID _name) const
 	{
 		auto itr = shaderBindingMap.Find(_name);
 
 		if (itr == shaderBindingMap.end())
 		{
-			DAYDREAM_CORE_WARN("{} is not valid ShaderResource Name!", _name);
+			DAYDREAM_CORE_WARN("{} is not valid ShaderResource Name!", _name.ToString());
 			return nullptr;
 		}
 
@@ -57,12 +57,13 @@ namespace Daydream
 
 	void ShaderPipeline::CreateShaderBindingMap()
 	{
+		const StringID world = "World";
 		bool isGeometry = false;
 		for (const Shader* shader : shaders)
 		{
 			for (const ShaderReflectionData& data : shader->GetShaderReflectionData())
 			{
-				isGeometry |= data.name == "World";
+				isGeometry |= data.name == world;
 				// Several stages can use the same resource. It has to be bound to all of them.
 				auto [itr, isNew] = shaderBindingMap.Add(data.name, data);
 				if (!isNew) itr->GetValue().stages |= data.stages;
@@ -80,9 +81,9 @@ namespace Daydream
 	{
 		for (const auto& [name, data] : shaderBindingMap)
 		{
-			if (data.name.Contains("mat_"))
+			if (name.ToString().Contains("mat_"))
 			{
-				materialMap.Add(data.name, data.shaderResourceType);
+				materialMap.Add(name, data.shaderResourceType);
 			}
 		}
 	}

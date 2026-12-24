@@ -32,7 +32,7 @@ namespace Daydream
 	class Buffer
 	{
 	public:
-		Buffer(UniquePtr<GPUBuffer> _buffer) : buffer(std::move(_buffer)) {}
+		Buffer(UniquePtr<GPUBuffer> _buffer) : buffer(Move(_buffer)) {}
 		virtual ~Buffer() = default;
 
 		// Unique가 삭제할 때 부른다. GPU가 다 쓴 뒤에 삭제
@@ -84,6 +84,16 @@ namespace Daydream
 		template <typename T>
 		static UniquePtr<ConstantBuffer> Create() { return Create(sizeof(T)); }
 	protected:
+	};
+
+	// An array of any length that shaders read as StructuredBuffer<T>.
+	class StructuredBuffer : public Buffer
+	{
+	public:
+		StructuredBuffer(UniquePtr<GPUBuffer> _buffer);
+		~StructuredBuffer() {}
+
+		static UniquePtr<StructuredBuffer> Create(UInt32 _size);
 	};
 
 	class UploadBuffer : public Buffer

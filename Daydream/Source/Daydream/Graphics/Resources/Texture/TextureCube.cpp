@@ -8,7 +8,7 @@ namespace Daydream
 {
 
 	TextureCube::TextureCube(UniquePtr<GPUTexture> _texture)
-		:Texture(std::move(_texture))
+		:Texture(Move(_texture))
 	{
 	}
 
@@ -63,7 +63,7 @@ namespace Daydream
 		desc.textureUsage = _desc.textureUsage;
 		desc.type = TextureType::TextureCube;
 		UniquePtr<GPUTexture> gpuTexture = Renderer::GetRenderDevice()->CreateGPUTexture(desc);
-		UniquePtr<TextureCube> textureCube = MakeUnique<TextureCube>(std::move(gpuTexture));
+		UniquePtr<TextureCube> textureCube = MakeUnique<TextureCube>(Move(gpuTexture));
 
 		return textureCube;
 	}

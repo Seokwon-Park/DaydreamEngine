@@ -151,7 +151,7 @@ namespace Daydream
 					if (!ParseUnicode(_outString)) return Fail("bad \\u escape");
 					break;
 				default:
-					position = std::min(position, text.Size());
+					position = Math::Min(position, text.Size());
 					return Fail("bad escape");
 				}
 			}

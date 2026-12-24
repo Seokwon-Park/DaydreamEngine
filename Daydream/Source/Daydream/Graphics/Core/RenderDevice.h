@@ -6,8 +6,6 @@
 namespace Daydream
 {
 	struct SwapchainDesc;
-	struct RenderPassDesc;
-	struct FramebufferDesc;
 	struct GraphicsPipelineStateDesc;
 	struct BufferDesc;
 	struct TextureDesc;
@@ -26,7 +24,6 @@ namespace Daydream
 	//////////////////////////////////////////////////////////
 
 	class RenderGraphPass;
-	class Framebuffer;
 	class GraphicsPipelineState;
 	class Shader;
 	class Swapchain;
@@ -62,12 +59,6 @@ namespace Daydream
 		virtual UniquePtr<GPUBuffer> CreateGPUBuffer(const BufferDesc& _desc) = 0;
 		virtual UniquePtr<GPUTexture> CreateGPUTexture(const TextureDesc& _desc) = 0;
 		virtual UniquePtr<TextureView> CreateTextureView(Texture* _texture, const TextureViewDesc& _desc) = 0;
-		//virtual SharedPtr<VertexBuffer> CreateDynamicVertexBuffer(UInt32 _size, UInt32 _stride, UInt32 _initialDataSize = 0, const void* _initialData = nullptr);
-		//virtual SharedPtr<VertexBuffer> CreateStaticVertexBuffer(UInt32 _size, UInt32 _stride, const void* _initialData);
-		//virtual SharedPtr<IndexBuffer> CreateIndexBuffer(const UInt32* _indices, UInt32 _count);
-		//virtual SharedPtr<ConstantBuffer> CreateConstantBuffer(UInt32 _size);
-		//virtual SharedPtr<RenderPass> CreateRenderPass(const RenderPassDesc& _desc) = 0;
-		//virtual SharedPtr<Framebuffer> CreateFramebuffer(SharedPtr<RenderPass> _renderPass, const FramebufferDesc& _desc) = 0;
 		virtual UniquePtr<GraphicsPipelineState> CreatePipelineState(const GraphicsPipelineStateDesc& _desc) = 0;
 		virtual SharedPtr<Shader> CreateShader(const ShaderType& _type) = 0;
 		// _osWindow는 OS의 창 핸들 (Windows에서는 HWND)

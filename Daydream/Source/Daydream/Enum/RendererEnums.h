@@ -80,7 +80,8 @@ namespace Daydream
 		Storage = 1 << 3,       // D3D11/12 UAV(Structured/Raw), Vulkan StorageBuffer, OpenGL SSBO
 		TransferSource = 1 << 4,// D3D12 COPY_SOURCE, Vulkan TransferSrc, OpenGL CopyRead, D3D11 Copy source intent(no dedicated bind flag)
 		TransferDest = 1 << 5,  // D3D12 COPY_DEST, Vulkan TransferDst, OpenGL CopyWrite, D3D11 Copy destination intent(no dedicated bind flag)
-		Indirect = 1 << 6       
+		Indirect = 1 << 6,
+		ShaderResource = 1 << 7 // read only in shaders. D3D11/12 SRV, Vulkan StorageBuffer, OpenGL SSBO
 	};
 
 	enum class MemoryUsage
@@ -142,6 +143,7 @@ namespace Daydream
 		ConstantBuffer,
 		Texture,
 		Sampler,
+		StructuredBuffer,
 	};
 
 	///////////////////////////////////////////////////////////////////////////////////////////

@@ -1,9 +1,7 @@
 #include "DaydreamPCH.h"
 #include "Daydream/Graphics/Core/Renderer.h"
 #include "Daydream/Graphics/Core/DeletionQueue.h"
-#include "Renderer2D.h"
 
-#include <Daydream/Scene/Components/ModelRendererComponent.h>
 #include "Daydream/Scene/Scene.h"
 #include "Daydream/Graphics/Utility/ModelLoader.h"
 #include "Daydream/Graphics/Utility/ShaderCompileHelper.h"
@@ -42,6 +40,8 @@ namespace Daydream
 		pools.Add(uploadBufferPool.Get());
 		constantBufferPool = MakeUnique<ConstantBufferPool>();
 		pools.Add(constantBufferPool.Get());
+		structuredBufferPool = MakeUnique<StructuredBufferPool>();
+		pools.Add(structuredBufferPool.Get());
 
 		commandQueues.Resize(MaxCommandListsInFlight);
 		for (auto& commandList : commandQueues)
@@ -108,7 +108,6 @@ namespace Daydream
 			return;
 		}
 
-		//Renderer2D::Shutdown();
 		ShaderCompileHelper::Shutdown();
 		EnableRenderThread(false);
 		renderThread = nullptr;
@@ -117,6 +116,7 @@ namespace Daydream
 		texturePool = nullptr;
 		uploadBufferPool = nullptr;
 		constantBufferPool = nullptr;
+		structuredBufferPool = nullptr;
 
 		skybox = nullptr;
 
@@ -156,7 +156,7 @@ namespace Daydream
 
 		UniquePtr<Swapchain> swapchain = renderDevice->CreateSwapchain(_window.GetOSWindow(), desc);
 		if (swapchain == nullptr) return false;
-		windowSwapchainMap.Add(&_window, std::move(swapchain));
+		windowSwapchainMap.Add(&_window, Move(swapchain));
 		return true;
 	}
 
@@ -284,34 +284,6 @@ namespace Daydream
 			});
 	}
 
-	//void Renderer::BeginRenderPass(const RenderPass>& _renderPass, const Framebuffer>& _framebuffer)
-	//{
-	//	EnqueueCommand([_renderPass, _framebuffer]()
-	//		{
-	//			renderContext->BeginRenderPass(_renderPass, _framebuffer);
-	//		});
-	//}
-	//void Renderer::EndRenderPass(const RenderPass>& _renderPass)
-	//{
-	//	EnqueueCommand([_renderPass]()
-	//		{
-	//			renderContext->EndRenderPass(_renderPass);
-	//		});
-	//}
-
-	//void Renderer::BeginSwapchainRenderPass(Swapchain* _swapchain)
-	//{
-	//	EnqueueCommand([_swapchain]()
-	//		{
-	//			renderContext->BeginRenderPass(_swapchain->GetRenderPass(), _swapchain->GetCurrentFramebuffer());
-	//		});
-	//}
-
-	//void Renderer::EndSwapchainRenderPass(Swapchain* _swapchain)
-	//{
-	//	EnqueueCommand([_swapchain]()
-	//		{
-	//			renderContext->EndRenderPass(_swapchain->GetRenderPass());
 	//		});
 	//}
 
@@ -325,7 +297,7 @@ namespace Daydream
 
 
 
-	void Renderer::BindShaderResourceView(const String& _name, const Texture* _texture)
+	void Renderer::BindShaderResourceView(StringID _name, const Texture* _texture)
 	{
 		BindShaderResourceView(_name, _texture->GetDefaultSRV(), _texture->GetSampler());
 	}
@@ -344,20 +316,36 @@ namespace Daydream
 	//			renderContext->SetTextureCube(_name, _textureCube);
 	//		});
 	//}
-	void Renderer::BindShaderResourceView(const String& _name, const TextureView* _textureView, const Sampler* _samplerState)
+	void Renderer::BindShaderResourceView(StringID _name, const TextureView* _textureView, const Sampler* _samplerState)
 	{
-		// [_name]으로 담으면 const String이 되어 이동되지 않고 복사되므로, 명령이 힙으로 가고 이름도 여러 번 복사된다
-		EnqueueCommand([_name = _name, _textureView, _samplerState]()
+		EnqueueCommand([_name, _textureView, _samplerState]()
 			{
 				renderContext->BindShaderResourceView(_name, _textureView, _samplerState);
 			});
 	}
 
-	void Renderer::BindConstantBuffer(const String& _name, const ConstantBuffer* _buffer)
+	void Renderer::BindConstantBuffer(StringID _name, const ConstantBuffer* _buffer)
 	{
-		EnqueueCommand([_name = _name, _buffer]()
+		EnqueueCommand([_name, _buffer]()
 			{
 				renderContext->BindConstantBuffer(_name, _buffer->GetGPUBuffer());
+			});
+	}
+
+	void Renderer::BindStructuredBuffer(StringID _name, const StructuredBuffer* _buffer)
+	{
+		EnqueueCommand([_name, _buffer]()
+			{
+				renderContext->BindStructuredBuffer(_name, _buffer->GetGPUBuffer());
+			});
+	}
+
+	void Renderer::UpdateStructuredBuffer(StructuredBuffer* _buffer, const void* _data, UInt32 _size)
+	{
+		// Copied, because the render thread runs this later.
+		EnqueueCommand([_buffer, data = ToArray(static_cast<const UInt8*>(_data), _size)]()
+			{
+				_buffer->UpdateData(data.Data(), static_cast<UInt32>(data.Size()));
 			});
 	}
 
@@ -388,16 +376,6 @@ namespace Daydream
 			});
 	}
 
-	//void Renderer::RequestResizeFramebuffer(const const Framebuffer>& _framebuffer, UInt32 _width, UInt32 _height)
-	//{
-	//	EnqueuePreFrameCommand([_framebuffer, _width, _height]()
-	//		{
-	//			EnqueueCommand([_framebuffer, _width, _height]()
-	//				{
-	//					//_framebuffer->Recreate(_width, _height);
-	//					DAYDREAM_RENDERER_INFO("Framebuffer is Recreated Width : {}, Height {}", _width, _height);
-	//				}
-	//			);
 	//		});
 	//}
 

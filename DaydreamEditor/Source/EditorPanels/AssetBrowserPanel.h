@@ -1,7 +1,6 @@
 #pragma once
 
 #include <string>
-#include <vector>
 
 #include "Daydream.h"
 #include "UIPanel.h"
@@ -30,8 +29,8 @@ namespace Daydream
 
 		struct Folder
 		{
-			std::vector<Entry> folders;
-			std::vector<Entry> files;
+			Array<Entry> folders;
+			Array<Entry> files;
 		};
 
 		const Folder& GetFolder(const Path& _path);
@@ -43,10 +42,12 @@ namespace Daydream
 
 		Path currentPath = "Asset";
 
-		SortedMap<String, Folder> folders;   // 매 프레임 디스크를 읽지 않도록 잠시 기억한다
+		// 매 프레임 디스크를 읽지 않도록 잠시 기억한다. 트리를 그리는 도중에도 폴더가 추가되는데,
+		// HashMap은 그때 원소를 옮길 수 있으므로 Folder는 따로 할당해 주소를 지킨다
+		HashMap<String, UniquePtr<Folder>> folders;
 		Float32 folderAge = 0.0f;
 
-		SortedMap<String, Texture2D*> thumbnails;   // 읽지 못한 것은 nullptr. 주인은 AssetManager
+		HashMap<String, Texture2D*> thumbnails;   // 읽지 못한 것은 nullptr. 주인은 AssetManager
 		bool hasLoadedThumbnail = false;   // 이번 프레임에 이미 하나를 읽었다
 	};
 }

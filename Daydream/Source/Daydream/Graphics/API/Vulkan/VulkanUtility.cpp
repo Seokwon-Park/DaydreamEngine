@@ -135,7 +135,7 @@ namespace Daydream::GraphicsUtility::Vulkan
 		if (HasFlag(_desc.bufferUsage, BufferUsage::Vertex)) flags |= vk::BufferUsageFlagBits::eVertexBuffer;
 		if (HasFlag(_desc.bufferUsage, BufferUsage::Index)) flags |= vk::BufferUsageFlagBits::eIndexBuffer;
 		if (HasFlag(_desc.bufferUsage, BufferUsage::Constant)) flags |= vk::BufferUsageFlagBits::eUniformBuffer;
-		if (HasFlag(_desc.bufferUsage, BufferUsage::Storage)) flags |= vk::BufferUsageFlagBits::eStorageBuffer;
+		if (HasFlag(_desc.bufferUsage, BufferUsage::Storage) || HasFlag(_desc.bufferUsage, BufferUsage::ShaderResource)) flags |= vk::BufferUsageFlagBits::eStorageBuffer;
 		if (HasFlag(_desc.bufferUsage, BufferUsage::Indirect)) flags |= vk::BufferUsageFlagBits::eIndirectBuffer;
 
 		switch (_desc.memoryUsage)

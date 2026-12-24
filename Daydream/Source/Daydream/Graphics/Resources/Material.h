@@ -34,21 +34,6 @@ namespace Daydream
 		// ... PBR 상수 값들 (metallicFactor, roughnessFactor ...)
 	};
 
-	struct MaterialConstantBufferData
-	{
-		UInt32 useAlbedoMap = 1;
-		UInt32 useNormalMap = 1;
-		UInt32 useAOMap = 1;
-		UInt32 useMetallicMap = 1;
-		UInt32 useRoughnessMap = 1;
-		Float32 exposure = 1.0f;
-		Float32 gamma = 2.2f;
-		Float32 roughness = 0;
-		Vector3 albedo = Vector3(0.0f, 0.0f, 0.0f); // baseColor
-		Float32 metallic = 0.0f;
-	};
-
-
 	class Material : public Asset
 	{
 	public:
@@ -57,11 +42,11 @@ namespace Daydream
 		Material(const ShaderPipeline* _shaderGroup);
 		~Material();
 
-		void SetTextureBinding(const String& _name, AssetHandle _textureHandle);
+		void SetTextureBinding(StringID _name, AssetHandle _textureHandle);
 		//void SetTextureCube(const String& _name, SharedPtr<TextureCube> _textureCube);
 		//void SetConstantBuffer(const String& _name, SharedPtr<ConstantBuffer> _constantBuffer);
 
-		inline const HashMap<String, TextureBinding>& GetTextureBindings() const { return textures; }
+		inline const HashMap<StringID, TextureBinding>& GetTextureBindings() const { return textures; }
 		//inline const HashMap<String, SharedPtr<TextureCube>>& GetAllTextureCube() { return textureCubes; }
 		//inline const HashMap<String, SharedPtr<ConstantBuffer>>& GetAllConstantBuffer() { return cbuffers; }
 
@@ -73,8 +58,8 @@ namespace Daydream
 		bool isOverrideDSS = false;
 		bool isOverrideBS = false;
 
-		HashMap<String, ShaderReflectionDataType> textureBindingMap;
-		HashMap<String, TextureBinding> textures;
+		HashMap<StringID, ShaderReflectionDataType> textureBindingMap;
+		HashMap<StringID, TextureBinding> textures;
 
 	private:
 	};

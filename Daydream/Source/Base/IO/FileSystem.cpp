@@ -75,7 +75,7 @@ namespace Daydream
 		}
 
 		paths.Reserve(entries.Size());
-		for (DirectoryEntry& entry : entries) paths.Add(std::move(entry.path));
+		for (DirectoryEntry& entry : entries) paths.Add(Move(entry.path));
 		return paths;
 	}
 

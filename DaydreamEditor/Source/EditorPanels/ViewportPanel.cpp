@@ -6,11 +6,10 @@
 
 namespace Daydream
 {
-	void ViewportPanel::SetSelectedEntity(GameEntity* _entity)
+	void ViewportPanel::SetSelectedEntity(Entity _entity)
 	{
-		const EntityHandle handle = _entity ? _entity->GetHandle() : EntityHandle();
-		if (handle != selectedEntity) gizmo.Hide();
-		selectedEntity = handle;
+		if (_entity != selectedEntity) gizmo.Hide();
+		selectedEntity = _entity;
 	}
 
 	void ViewportPanel::OnGuiRender(Reverie::Context& _gui)
@@ -38,7 +37,7 @@ namespace Daydream
 			});
 		if (const auto dropped = Reverie::DropTarget<AssetDrag>(_gui, view, [](const AssetDrag& _drag) { return _drag.type == AssetType::Model; }))
 		{
-			scene->CreateGameEntityFromModel(dropped->handle);
+			CreateEntityFromModel(*scene, dropped->handle);
 		}
 	}
 
@@ -70,20 +69,14 @@ namespace Daydream
 
 	void ViewportPanel::UpdateGizmo(const Reverie::Context& _gui, const Reverie::ButtonState& _view, const Reverie::Rect& _rect)
 	{
-		GameEntity* entity = scene->IsHandleValid(selectedEntity) ? scene->GetEntity(selectedEntity) : nullptr;
-		if (entity == nullptr)
+		TransformComponent* transform = scene->store.Find<TransformComponent>(selectedEntity);
+		if (transform == nullptr)
 		{
 			gizmo.Hide();
 			return;
 		}
 
-		GameEntity* parent = scene->GetEntity(entity->GetParentHandle());
-		const Matrix4x4 parentWorld = parent ? parent->GetComponent<TransformComponent>()->GetWorldMatrix() : Matrix4x4();
-		TransformComponent* component = entity->GetComponent<TransformComponent>();
-		Transform transform = component->GetTransform();
-		if (gizmo.Update(_gui.GetInput(), _view, _rect, *camera, parentWorld, transform))
-		{
-			component->SetTransform(transform);
-		}
+		const WorldTransformComponent* parent = scene->store.Find<WorldTransformComponent>(GetParent(*scene, selectedEntity));
+		gizmo.Update(_gui.GetInput(), _view, _rect, *camera, parent != nullptr ? parent->matrix : Matrix4x4(), transform->local);
 	}
 }

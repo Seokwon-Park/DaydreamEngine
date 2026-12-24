@@ -10,17 +10,17 @@ namespace Daydream
 	GPUTexture::GPUTexture(const TextureDesc& _desc)
 		:desc(_desc)
 	{
-		UInt32 maxMips = (UInt32)std::floor(std::log2(std::max(desc.width, desc.height))) + 1;
+		UInt32 maxMips = (UInt32)std::floor(std::log2(Math::Max(desc.width, desc.height))) + 1;
 
 		if (desc.mipLevels == 0 || desc.mipLevels > maxMips)
 		{
-			DAYDREAM_CORE_WARN("mipLevel is to Large {} -> {}", std::max(desc.width, desc.height), maxMips);
+			DAYDREAM_CORE_WARN("mipLevel is to Large {} -> {}", Math::Max(desc.width, desc.height), maxMips);
 			desc.mipLevels = maxMips;
 		}
 
 	}
 	Texture::Texture(UniquePtr<GPUTexture> _texture)
-		: gpuTexture(std::move(_texture))
+		: gpuTexture(Move(_texture))
 	{
 		TextureViewDesc srvDesc{};
 		srvDesc.type = TextureViewType::ShaderResource;

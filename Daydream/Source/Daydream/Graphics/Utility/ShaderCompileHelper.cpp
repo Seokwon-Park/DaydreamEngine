@@ -136,6 +136,20 @@ namespace Daydream
 			return false;
 		}
 
+		// Use this instead of IDxcUtils::LoadFile. With DXC_CP_UTF8 that one corrupts the heap when the file starts with a BOM,
+		// and without it, files that have no BOM are read with the code page of the system.
+		HRESULT LoadSourceFile(IDxcUtils* _utils, const Path& _path, IDxcBlobEncoding** _outSource)
+		{
+			FileReader reader(_path);
+			if (!reader.IsOpened()) return HRESULT_FROM_WIN32(ERROR_FILE_NOT_FOUND);
+
+			String source(static_cast<UInt32>(reader.GetRemaining()), '\0');
+			reader.Read(source.Data(), source.Size());
+			if (!reader.IsValid()) return E_FAIL;
+
+			return _utils->CreateBlob(source.CStr(), source.Size(), DXC_CP_UTF8, _outSource);
+		}
+
 		// Opens the files for #include and remembers them, so the shader is compiled again when one changes.
 		// Lives on the stack for a single Compile call, so it does not count references.
 		class IncludeHandler : public IDxcIncludeHandler
@@ -145,13 +159,12 @@ namespace Daydream
 
 			HRESULT STDMETHODCALLTYPE LoadSource(LPCWSTR _fileName, IDxcBlob** _outSource) override
 			{
-				// Without the code page, files that have no BOM are read with the one of the system.
-				UINT32 codePage = DXC_CP_UTF8;
+				const Path path(WideToString(_fileName, wcslen(_fileName)));
 				DxcComPtr<IDxcBlobEncoding> source;
-				const HRESULT hr = utils->LoadFile(_fileName, &codePage, source.GetAddressOf());
+				const HRESULT hr = LoadSourceFile(utils, path, source.GetAddressOf());
 				if (FAILED(hr)) return hr;
 
-				AddSource(sources, Path(WideToString(_fileName, wcslen(_fileName))));
+				AddSource(sources, path);
 				*_outSource = source.Detach();
 				return S_OK;
 			}
@@ -200,7 +213,7 @@ namespace Daydream
 	void ShaderCompileHelper::CompileToDXIL(const Path& _filePath, ShaderType _type, ComPtr<IDxcBlob>& _shaderBlob, Array<ShaderSourceFile>& _outSources)
 	{
 		ComPtr<IDxcBlobEncoding> sourceBlob;
-		HRESULT hr = utils->LoadFile(_filePath.ToWString().c_str(), nullptr, sourceBlob.GetAddressOf());
+		HRESULT hr = LoadSourceFile(utils.Get(), _filePath, sourceBlob.GetAddressOf());
 		DAYDREAM_CORE_ASSERT(SUCCEEDED(hr), "Failed to load File! {0}", _filePath.ToString());
 
 		// 2. DxcBuffer 설정
@@ -263,7 +276,7 @@ namespace Daydream
 		Array<UInt32> output;
 
 		DxcComPtr<IDxcBlobEncoding> sourceBlob;
-		HRESULT hr = utils->LoadFile(_filePath.ToWString().c_str(), nullptr, sourceBlob.GetAddressOf());
+		HRESULT hr = LoadSourceFile(utils.Get(), _filePath, sourceBlob.GetAddressOf());
 		DAYDREAM_CORE_ASSERT(SUCCEEDED(hr), "Failed to load File! {0}", _filePath.ToString());
 
 		// 2. DxcBuffer 설정
@@ -528,6 +541,16 @@ namespace Daydream
 					break;
 
 				}
+				case D3D_SIT_STRUCTURED:
+				{
+					sr.name = name;
+					sr.shaderResourceType = ShaderReflectionDataType::StructuredBuffer;
+					sr.set = bindDesc.Space;
+					sr.binding = bindDesc.BindPoint;
+					sr.count = bindDesc.BindCount;
+					result.reflection.Add(sr);
+					break;
+				}
 				case D3D_SIT_SAMPLER:
 				{
 					sr.name = name;
@@ -606,6 +629,18 @@ namespace Daydream
 				result.reflection.Add(sr);
 			}
 
+			for (const spirv_cross::Resource& resource : used.storage_buffers)
+			{
+				ShaderReflectionData sr{};
+				sr.name = ToString(compiler.get_name(resource.id));
+				sr.shaderResourceType = ShaderReflectionDataType::StructuredBuffer;
+				sr.set = compiler.get_decoration(resource.id, spv::DecorationDescriptorSet);
+				sr.binding = compiler.get_decoration(resource.id, spv::DecorationBinding);
+				sr.count = 1;
+
+				result.reflection.Add(sr);
+			}
+
 			for (const spirv_cross::Resource& resource : used.sampled_images)
 			{
 				ShaderReflectionData sr{};
@@ -659,9 +694,8 @@ namespace Daydream
 	{
 		Array<ShaderType> stages;
 
-		UINT32 codePage = DXC_CP_UTF8;
 		DxcComPtr<IDxcBlobEncoding> sourceBlob;
-		HRESULT hr = utils->LoadFile(_filePath.ToWString().c_str(), &codePage, sourceBlob.GetAddressOf());
+		HRESULT hr = LoadSourceFile(utils.Get(), _filePath, sourceBlob.GetAddressOf());
 		DAYDREAM_CORE_ASSERT(SUCCEEDED(hr), "Failed to load File! {0}", _filePath.ToString());
 
 		DxcBuffer sourceBuffer{};

@@ -74,9 +74,9 @@ namespace Daydream
 	{
 		device->GetContext()->OMSetRenderTargets(0, nullptr, nullptr);
 
-		auto bindingMap = currentGraphicsPipelineState->GetShaderPipeline()->GetShaderBindingMap();
+		const auto& bindingMap = currentGraphicsPipelineState->GetShaderPipeline()->GetShaderBindingMap();
 		ID3D11ShaderResourceView* nullSRV = nullptr;
-		for (auto [name, data] : bindingMap)
+		for (const auto& [name, data] : bindingMap)
 		{
 			if (GraphicsUtility::HasFlag(data.stages, ShaderStage::Vertex))
 			{
@@ -193,7 +193,7 @@ namespace Daydream
 	//	}
 	//}
 
-	void D3D11RenderContext::BindShaderResourceView(const String& _name, const TextureView* _textureView, const Sampler* _sampler)
+	void D3D11RenderContext::BindShaderResourceView(StringID _name, const TextureView* _textureView, const Sampler* _sampler)
 	{
 		const ShaderReflectionData* bindingInfo = currentGraphicsPipelineState->GetBindingInfo(_name);
 		if (bindingInfo == nullptr) return;
@@ -214,7 +214,23 @@ namespace Daydream
 		}
 	}
 
-	void Daydream::D3D11RenderContext::BindConstantBuffer(const String& _name, const GPUBuffer* _buffer)
+	void D3D11RenderContext::BindStructuredBuffer(StringID _name, const GPUBuffer* _buffer)
+	{
+		const ShaderReflectionData* bindingInfo = currentGraphicsPipelineState->GetBindingInfo(_name);
+		if (bindingInfo == nullptr) return;
+
+		ID3D11ShaderResourceView* srv = Cast<const D3D11GPUBuffer*>(_buffer)->GetSRV();
+		if (GraphicsUtility::HasFlag(bindingInfo->stages, ShaderStage::Vertex))
+		{
+			device->GetContext()->VSSetShaderResources(bindingInfo->binding, 1, &srv);
+		}
+		if (GraphicsUtility::HasFlag(bindingInfo->stages, ShaderStage::Pixel))
+		{
+			device->GetContext()->PSSetShaderResources(bindingInfo->binding, 1, &srv);
+		}
+	}
+
+	void Daydream::D3D11RenderContext::BindConstantBuffer(StringID _name, const GPUBuffer* _buffer)
 	{
 		const ShaderReflectionData* resourceInfo = currentGraphicsPipelineState->GetBindingInfo(_name);
 		if (resourceInfo == nullptr) return;

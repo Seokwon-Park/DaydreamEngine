@@ -24,7 +24,7 @@ namespace Daydream
             }
             UniquePtr<Value> newValue = CreateResource(_key);
             Value* result = newValue.Get();
-            cache.Add(_key, std::move(newValue));
+            cache.Add(_key, Move(newValue));
 
             return result;
         }

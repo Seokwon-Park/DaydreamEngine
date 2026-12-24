@@ -32,9 +32,6 @@ struct SpotLight
 
 cbuffer Lights : register(b2)
 {
-    DirectionalLight dirLights[2];
-    PointLight pointLights[4];
-    SpotLight spotLights[4];
     float3 eyePosition;
     uint dirLightCount;
     float skyIntensity;
@@ -42,6 +39,10 @@ cbuffer Lights : register(b2)
     uint pointLightCount;
     uint spotLightCount;
 };
+
+[[vk::binding(15, 0)]] StructuredBuffer<DirectionalLight> DirectionalLights : register(t10);
+[[vk::binding(16, 0)]] StructuredBuffer<PointLight> PointLights : register(t11);
+[[vk::binding(17, 0)]] StructuredBuffer<SpotLight> SpotLights : register(t12);
 
 float3 CalculatePBR(float3 L, float3 V, float3 N, float3 F0, float3 albedo, float metallic, float roughness, float3 radiance)
 {

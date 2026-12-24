@@ -7,7 +7,6 @@
 #include "Daydream/Graphics/Core/RenderDevice.h"
 
 #include "VulkanTextureView.h"
-#include "VulkanFrameBuffer.h"
 #include "VulkanRenderDevice.h"
 #include "VulkanRenderCommandList.h"
 
@@ -24,9 +23,6 @@ namespace Daydream
 
 		virtual void BeginFrame() override;
 		virtual void EndFrame() override;
-
-		//virtual void BeginRenderPass() override;
-		//virtual void EndRenderPass() override;
 
 		inline virtual TextureView* GetCurrentRenderTargetView() const { return backBufferRTVs[imageIndex].Get(); };
 		inline virtual RenderCommandList* GetCurrentCommandList() const override { return commandLists[currentFrame].Get(); }

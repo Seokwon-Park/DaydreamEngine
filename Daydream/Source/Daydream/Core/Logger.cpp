@@ -53,15 +53,6 @@ namespace Daydream
 		AddSink(consoleSink.Get());
 	}
 
-	void Logger::Shutdown()
-	{
-		if (consoleSink)
-		{
-			RemoveSink(consoleSink.Get());
-			consoleSink.Reset();
-		}
-	}
-
 	void Logger::AddSink(LogSink* _sink)
 	{
 		std::lock_guard lock(sinkMutex);

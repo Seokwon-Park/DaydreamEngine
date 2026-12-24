@@ -1,13 +1,7 @@
 #include "PropertyPanel.h"
 #include "AssetBrowserPanel.h"
 
-#include <algorithm>
-#include <array>
-#include <optional>
-
-#include "Daydream/Graphics/Resources/Light.h"
 #include "Daydream/Graphics/Resources/Material.h"
-#include "Daydream/Scene/Components/ComponentRegistry.h"
 
 #include "ReverieGUI/ReverieGUI.h"
 
@@ -17,21 +11,27 @@ namespace Daydream
 	{
 		constexpr float RowGap = 4.0f;
 
-		struct ComponentDrag
-		{
-			UInt32 index;
-		};
-
 		std::string_view ToView(const String& _text)
 		{
 			return { _text.CStr(), _text.Size() };
 		}
 
-		// 변수 이름을 첫 글자만 크게 해서 보여 준다
+		// innerAngle은 Inner Angle로 보여 준다
 		std::string ToLabel(const String& _name)
 		{
-			std::string label(ToView(_name));
-			if (!label.empty() && label[0] >= 'a' && label[0] <= 'z') label[0] -= 'a' - 'A';
+			std::string label;
+			for (char letter : ToView(_name))
+			{
+				if (label.empty() && letter >= 'a' && letter <= 'z')
+				{
+					letter -= 'a' - 'A';
+				}
+				else if (!label.empty() && letter >= 'A' && letter <= 'Z')
+				{
+					label += ' ';
+				}
+				label += letter;
+			}
 			return label;
 		}
 
@@ -100,70 +100,6 @@ namespace Daydream
 			return isChanged;
 		}
 
-		bool DrawLight(Reverie::Context& _gui, Light& _light)
-		{
-			constexpr std::array<std::string_view, 3> TypeNames = { "Directional", "Point", "Spot" };   // LightType의 순서
-
-			bool isChanged = false;
-			int type = static_cast<int>(_light.type);
-			if (Reverie::Combo(_gui, "Type", type, TypeNames))
-			{
-				_light.type = static_cast<UInt32>(type);
-				isChanged = true;
-			}
-
-			isChanged |= Reverie::DragFloat(_gui, "Intensity", _light.intensity, { .min = 0.0f, .max = 10000.0f });
-			if (_light.type != LightType::Directional)
-			{
-				isChanged |= Reverie::DragFloat(_gui, "Range", _light.range, { .min = 0.0f });
-			}
-			if (_light.type == LightType::Spot)
-			{
-				isChanged |= Reverie::DragFloat(_gui, "Inner Angle", _light.spotInnerAngle, { .min = 0.0f, .max = std::max(0.0f, _light.spotOuterAngle) });
-				isChanged |= Reverie::DragFloat(_gui, "Outer Angle", _light.spotOuterAngle, { .min = 0.0f, .max = 360.0f });
-			}
-			isChanged |= DrawColor(_gui, "Color", _light.color);
-			return isChanged;
-		}
-
-		bool DrawFlag(Reverie::Context& _gui, std::string_view _label, UInt32& _value)
-		{
-			bool isOn = _value != 0;
-			if (!Reverie::Checkbox(_gui, _label, isOn)) return false;
-
-			_value = isOn ? 1 : 0;
-			return true;
-		}
-
-		bool DrawMaterialValues(Reverie::Context& _gui, MaterialConstantBufferData& _data)
-		{
-			const auto drawRatio = [&_gui](std::string_view _label, Float32& _value, Float32 _max = 1.0f)
-				{
-					return Reverie::DragFloat(_gui, _label, _value, { .speed = 0.005f, .min = 0.0f, .max = _max });
-				};
-
-			bool isChanged = DrawFlag(_gui, "Use Albedo Map", _data.useAlbedoMap);
-			if (_data.useAlbedoMap == 0)
-			{
-				isChanged |= DrawColor(_gui, "Albedo", _data.albedo);
-			}
-			isChanged |= DrawFlag(_gui, "Use Normal Map", _data.useNormalMap);
-			isChanged |= DrawFlag(_gui, "Use AO Map", _data.useAOMap);
-			isChanged |= DrawFlag(_gui, "Use Metallic Map", _data.useMetallicMap);
-			if (_data.useMetallicMap == 0)
-			{
-				isChanged |= drawRatio("Metallic", _data.metallic);
-			}
-			isChanged |= DrawFlag(_gui, "Use Roughness Map", _data.useRoughnessMap);
-			if (_data.useRoughnessMap == 0)
-			{
-				isChanged |= drawRatio("Roughness", _data.roughness);
-			}
-			isChanged |= drawRatio("Exposure", _data.exposure);
-			isChanged |= drawRatio("Gamma", _data.gamma, 10.0f);
-			return isChanged;
-		}
-
 		bool DrawAsset(Reverie::Context& _gui, std::string_view _label, AssetHandle& _handle, const Array<AssetMetadata>& _assets, AssetType _type)
 		{
 			int index = -1;
@@ -199,7 +135,7 @@ namespace Daydream
 	void PropertyPanel::OnGuiRender(Reverie::Context& _gui)
 	{
 		const Reverie::WindowScope window(_gui, "Properties", { .rect = { 330.0f, 80.0f, 390.0f, 380.0f }, .minSize = { 280.0f, 160.0f } });
-		if (!window || selectedEntity == nullptr) return;
+		if (!window || selectedEntity.IsNull()) return;
 
 		// 콤보는 누르는 순간 열리므로 그때의 목록이면 늘 최신이다
 		if (meshes.IsEmpty() || _gui.GetInput().IsPressed(Reverie::MouseButton::Left))
@@ -215,67 +151,106 @@ namespace Daydream
 
 	void PropertyPanel::DrawName(Reverie::Context& _gui)
 	{
-		_gui.PushId(static_cast<std::uint64_t>(selectedEntity->GetHandle().GetID()));
-		std::string name(ToView(selectedEntity->GetName()));
-		if (Reverie::InputText(_gui, "Name", name))
+		_gui.PushId(selectedEntity.value);
+		const NameComponent* component = scene->store.Find<NameComponent>(selectedEntity);
+		std::string name(component != nullptr ? ToView(component->name) : std::string_view());
+		const String hint = GetDisplayName(*scene, selectedEntity);
+		if (Reverie::InputText(_gui, "Name", name, { .hint = ToView(hint) }))
 		{
-			selectedEntity->SetName(name.c_str());
+			scene->store.Set(selectedEntity, NameComponent{ name.c_str() });
 		}
 		_gui.PopId();
 	}
 
 	void PropertyPanel::DrawComponents(Reverie::Context& _gui)
 	{
-		std::optional<Pair<UInt32, UInt32>> swapped;   // 도는 동안에는 순서를 바꿀 수 없다
-
-		auto& components = selectedEntity->GetAllComponents();
-		for (UInt32 i = 0; i < components.Size(); ++i)
+		DreamECS::EntityStore& store = scene->store;
+		const ComponentType* from = nullptr;
+		const ComponentType* to = nullptr;
+		for (const ComponentType& type : components.GetTypes())
 		{
-			Component* component = components[i].Get();
+			if (!type.has(store, selectedEntity)) continue;
 
 			// 다른 엔티티를 골라도 접은 것은 접힌 채로 있다
-			const Reverie::SectionScope section(_gui, component->GetName(), { .gap = RowGap });
-			Reverie::DragSource(_gui, ComponentDrag{ i }, component->GetName());
-			if (const auto dropped = Reverie::DropTarget<ComponentDrag>(_gui))
-			{
-				swapped = { dropped->index, i };
-			}
+			const Reverie::SectionScope section(_gui, ToView(type.name), { .gap = RowGap });
 			if (!section) continue;
 
-			// 칸은 엔티티마다 달라야 편집하던 글자가 다른 엔티티로 넘어가지 않는다
-			_gui.PushId(static_cast<std::uint64_t>(selectedEntity->GetHandle().GetID()));
-			bool isChanged = false;
-			for (const Field& field : component->GetFields())
+			if (const ComponentType* chosen = DrawGroup(_gui, type))
 			{
-				isChanged |= DrawField(_gui, field);
+				from = &type;
+				to = chosen;
 			}
-			_gui.PopId();
-			if (isChanged)
-			{
-				component->OnPropertyChanged();
-			}
+			DrawFields(_gui, type.getFields(store, selectedEntity));
 		}
 
-		if (swapped)
+		if (to != nullptr)
 		{
-			selectedEntity->SwapComponentOrder(swapped->first, swapped->second);
+			ReplaceComponent(store, selectedEntity, *from, *to);
 		}
+	}
+
+	const ComponentType* PropertyPanel::DrawGroup(Reverie::Context& _gui, const ComponentType& _type)
+	{
+		if (_type.group.IsEmpty()) return nullptr;
+
+		const DreamECS::EntityStore& store = scene->store;
+		int index = 0;
+		Array<const ComponentType*> choices;
+		for (const ComponentType& type : components.GetTypes())
+		{
+			if (type.group != _type.group) continue;
+
+			if (&type == &_type)
+			{
+				index = static_cast<int>(choices.Size());
+			}
+			else if (type.has(store, selectedEntity)) continue;   // 이미 있는 것을 덮어쓰지 않는다
+
+			choices.Add(&type);
+		}
+
+		_gui.PushId(selectedEntity.value);
+		const auto getName = [&choices](int _index) { return ToView(choices[static_cast<UInt32>(_index)]->name); };
+		const bool isChosen = Reverie::Combo(_gui, "Type", index, static_cast<int>(choices.Size()), getName);
+		_gui.PopId();
+		return isChosen ? choices[static_cast<UInt32>(index)] : nullptr;
+	}
+
+	void PropertyPanel::DrawFields(Reverie::Context& _gui, const Array<Field>& _fields)
+	{
+		// 칸은 엔티티마다 달라야 편집하던 글자가 다른 엔티티로 넘어가지 않는다
+		_gui.PushId(selectedEntity.value);
+		for (const Field& field : _fields)
+		{
+			DrawField(_gui, field);
+		}
+		_gui.PopId();
 	}
 
 	bool PropertyPanel::DrawField(Reverie::Context& _gui, const Field& _field)
 	{
 		switch (_field.type)
 		{
-		case FieldType::Float:     return Reverie::DragFloat(_gui, ToLabel(_field.name), *static_cast<Float32*>(_field.data));
+		case FieldType::Float:     return Reverie::DragFloat(_gui, ToLabel(_field.name), *static_cast<Float32*>(_field.data), { .min = _field.min, .max = _field.max });
 		case FieldType::Vector3:   return DrawVector3(_gui, ToLabel(_field.name), *static_cast<Vector3*>(_field.data));
 		case FieldType::Transform: return DrawTransform(_gui, *static_cast<Transform*>(_field.data));
-		case FieldType::Light:     return DrawLight(_gui, *static_cast<Light*>(_field.data));
-		case FieldType::PBRValue:  return DrawMaterialValues(_gui, *static_cast<MaterialConstantBufferData*>(_field.data));
+		case FieldType::Color:     return DrawColor(_gui, ToLabel(_field.name), *static_cast<Vector3*>(_field.data));
 		case FieldType::Mesh:      return DrawAsset(_gui, "Mesh", *static_cast<AssetHandle*>(_field.data), meshes, AssetType::Mesh);
 		case FieldType::Material:  return DrawAsset(_gui, "Material", *static_cast<AssetHandle*>(_field.data), materials, AssetType::Material);
 		case FieldType::Texture:   return DrawAsset(_gui, ToLabel(_field.name), *static_cast<AssetHandle*>(_field.data), textures, AssetType::Texture2D);
-		default:                   return false;   // String과 ModelPtr는 아직 고칠 수 없다
+		default:                   return false;   // String은 아직 고칠 수 없다
 		}
+	}
+
+	bool PropertyPanel::CanAdd(const ComponentType& _type) const
+	{
+		const DreamECS::EntityStore& store = scene->store;
+		for (const ComponentType& type : components.GetTypes())
+		{
+			const bool isSame = type.name == _type.name || (!type.group.IsEmpty() && type.group == _type.group);
+			if (isSame && type.has(store, selectedEntity)) return false;
+		}
+		return true;
 	}
 
 	void PropertyPanel::DrawAddComponent(Reverie::Context& _gui)
@@ -302,15 +277,20 @@ namespace Daydream
 
 		String query(componentQuery.c_str());
 		query.ToLower();
-		for (const auto& [name, functions] : ComponentRegistry::GetComponentMap())
-		{
-			String lowerName = name;
-			lowerName.ToLower();
-			if (!lowerName.Contains(query) || functions.hasFunc(selectedEntity)) continue;
-
-			if (Reverie::MenuItem(_gui, ToView(name)))
+		const auto isFound = [&query](String _name)
 			{
-				functions.createFunc(selectedEntity);
+				_name.ToLower();
+				return _name.Contains(query);
+			};
+
+		DreamECS::EntityStore& store = scene->store;
+		for (const ComponentType& type : components.GetTypes())
+		{
+			if (!isFound(type.name) || !CanAdd(type)) continue;
+
+			if (Reverie::MenuItem(_gui, ToView(type.name)))
+			{
+				type.add(store, selectedEntity);
 			}
 		}
 	}
@@ -319,10 +299,10 @@ namespace Daydream
 	{
 		const auto isBefore = [](const AssetMetadata& _a, const AssetMetadata& _b) { return ToView(_a.name) < ToView(_b.name); };
 		meshes = AssetManager::GetAssetsByType(AssetType::Mesh);
-		std::sort(meshes.begin(), meshes.end(), isBefore);
+		DreamSTL::Sort(meshes.begin(), meshes.end(), isBefore);
 		materials = AssetManager::GetAssetsByType(AssetType::Material);
-		std::sort(materials.begin(), materials.end(), isBefore);
+		DreamSTL::Sort(materials.begin(), materials.end(), isBefore);
 		textures = AssetManager::GetAssetsByType(AssetType::Texture2D);
-		std::sort(textures.begin(), textures.end(), isBefore);
+		DreamSTL::Sort(textures.begin(), textures.end(), isBefore);
 	}
 }

@@ -34,7 +34,7 @@ namespace Daydream
 					FbxNode node;
 					if (!ParseNode(node, bytes.Size(), 0, isEnd)) return false;
 					if (isEnd) return true;
-					_outRoot.children.Add(std::move(node));
+					_outRoot.children.Add(Move(node));
 				}
 			}
 
@@ -102,7 +102,7 @@ namespace Daydream
 					bool isLast = false;
 					if (!ParseNode(child, end, _depth + 1, isLast)) return false;
 					if (isLast) break;
-					_outNode.children.Add(std::move(child));
+					_outNode.children.Add(Move(child));
 				}
 				return position == end || FailBroken();
 			}
