@@ -10,19 +10,6 @@
 
 namespace Daydream
 {
-	namespace
-	{
-		// 셰이더가 받는 개수를 넘으면 넣지 않고 false
-		template<typename T, UInt32 Capacity>
-		bool AddLight(T (&_lights)[Capacity], UInt32& _count, const T& _light)
-		{
-			if (_count == Capacity) return false;
-
-			_lights[_count++] = _light;
-			return true;
-		}
-	}
-
 	SceneRenderer::SceneRenderer()
 	{
 		renderGraph = MakeUnique<RenderGraph>();
@@ -119,6 +106,9 @@ namespace Daydream
 		renderGraph->SetConstant("Camera", cameraData.viewProj);
 		renderGraph->SetConstant("LightViewProjection", lightViewProj);
 		renderGraph->SetConstant("Lights", lightData);
+		renderGraph->SetBuffer("DirectionalLights", directionalLights);
+		renderGraph->SetBuffer("PointLights", pointLights);
+		renderGraph->SetBuffer("SpotLights", spotLights);
 		renderGraph->SetTexture("IrradianceTexture", skybox->GetIrradianceTexture());
 		renderGraph->SetTexture("Prefilter", skybox->GetPrefilterTexture());
 		renderGraph->SetTexture("BRDFLUT", skybox->GetBRDFTexture());
@@ -230,11 +220,10 @@ namespace Daydream
 
 	void SceneRenderer::PrepareLighting(Scene* _scene, const CameraData& _cameraData)
 	{
-		lightData.dirLightCount = 0;
-		lightData.pointLightCount = 0;
-		lightData.spotLightCount = 0;
+		directionalLights.Clear();
+		pointLights.Clear();
+		spotLights.Clear();
 		lightData.eyePos = _cameraData.transform.position;
-		bool isEveryLightAdded = true;
 		for (EntityHandle handle : _scene->GetAllEntities())
 		{
 			GameEntity* entity = _scene->GetEntity(handle);
@@ -270,7 +259,7 @@ namespace Daydream
 					dirLight.color = light.color;
 					dirLight.direction = transform.GetForward();
 					dirLight.intensity = light.intensity;
-					isEveryLightAdded &= AddLight(lightData.dirLights, lightData.dirLightCount, dirLight);
+					directionalLights.Add(dirLight);
 					break;
 				}
 				case Point:
@@ -280,7 +269,7 @@ namespace Daydream
 					pointLight.range = light.range;
 					pointLight.intensity = light.intensity;
 					pointLight.position = transform.position;
-					isEveryLightAdded &= AddLight(lightData.pointLights, lightData.pointLightCount, pointLight);
+					pointLights.Add(pointLight);
 					break;
 				}
 				case Spot:
@@ -293,19 +282,16 @@ namespace Daydream
 					spotLight.color = light.color;
 					spotLight.innerConeCos = Math::CosDegree(light.spotInnerAngle);
 					spotLight.outerConeCos = Math::CosDegree(light.spotOuterAngle);
-					isEveryLightAdded &= AddLight(lightData.spotLights, lightData.spotLightCount, spotLight);
+					spotLights.Add(spotLight);
 					break;
 				}
 				}
 			}
 		}
 
-		if (!isEveryLightAdded && !hasTooManyLights)
-		{
-			DAYDREAM_CORE_WARN("Too many lights. Only the first {} directional, {} point and {} spot lights are drawn.",
-				std::size(lightData.dirLights), std::size(lightData.pointLights), std::size(lightData.spotLights));
-		}
-		hasTooManyLights = !isEveryLightAdded;
+		lightData.dirLightCount = static_cast<UInt32>(directionalLights.Size());
+		lightData.pointLightCount = static_cast<UInt32>(pointLights.Size());
+		lightData.spotLightCount = static_cast<UInt32>(spotLights.Size());
 	}
 
 	void SceneRenderer::ValidateResultTexture(UInt32 width, UInt32 height)

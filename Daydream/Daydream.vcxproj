@@ -251,6 +251,7 @@
     <ClInclude Include="Source\Daydream\Graphics\Core\Swapchain.h" />
     <ClInclude Include="Source\Daydream\Graphics\Pools\BufferPool\BufferPoolHandle.h" />
     <ClInclude Include="Source\Daydream\Graphics\Pools\BufferPool\ConstantBufferPool.h" />
+    <ClInclude Include="Source\Daydream\Graphics\Pools\BufferPool\StructuredBufferPool.h" />
     <ClInclude Include="Source\Daydream\Graphics\Pools\BufferPool\UploadBufferPool.h" />
     <ClInclude Include="Source\Daydream\Graphics\Pools\ResourcePoolBase.h" />
     <ClInclude Include="Source\Daydream\Graphics\Pools\TexturePool\Texture2DAllocation.h" />
@@ -900,6 +901,7 @@
     <ClCompile Include="Source\Daydream\Graphics\Core\Swapchain.cpp" />
     <ClCompile Include="Source\Daydream\Graphics\Pools\BufferPool\BufferPoolHandle.cpp" />
     <ClCompile Include="Source\Daydream\Graphics\Pools\BufferPool\ConstantBufferPool.cpp" />
+    <ClCompile Include="Source\Daydream\Graphics\Pools\BufferPool\StructuredBufferPool.cpp" />
     <ClCompile Include="Source\Daydream\Graphics\Pools\BufferPool\UploadBufferPool.cpp" />
     <ClCompile Include="Source\Daydream\Graphics\Pools\TexturePool\Texture2DPool.cpp" />
     <ClCompile Include="Source\Daydream\Graphics\Pools\TexturePool\Texture2DPoolKey.cpp" />

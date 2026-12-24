@@ -312,6 +312,33 @@ namespace Daydream
 		);
 	}
 
+	void VulkanRenderContext::BindStructuredBuffer(const String& _name, const GPUBuffer* _buffer)
+	{
+		const ShaderReflectionData* resourceInfo = currentGraphicsPipelineState->GetBindingInfo(_name);
+		if (resourceInfo == nullptr) return;
+
+		const VulkanGraphicsPipelineState* vulkanPSO = Cast<const VulkanGraphicsPipelineState*>(currentGraphicsPipelineState);
+
+		vk::DescriptorBufferInfo bufferInfo{};
+		bufferInfo.buffer = Cast<const VulkanGPUBuffer*>(_buffer)->GetVkBuffer();
+		bufferInfo.offset = 0;
+		bufferInfo.range = _buffer->GetSize();
+
+		vk::WriteDescriptorSet writeSet = {};
+		writeSet.dstBinding = resourceInfo->binding;
+		writeSet.descriptorCount = 1;
+		writeSet.descriptorType = vk::DescriptorType::eStorageBuffer;
+		writeSet.pBufferInfo = &bufferInfo;
+
+		GetActiveCommandBuffer().pushDescriptorSet(
+			vk::PipelineBindPoint::eGraphics,
+			vulkanPSO->GetPipelineLayout(),
+			resourceInfo->set,
+			1,
+			&writeSet
+		);
+	}
+
 	void Daydream::VulkanRenderContext::BindConstantBuffer(const String& _name, const GPUBuffer* _buffer)
 	{
 		if (_buffer == nullptr) return;

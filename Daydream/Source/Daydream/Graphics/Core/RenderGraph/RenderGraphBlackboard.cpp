@@ -5,13 +5,24 @@
 
 namespace Daydream
 {
-	void RenderGraphBlackboard::SetConstant(const String& _name, const void* _data, UInt32 _size)
+	namespace
 	{
 		// Copied, so the caller's data may be a local variable.
-		const UInt8* bytes = static_cast<const UInt8*>(_data);
-		Array<UInt8>& constant = constants[_name];
-		constant.Resize(_size);
-		memcpy(constant.Data(), bytes, _size);
+		void CopyBytes(Array<UInt8>& _outBytes, const void* _data, UInt32 _size)
+		{
+			_outBytes.Resize(_size);
+			if (_size > 0) memcpy(_outBytes.Data(), _data, _size);
+		}
+	}
+
+	void RenderGraphBlackboard::SetConstant(const String& _name, const void* _data, UInt32 _size)
+	{
+		CopyBytes(constants[_name], _data, _size);
+	}
+
+	void RenderGraphBlackboard::SetBuffer(const String& _name, const void* _data, UInt32 _size)
+	{
+		CopyBytes(buffers[_name], _data, _size);
 	}
 
 	void RenderGraphBlackboard::SetTexture(const String& _name, const Texture* _texture)
@@ -33,6 +44,7 @@ namespace Daydream
 	void RenderGraphBlackboard::Clear()
 	{
 		constants.Clear();
+		buffers.Clear();
 		textures.Clear();
 	}
 
@@ -54,6 +66,21 @@ namespace Daydream
 				Renderer::BindConstantBuffer(name, buffer.Get());
 				// The pool keeps it until the frames in flight are done.
 				Renderer::GetConstantBufferPool()->ReturnResource(size, std::move(buffer));
+			}
+			else if (binding.shaderResourceType == ShaderReflectionDataType::StructuredBuffer)
+			{
+				const RenderGraphBlackboard* source = (_overrides && _overrides->HasBuffer(name)) ? _overrides : this;
+				auto itr = source->buffers.Find(name);
+				if (itr == source->buffers.end()) continue;
+
+				const Array<UInt8>& bytes = itr->GetValue();
+
+				// An empty one is bound too. The shader still expects a buffer there.
+				UniquePtr<StructuredBuffer> buffer = Renderer::GetStructuredBufferPool()->RequestBuffer(static_cast<UInt32>(bytes.Size()));
+				if (!bytes.IsEmpty()) Renderer::UpdateStructuredBuffer(buffer.Get(), bytes.Data(), static_cast<UInt32>(bytes.Size()));
+				Renderer::BindStructuredBuffer(name, buffer.Get());
+				const UInt32 size = static_cast<UInt32>(buffer->GetSize());
+				Renderer::GetStructuredBufferPool()->ReturnResource(size, std::move(buffer));
 			}
 			else if (binding.shaderResourceType == ShaderReflectionDataType::Texture)
 			{

@@ -25,9 +25,6 @@ namespace Daydream
 
     struct SceneLightingData
     {
-        DirectionalLight dirLights[2] = {};
-        PointLight pointLights[4] = {};
-        SpotLight spotLights[4] = {};
         Vector3 eyePos; 
         UInt32 dirLightCount = 0;
         Float32 skyIntensity = 0.0f;
@@ -61,12 +58,14 @@ namespace Daydream
         LightComponent* GetLightComponent() const { return mainLightComponent; }
 
         LightComponent* mainLightComponent = nullptr;
-        bool hasTooManyLights = false;   // 넘친 동안 프레임마다 경고하지 않으려고 기억한다
 
         Texture2DAllocation result;
         Texture2DAllocation shadowMap;
 
         SceneLightingData lightData;
+        Array<DirectionalLight> directionalLights;
+        Array<PointLight> pointLights;
+        Array<SpotLight> spotLights;
         ViewProjectionData lightViewProj;
         ViewProjectionData cameraViewProj;
         UniquePtr<RenderGraph> renderGraph;

@@ -528,6 +528,16 @@ namespace Daydream
 					break;
 
 				}
+				case D3D_SIT_STRUCTURED:
+				{
+					sr.name = name;
+					sr.shaderResourceType = ShaderReflectionDataType::StructuredBuffer;
+					sr.set = bindDesc.Space;
+					sr.binding = bindDesc.BindPoint;
+					sr.count = bindDesc.BindCount;
+					result.reflection.Add(sr);
+					break;
+				}
 				case D3D_SIT_SAMPLER:
 				{
 					sr.name = name;
@@ -602,6 +612,18 @@ namespace Daydream
 				
 				sr.binding = compiler.get_decoration(resource.id, spv::DecorationBinding);
 				sr.size = compiler.get_declared_struct_size(compiler.get_type(resource.type_id));
+
+				result.reflection.Add(sr);
+			}
+
+			for (const spirv_cross::Resource& resource : used.storage_buffers)
+			{
+				ShaderReflectionData sr{};
+				sr.name = ToString(compiler.get_name(resource.id));
+				sr.shaderResourceType = ShaderReflectionDataType::StructuredBuffer;
+				sr.set = compiler.get_decoration(resource.id, spv::DecorationDescriptorSet);
+				sr.binding = compiler.get_decoration(resource.id, spv::DecorationBinding);
+				sr.count = 1;
 
 				result.reflection.Add(sr);
 			}

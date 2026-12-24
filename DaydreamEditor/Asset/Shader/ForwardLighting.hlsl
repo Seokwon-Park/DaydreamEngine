@@ -121,15 +121,15 @@ PSOutput PSMain(VSOutput input)
     uint i;
     for (i = 0; i < dirLightCount; ++i)
     {
-        Lo += ComputePBRDirectionalLight(dirLights[i], V, N, F0, albedo, metallic, roughness);
+        Lo += ComputePBRDirectionalLight(DirectionalLights[i], V, N, F0, albedo, metallic, roughness);
     }
     for (i = 0; i < pointLightCount; ++i)
     {
-        Lo += ComputePBRPointLight(pointLights[i], input.worldPosition, V, N, F0, albedo, metallic, roughness);
+        Lo += ComputePBRPointLight(PointLights[i], input.worldPosition, V, N, F0, albedo, metallic, roughness);
     }
     for (i = 0; i < spotLightCount; ++i)
     {
-        Lo += ComputePBRSpotLight(spotLights[i], input.worldPosition, V, N, F0, albedo, metallic, roughness);
+        Lo += ComputePBRSpotLight(SpotLights[i], input.worldPosition, V, N, F0, albedo, metallic, roughness);
     }
 
     // --- 5. 간접 조명(Indirect/Ambient Lighting) - IBL 계산 ---

@@ -585,6 +585,9 @@
     <ClInclude Include="Source\Daydream\Graphics\Pools\BufferPool\ConstantBufferPool.h">
       <Filter>Source\Daydream\Graphics\Pools\BufferPool</Filter>
     </ClInclude>
+    <ClInclude Include="Source\Daydream\Graphics\Pools\BufferPool\StructuredBufferPool.h">
+      <Filter>Source\Daydream\Graphics\Pools\BufferPool</Filter>
+    </ClInclude>
     <ClInclude Include="Source\Daydream\Graphics\Pools\BufferPool\UploadBufferPool.h">
       <Filter>Source\Daydream\Graphics\Pools\BufferPool</Filter>
     </ClInclude>
@@ -2526,6 +2529,9 @@
       <Filter>Source\Daydream\Graphics\Pools\BufferPool</Filter>
     </ClCompile>
     <ClCompile Include="Source\Daydream\Graphics\Pools\BufferPool\ConstantBufferPool.cpp">
+      <Filter>Source\Daydream\Graphics\Pools\BufferPool</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Daydream\Graphics\Pools\BufferPool\StructuredBufferPool.cpp">
       <Filter>Source\Daydream\Graphics\Pools\BufferPool</Filter>
     </ClCompile>
     <ClCompile Include="Source\Daydream\Graphics\Pools\BufferPool\UploadBufferPool.cpp">

@@ -16,6 +16,19 @@ namespace Daydream
 		HRESULT result = 0;
 		result = device->GetDevice()->CreateBuffer(&bufferDesc, nullptr, buffer.GetAddressOf());
 		DAYDREAM_CORE_ASSERT(SUCCEEDED(result), "Failed to create GPUBuffer");
+
+		if (GraphicsUtility::HasFlag(_desc.bufferUsage, BufferUsage::ShaderResource))
+		{
+			// Raw, because SPIRV-Cross turns StructuredBuffer into ByteAddressBuffer.
+			D3D11_SHADER_RESOURCE_VIEW_DESC srvDesc{};
+			srvDesc.Format = DXGI_FORMAT_R32_TYPELESS;
+			srvDesc.ViewDimension = D3D11_SRV_DIMENSION_BUFFEREX;
+			srvDesc.BufferEx.NumElements = bufferDesc.ByteWidth / sizeof(UInt32);
+			srvDesc.BufferEx.Flags = D3D11_BUFFEREX_SRV_FLAG_RAW;
+
+			result = device->GetDevice()->CreateShaderResourceView(buffer.Get(), &srvDesc, srv.GetAddressOf());
+			DAYDREAM_CORE_ASSERT(SUCCEEDED(result), "Failed to create a view of GPUBuffer");
+		}
 	}
 
 

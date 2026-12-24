@@ -73,6 +73,7 @@ namespace Daydream
 
 		virtual void BindShaderResourceView(const String& _name, const TextureView* _textureView, const Sampler* _sampler) {};
 		virtual void BindConstantBuffer(const String& _name, const GPUBuffer* _buffer) {};
+		virtual void BindStructuredBuffer(const String& _name, const GPUBuffer* _buffer) {};
 
 		virtual void CopyBuffer(const GPUBuffer* _src, const GPUBuffer* _dst, UInt32 _copySize, UInt32 _srcOffset = 0, UInt32 _dstOffset = 0) {};
 		virtual void CopyBufferToTexture(const GPUBuffer* _src, const GPUTexture* _dst) {};

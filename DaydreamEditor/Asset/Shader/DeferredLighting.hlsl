@@ -164,12 +164,12 @@ PSOutput PSMain(VSOutput input)
     uint i;
     for (i = 0; i < dirLightCount; ++i)
     {
-        float3 L = normalize(-dirLights[i].direction);
+        float3 L = normalize(-DirectionalLights[i].direction);
 
         float shadowFactor = 1.0f;
         if (i == 0)
         {
-            DirectionalLight dirLight = dirLights[i];
+            DirectionalLight dirLight = DirectionalLights[i];
             float4 lightScreen = mul(float4(worldPosition, 1.0f), lightViewProjection);
             lightScreen.xyz /= lightScreen.w;
         
@@ -227,15 +227,15 @@ PSOutput PSMain(VSOutput input)
             }
         }
         
-        Lo += ComputePBRDirectionalLight(dirLights[i], V, N, F0, albedo, metallic, roughness) * shadowFactor;
+        Lo += ComputePBRDirectionalLight(DirectionalLights[i], V, N, F0, albedo, metallic, roughness) * shadowFactor;
     }
     for (i = 0; i < pointLightCount; ++i)
     {
-        Lo += ComputePBRPointLight(pointLights[i], worldPosition, V, N, F0, albedo, metallic, roughness);
+        Lo += ComputePBRPointLight(PointLights[i], worldPosition, V, N, F0, albedo, metallic, roughness);
     }
     for (i = 0; i < spotLightCount; ++i)
     {
-        Lo += ComputePBRSpotLight(spotLights[i], worldPosition, V, N, F0, albedo, metallic, roughness);
+        Lo += ComputePBRSpotLight(SpotLights[i], worldPosition, V, N, F0, albedo, metallic, roughness);
     }
 
     // --- 5. 간접 조명(IBL) 계산 ---

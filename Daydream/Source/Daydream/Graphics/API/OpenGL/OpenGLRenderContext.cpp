@@ -232,6 +232,14 @@ namespace Daydream
 		glBindTextureUnit(bindingInfo->binding, glTexture->GetTextureID());
 		glBindSampler(bindingInfo->binding, glTexture->GetSamplerID());
 	}*/
+	void OpenGLRenderContext::BindStructuredBuffer(const String& _name, const GPUBuffer* _buffer)
+	{
+		const ShaderReflectionData* bindingInfo = currentGraphicsPipelineState->GetBindingInfo(_name);
+		if (bindingInfo == nullptr) return;
+
+		glBindBufferBase(GL_SHADER_STORAGE_BUFFER, bindingInfo->binding, Cast<const OpenGLGPUBuffer*>(_buffer)->GetBufferID());
+	}
+
 	void Daydream::OpenGLRenderContext::BindConstantBuffer(const String& _name, const GPUBuffer* _buffer)
 	{
 		const ShaderReflectionData* bindingInfo = currentGraphicsPipelineState->GetBindingInfo(_name);

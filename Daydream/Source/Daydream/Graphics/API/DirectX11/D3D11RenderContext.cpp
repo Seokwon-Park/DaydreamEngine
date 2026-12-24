@@ -214,6 +214,22 @@ namespace Daydream
 		}
 	}
 
+	void D3D11RenderContext::BindStructuredBuffer(const String& _name, const GPUBuffer* _buffer)
+	{
+		const ShaderReflectionData* bindingInfo = currentGraphicsPipelineState->GetBindingInfo(_name);
+		if (bindingInfo == nullptr) return;
+
+		ID3D11ShaderResourceView* srv = Cast<const D3D11GPUBuffer*>(_buffer)->GetSRV();
+		if (GraphicsUtility::HasFlag(bindingInfo->stages, ShaderStage::Vertex))
+		{
+			device->GetContext()->VSSetShaderResources(bindingInfo->binding, 1, &srv);
+		}
+		if (GraphicsUtility::HasFlag(bindingInfo->stages, ShaderStage::Pixel))
+		{
+			device->GetContext()->PSSetShaderResources(bindingInfo->binding, 1, &srv);
+		}
+	}
+
 	void Daydream::D3D11RenderContext::BindConstantBuffer(const String& _name, const GPUBuffer* _buffer)
 	{
 		const ShaderReflectionData* resourceInfo = currentGraphicsPipelineState->GetBindingInfo(_name);

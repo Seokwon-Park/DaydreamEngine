@@ -14,6 +14,7 @@
 #include "Daydream/Graphics/Pools/TexturePool/Texture2DPool.h"
 #include "Daydream/Graphics/Pools/BufferPool/UploadBufferPool.h"
 #include "Daydream/Graphics/Pools/BufferPool/ConstantBufferPool.h"
+#include "Daydream/Graphics/Pools/BufferPool/StructuredBufferPool.h"
 
 namespace Daydream
 {
@@ -83,6 +84,7 @@ namespace Daydream
 		static void BindShaderResourceView(const String& _name, const Texture* _texture);
 		static void BindShaderResourceView(const String& _name, const TextureView* _textureView, const Sampler* _samplerState);
 		static void BindConstantBuffer(const String& _name, const ConstantBuffer* _buffer);
+		static void BindStructuredBuffer(const String& _name, const StructuredBuffer* _buffer);
 
 		static void UpdateConstantBuffer(ConstantBuffer* _buffer, const void* _data, UInt32 _size)
 		{
@@ -103,6 +105,8 @@ namespace Daydream
 					_buffer->UpdateData(&_data, sizeof(DataType));
 				});
 		}
+
+		static void UpdateStructuredBuffer(StructuredBuffer* _buffer, const void* _data, UInt32 _size);
 
 		static void BindMesh(const Mesh* _mesh);
 		static void BindMaterial(const Material* _material);
@@ -144,6 +148,7 @@ namespace Daydream
 		inline static Texture2DPool* GetTexturePool() { return texturePool.Get(); }
 		inline static UploadBufferPool* GetUploadBufferPool() { return uploadBufferPool.Get(); }
 		inline static ConstantBufferPool* GetConstantBufferPool() { return constantBufferPool.Get(); }
+		inline static StructuredBufferPool* GetStructuredBufferPool() { return structuredBufferPool.Get(); }
 	private:
 		Renderer() = default;
 		static bool InitRenderDevice(RendererAPIType _API);
@@ -158,6 +163,7 @@ namespace Daydream
 		inline static UniquePtr<Texture2DPool> texturePool;
 		inline static UniquePtr<UploadBufferPool> uploadBufferPool;
 		inline static UniquePtr<ConstantBufferPool> constantBufferPool;
+		inline static UniquePtr<StructuredBufferPool> structuredBufferPool;
 
 		inline static Array<IResourcePool*> pools;
 		////////////////////////////////////////////////////////////////// 

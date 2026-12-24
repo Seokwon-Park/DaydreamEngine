@@ -47,6 +47,17 @@ namespace Daydream
 				break;
 			}
 
+			case ShaderReflectionDataType::StructuredBuffer:
+			{
+				D3D12_ROOT_PARAMETER rootParam = {};
+				rootParam.ParameterType = D3D12_ROOT_PARAMETER_TYPE_SRV;
+				rootParam.Descriptor.ShaderRegister = data.binding;
+				rootParam.Descriptor.RegisterSpace = data.set;
+				rootParam.ShaderVisibility = GraphicsUtility::DirectX12::GetD3D12ShaderVisibility(data.stages);
+				rootParameters.Add(rootParam);
+				break;
+			}
+
 			case ShaderReflectionDataType::Texture:
 			{
 				D3D12_DESCRIPTOR_RANGE srvRange{};

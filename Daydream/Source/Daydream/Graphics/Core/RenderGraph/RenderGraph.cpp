@@ -400,6 +400,10 @@ namespace Daydream
 			{
 				isFound = overrides.HasConstant(name) || blackboard.HasConstant(name);
 			}
+			else if (binding.shaderResourceType == ShaderReflectionDataType::StructuredBuffer)
+			{
+				isFound = overrides.HasBuffer(name) || blackboard.HasBuffer(name);
+			}
 			else
 			{
 				isFound = overrides.HasTexture(name) || blackboard.HasTexture(name);

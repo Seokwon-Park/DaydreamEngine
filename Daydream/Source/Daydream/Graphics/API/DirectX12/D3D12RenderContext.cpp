@@ -178,6 +178,15 @@ namespace Daydream
 		GetD3D12ActiveCommandList()->SetGraphicsRootDescriptorTable(d3d12PipelineState->GetDescriptorTableIndex(samplerName), d3d12Sampler->GetSamplerHandle());
 	}
 
+	void D3D12RenderContext::BindStructuredBuffer(const String& _name, const GPUBuffer* _buffer)
+	{
+		if (currentGraphicsPipelineState->GetBindingInfo(_name) == nullptr) return;
+
+		const D3D12GraphicsPipelineState* d3d12PipelineState = Cast<const D3D12GraphicsPipelineState*>(currentGraphicsPipelineState);
+		const D3D12GPUBuffer* structuredBuffer = Cast<const D3D12GPUBuffer*>(_buffer);
+		GetD3D12ActiveCommandList()->SetGraphicsRootShaderResourceView(d3d12PipelineState->GetDescriptorTableIndex(_name), structuredBuffer->GetID3D12Resource()->GetGPUVirtualAddress());
+	}
+
 	void D3D12RenderContext::BindConstantBuffer(const String& _name, const GPUBuffer* _buffer)
 	{
 		if (_buffer == nullptr) return;

@@ -113,6 +113,21 @@ namespace Daydream
 		return constantBuffer;
 	}
 
+	StructuredBuffer::StructuredBuffer(UniquePtr<GPUBuffer> _buffer)
+		:Buffer(std::move(_buffer))
+	{
+	}
+
+	UniquePtr<StructuredBuffer> StructuredBuffer::Create(UInt32 _size)
+	{
+		BufferDesc desc{};
+		desc.bufferUsage = BufferUsage::ShaderResource;
+		desc.memoryUsage = MemoryUsage::Dynamic;
+		desc.size = _size;
+
+		return MakeUnique<StructuredBuffer>(Renderer::GetRenderDevice()->CreateGPUBuffer(desc));
+	}
+
 	UploadBuffer::UploadBuffer(UniquePtr<GPUBuffer> _buffer)
 		:Buffer(std::move(_buffer))
 	{

@@ -39,6 +39,8 @@ namespace Daydream
 		pools.Add(uploadBufferPool.Get());
 		constantBufferPool = MakeUnique<ConstantBufferPool>();
 		pools.Add(constantBufferPool.Get());
+		structuredBufferPool = MakeUnique<StructuredBufferPool>();
+		pools.Add(structuredBufferPool.Get());
 
 		commandQueues.Resize(MaxCommandListsInFlight);
 		for (auto& commandList : commandQueues)
@@ -114,6 +116,7 @@ namespace Daydream
 		texturePool = nullptr;
 		uploadBufferPool = nullptr;
 		constantBufferPool = nullptr;
+		structuredBufferPool = nullptr;
 
 		skybox = nullptr;
 
@@ -344,6 +347,23 @@ namespace Daydream
 		EnqueueCommand([_name = _name, _buffer]()
 			{
 				renderContext->BindConstantBuffer(_name, _buffer->GetGPUBuffer());
+			});
+	}
+
+	void Renderer::BindStructuredBuffer(const String& _name, const StructuredBuffer* _buffer)
+	{
+		EnqueueCommand([_name = _name, _buffer]()
+			{
+				renderContext->BindStructuredBuffer(_name, _buffer->GetGPUBuffer());
+			});
+	}
+
+	void Renderer::UpdateStructuredBuffer(StructuredBuffer* _buffer, const void* _data, UInt32 _size)
+	{
+		// Copied, because the render thread runs this later.
+		EnqueueCommand([_buffer, data = ToArray(static_cast<const UInt8*>(_data), _size)]()
+			{
+				_buffer->UpdateData(data.Data(), static_cast<UInt32>(data.Size()));
 			});
 	}
 

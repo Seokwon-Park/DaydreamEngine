@@ -86,6 +86,16 @@ namespace Daydream
 	protected:
 	};
 
+	// An array of any length that shaders read as StructuredBuffer<T>.
+	class StructuredBuffer : public Buffer
+	{
+	public:
+		StructuredBuffer(UniquePtr<GPUBuffer> _buffer);
+		~StructuredBuffer() {}
+
+		static UniquePtr<StructuredBuffer> Create(UInt32 _size);
+	};
+
 	class UploadBuffer : public Buffer
 	{
 	public:
