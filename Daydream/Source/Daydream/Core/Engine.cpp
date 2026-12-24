@@ -6,7 +6,6 @@
 #include "Daydream/Graphics/Cache/GraphicsCacheRegistry.h"
 #include "Daydream/Graphics/Core/Renderer.h"
 #include "Daydream/Gui/Gui.h"
-#include "Daydream/Scene/Components/ComponentRegistry.h"
 
 namespace Daydream
 {
@@ -23,7 +22,6 @@ namespace Daydream
 		// 시작하다가 실패하면 BeginFrame을 거치지 않고 여기로 온다
 		Renderer::EnableRenderThread(false);
 
-		ComponentRegistry::Shutdown();
 		gui.Reset();
 		Renderer::WaitGPUIdle();
 		AssetManager::Shutdown();
@@ -62,7 +60,6 @@ namespace Daydream
 
 		gui = MakeUnique<Gui>(*window);
 
-		ComponentRegistry::Init();
 		Renderer::PostInit();
 
 		frameLimit = _options.frameCount;

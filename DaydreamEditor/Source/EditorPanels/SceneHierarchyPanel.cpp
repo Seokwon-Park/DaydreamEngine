@@ -176,7 +176,7 @@ namespace Daydream
 			}
 			if (Reverie::MenuItem(_gui, "Create Camera"))
 			{
-				CreateEntity("Camera")->AddComponent<CameraComponent>();
+				scene->store.Set(CreateEntity("Camera")->GetHandle(), CameraComponent{});
 			}
 			return;
 		}

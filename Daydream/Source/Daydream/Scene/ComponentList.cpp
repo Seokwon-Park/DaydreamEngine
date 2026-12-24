@@ -1,6 +1,7 @@
 #include "DaydreamPCH.h"
 #include "ComponentList.h"
 
+#include "Components/CameraComponent.h"
 #include "Components/LightComponents.h"
 #include "Components/MeshRendererComponent.h"
 #include "Components/SkyComponent.h"
@@ -54,6 +55,7 @@ namespace Daydream
 	void AddEngineComponents(ComponentList& _components)
 	{
 		_components.Add<MeshRendererComponent>("MeshRenderer");
+		_components.Add<CameraComponent>("Camera");
 		_components.Add("DirectionalLight", DirectionalLightComponent{}, "Light");
 		_components.Add("PointLight", PointLightComponent{}, "Light");
 		_components.Add("SpotLight", SpotLightComponent{}, "Light");

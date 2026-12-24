@@ -298,7 +298,6 @@
     <ClInclude Include="Source\Daydream\Scene\ComponentList.h" />
     <ClInclude Include="Source\Daydream\Scene\Components\CameraComponent.h" />
     <ClInclude Include="Source\Daydream\Scene\Components\Component.h" />
-    <ClInclude Include="Source\Daydream\Scene\Components\ComponentRegistry.h" />
     <ClInclude Include="Source\Daydream\Scene\Components\LightComponents.h" />
     <ClInclude Include="Source\Daydream\Scene\Components\MeshRendererComponent.h" />
     <ClInclude Include="Source\Daydream\Scene\Components\PropertyType.h" />
@@ -520,7 +519,6 @@
     <ClCompile Include="Source\Daydream\Scene\ComponentList.cpp" />
     <ClCompile Include="Source\Daydream\Scene\Components\CameraComponent.cpp" />
     <ClCompile Include="Source\Daydream\Scene\Components\Component.cpp" />
-    <ClCompile Include="Source\Daydream\Scene\Components\ComponentRegistry.cpp" />
     <ClCompile Include="Source\Daydream\Scene\Components\LightComponents.cpp" />
     <ClCompile Include="Source\Daydream\Scene\Components\MeshRendererComponent.cpp" />
     <ClCompile Include="Source\Daydream\Scene\Components\SkyComponent.cpp" />

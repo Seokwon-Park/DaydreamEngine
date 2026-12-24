@@ -708,9 +708,6 @@
     <ClInclude Include="Source\Daydream\Scene\Components\Component.h">
       <Filter>Source\Daydream\Scene\Components</Filter>
     </ClInclude>
-    <ClInclude Include="Source\Daydream\Scene\Components\ComponentRegistry.h">
-      <Filter>Source\Daydream\Scene\Components</Filter>
-    </ClInclude>
     <ClInclude Include="Source\Daydream\Scene\Components\LightComponents.h">
       <Filter>Source\Daydream\Scene\Components</Filter>
     </ClInclude>
@@ -1368,9 +1365,6 @@
       <Filter>Source\Daydream\Scene\Components</Filter>
     </ClCompile>
     <ClCompile Include="Source\Daydream\Scene\Components\Component.cpp">
-      <Filter>Source\Daydream\Scene\Components</Filter>
-    </ClCompile>
-    <ClCompile Include="Source\Daydream\Scene\Components\ComponentRegistry.cpp">
       <Filter>Source\Daydream\Scene\Components</Filter>
     </ClCompile>
     <ClCompile Include="Source\Daydream\Scene\Components\LightComponents.cpp">

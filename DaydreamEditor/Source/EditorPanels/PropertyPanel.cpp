@@ -4,7 +4,6 @@
 #include <algorithm>
 
 #include "Daydream/Graphics/Resources/Material.h"
-#include "Daydream/Scene/Components/ComponentRegistry.h"
 
 #include "ReverieGUI/ReverieGUI.h"
 
@@ -296,16 +295,6 @@ namespace Daydream
 				_name.ToLower();
 				return _name.Contains(query);
 			};
-
-		for (const auto& [name, functions] : ComponentRegistry::GetComponentMap())
-		{
-			if (!isFound(name) || functions.hasFunc(selectedEntity)) continue;
-
-			if (Reverie::MenuItem(_gui, ToView(name)))
-			{
-				functions.createFunc(selectedEntity);
-			}
-		}
 
 		DreamECS::EntityStore& store = selectedEntity->GetScene()->store;
 		const Entity entity = selectedEntity->GetHandle();

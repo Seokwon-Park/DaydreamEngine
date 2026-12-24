@@ -1,40 +1,17 @@
 #pragma once
 
-#include "Component.h"
-#include "Daydream/Graphics/Resources/Struct/ViewProjectionData.h"
+#include "PropertyType.h"
 
 namespace Daydream
 {
-	class CameraComponent : public Component
+	// What a camera sees. It looks along the forward direction of the entity.
+	// Nothing draws through it yet, the editor uses its own camera.
+	struct CameraComponent
 	{
-	public:
-		DEFINE_COMPONENT_NAME(CameraComponent);
-
-		CameraComponent();
-		virtual ~CameraComponent();
-
-		virtual void Init() override;
-		virtual void Update(Float32 _deltaTime) override;
-
-		virtual void OnPropertyChanged() override{};
-
-		const ViewProjectionData& GetCameraViewProj() { return viewProjData; }
-
-
-		REFLECT_START()
-		REFLECT_END()
-	private:
-		void UpdateViewMatrix();
-		void UpdateProjectionMatrix();
-		void UpdateViewProjectionMatrix();
-
-		Float32 nearPlane, farPlane;
-		Float32 fovy;
-		Float32 orthoSize;
-		Float32 aspectRatio;
-
-		ProjectionType projectionType = ProjectionType::Perspective;
-
-		ViewProjectionData viewProjData;
+		Float32 fieldOfView = 60.0f;   // vertical, in degrees
+		Float32 nearPlane = 0.1f;
+		Float32 farPlane = 1000.0f;
 	};
+
+	Array<Field> GetFields(CameraComponent& _camera);
 }
