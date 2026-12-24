@@ -1,7 +1,6 @@
 #include "DaydreamPCH.h"
 #include "RenderGraph.h"
 
-#include "Daydream/Asset/AssetManager.h"
 #include "Daydream/Graphics/Core/Renderer.h"
 #include "Daydream/Graphics/Resources/Struct/TransformData.h"
 #include "Daydream/Graphics/Utility/GraphicsUtility.h"
@@ -41,9 +40,9 @@ namespace Daydream
 		}
 	}
 
-	RenderGraph::RenderGraph()
+	RenderGraph::RenderGraph(const Mesh* _quad)
+		: quadMesh(_quad)
 	{
-		quadMesh = AssetManager::GetAsset<Mesh>(AssetDefaults::QuadMeshHandle);
 	}
 
 	RenderGraph::~RenderGraph()

@@ -23,6 +23,7 @@ namespace Daydream
 	class TextureCube;
 	class TextureView;
 	class ConstantBuffer;
+	class ShaderPipeline;
 	class GraphicsPipelineState;
 
 	struct RenderingInfo;
@@ -84,6 +85,8 @@ namespace Daydream
 		virtual void CopyDataToTexture(const GPUTexture* _dst, const void* _data) {};
 		virtual void CopyTexture(const GPUTexture* _src, const GPUTexture* _dst, const TextureCopyRegion& _region) {};
 
+		// Only D3D12 needs these. It has no mip generation of its own, so GenerateMips draws _quad with _resizePipeline.
+		virtual void SetMipGenerationAssets(ShaderPipeline* _resizePipeline, const Mesh* _quad) {}
 		virtual void GenerateMips(GPUTexture* _texture) {};
 
 		virtual void TransitionTextureState(GPUTexture* _texture,

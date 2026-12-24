@@ -138,6 +138,12 @@ namespace Daydream
 		instance->CreateBuiltinMesh();
 		instance->CreateBuiltinShaderPipeline();
 
+		// GetAsset gives an asset its ID when it loads it, but these are already loaded. A material file is written with the IDs of its textures.
+		for (const auto& [handle, asset] : instance->loadedAssetCache)
+		{
+			asset->SetAssetHandle(handle);
+		}
+
 		AssetMetadata metadata;
 		metadata.handle = AssetDefaults::MaterialHandle;
 		metadata.filePath = "";

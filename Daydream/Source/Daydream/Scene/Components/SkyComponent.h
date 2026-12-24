@@ -13,7 +13,7 @@ namespace Daydream
 		Float32 intensity = 1.0f;
 	};
 
-	SkyComponent CreateDefaultSky();          // Needs AssetManager
+	SkyComponent CreateDefaultSky();
 
 	Array<Field> GetFields(SkyComponent& _sky);
 }

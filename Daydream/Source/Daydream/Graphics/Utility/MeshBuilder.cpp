@@ -30,7 +30,7 @@ namespace Daydream
 				const UInt32 b = left[_corner];
 				const UInt32 c = left[(_corner + 1) % left.Size()];
 				if (!isLeftTurn(a, b, c)) return false;
-				return std::none_of(left.begin(), left.end(), [&](UInt32 _point)
+				return !DreamSTL::AnyOf(left.begin(), left.end(), [&](UInt32 _point)
 				{
 					return _point != a && _point != b && _point != c && isLeftTurn(a, b, _point) && isLeftTurn(b, c, _point) && isLeftTurn(c, a, _point);
 				});

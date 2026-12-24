@@ -44,7 +44,8 @@ namespace Daydream
 	class RenderGraph
 	{
 	public:
-		RenderGraph();
+		// _quad covers the screen in passes that have nothing to draw.
+		explicit RenderGraph(const Mesh* _quad);
 		~RenderGraph();
 
 		RenderGraphResourceHandle AddResource(const String& _name, const RenderGraphResourceDesc& _desc);
@@ -100,6 +101,6 @@ namespace Daydream
 		Array<UInt32> executionOrder;
 		HashMap<String, bool> reported;
 
-		Mesh* quadMesh = nullptr;
+		const Mesh* quadMesh = nullptr;
 	};
 }

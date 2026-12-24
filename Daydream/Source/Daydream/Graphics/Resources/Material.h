@@ -9,12 +9,6 @@ namespace Daydream
 	class GraphicsPipelineState;
 	class Texture2D;
 
-	struct TextureBinding
-	{
-		AssetHandle handle = AssetHandle();
-		Texture2D* cache = nullptr;
-	};
-
 	struct MaterialData
 	{
 		String name;
@@ -42,11 +36,11 @@ namespace Daydream
 		Material(const ShaderPipeline* _shaderGroup);
 		~Material();
 
-		void SetTextureBinding(StringID _name, AssetHandle _textureHandle);
+		void SetTextureBinding(StringID _name, Texture2D* _texture);
 		//void SetTextureCube(const String& _name, SharedPtr<TextureCube> _textureCube);
 		//void SetConstantBuffer(const String& _name, SharedPtr<ConstantBuffer> _constantBuffer);
 
-		inline const HashMap<StringID, TextureBinding>& GetTextureBindings() const { return textures; }
+		inline const HashMap<StringID, Texture2D*>& GetTextureBindings() const { return textures; }
 		//inline const HashMap<String, SharedPtr<TextureCube>>& GetAllTextureCube() { return textureCubes; }
 		//inline const HashMap<String, SharedPtr<ConstantBuffer>>& GetAllConstantBuffer() { return cbuffers; }
 
@@ -59,7 +53,7 @@ namespace Daydream
 		bool isOverrideBS = false;
 
 		HashMap<StringID, ShaderReflectionDataType> textureBindingMap;
-		HashMap<StringID, TextureBinding> textures;
+		HashMap<StringID, Texture2D*> textures;
 
 	private:
 	};

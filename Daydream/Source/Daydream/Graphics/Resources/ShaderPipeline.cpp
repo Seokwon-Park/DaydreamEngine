@@ -1,7 +1,6 @@
 #include "DaydreamPCH.h"
 #include "ShaderPipeline.h"
 
-#include "Daydream/Asset/AssetManager.h"
 
 namespace Daydream
 {

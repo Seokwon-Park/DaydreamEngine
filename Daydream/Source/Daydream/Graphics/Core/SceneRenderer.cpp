@@ -12,7 +12,7 @@ namespace Daydream
 {
 	SceneRenderer::SceneRenderer()
 	{
-		renderGraph = MakeUnique<RenderGraph>();
+		renderGraph = MakeUnique<RenderGraph>(AssetManager::GetAsset<Mesh>(AssetDefaults::QuadMeshHandle));
 		skyboxMesh = AssetManager::GetAsset<Mesh>(AssetDefaults::SkyboxSphereHandle);
 
 		Texture2DDesc desc;

@@ -9,13 +9,15 @@
 
 namespace Daydream
 {
+	struct RendererAssets;
+
 	class Skybox
 	{
 	public:
 		Skybox();
 		~Skybox();
 
-		void CreateResources();
+		void CreateResources(const RendererAssets& _assets);
 		void GenerateDefault();
 		void Update();
 
@@ -74,7 +76,6 @@ namespace Daydream
 		GraphicsPipelineState* equirectangularPSO = nullptr;
 		GraphicsPipelineState* irradiancePSO = nullptr;
 		GraphicsPipelineState* prefilterPSO = nullptr;
-		GraphicsPipelineState* resizePSO = nullptr;
 		GraphicsPipelineState* brdfPSO = nullptr;
 
 		Mesh* boxMesh = nullptr;
@@ -84,7 +85,6 @@ namespace Daydream
 
 		Texture2D* equirectangularTexture = nullptr; // 2D->Cube 원본 텍스쳐
 		Texture2D* requestedTexture = nullptr; // the last one given to SetEnvironment
-		Texture2D* equirectangularDropTarget; // dummy(No Texture)
 		UniquePtr<TextureView> equirectangularSRV; // 2D->Cube 원본 텍스쳐뷰
 
 		Array<UniquePtr<Texture2D>> equirectangularResultTextures;
@@ -103,8 +103,5 @@ namespace Daydream
 
 		UniquePtr<Texture2D> BRDFTexture;
 		UniquePtr<TextureView> BRDFRTV;
-
-		UniquePtr<Texture2D> resizeTexture;
-		UniquePtr<TextureView> resizeRTV;
 	};
 }

@@ -7,7 +7,6 @@
 #include "D3D12TextureCube.h"
 #include "D3D12Buffer.h"
 #include "D3D12Utility.h"
-#include "Daydream/Asset/AssetManager.h"
 #include "Daydream/Graphics/Resources/Mesh.h"
 #include "Daydream/Graphics/Cache/GraphicsCacheRegistry.h"
 #include "Daydream/Graphics/Core/Renderer.h"
@@ -315,6 +314,12 @@ namespace Daydream
 		}
 	}
 
+	void D3D12RenderContext::SetMipGenerationAssets(ShaderPipeline* _resizePipeline, const Mesh* _quad)
+	{
+		mipPipeline = _resizePipeline;
+		mipQuad = _quad;
+	}
+
 	//TODO : using ComputeShader Later
 	void D3D12RenderContext::GenerateMips(GPUTexture* _texture)
 	{
@@ -383,17 +388,16 @@ namespace Daydream
 
 
 		GraphicsPipelineStateDesc resizeDesc;
-		resizeDesc.InitWithShaderPipeline(AssetManager::GetAsset<ShaderPipeline>(AssetDefaults::ResizePipelineHandle));
+		resizeDesc.InitWithShaderPipeline(mipPipeline);
 		resizeDesc.renderTargetFormats = { _texture->GetFormat() };
 		auto resizePSO = GraphicsCacheRegistry::RequestPipelineState(resizeDesc);
-		auto quadMesh = AssetManager::GetAsset<Mesh>(AssetDefaults::QuadMeshHandle);
 
 		BindPipelineState(resizePSO);
 		D3D12GraphicsPipelineState* d3d12PipelineState = Cast<D3D12GraphicsPipelineState*>(resizePSO);
 		const D3D12Sampler* sampler = Cast<const D3D12Sampler*>(GraphicsCacheRegistry::RequestSampler({}));
 		GetD3D12ActiveCommandList()->SetGraphicsRootDescriptorTable(d3d12PipelineState->GetDescriptorTableIndex("TextureSampler"), sampler->GetSamplerHandle());
-		BindVertexBuffer(quadMesh->GetVertexBuffer()->GetGPUBuffer(), quadMesh->GetVertexBuffer()->GetStride());
-		BindIndexBuffer(quadMesh->GetIndexBuffer()->GetGPUBuffer());
+		BindVertexBuffer(mipQuad->GetVertexBuffer()->GetGPUBuffer(), mipQuad->GetVertexBuffer()->GetStride());
+		BindIndexBuffer(mipQuad->GetIndexBuffer()->GetGPUBuffer());
 		GetD3D12ActiveCommandList()->IASetPrimitiveTopology(D3D_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
 
 		for (UInt32 mip = 1; mip < mipLevels; mip++)
@@ -445,7 +449,7 @@ namespace Daydream
 				GetD3D12ActiveCommandList()->DiscardResource(d3d12Texture->GetID3D12Resource(), &discardRegion);
 
 				GetD3D12ActiveCommandList()->OMSetRenderTargets(1, &rtvHandles[currentIndex], false, nullptr);
-				GetD3D12ActiveCommandList()->DrawIndexedInstanced(quadMesh->GetIndexCount(), 1, 0, 0, 0);
+				GetD3D12ActiveCommandList()->DrawIndexedInstanced(mipQuad->GetIndexCount(), 1, 0, 0, 0);
 
 				barrier.Transition.StateBefore = D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE;
 				barrier.Transition.StateAfter = D3D12_RESOURCE_STATE_RENDER_TARGET;

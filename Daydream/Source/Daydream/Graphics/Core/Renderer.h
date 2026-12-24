@@ -4,6 +4,7 @@
 #include "RenderCommandList.h"
 #include "RenderCommandQueue.h"
 #include "RenderThread.h"
+#include "RendererAssets.h"
 
 #include "Daydream/Core/Window.h"
 #include "Daydream/Graphics/Core/RenderDevice.h"
@@ -50,7 +51,7 @@ namespace Daydream
 		}
 
 		static bool Init(RendererAPIType _API); // 실패해도 Shutdown을 불러야 한다
-		static void PostInit();
+		static void PostInit(const RendererAssets& _assets);
 		static void Shutdown();
 
 		static void WaitGPUIdle();

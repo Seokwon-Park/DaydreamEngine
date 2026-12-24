@@ -4,7 +4,6 @@
 #include "Daydream/Graphics/Core/Renderer.h"
 #include "Daydream/Graphics/States/PipelineState/GraphicsPipelineState.h"
 #include "Daydream/Graphics/Cache/GraphicsCacheRegistry.h"
-#include "Daydream/Asset/AssetManager.h"
 
 namespace Daydream
 {
@@ -20,7 +19,7 @@ namespace Daydream
 		//textureCubes.clear();
 	}
 
-	void Material::SetTextureBinding(StringID _name, AssetHandle _textureHandle)
+	void Material::SetTextureBinding(StringID _name, Texture2D* _texture)
 	{
 		if (textureBindingMap.Find(_name) == textureBindingMap.end())
 		{
@@ -31,8 +30,7 @@ namespace Daydream
 			DAYDREAM_CORE_ERROR("[Material] There is no material Texture. Binding Name : {}", _name.ToString());
 			return;
 		}
-		textures[_name].handle = _textureHandle;
-		textures[_name].cache = AssetManager::GetAsset<Texture2D>(textures[_name].handle);
+		textures[_name] = _texture;
 	}
 
 	//void Material::SetTextureCube(const String& _name, SharedPtr<TextureCube> _texture)

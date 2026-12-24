@@ -9,6 +9,24 @@
 
 namespace Daydream
 {
+	namespace
+	{
+		RendererAssets FindRendererAssets()
+		{
+			return
+			{
+				.equirectangularPipeline = AssetManager::GetAsset<ShaderPipeline>(AssetDefaults::EquirectangularPipelineHandle),
+				.irradiancePipeline = AssetManager::GetAsset<ShaderPipeline>(AssetDefaults::IrradiancePipelineHandle),
+				.prefilterPipeline = AssetManager::GetAsset<ShaderPipeline>(AssetDefaults::PrefilterPipelineHandle),
+				.brdfPipeline = AssetManager::GetAsset<ShaderPipeline>(AssetDefaults::BRDFPipelineHandle),
+				.resizePipeline = AssetManager::GetAsset<ShaderPipeline>(AssetDefaults::ResizePipelineHandle),
+				.quadMesh = AssetManager::GetAsset<Mesh>(AssetDefaults::QuadMeshHandle),
+				.boxMesh = AssetManager::GetAsset<Mesh>(AssetDefaults::BoxMeshHandle),
+				.defaultSky = AssetManager::GetAsset<Texture2D>(AssetDefaults::SkyPanoramaHandle),
+			};
+		}
+	}
+
 	Engine::Engine() = default;
 
 	Engine::~Engine()
@@ -60,7 +78,7 @@ namespace Daydream
 
 		gui = MakeUnique<Gui>(*window);
 
-		Renderer::PostInit();
+		Renderer::PostInit(FindRendererAssets());
 
 		frameLimit = _options.frameCount;
 		isRunning = true;
