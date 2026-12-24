@@ -171,6 +171,17 @@ namespace Daydream
 			});
 	}
 
+	void Renderer::SetVSync(DaydreamWindow* _window, bool _enabled)
+	{
+		_window->SetVSync(_enabled);
+		Swapchain* swapchain = windowSwapchainMap[_window].Get();
+		// 렌더 스레드가 화면에 내는 동안 바뀌지 않도록 명령으로 보낸다
+		EnqueueCommand([swapchain, _enabled]()
+			{
+				swapchain->SetVSync(_enabled);
+			});
+	}
+
 	void Renderer::EnableRenderThread(bool _enabled)
 	{
 		if (renderThread)

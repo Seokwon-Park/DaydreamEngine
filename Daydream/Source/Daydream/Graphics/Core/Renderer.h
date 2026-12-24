@@ -56,6 +56,7 @@ namespace Daydream
 		static bool CreateSwapchain(DaydreamWindow& _window);
 		static const Swapchain* GetSwapchain(DaydreamWindow* _window) { return windowSwapchainMap[_window].Get(); }
 		static void OnSwapchainResize(DaydreamWindow* _window, UInt32 _width, UInt32 _height);
+		static void SetVSync(DaydreamWindow* _window, bool _enabled); // 지금 켜져 있는지는 창의 IsVSync로 안다
 
 		static void BeginFrame(DaydreamWindow* _window);
 		static void EndFrame(DaydreamWindow* _window);

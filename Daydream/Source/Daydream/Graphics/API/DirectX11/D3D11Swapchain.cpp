@@ -16,7 +16,7 @@ namespace Daydream
 		sampleDesc.Count = 1;    // 샘플 수 (1이면 MSAA 비활성화)
 		sampleDesc.Quality = 0;  // 품질 레벨 (0이면 기본값)
 
-		DXGI_MODE_DESC bufferDesc;
+		DXGI_MODE_DESC bufferDesc{}; // 주사율과 배율은 0으로 두어 DXGI가 고르게 한다
 		bufferDesc.Width = _desc.width;
 		bufferDesc.Height = _desc.height;
 		//bufferDesc.RefreshRate 

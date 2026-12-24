@@ -319,6 +319,9 @@ namespace Daydream
 			Reverie::Separator(_gui);
 			if (Reverie::MenuItem(_gui, "Test", { .checked = isTestOpen })) isTestOpen = !isTestOpen;
 			Reverie::Separator(_gui);
+			DaydreamWindow& mainWindow = Application::GetInstance().GetMainWindow();
+			if (Reverie::MenuItem(_gui, "VSync", { .checked = mainWindow.IsVSync() })) Renderer::SetVSync(&mainWindow, !mainWindow.IsVSync());
+			Reverie::Separator(_gui);
 			if (Reverie::MenuItem(_gui, "Reset Layout")) SetDefaultDockLayout(_gui);
 		}
 	}
