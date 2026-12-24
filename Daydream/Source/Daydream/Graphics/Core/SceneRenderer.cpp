@@ -177,26 +177,16 @@ namespace Daydream
 		RenderGraphDrawList drawList{};
 
 		Vector3 cameraPos = _cameraData.transform.position;
-		for (Entity entityHandle : _scene->GetAllEntities())
-		{
-			GameEntity* entity = _scene->GetEntity(entityHandle);
-			MeshRendererComponent* meshRenderer = entity->GetComponent<MeshRendererComponent>();
-
-			TransformComponent* transform = entity->GetComponent<TransformComponent>();
-
-			if (meshRenderer)
+		_scene->store.ForEach<MeshRendererComponent>([&](Entity _entity, const MeshRendererComponent& _renderer)
 			{
-				Mesh* mesh = AssetManager::GetAsset<Mesh>(meshRenderer->GetMeshHandle());
-				Material* material = AssetManager::GetAsset<Material>(meshRenderer->GetMaterialHandle());
+				Mesh* mesh = AssetManager::GetAsset<Mesh>(_renderer.mesh);
+				Material* material = AssetManager::GetAsset<Material>(_renderer.material);
+				if (mesh == nullptr || material == nullptr) return;
 
-				if (mesh && material)
-				{
-					Float32 distanceToCamera = Vector3::Distance(cameraPos, transform->GetTransform().position);
-
-					drawList.AddDrawObject(mesh, material, transform->GetWorldMatrix(), distanceToCamera);
-				}
-			}
-		}
+				const TransformComponent* transform = _scene->GetEntity(_entity)->GetComponent<TransformComponent>();
+				const Float32 distanceToCamera = Vector3::Distance(cameraPos, transform->GetTransform().position);
+				drawList.AddDrawObject(mesh, material, transform->GetWorldMatrix(), distanceToCamera);
+			});
 		return drawList;
 	}
 

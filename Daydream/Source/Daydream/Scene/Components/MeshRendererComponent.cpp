@@ -3,19 +3,12 @@
 
 namespace Daydream
 {
-	MeshRendererComponent::MeshRendererComponent()
+	Array<Field> GetFields(MeshRendererComponent& _renderer)
 	{
-	}
-
-	MeshRendererComponent::~MeshRendererComponent()
-	{
-	}
-
-	void MeshRendererComponent::Init()
-	{
-	}
-
-	void MeshRendererComponent::Update(Float32 _deltaTime)
-	{
+		return
+		{
+			{ "mesh", FieldType::Mesh, &_renderer.mesh },
+			{ "material", FieldType::Material, &_renderer.material },
+		};
 	}
 }

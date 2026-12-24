@@ -3,7 +3,6 @@
 #include "ReverieGUI/ReverieGUI.h"
 
 #include "Daydream/Scene/Components/LightComponents.h"
-#include "Daydream/Scene/Components/MeshRendererComponent.h"
 #include "Daydream/Scene/Components/SkyComponent.h"
 
 namespace Daydream
@@ -59,8 +58,6 @@ namespace Daydream
 		activeScene->CreateGameEntityFromModel(AssetManager::GetAssetHandleByPath("Asset/Model/scene.gltf"));
 		//activeScene->CreateGameEntityFromModel(AssetManager::GetAssetHandleByPath("Asset/Model/Ceberus/Cerberus_LP.FBX"));
 		//activeScene->CreateGameEntityFromModel(AssetManager::GetAssetHandleByPath("Asset/Model/cerberusgun/scene.gltf"));
-
-		//MeshRendererComponent* component3 = entity->AddComponent<MeshRendererComponent>();
 
 		////////////////////////Light////////////////////////////
 		activeScene->store.Set(activeScene->CreateGameEntity("Directional Light"), DirectionalLightComponent{});

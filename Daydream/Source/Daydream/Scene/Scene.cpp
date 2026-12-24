@@ -125,42 +125,14 @@ namespace Daydream
 		TransformComponent* transform = nodeEntity->GetComponent<TransformComponent>();
 		transform->SetTransform(_curNode.transform);
 
-		// 3. 메쉬 처리 로직 (1개 vs N개)
+		// 메쉬
 		if (_curNode.meshIndex != -1)
 		{
-			UInt32 index = _curNode.meshIndex;
 			AssetHandle meshHandle = _meshHandles[_curNode.meshIndex];
 			AssetHandle materialHandle = _matHandles[_curNode.materialIndex];
 
-			MeshRendererComponent* meshRenderer = nodeEntity->AddComponent<MeshRendererComponent>();
-			meshRenderer->SetMesh(meshHandle);
-			meshRenderer->SetMaterial(materialHandle);
+			store.Set(entityHandle, MeshRendererComponent{ .mesh = meshHandle, .material = materialHandle });
 		}
-		//else if (_curNode.meshIndices.size() > 1)
-		//{
-		//	// [Case B] 메쉬가 여러 개 -> 자식 엔티티(Sub-mesh)로 분리
-		//	for (auto meshIndex : _curNode.meshIndices)
-		//	{
-		//		AssetHandle meshHandle = _model->GetMeshes()[meshIndex];
-		//		AssetHandle materialHandle = _model->GetMaterials()[modelData->meshes[meshIndex].materialIndex];
-
-		//		SharedPtr<Mesh> meshAsset = AssetManager::GetAsset<Mesh>(meshHandle);
-
-		//		// 이름 결정: "노드이름_메쉬이름" 혹은 그냥 "메쉬이름"
-		//		String subName = meshAsset ? meshAsset->GetAssetName() : "SubMesh";
-
-		//		// 주인(nodeEntity)의 자식으로 생성
-		//		GameEntity* subEntity = CreateGameEntity(entityName + "_" + subName);
-		//		subEntity->SetParent(nodeEntity->GetHandle());
-
-		//		// 서브 엔티티의 트랜스폼은 Identity (부모인 nodeEntity가 위치를 잡고 있으므로)
-		//		nodeEntity->GetComponent<TransformComponent>()->SetTransform(Transform());
-		//		auto meshRenderer = subEntity->AddComponent<MeshRendererComponent>();
-		//		meshRenderer->SetMesh(meshHandle);
-		//		meshRenderer->SetMaterial(materialHandle);
-		//		// materialHandle 설정...
-		//	}
-		//}
 
 		// 재귀 자식 노드 순회 
 		// 여기서 넘겨주는 부모는 방금 만든 nodeEntity

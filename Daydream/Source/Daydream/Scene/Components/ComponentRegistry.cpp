@@ -1,7 +1,6 @@
 #include "DaydreamPCH.h"
 #include "ComponentRegistry.h"
 
-#include "MeshRendererComponent.h"
 #include "CameraComponent.h"
 
 namespace Daydream
@@ -11,7 +10,6 @@ namespace Daydream
 		DAYDREAM_CORE_ASSERT(!instance, "ComponentRegistry must be initialized only 1 time")
 		instance = new ComponentRegistry();
 
-		REGISTER_COMPONENT(MeshRendererComponent);
 		REGISTER_COMPONENT(CameraComponent);
 	}
 
