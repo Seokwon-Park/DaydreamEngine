@@ -1,8 +1,8 @@
 #include "DaydreamPCH.h"
 #include "Skybox.h"
 
-#include "Daydream/Asset/AssetManager.h"
 #include "Daydream/Graphics/Core/Renderer.h"
+#include "Daydream/Graphics/Core/RendererAssets.h"
 #include "Daydream/Graphics/Cache/GraphicsCacheRegistry.h"
 #include "Daydream/Graphics/Utility/MeshGenerator.h"
 
@@ -44,34 +44,28 @@ namespace Daydream
 		resizeMaterial = nullptr;*/
 	}
 
-	void Skybox::CreateResources()
+	void Skybox::CreateResources(const RendererAssets& _assets)
 	{
 		GraphicsPipelineStateDesc desc;
-		desc.InitWithShaderPipeline(AssetManager::GetAsset<ShaderPipeline>(AssetDefaults::EquirectangularPipelineHandle));
+		desc.InitWithShaderPipeline(_assets.equirectangularPipeline);
 		desc.renderTargetFormats = { RenderFormat::R16G16B16A16_FLOAT };
 
 		equirectangularPSO = GraphicsCacheRegistry::RequestPipelineState(desc);
 
-		desc.InitWithShaderPipeline(AssetManager::GetAsset<ShaderPipeline>(AssetDefaults::ResizePipelineHandle));
-		desc.renderTargetFormats = { RenderFormat::R16G16B16A16_FLOAT };
-		resizePSO = GraphicsCacheRegistry::RequestPipelineState(desc);
-
-		desc.InitWithShaderPipeline(AssetManager::GetAsset<ShaderPipeline>(AssetDefaults::IrradiancePipelineHandle));
+		desc.InitWithShaderPipeline(_assets.irradiancePipeline);
 		desc.renderTargetFormats = { RenderFormat::R16G16B16A16_FLOAT };
 		irradiancePSO = GraphicsCacheRegistry::RequestPipelineState(desc);
 
-		desc.InitWithShaderPipeline(AssetManager::GetAsset<ShaderPipeline>(AssetDefaults::PrefilterPipelineHandle));
+		desc.InitWithShaderPipeline(_assets.prefilterPipeline);
 		desc.renderTargetFormats = { RenderFormat::R16G16B16A16_FLOAT };
 		prefilterPSO = GraphicsCacheRegistry::RequestPipelineState(desc);
 
-		equirectangularDropTarget = AssetManager::GetAssetByPath<Texture2D>("Resource/NoTexture.png");
-
-		desc.InitWithShaderPipeline(AssetManager::GetAsset<ShaderPipeline>(AssetDefaults::BRDFPipelineHandle));
+		desc.InitWithShaderPipeline(_assets.brdfPipeline);
 		desc.renderTargetFormats = { RenderFormat::R16G16B16A16_FLOAT };
 		brdfPSO = GraphicsCacheRegistry::RequestPipelineState(desc);
 
-		quadMesh = AssetManager::GetAsset<Mesh>(AssetDefaults::QuadMeshHandle);
-		boxMesh = AssetManager::GetAsset<Mesh>(AssetDefaults::BoxMeshHandle);
+		quadMesh = _assets.quadMesh;
+		boxMesh = _assets.boxMesh;
 
 		////////////////////////////////////////////////////////////////////////////Create Default Skybox TextureCubes;
 		skyboxMipLevels = (UInt32)std::log2f((Float32)skyboxResolution);
@@ -178,25 +172,7 @@ namespace Daydream
 		rtvDesc.layerCount = 1;
 		BRDFRTV = TextureView::Create(BRDFTexture.Get(), rtvDesc);
 
-
-		//////////////////////////////////////Create Resize Texture
-
-		textureDesc.width = skyboxTextureCube->GetWidth();
-		textureDesc.height = skyboxTextureCube->GetHeight();
-		textureDesc.mipLevels = 1;
-		textureDesc.textureUsage = Daydream::TextureUsage::ShaderResource | TextureUsage::RenderTarget;
-		textureDesc.format = RenderFormat::R16G16B16A16_FLOAT;
-
-		resizeTexture = Texture2D::Create(textureDesc);
-
-		rtvDesc.type = TextureViewType::RenderTarget;
-		rtvDesc.baseMip = 0;
-		rtvDesc.mipLevels = 1;
-		rtvDesc.baseLayer = 0;
-		rtvDesc.layerCount = 1;
-		resizeRTV = TextureView::Create(resizeTexture.Get(), rtvDesc);
-
-		equirectangularTexture = AssetManager::GetAssetByPath<Texture2D>("Resource/skybox.hdr");
+		equirectangularTexture = _assets.defaultSky;
 		requestedTexture = equirectangularTexture;
 	}
 

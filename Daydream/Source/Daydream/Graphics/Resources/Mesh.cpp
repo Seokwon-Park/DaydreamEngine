@@ -4,7 +4,6 @@
 
 #include "Daydream/Graphics/Core/Renderer.h"
 
-#include "Daydream/Asset/AssetManager.h"
 
 namespace Daydream
 {

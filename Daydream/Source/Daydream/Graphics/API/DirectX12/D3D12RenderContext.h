@@ -40,6 +40,7 @@ namespace Daydream
 		virtual void CopyTexture(const GPUTexture* _src, const GPUTexture* _dst, const TextureCopyRegion& _region) override;
 
 		//TODO : need to fix
+		virtual void SetMipGenerationAssets(ShaderPipeline* _resizePipeline, const Mesh* _quad) override;
 		virtual void GenerateMips(GPUTexture* _texture) override;
 
 		virtual void TransitionTextureState(GPUTexture* _texture,
@@ -59,6 +60,9 @@ namespace Daydream
 		D3D12RenderDevice* device;
 
 		ComPtr<ID3D12GraphicsCommandList> activeD3D12CommandList;
+
+		ShaderPipeline* mipPipeline = nullptr;
+		const Mesh* mipQuad = nullptr;
 	};
 }
 

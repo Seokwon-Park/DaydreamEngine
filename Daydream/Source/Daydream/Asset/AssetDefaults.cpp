@@ -9,6 +9,8 @@ namespace Daydream
 	const AssetHandle AssetDefaults::MetallicHandle = AssetHandle("00000001-0000-0000-0000-000000000004");
 	const AssetHandle AssetDefaults::AOHandle = AssetHandle("00000001-0000-0000-0000-000000000005");
 
+	const AssetHandle AssetDefaults::SkyPanoramaHandle = AssetHandle("e1e7a0b6-a0a8-4c2d-9baa-7053ab0ba9f7");
+
 	const AssetHandle AssetDefaults::MaterialHandle = AssetHandle("00000001-0000-0000-0001-000000000001");
 
 	//Mesh

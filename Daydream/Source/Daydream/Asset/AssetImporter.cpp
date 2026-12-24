@@ -216,11 +216,11 @@ namespace Daydream
 					ao = AssetDefaults::AOHandle;
 				}
 
-				newMaterial->SetTextureBinding("mat_AlbedoMap", albedo);
-				newMaterial->SetTextureBinding("mat_NormalMap", normal);
-				newMaterial->SetTextureBinding("mat_RoughnessMap", roughness);
-				newMaterial->SetTextureBinding("mat_MetallicMap", metallic);
-				newMaterial->SetTextureBinding("mat_AOMap", ao);
+				newMaterial->SetTextureBinding("mat_AlbedoMap", AssetManager::GetAsset<Texture2D>(albedo));
+				newMaterial->SetTextureBinding("mat_NormalMap", AssetManager::GetAsset<Texture2D>(normal));
+				newMaterial->SetTextureBinding("mat_RoughnessMap", AssetManager::GetAsset<Texture2D>(roughness));
+				newMaterial->SetTextureBinding("mat_MetallicMap", AssetManager::GetAsset<Texture2D>(metallic));
+				newMaterial->SetTextureBinding("mat_AOMap", AssetManager::GetAsset<Texture2D>(ao));
 
 				materialHandle = AssetHandle::Generate();
 				newMaterial->SetAssetHandle(materialHandle);
@@ -251,9 +251,9 @@ namespace Daydream
 				// 텍스처 저장
 				out << YAML::Key << "Textures";
 				out << YAML::BeginMap;
-				for (const auto& [name, textureBinding] : newMaterial->GetTextureBindings())
+				for (const auto& [name, texture] : newMaterial->GetTextureBindings())
 				{
-					out << YAML::Key << name.ToString() << YAML::Value << textureBinding.cache->GetAssetHandle().ToString();
+					out << YAML::Key << name.ToString() << YAML::Value << texture->GetAssetHandle().ToString();
 				}
 				out << YAML::EndMap;
 				out << YAML::EndMap;
@@ -335,7 +335,7 @@ namespace Daydream
 
 				if (handle.IsValid())
 				{
-					newMaterial->SetTextureBinding(slotName, handle);
+					newMaterial->SetTextureBinding(slotName, AssetManager::GetAsset<Texture2D>(handle));
 				}
 			}
 		}

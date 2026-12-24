@@ -516,6 +516,9 @@
     <ClInclude Include="Source\Daydream\Graphics\Core\Renderer.h">
       <Filter>Source\Daydream\Graphics\Core</Filter>
     </ClInclude>
+    <ClInclude Include="Source\Daydream\Graphics\Core\RendererAssets.h">
+      <Filter>Source\Daydream\Graphics\Core</Filter>
+    </ClInclude>
     <ClInclude Include="Source\Daydream\Graphics\Core\RenderingInfo.h">
       <Filter>Source\Daydream\Graphics\Core</Filter>
     </ClInclude>

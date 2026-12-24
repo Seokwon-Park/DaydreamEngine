@@ -87,15 +87,17 @@ namespace Daydream
 		return true;
 	}
 
-	void Renderer::PostInit()
+	void Renderer::PostInit(const RendererAssets& _assets)
 	{
 		if (useRenderThread)
 		{
 			renderContext->EnableThreadedRendering();
 		}
 
+		renderContext->SetMipGenerationAssets(_assets.resizePipeline, _assets.quadMesh);
+
 		skybox = MakeUnique<Skybox>();
-		skybox->CreateResources();
+		skybox->CreateResources(_assets);
 		EnqueuePreFrameCommand([]() {skybox->GenerateDefault(); });
 	}
 
@@ -351,7 +353,7 @@ namespace Daydream
 		// 에디터가 머티리얼을 바꾸는 동안 렌더 스레드가 읽지 않도록 여기서 텍스처를 꺼내 둔다
 		for (const auto& [name, texture] : _material->GetTextureBindings())
 		{
-			BindShaderResourceView(name, texture.cache);
+			BindShaderResourceView(name, texture);
 		}
 	}
 
