@@ -3,7 +3,6 @@
 #include "Application.h"
 
 #include "Base/IO/FileSystem.h"
-#include "Daydream/ImGui/ImGuiLayer.h"
 #include "Daydream/Gui/GuiLayer.h"
 #include "Daydream/Asset/AssetManager.h"
 #include "Daydream/Graphics/Core/Renderer.h"
@@ -17,7 +16,6 @@ namespace Daydream
 	{
 		appSpec = _specification;
 
-		imGuiLayer = nullptr;
 		guiLayer = nullptr;
 	}
 
@@ -75,9 +73,7 @@ namespace Daydream
 
 		AssetManager::CreateBuiltinAssets();
 
-		imGuiLayer = new ImGuiLayer(*mainWindow);
-		AttachOverlay(imGuiLayer);
-		guiLayer = new GuiLayer(*mainWindow, *imGuiLayer);
+		guiLayer = new GuiLayer(*mainWindow);
 		AttachOverlay(guiLayer);
 
 		ComponentRegistry::Init();
@@ -101,23 +97,19 @@ namespace Daydream
 			{
 				layer->OnUpdate(deltaTime);
 			}
-			imGuiLayer->SetMouseEnabled(!guiLayer->OwnsMouse());
-			imGuiLayer->BeginImGui();
-			for (Layer* layer : layerStack)
-				layer->OnImGuiRender();
-			imGuiLayer->EndImGui();
 			Reverie::Context& gui = guiLayer->BeginGui(deltaTime);
 			for (Layer* layer : layerStack)
 				layer->OnGuiRender(gui);
+			// 패널이 방금 불러온 텍스처도 이번 프레임에 그리므로, 그리기 전에 데이터를 올린다
+			Renderer::ExecutePreFrameCommands();
 			guiLayer->EndGui();
 
 			Renderer::BeginRendering(GetMainWindowPtr(), Color::Blue);
-			imGuiLayer->RenderImGui();
 			guiLayer->RenderGui();
 			Renderer::EndRendering(RenderingInfo());
 			Renderer::EndFrame(GetMainWindowPtr());
+			guiLayer->RenderDetachedWindows();
 			Renderer::Submit();
-			imGuiLayer->UpdateImGuiWindows();
 
 			mainWindow->OnUpdateInputState();
 			mainWindow->OnUpdate();

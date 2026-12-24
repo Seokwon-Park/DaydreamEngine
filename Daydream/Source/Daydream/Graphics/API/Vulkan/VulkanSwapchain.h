@@ -5,24 +5,18 @@
 #define VK_USE_PLATFORM_WIN32_KHR
 #endif
 #include "Daydream/Graphics/Core/RenderDevice.h"
-#include "Daydream/Core/Window.h"
 
 #include "VulkanTextureView.h"
 #include "VulkanFrameBuffer.h"
 #include "VulkanRenderDevice.h"
 #include "VulkanRenderCommandList.h"
 
-#define GLFW_INCLUDE_VULKAN
-#include <GLFW/glfw3.h>
-#define GLFW_EXPOSE_NATIVE_WIN32
-#include <GLFW/glfw3native.h>
-
 namespace Daydream
 {
 	class VulkanSwapchain : public Swapchain
 	{
 	public:
-		VulkanSwapchain(VulkanRenderDevice* _device, const DaydreamWindow& _window, const SwapchainDesc& _desc);
+		VulkanSwapchain(VulkanRenderDevice* _device, void* _osWindow, const SwapchainDesc& _desc);
 		virtual ~VulkanSwapchain() override;
 
 		virtual void SetVSync(bool _enabled) override;
@@ -81,6 +75,5 @@ namespace Daydream
 
 		UInt32 currentFrame = 0;
 		UInt32 imageIndex = 0;
-		GLFWwindow* window;
 	};
 }

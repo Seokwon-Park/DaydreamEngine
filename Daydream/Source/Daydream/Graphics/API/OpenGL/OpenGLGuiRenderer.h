@@ -12,7 +12,7 @@ namespace Daydream
 		OpenGLGuiRenderer(OpenGLRenderDevice* _device);
 		~OpenGLGuiRenderer() override;
 
-		void Render(RenderCommandList* _activeCommandList, const Reverie::DrawData& _drawData) override;
+		void Render(RenderCommandList* _activeCommandList, const Reverie::DrawData& _drawData, UInt32 _target) override;
 	private:
 		OpenGLRenderDevice* device;
 		UniquePtr<Reverie::OpenGLRenderer> renderer;

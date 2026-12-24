@@ -11,7 +11,7 @@ namespace Daydream
 	public:
 		D3D12GuiRenderer(D3D12RenderDevice* _device);
 
-		void Render(RenderCommandList* _activeCommandList, const Reverie::DrawData& _drawData) override;
+		void Render(RenderCommandList* _activeCommandList, const Reverie::DrawData& _drawData, UInt32 _target) override;
 	private:
 		D3D12RenderDevice* device;
 		UniquePtr<Reverie::DX12Renderer> renderer;

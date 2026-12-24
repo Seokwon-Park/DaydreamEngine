@@ -16,8 +16,6 @@ namespace Daydream
 		D3D12TextureView(const D3D12TextureView&) = delete;
 		D3D12TextureView& operator=(const D3D12TextureView&) = delete;
 
-		virtual void* GetUIHandle() const override { return reinterpret_cast<void*>(GetGPUHandle().ptr); }
-
 		virtual UInt64 GetGuiTextureId() const override { return guiHandle.ptr; }
 
 		void SetCPUHandle(D3D12_CPU_DESCRIPTOR_HANDLE _cpuHandle) { cpuHandle = _cpuHandle; }

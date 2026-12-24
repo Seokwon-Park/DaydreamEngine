@@ -5,13 +5,9 @@
 
 #include "Daydream/Graphics/Core/Renderer2D.h"
 
-#include "Daydream/Core/Window.h"
-#include "GLFW/glfw3.h"
-#include "GLFW/glfw3native.h"
-
 namespace Daydream
 {
-	D3D12Swapchain::D3D12Swapchain(D3D12RenderDevice* _device, const DaydreamWindow& _window, const SwapchainDesc& _desc)
+	D3D12Swapchain::D3D12Swapchain(D3D12RenderDevice* _device, void* _osWindow, const SwapchainDesc& _desc)
 		:Swapchain(_desc)
 	{
 		device = _device;
@@ -36,7 +32,7 @@ namespace Daydream
 		swapchainDesc.AlphaMode = DXGI_ALPHA_MODE_IGNORE;
 		swapchainDesc.Flags = DXGI_SWAP_CHAIN_FLAG_ALLOW_MODE_SWITCH | DXGI_SWAP_CHAIN_FLAG_ALLOW_TEARING;
 
-		windowHandle = glfwGetWin32Window((GLFWwindow*)_window.GetNativeWindow());
+		windowHandle = static_cast<HWND>(_osWindow);
 
 		ComPtr<IDXGISwapChain1> swapChain1;
 		HRESULT hr = device->GetFactory()->CreateSwapChainForHwnd(

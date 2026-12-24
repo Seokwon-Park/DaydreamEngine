@@ -1,15 +1,9 @@
-[submodule "Daydream/Vendor/imgui"]
-	path = Daydream/Vendor/imgui
-	url = https://github.com/Seokwon-Park/imgui
 [submodule "Daydream/Vendor/glfw"]
 	path = Daydream/Vendor/glfw
 	url = https://github.com/Seokwon-Park/glfw
 [submodule "Daydream/Vendor/glm"]
 	path = Daydream/Vendor/glm
 	url = https://github.com/g-truc/glm
-[submodule "Daydream/Vendor/ImGuizmo"]
-	path = Daydream/Vendor/ImGuizmo
-	url = https://github.com/Seokwon-Park/ImGuizmo
 [submodule "Daydream/Vendor/yaml-cpp"]
 	path = Daydream/Vendor/yaml-cpp
 	url = https://github.com/Seokwon-Park/yaml-cpp
@@ -19,9 +13,6 @@
 [submodule "Daydream/Vendor/DaydreamMath"]
 	path = Daydream/Vendor/DaydreamMath
 	url = https://github.com/Seokwon-Park/DaydreamMath
-[submodule "Daydream/Vendor/imgui-node-editor"]
-	path = Daydream/Vendor/imgui-node-editor
-	url = https://github.com/Seokwon-Park/imgui-node-editor
 [submodule "Daydream/Vendor/DreamSTL"]
 	path = Daydream/Vendor/DreamSTL
 	url = https://github.com/Seokwon-Park/DreamSTL

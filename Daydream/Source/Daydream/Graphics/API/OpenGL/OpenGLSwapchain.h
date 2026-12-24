@@ -12,7 +12,7 @@ namespace Daydream
 	class OpenGLSwapchain : public Swapchain
 	{
 	public:
-		OpenGLSwapchain(OpenGLRenderDevice* _device, const DaydreamWindow& _window, const SwapchainDesc& _desc);
+		OpenGLSwapchain(OpenGLRenderDevice* _device, void* _osWindow, const SwapchainDesc& _desc);
 		virtual ~OpenGLSwapchain() override;
 
 		bool IsValid() const { return surface != nullptr; }

@@ -2,14 +2,12 @@
 #include "Swapchain.h"
 
 #include "Daydream/Graphics/Core/Renderer.h"
-#include "Daydream/Core/Window.h"
-#include "Daydream/Core/Application.h"
 
 namespace Daydream
 {
-	UniquePtr<Swapchain> Swapchain::Create(const DaydreamWindow& _window, const SwapchainDesc& _desc)
+	UniquePtr<Swapchain> Swapchain::Create(void* _osWindow, const SwapchainDesc& _desc)
     {
-        return Renderer::GetRenderDevice()->CreateSwapchain(_window, _desc);
+        return Renderer::GetRenderDevice()->CreateSwapchain(_osWindow, _desc);
     }
 	void Swapchain::ResizeSwapchain(UInt32 _width, UInt32 _height)
 	{

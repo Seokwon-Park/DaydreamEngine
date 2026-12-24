@@ -10,7 +10,6 @@
 #include "OpenGLRenderDevice.h"
 #include "OpenGLRenderContext.h"
 #include "OpenGLGraphicsPipelineState.h"
-#include "OpenGLImGuiRenderer.h"
 #include "OpenGLGuiRenderer.h"
 
 #include "glad/glad.h"
@@ -171,9 +170,9 @@ namespace Daydream
 	}
 
 
-	UniquePtr<Swapchain> Daydream::OpenGLRenderDevice::CreateSwapchain(const DaydreamWindow& _window, const SwapchainDesc& _desc)
+	UniquePtr<Swapchain> Daydream::OpenGLRenderDevice::CreateSwapchain(void* _osWindow, const SwapchainDesc& _desc)
 	{
-		UniquePtr<OpenGLSwapchain> swapchain = MakeUnique<OpenGLSwapchain>(this, _window, _desc);
+		UniquePtr<OpenGLSwapchain> swapchain = MakeUnique<OpenGLSwapchain>(this, _osWindow, _desc);
 		if (!swapchain->IsValid())
 		{
 			return nullptr;
@@ -220,11 +219,6 @@ namespace Daydream
 	UniquePtr<Sampler> OpenGLRenderDevice::CreateSampler(const SamplerDesc& _desc)
 	{
 		return  MakeUnique<OpenGLSampler>(_desc);
-	}
-
-	UniquePtr<ImGuiRenderer> OpenGLRenderDevice::CreateImGuiRenderer()
-	{
-		return MakeUnique<OpenGLImGuiRenderer>(this);
 	}
 
 	UniquePtr<GuiRenderer> OpenGLRenderDevice::CreateGuiRenderer()

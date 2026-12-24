@@ -13,9 +13,6 @@
 
 #include "Daydream/Asset/AssetManager.h"
 
-#include "Daydream/ImGui/ImGuiLayer.h"
-#include "Daydream/ImGui/ImGuiRenderer.h"
-
 #include "Daydream/Enum/RendererEnums.h"
 
 #include "Daydream/Project/Project.h"

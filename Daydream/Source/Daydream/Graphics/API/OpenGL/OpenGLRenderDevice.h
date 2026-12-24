@@ -28,14 +28,13 @@ namespace Daydream
 		//virtual SharedPtr<Framebuffer> CreateFramebuffer(SharedPtr<RenderPass> _renderPass, const FramebufferDesc & _desc) override;
 		virtual UniquePtr<GraphicsPipelineState> CreatePipelineState(const GraphicsPipelineStateDesc& _desc)override;
 		virtual SharedPtr<Shader> CreateShader(const ShaderType& _type) override;
-		virtual UniquePtr<Swapchain> CreateSwapchain(const DaydreamWindow& _window, const SwapchainDesc& _desc)override;
+		virtual UniquePtr<Swapchain> CreateSwapchain(void* _osWindow, const SwapchainDesc& _desc)override;
 		//virtual SharedPtr<Texture2D> CreateEmptyTexture2D(const TextureDesc& _desc) override;
 		//virtual SharedPtr<Texture2D> CreateTexture2D(const void* _imageData, const TextureDesc& _desc)override;
 		//virtual SharedPtr<TextureCube> CreateTextureCube(Array<const void*>& _imagePixels, const TextureDesc& _desc)override;
 		//virtual SharedPtr<TextureCube> CreateTextureCube(const Array<SharedPtr<Texture2D>>& _textures, const TextureDesc& _desc) override;
 		//virtual SharedPtr<TextureCube> CreateEmptyTextureCube(const TextureDesc& _desc) override;
 		virtual UniquePtr<Sampler> CreateSampler(const SamplerDesc& _desc) override;
-		virtual UniquePtr<ImGuiRenderer> CreateImGuiRenderer() override;
 		virtual UniquePtr<GuiRenderer> CreateGuiRenderer() override;
 
 		//virtual void CopyTexture2D(SharedPtr<Texture2D> _src, SharedPtr<Texture2D> _dst) override;

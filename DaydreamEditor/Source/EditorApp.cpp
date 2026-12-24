@@ -21,8 +21,6 @@ namespace Daydream
 			{
 				return false;
 			}
-			// 메인 창에는 ImGui 창이 없으므로 메인 창의 키 입력을 ImGui가 막지 않게 한다
-			GetImGuiLayer()->BlockEvents(false);
 			AttachLayer(new EditorLayer(std::move(consolePanel), GetMainWindow(), [this]() { RequestExit(); }));
 			return true;
 		}

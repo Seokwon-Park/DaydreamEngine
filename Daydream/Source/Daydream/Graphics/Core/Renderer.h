@@ -4,6 +4,7 @@
 #include "RenderCommandQueue.h"
 #include "RenderThread.h"
 
+#include "Daydream/Core/Window.h"
 #include "Daydream/Graphics/Core/RenderDevice.h"
 #include "Daydream/Graphics/Core/RenderContext.h"
 #include "Daydream/Graphics/Core/Swapchain.h"
@@ -59,6 +60,11 @@ namespace Daydream
 		static void BeginFrame(DaydreamWindow* _window);
 		static void EndFrame(DaydreamWindow* _window);
 		static void BeginRendering(DaydreamWindow* _window, Color _clearColor);
+
+		// 메인 창 말고 다른 창에도 그릴 때 쓴다. 메인 창의 BeginFrame과 EndFrame이 끝난 뒤, Submit 전에 부른다
+		static void BeginFrame(Swapchain* _swapchain);
+		static void EndFrame(Swapchain* _swapchain);
+		static void BeginRendering(Swapchain* _swapchain, Color _clearColor);
 
 		static void EnableRenderThread(bool _enabled);
 
@@ -128,7 +134,6 @@ namespace Daydream
 
 		inline static UInt32 GetCurrentLoop() { return currentLoop; }
 
-		inline static ImGuiRenderer* GetImGuiRenderer() { return imguiRenderer.Get(); }
 		inline static GuiRenderer* GetGuiRenderer() { return guiRenderer.Get(); } // 연결하지 않은 API면 nullptr
 
 		//static Renderer& Get() { return *instance; }
@@ -147,7 +152,6 @@ namespace Daydream
 
 		inline static UniquePtr<RenderDevice> renderDevice = nullptr;
 		inline static UniquePtr<RenderContext> renderContext = nullptr;
-		inline static UniquePtr<ImGuiRenderer> imguiRenderer = nullptr;
 		inline static UniquePtr<GuiRenderer> guiRenderer = nullptr;
 		inline static UniquePtr<Skybox> skybox = nullptr;
 

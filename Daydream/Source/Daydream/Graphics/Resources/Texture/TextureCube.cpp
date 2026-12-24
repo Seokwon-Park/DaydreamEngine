@@ -79,13 +79,4 @@ namespace Daydream
 	//	textures[_faceIndex] = _texture;
 	//	//textures[_faceIndex]->SetSampler(ResourceManager::GetResource<Sampler>("LinearClampToEdge"));
 	//}
-
-	//void* TextureCube::GetImGuiHandle(UInt32 _faceIndex)
-	//{
-	//	if (textures[_faceIndex] == nullptr)
-	//	{
-	//		return nullptr;
-	//	}
-	//	return textures[_faceIndex]->GetImGuiHandle();
-	//}
 }

@@ -15,7 +15,6 @@ namespace Daydream
 		virtual void OnAttach() {}
 		virtual void OnDetach() {}
 		virtual void OnUpdate(Float32 _deltaTime) {}
-		virtual void OnImGuiRender() {}
 		virtual void OnGuiRender(Reverie::Context& _gui) {}
 		virtual void OnEvent(Event& _event) {}
 

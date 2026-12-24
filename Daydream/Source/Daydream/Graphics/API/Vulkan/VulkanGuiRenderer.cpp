@@ -23,12 +23,12 @@ namespace Daydream
 		DAYDREAM_CORE_ASSERT(initialized, "Failed to initialize the GUI renderer!");
 	}
 
-	void VulkanGuiRenderer::Prepare(RenderCommandList* _activeCommandList, const Reverie::DrawData& _drawData)
+	void VulkanGuiRenderer::Prepare(RenderCommandList* _activeCommandList, const Reverie::DrawData& _drawData, UInt32 _target)
 	{
-		renderer->Prepare(_drawData, Cast<VulkanRenderCommandList*>(_activeCommandList)->GetVkCommandBuffer());
+		renderer->Prepare(_drawData, Cast<VulkanRenderCommandList*>(_activeCommandList)->GetVkCommandBuffer(), _target);
 	}
 
-	void VulkanGuiRenderer::Render(RenderCommandList* _activeCommandList, const Reverie::DrawData& _drawData)
+	void VulkanGuiRenderer::Render(RenderCommandList* _activeCommandList, const Reverie::DrawData& _drawData, UInt32 _target)
 	{
 		renderer->Render(_drawData, Cast<VulkanRenderCommandList*>(_activeCommandList)->GetVkCommandBuffer());
 	}

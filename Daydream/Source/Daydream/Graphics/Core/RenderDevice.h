@@ -1,7 +1,6 @@
 #pragma once
 
 #include "Daydream/Enum/RendererEnums.h"
-#include "Daydream/ImGui/ImGuiRenderer.h"
 #include "Daydream/Gui/GuiRenderer.h"
 
 namespace Daydream
@@ -15,7 +14,6 @@ namespace Daydream
 	struct TextureViewDesc;
 	struct SamplerDesc;
 	struct ShaderResourceViewDesc;
-	class DaydreamWindow;
 	class RenderContext;
 
 	//////////////////////   Buffer   ///////////////////////
@@ -36,7 +34,6 @@ namespace Daydream
 	class Texture2D;
 	class TextureCube;
 	class Sampler;
-	class ImGuiRenderer;
 	class VertexArray;
 	class BufferLayout;
 	class Material;
@@ -73,15 +70,15 @@ namespace Daydream
 		//virtual SharedPtr<Framebuffer> CreateFramebuffer(SharedPtr<RenderPass> _renderPass, const FramebufferDesc& _desc) = 0;
 		virtual UniquePtr<GraphicsPipelineState> CreatePipelineState(const GraphicsPipelineStateDesc& _desc) = 0;
 		virtual SharedPtr<Shader> CreateShader(const ShaderType& _type) = 0;
+		// _osWindow는 OS의 창 핸들 (Windows에서는 HWND)
 		// 실패하면 이유를 로그에 남기고 nullptr을 돌려준다
-		virtual UniquePtr<Swapchain> CreateSwapchain(const DaydreamWindow& _window, const SwapchainDesc& _desc) = 0;
+		virtual UniquePtr<Swapchain> CreateSwapchain(void* _osWindow, const SwapchainDesc& _desc) = 0;
 		//virtual SharedPtr<Texture2D> CreateEmptyTexture2D(const TextureDesc& _desc) = 0;
 		//virtual SharedPtr<Texture2D> CreateTexture2D(const void* _imageData, const TextureDesc& _desc)  = 0;
 		//virtual SharedPtr<TextureCube> CreateTextureCube(Array<const void*>& _imagePixels, const TextureDesc& _desc) = 0;
 		//virtual SharedPtr<TextureCube> CreateTextureCube(const Array<SharedPtr<Texture2D>>& _textures, const TextureDesc& _desc) { return nullptr; };
 		//virtual SharedPtr<TextureCube> CreateEmptyTextureCube(const TextureDesc& _desc) = 0;
 		virtual UniquePtr<Sampler> CreateSampler(const SamplerDesc& _desc) = 0;
-		virtual UniquePtr<ImGuiRenderer> CreateImGuiRenderer() = 0;
 		virtual UniquePtr<GuiRenderer> CreateGuiRenderer() = 0;
 
 		virtual UInt32 GetAlignedRowPitch(UInt32 _width, RenderFormat _format) const;

@@ -11,7 +11,6 @@ namespace Daydream
 		virtual ~Sandbox2D() = default;
 
 		virtual void OnUpdate(Float32 _deltaTime) override;
-		virtual void OnImGuiRender() override;
 
 	private:
 		UniquePtr<VertexBuffer> squareVB;

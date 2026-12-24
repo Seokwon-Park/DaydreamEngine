@@ -9,7 +9,6 @@ namespace Daydream
 	class ModelRendererComponent;
 	class CameraComponent;
 	class LightComponent;
-	class Skybox;
 
 	class Scene
 	{
@@ -28,8 +27,6 @@ namespace Daydream
 
 		inline void SetCurrentCameraComponent(EntityHandle _camera) { cameraEntity = _camera; }
 		inline const EntityHandle GetCurrentCamera() const { return cameraEntity; }
-
-		Skybox* GetSkybox() const;
 
 		void Update(Float32 _deltaTime);
 		//void RenderDepth();
@@ -56,8 +53,5 @@ namespace Daydream
 		Array<EntityHandle> rootEntities;
 
 		EntityHandle cameraEntity;
-
-		Skybox* skybox;
-
 	};
 }

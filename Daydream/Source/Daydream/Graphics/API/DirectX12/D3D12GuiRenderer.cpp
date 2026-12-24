@@ -20,10 +20,10 @@ namespace Daydream
 		DAYDREAM_CORE_ASSERT(initialized, "Failed to initialize the GUI renderer!");
 	}
 
-	void D3D12GuiRenderer::Render(RenderCommandList* _activeCommandList, const Reverie::DrawData& _drawData)
+	void D3D12GuiRenderer::Render(RenderCommandList* _activeCommandList, const Reverie::DrawData& _drawData, UInt32 _target)
 	{
 		ID3D12GraphicsCommandList* commandList = Cast<D3D12RenderCommandList*>(_activeCommandList)->GetID3D12GraphicsCommandList();
-		renderer->Render(_drawData, commandList);
+		renderer->Render(_drawData, commandList, _target);
 
 		// 엔진은 힙을 프레임을 시작할 때만 붙이므로, 이 뒤에 그리는 것이 엔진의 힙을 쓰게 되돌린다
 		ID3D12DescriptorHeap* heaps[] = { device->GetCBVSRVUAVHeap(), device->GetSamplerHeap() };

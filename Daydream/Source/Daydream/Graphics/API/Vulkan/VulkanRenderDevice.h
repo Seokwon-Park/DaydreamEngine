@@ -59,13 +59,12 @@ namespace Daydream
 		//virtual SharedPtr<Framebuffer> CreateFramebuffer(SharedPtr<RenderPass> _renderPass, const FramebufferDesc& _desc) override;
 		virtual UniquePtr<GraphicsPipelineState> CreatePipelineState(const GraphicsPipelineStateDesc& _desc)override;
 		virtual SharedPtr<Shader> CreateShader(const ShaderType& _type) override;
-		virtual UniquePtr<Swapchain> CreateSwapchain(const DaydreamWindow& _window, const SwapchainDesc& _desc)override;
+		virtual UniquePtr<Swapchain> CreateSwapchain(void* _osWindow, const SwapchainDesc& _desc)override;
 		//virtual SharedPtr<Texture2D> CreateTexture2D(const void* _imageData, const TextureDesc& _desc)override;
 		//virtual SharedPtr<Texture2D> CreateEmptyTexture2D(const TextureDesc& _desc)override;
 		//virtual SharedPtr<TextureCube> CreateTextureCube(Array<const void*>& _imagePixels, const TextureDesc& _desc)override;
 		//virtual SharedPtr<TextureCube> CreateEmptyTextureCube(const TextureDesc& _desc) override;
 		virtual UniquePtr<Sampler> CreateSampler(const SamplerDesc& _desc)override;
-		virtual UniquePtr<ImGuiRenderer> CreateImGuiRenderer() override;
 		virtual UniquePtr<GuiRenderer> CreateGuiRenderer() override;
 
 		vk::Instance GetInstance() const { return instance.get(); }
@@ -74,7 +73,6 @@ namespace Daydream
 		vma::Allocator GetAllocator() const { return allocator.get(); }
 		UInt32 GetGraphicsFamilyIndex() const { return queueFamilyIndices.graphicsFamily.value(); }
 		vk::Queue GetGraphicsQueue() const { return graphicsQueue; }
-		vk::DescriptorPool GetDescriptorPool() const { return descriptorPool.get(); }
 		vk::CommandBuffer GetCommandBuffer() const { return currentCommandBuffer; }
 		void SetCommandBuffer(const vk::CommandBuffer& _commandBuffer) { currentCommandBuffer = _commandBuffer; }
 		vk::CommandPool GetCommandPool() const { return commandPool.get(); }
@@ -136,7 +134,6 @@ namespace Daydream
 		vk::Queue graphicsQueue; // vulkan graphics Queue
 		vk::UniqueCommandPool commandPool;
 		vk::CommandBuffer currentCommandBuffer;
-		vk::UniqueDescriptorPool descriptorPool;
 
 		vk::RenderPass currentRenderPass;
 

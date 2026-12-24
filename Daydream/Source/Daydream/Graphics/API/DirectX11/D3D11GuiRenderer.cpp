@@ -12,7 +12,7 @@ namespace Daydream
 		DAYDREAM_CORE_ASSERT(initialized, "Failed to initialize the GUI renderer!");
 	}
 
-	void D3D11GuiRenderer::Render(RenderCommandList* _activeCommandList, const Reverie::DrawData& _drawData)
+	void D3D11GuiRenderer::Render(RenderCommandList* _activeCommandList, const Reverie::DrawData& _drawData, UInt32 _target)
 	{
 		renderer->Render(_drawData);
 

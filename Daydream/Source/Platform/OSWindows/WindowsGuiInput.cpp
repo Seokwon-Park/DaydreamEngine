@@ -25,6 +25,7 @@ namespace Daydream
 	WindowsGuiInput::WindowsGuiInput(Reverie::Context& _context, void* _windowHandle)
 		: platform(MakeUnique<Reverie::Win32Platform>(_context, true)), windowHandle(_windowHandle)
 	{
+		platform->EnableDetaching();
 		const HWND window = static_cast<HWND>(windowHandle);
 		SetPropW(window, PlatformProperty, platform.Get());
 		SetPropW(window, NextProperty, reinterpret_cast<HANDLE>(GetWindowLongPtrW(window, GWLP_WNDPROC)));
@@ -43,13 +44,13 @@ namespace Daydream
 		}
 	}
 
-	void WindowsGuiInput::Update(bool _imGuiWantsText)
+	void WindowsGuiInput::Update()
 	{
-		platform->Update(static_cast<HWND>(windowHandle), _imGuiWantsText);
+		platform->Update(static_cast<HWND>(windowHandle));
 	}
 
-	bool WindowsGuiInput::OwnsMouse() const
+	std::span<const Reverie::Win32DetachedWindow> WindowsGuiInput::GetDetachedWindows() const
 	{
-		return platform->OwnsMouse();
+		return platform->GetDetachedWindows();
 	}
 }

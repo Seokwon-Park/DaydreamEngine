@@ -5,7 +5,6 @@
 #include "D3D12Shader.h"
 #include "D3D12Swapchain.h"
 #include "D3D12GraphicsPipelineState.h"
-#include "D3D12ImGuiRenderer.h"
 #include "D3D12GuiRenderer.h"
 #include "D3D12Texture.h"
 #include "D3D12TextureView.h"
@@ -378,9 +377,9 @@ namespace Daydream
 		return MakeShared<D3D12Shader>(this, _type);
 	}
 
-	UniquePtr<Swapchain> Daydream::D3D12RenderDevice::CreateSwapchain(const DaydreamWindow& _window, const SwapchainDesc& _desc)
+	UniquePtr<Swapchain> Daydream::D3D12RenderDevice::CreateSwapchain(void* _osWindow, const SwapchainDesc& _desc)
 	{
-		UniquePtr<D3D12Swapchain> swapchain = MakeUnique<D3D12Swapchain>(this, _window, _desc);
+		UniquePtr<D3D12Swapchain> swapchain = MakeUnique<D3D12Swapchain>(this, _osWindow, _desc);
 		if (!swapchain->IsValid())
 		{
 			return nullptr;
@@ -523,11 +522,6 @@ namespace Daydream
 	UniquePtr<Sampler> D3D12RenderDevice::CreateSampler(const SamplerDesc& _desc)
 	{
 		return MakeUnique<D3D12Sampler>(this, _desc);
-	}
-
-	UniquePtr<ImGuiRenderer> D3D12RenderDevice::CreateImGuiRenderer()
-	{
-		return MakeUnique<D3D12ImGuiRenderer>(this);
 	}
 
 	UniquePtr<GuiRenderer> D3D12RenderDevice::CreateGuiRenderer()

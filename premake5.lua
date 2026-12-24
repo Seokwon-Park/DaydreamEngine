@@ -40,13 +40,10 @@ workspace "Daydream"
 	IncludeDir["glm"] = "Daydream/Vendor/glm"
 	IncludeDir["DaydreamMath"] = "Daydream/Vendor/DaydreamMath"
 	IncludeDir["DreamSTL"] = "Daydream/Vendor/DreamSTL/Include"
-	IncludeDir["ImGui"] = "Daydream/Vendor/imgui"
 	IncludeDir["stb"] = "Daydream/Vendor/stb"
 	IncludeDir["dxcompiler"] = "Daydream/Vendor/dxcompiler/include"
 	IncludeDir["VulkanMemoryAllocator"] = "Daydream/Vendor/VulkanMemoryAllocator"
 	IncludeDir["D3D12MemoryAllocator"] = "Daydream/Vendor/D3D12MemoryAllocator"
-	IncludeDir["ImGuizmo"] = "Daydream/Vendor/ImGuizmo"
-	IncludeDir["ImGuiNodeEditor"] = "Daydream/Vendor/imgui-node-editor"
 	IncludeDir["stduuid"] = "Daydream/Vendor/stduuid/include"
 	IncludeDir["yaml"] = "Daydream/Vendor/yaml-cpp/include"
 	IncludeDir["nfd"] = "Daydream/Vendor/nfd-extended/src/include"
@@ -60,7 +57,6 @@ workspace "Daydream"
 
 	include "Daydream/Vendor/glfw"
 	include "Daydream/Vendor/glad"
-	include "Daydream/Vendor/imgui"
 	include "Daydream/Vendor/yaml-cpp"
 	include "Daydream/Vendor/nfd-extended"
 
@@ -95,11 +91,6 @@ project "Daydream"
  		"%{prj.name}/Vendor/DreamSTL/Include/**.inl",
  		"%{prj.name}/Vendor/VulkanMemoryAllocator/**.cpp",
  		"%{prj.name}/Vendor/D3D12MemoryAllocator/**.cpp",
- 		"%{prj.name}/Vendor/ImGuizmo/ImGuizmo.h",
- 		"%{prj.name}/Vendor/ImGuizmo/ImGuizmo.cpp",
- 		"%{prj.name}/Vendor/imgui-node-editor/*.h",
- 		"%{prj.name}/Vendor/imgui-node-editor/*.cpp",
- 		"%{prj.name}/Vendor/imgui-node-editor/*.inl",
 		"%{prj.name}/Vendor/xxHash/*.h",
         "%{prj.name}/Vendor/xxHash/*.c"
 	}
@@ -113,7 +104,6 @@ project "Daydream"
 		"%{prj.name}/Source",
 		"%{IncludeDir.GLFW}",
 		"%{IncludeDir.glad}",
-		"%{IncludeDir.ImGui}",
 		"%{IncludeDir.glm}",
 		"%{IncludeDir.DaydreamMath}",
 		"%{IncludeDir.DreamSTL}",
@@ -121,8 +111,6 @@ project "Daydream"
 		"%{IncludeDir.dxcompiler}",
 		"%{IncludeDir.VulkanMemoryAllocator}",
 		"%{IncludeDir.D3D12MemoryAllocator}",
-		"%{IncludeDir.ImGuizmo}",
-		"%{IncludeDir.ImGuiNodeEditor}",
 		"%{IncludeDir.stduuid}",
 		"%{IncludeDir.yaml}",
 		"%{IncludeDir.nfd}",
@@ -144,7 +132,6 @@ project "Daydream"
 	{
 		"GLFW",
 		"glad",
-		"ImGui",
 		"yaml-cpp",
 		"nfd-extended",
 		"ReverieGUI",
@@ -165,12 +152,6 @@ project "Daydream"
 		"GLM_FORCE_LEFT_HANDED",
 		"GLM_FORCE_DEPTH_ZERO_TO_ONE"
 	}
-
-	filter "files:Daydream/Vendor/ImGuizmo/**.cpp"
-		enablepch "Off"
-
-	filter "files:Daydream/Vendor/imgui-node-editor/*.cpp"
-		enablepch "Off"
 
 	filter "files:Daydream/Vendor/xxHash/*.c"
 		enablepch "Off"
@@ -241,9 +222,6 @@ project "Sandbox"
 		"Daydream/Vendor",
 		"%{IncludeDir.DaydreamMath}",
 		"%{IncludeDir.DreamSTL}",
-		"%{IncludeDir.ImGui}",
-		"%{IncludeDir.ImGuizmo}",
-		"%{IncludeDir.ImGuiNodeEditor}",
 		"%{IncludeDir.stduuid}",
 	}
 	links
@@ -286,7 +264,7 @@ project "DaydreamEditor"
 		"%{prj.name}/Source/**.h",
 		"%{prj.name}/Source/**.cpp"
 	}
-	-- The node editor needs functions that our ImGui no longer has.
+	-- The node editor was written for the UI library used before ReverieGUI.
 	-- It will be rewritten with ReverieGUI.
 	removefiles
 	{
@@ -299,9 +277,6 @@ project "DaydreamEditor"
 		"Daydream/Vendor",
 		"%{IncludeDir.DaydreamMath}",
 		"%{IncludeDir.DreamSTL}",
-		"%{IncludeDir.ImGui}",
-		"%{IncludeDir.ImGuizmo}",
-		"%{IncludeDir.ImGuiNodeEditor}",
 		"%{IncludeDir.ReverieGUI}",
 		"%{IncludeDir.stduuid}",
 	}

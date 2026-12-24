@@ -81,6 +81,8 @@ namespace Daydream
 				0);
 		}
 
+		attachedColorCount = static_cast<UInt32>(drawBuffers.Size());
+
 		// Draw buffers 설정 (multiple render targets용)
 		glNamedFramebufferDrawBuffers(framebufferID,
 			(UInt32)drawBuffers.Size(),
@@ -110,6 +112,9 @@ namespace Daydream
 			UInt8 stencilValue = _renderingInfo.depthAttachment.clearValue.stencilClearValue;
 			if (_renderingInfo.depthAttachment.loadOp == AttachmentLoadOp::Clear)
 			{
+				// 지우기도 쓰기 마스크를 따른다. 앞의 파이프라인이 꺼 두었을 수 있다
+				glDepthMask(GL_TRUE);
+				glStencilMask(0xFF);
 				glClearNamedFramebufferfi(framebufferID, GL_DEPTH_STENCIL, 0, depthValue, stencilValue);
 			}
 		}
@@ -126,13 +131,15 @@ namespace Daydream
 	}
 	void OpenGLRenderContext::EndRendering(const RenderingInfo& _renderingInfo)
 	{
-		for (UInt64 i = 0; i < _renderingInfo.colorAttachments.Size(); i++)
+		// 붙인 것을 모두 뗀다. 남아 있으면 다음 패스가 그 크기만큼만 그려진다
+		for (UInt32 i = 0; i < attachedColorCount; i++)
 		{
 			glNamedFramebufferTexture(framebufferID,
-				GL_COLOR_ATTACHMENT0 + (GLenum)i,
+				GL_COLOR_ATTACHMENT0 + i,
 				0,
 				0);
 		}
+		attachedColorCount = 0;
 		glNamedFramebufferTexture(framebufferID, GL_DEPTH_STENCIL_ATTACHMENT, 0, 0);
 
 		glBindFramebuffer(GL_FRAMEBUFFER, 0);

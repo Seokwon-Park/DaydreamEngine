@@ -6,7 +6,6 @@
 #include "EditorPanels/ConsolePanel.h"
 #include "EditorPanels/PropertyPanel.h"
 #include "EditorPanels/AssetBrowserPanel.h"
-#include "EditorPanels/SkyboxPanel.h"
 #include "EditorCamera.h"
 
 
@@ -33,7 +32,6 @@ namespace Daydream
 
 		virtual void OnAttach() override;
 		virtual void OnUpdate(Float32 _deltaTime) override;
-		virtual void OnImGuiRender() override;
 		virtual void OnGuiRender(Reverie::Context& _gui) override;
 		virtual void OnDetach() override;
 		virtual void OnEvent(Event& _event) override;
@@ -49,8 +47,6 @@ namespace Daydream
 
 		bool isDockLayoutSet = false;
 		bool isTestOpen = true;
-		bool isSkyboxOpen = false;
-		bool isImGuiDemoOpen = false;
 		Float32 smoothedFrameTime = 0.0f;
 
 		UniquePtr<SceneRenderer> sceneRenderer;
@@ -94,6 +90,5 @@ namespace Daydream
 		UniquePtr<PropertyPanel> propertyPanel;
 		UniquePtr<SceneHierarchyPanel> sceneHierarchyPanel;
 		UniquePtr<AssetBrowserPanel> assetBrowserPanel;
-		UniquePtr<SkyboxPanel> skyboxPanel;
 	};
 }

@@ -37,7 +37,8 @@ cbuffer Lights : register(b2)
     SpotLight spotLights[4];
     float3 eyePosition;
     uint dirLightCount;
-    float2 padding1;
+    float skyIntensity;
+    float padding1;
     uint pointLightCount;
     uint spotLightCount;
 };
