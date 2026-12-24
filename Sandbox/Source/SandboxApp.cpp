@@ -24,7 +24,6 @@ Daydream::Application* Daydream::CreateApplication()
 {
 	ApplicationSpecification spec;
 	spec.Name = "Sandbox";
-	spec.WorkingDirectory = "../Lab";
 	spec.rendererAPI = RendererAPIType::DirectX12;
 
 	return new Sandbox(spec); 

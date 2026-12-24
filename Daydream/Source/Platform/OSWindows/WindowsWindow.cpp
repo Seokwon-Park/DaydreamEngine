@@ -71,6 +71,13 @@ namespace Daydream
 			return;
 		}
 
+		// 화면보다 큰 창은 Windows가 줄인다. 스왑체인을 실제 크기로 만들어야 한다
+		int width = 0;
+		int height = 0;
+		glfwGetWindowSize(glfwWindow, &width, &height);
+		windowData.width = static_cast<UInt32>(width);
+		windowData.height = static_cast<UInt32>(height);
+
 		glfwSetWindowUserPointer(glfwWindow, &windowData);
 
 		windowHandle = glfwGetWin32Window(glfwWindow);

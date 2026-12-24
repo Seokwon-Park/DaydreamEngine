@@ -192,9 +192,6 @@
     <ClInclude Include="Source\Base\Container\HashSet.h">
       <Filter>Source\Base\Container</Filter>
     </ClInclude>
-    <ClInclude Include="Source\Base\Container\PriorityQueue.h">
-      <Filter>Source\Base\Container</Filter>
-    </ClInclude>
     <ClInclude Include="Source\Base\Container\Queue.h">
       <Filter>Source\Base\Container</Filter>
     </ClInclude>
@@ -274,6 +271,9 @@
       <Filter>Source\Daydream\Core</Filter>
     </ClInclude>
     <ClInclude Include="Source\Daydream\Core\Core.h">
+      <Filter>Source\Daydream\Core</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Daydream\Core\EngineOptions.h">
       <Filter>Source\Daydream\Core</Filter>
     </ClInclude>
     <ClInclude Include="Source\Daydream\Core\EntryPoint.h">
@@ -2265,6 +2265,9 @@
       <Filter>Source\Daydream\Core</Filter>
     </ClCompile>
     <ClCompile Include="Source\Daydream\Core\ConsoleLogSink.cpp">
+      <Filter>Source\Daydream\Core</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Daydream\Core\EngineOptions.cpp">
       <Filter>Source\Daydream\Core</Filter>
     </ClCompile>
     <ClCompile Include="Source\Daydream\Core\FileDialog.cpp">

@@ -13,37 +13,7 @@
 
 namespace Daydream
 {
-	namespace
-	{
-		LoadPhase GetAssetLoadPhase(AssetType type)
-		{
-			switch (type)
-			{
-				// [Early] 의존성이 없는 원시 데이터
-			case AssetType::Texture2D:
-			case AssetType::Shader:
-				//case AssetType::Mesh:
-				//case AssetType::Audio:
-				return LoadPhase::Early;
-
-				// [Normal] 원시 데이터를 참조하는 데이터
-			case AssetType::Model:
-			case AssetType::Material: // Texture, Shader 참조
-				//case AssetType::Animation:
-				//case AssetType::PhysicsMaterial:
-				return LoadPhase::Normal;
-
-				// [Late] 모든 것이 준비된 후 로드해야 하는 데이터
-			//case AssetType::Prefab:   // Mesh, Material 등 모든걸 참조
-			case AssetType::Scene:
-				return LoadPhase::Late;
-			}
-
-			return LoadPhase::MAX; // 기본값
-		}
-	}
-
-	const SortedMap<String, AssetType> AssetManager::assetExtensionMap = {
+	const HashMap<String, AssetType> AssetManager::assetExtensionMap = {
 		// 텍스처
 		{".png", AssetType::Texture2D},
 		{".jpg", AssetType::Texture2D},
@@ -72,7 +42,7 @@ namespace Daydream
 		// 스크립트
 	};
 
-	const SortedMap<String, AssetType> AssetManager::assetTypeMap =
+	const HashMap<String, AssetType> AssetManager::assetTypeMap =
 	{
 		{"Texture2D", AssetType::Texture2D},
 		{"Model", AssetType::Model},
@@ -162,33 +132,6 @@ namespace Daydream
 		instance->ProcessDirectory(_directoryPath, _isRecursive);
 	}
 
-	void AssetManager::LoadAssets(LoadPhase _phase)
-	{
-
-		for (auto [handle, metadata] : instance->assetRegistry)
-		{
-			if (instance->loadedAssetCache.Find(handle) != instance->loadedAssetCache.end())
-			{
-				continue;
-			}
-
-			LoadPhase phase = GetAssetLoadPhase(metadata.type);
-			//if (phase != _phase) continue;
-		}
-
-		//	SharedPtr<Asset> newAsset = instance->LoadAssetCache(metadata.handle);
-		//	newAsset->SetAssetHandle(metadata.handle);
-
-		//	if (newAsset == nullptr)
-		//	{
-		//		return;
-		//	}
-
-		//	newAsset->SetAssetHandle(metadata.handle);
-		//	instance->loadedAssetCache[metadata.handle] = newAsset;
-		//}
-	}
-
 	void AssetManager::CreateBuiltinAssets()
 	{
 		instance->CreateBuiltinTexture2D();
@@ -227,12 +170,23 @@ namespace Daydream
 
 	AssetType AssetManager::GetAssetTypeFromExtension(String _ext)
 	{
-		auto itr = assetExtensionMap.find(_ext);
+		auto itr = assetExtensionMap.Find(_ext);
 		if (itr == assetExtensionMap.end())
 		{
 			return AssetType::None;
 		}
-		return itr->second;
+		return itr->GetValue();
+	}
+
+	AssetType AssetManager::StringToAssetType(const String& _typeString)
+	{
+		auto itr = assetTypeMap.Find(_typeString);
+		if (itr == assetTypeMap.end())
+		{
+			DAYDREAM_ASSET_ERROR("Unknown asset type: {}", _typeString);
+			return AssetType::None;
+		}
+		return itr->GetValue();
 	}
 
 	AssetMetadata AssetManager::LoadMetadata(const Path& _metafilePath)
