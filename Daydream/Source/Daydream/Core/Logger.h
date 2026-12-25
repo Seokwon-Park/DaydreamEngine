@@ -4,10 +4,10 @@
 #include <chrono>
 #include <cstdint>
 
-#include "DreamSTL/Format.h"
+#include "DreamTL/Format.h"
 
 // 이 파일은 PCH에 들어가고 엔진의 거의 모든 코드보다 먼저 포함된다.
-// 그래서 엔진 타입을 쓰지 않는다. 엔진 타입을 {}에 넣고 싶으면 그 타입 옆에 DreamSTL::Formatter를 만든다.
+// 그래서 엔진 타입을 쓰지 않는다. 엔진 타입을 {}에 넣고 싶으면 그 타입 옆에 DreamTL::Formatter를 만든다.
 
 namespace Daydream
 {
@@ -26,18 +26,18 @@ namespace Daydream
 	class LogCategory
 	{
 	public:
-		constexpr LogCategory(DreamSTL::StringView _name, LogLevel _level) : name(_name), level(_level) {}
+		constexpr LogCategory(DreamTL::StringView _name, LogLevel _level) : name(_name), level(_level) {}
 		LogCategory(const LogCategory&) = delete;
 		LogCategory& operator=(const LogCategory&) = delete;
 
-		DreamSTL::StringView GetName() const { return name; }
+		DreamTL::StringView GetName() const { return name; }
 
 		// 이 레벨보다 낮은 로그는 버린다. 실행 중에 다른 스레드에서 바꿔도 된다
 		LogLevel GetLevel() const { return level.load(std::memory_order_relaxed); }
 		void SetLevel(LogLevel _level) { level.store(_level, std::memory_order_relaxed); }
 		bool IsEnabled(LogLevel _level) const { return _level >= GetLevel(); }
 	private:
-		DreamSTL::StringView name;
+		DreamTL::StringView name;
 		std::atomic<LogLevel> level;
 	};
 
@@ -45,8 +45,8 @@ namespace Daydream
 	{
 		std::chrono::system_clock::time_point time;
 		LogLevel level;
-		DreamSTL::StringView category;
-		DreamSTL::StringView message; // Write가 끝나면 사라진다. 보관하려면 복사할 것
+		DreamTL::StringView category;
+		DreamTL::StringView message; // Write가 끝나면 사라진다. 보관하려면 복사할 것
 	};
 
 	// 로그가 나가는 곳. Write는 한 번에 한 스레드에서만 불리므로 안에서 잠글 필요가 없다
@@ -70,12 +70,12 @@ namespace Daydream
 
 		// 직접 부르지 말고 아래 매크로를 쓴다. 매크로는 꺼진 로그의 인자를 계산하지 않는다
 		template <typename... Args>
-		static void Write(const LogCategory& _category, LogLevel _level, DreamSTL::FormatString<std::type_identity_t<Args>...> _format, const Args&... _args)
+		static void Write(const LogCategory& _category, LogLevel _level, DreamTL::FormatString<std::type_identity_t<Args>...> _format, const Args&... _args)
 		{
-			WriteFormatted(_category, _level, _format.Get(), DreamSTL::MakeFormatArguments(_args...));
+			WriteFormatted(_category, _level, _format.Get(), DreamTL::MakeFormatArguments(_args...));
 		}
 	private:
-		static void WriteFormatted(const LogCategory& _category, LogLevel _level, DreamSTL::StringView _format, DreamSTL::FormatArguments _args);
+		static void WriteFormatted(const LogCategory& _category, LogLevel _level, DreamTL::StringView _format, DreamTL::FormatArguments _args);
 	};
 
 	namespace LogCategories

@@ -4,7 +4,7 @@
 
 #include <mutex>
 
-#include "DreamSTL/UniquePtr.h"
+#include "DreamTL/UniquePtr.h"
 
 namespace Daydream
 {
@@ -26,7 +26,7 @@ namespace Daydream
 		// Write 안에서 또 로그를 남기면 자기가 잠근 sinkMutex를 기다리며 멈추므로 버린다
 		constinit thread_local bool isWritingToSinks = false;
 
-		DreamSTL::UniquePtr<ConsoleLogSink> consoleSink;
+		DreamTL::UniquePtr<ConsoleLogSink> consoleSink;
 
 		struct WritingScope
 		{
@@ -49,7 +49,7 @@ namespace Daydream
 			return;
 		}
 
-		consoleSink = DreamSTL::MakeUnique<ConsoleLogSink>(stdout);
+		consoleSink = DreamTL::MakeUnique<ConsoleLogSink>(stdout);
 		AddSink(consoleSink.Get());
 	}
 
@@ -64,7 +64,7 @@ namespace Daydream
 				return;
 			}
 		}
-		DS_ASSERT(false && "MaxSinkCount를 늘릴 것");
+		DTL_ASSERT(false && "MaxSinkCount를 늘릴 것");
 	}
 
 	void Logger::RemoveSink(LogSink* _sink)
@@ -79,7 +79,7 @@ namespace Daydream
 		}
 	}
 
-	void Logger::WriteFormatted(const LogCategory& _category, LogLevel _level, DreamSTL::StringView _format, DreamSTL::FormatArguments _args)
+	void Logger::WriteFormatted(const LogCategory& _category, LogLevel _level, DreamTL::StringView _format, DreamTL::FormatArguments _args)
 	{
 		if (isWritingToSinks)
 		{
@@ -87,9 +87,9 @@ namespace Daydream
 		}
 
 		// 대부분의 로그는 여기에 들어가서 할당을 한 번만 한다. 셰이더 컴파일 오류처럼 길면 알아서 늘어난다
-		DreamSTL::String message;
+		DreamTL::String message;
 		message.Reserve(256);
-		DreamSTL::VFormatTo(message, _format, _args);
+		DreamTL::VFormatTo(message, _format, _args);
 
 		std::lock_guard lock(sinkMutex);
 		const WritingScope writing;

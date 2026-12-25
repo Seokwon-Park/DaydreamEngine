@@ -38,7 +38,7 @@ workspace "Daydream"
 	IncludeDir["Liminal"] = "Daydream/Vendor/Liminal/Include"
 	IncludeDir["glad"] = "Daydream/Vendor/glad/include"
 	IncludeDir["DaydreamMath"] = "Daydream/Vendor/DaydreamMath"
-	IncludeDir["DreamSTL"] = "Daydream/Vendor/DreamSTL/Include"
+	IncludeDir["DreamTL"] = "Daydream/Vendor/DreamTL/Include"
 	IncludeDir["DreamECS"] = "Daydream/Vendor/DreamECS/Include"
 	IncludeDir["stb"] = "Daydream/Vendor/stb"
 	IncludeDir["dxcompiler"] = "Daydream/Vendor/dxcompiler/include"
@@ -60,8 +60,8 @@ workspace "Daydream"
 	include "Daydream/Vendor/yaml-cpp"
 	include "Daydream/Vendor/nfd-extended"
 
-	-- DreamECS must use the engine's DreamSTL, not the folder next to it.
-	DECS_DREAMSTL_DIR = path.getabsolute("Daydream/Vendor/DreamSTL")
+	-- DreamECS must use the engine's DreamTL, not the folder next to it.
+	DECS_DREAMTL_DIR = path.getabsolute("Daydream/Vendor/DreamTL")
 	include "Daydream/Vendor/DreamECS"
 
 	-- ReverieGUI must use the engine's DaydreamMath, not its own submodule.
@@ -89,8 +89,8 @@ project "Daydream"
 		"%{prj.name}/Vendor/stb/**.h",
 		"%{prj.name}/Vendor/stb/**.cpp",
  		"%{prj.name}/Vendor/DaydreamMath/DaydreamMath/**.h",
- 		"%{prj.name}/Vendor/DreamSTL/Include/**.h",
- 		"%{prj.name}/Vendor/DreamSTL/Include/**.inl",
+ 		"%{prj.name}/Vendor/DreamTL/Include/**.h",
+ 		"%{prj.name}/Vendor/DreamTL/Include/**.inl",
  		"%{prj.name}/Vendor/VulkanMemoryAllocator/**.cpp",
  		"%{prj.name}/Vendor/D3D12MemoryAllocator/**.cpp",
 		"%{prj.name}/Vendor/xxHash/*.h",
@@ -107,7 +107,7 @@ project "Daydream"
 		"%{IncludeDir.Liminal}",
 		"%{IncludeDir.glad}",
 		"%{IncludeDir.DaydreamMath}",
-		"%{IncludeDir.DreamSTL}",
+		"%{IncludeDir.DreamTL}",
 		"%{IncludeDir.DreamECS}",
 		"%{IncludeDir.stb}",
 		"%{IncludeDir.dxcompiler}",
@@ -223,7 +223,7 @@ project "Sandbox"
 		"Daydream/Source",
 		"Daydream/Vendor",
 		"%{IncludeDir.DaydreamMath}",
-		"%{IncludeDir.DreamSTL}",
+		"%{IncludeDir.DreamTL}",
 		"%{IncludeDir.DreamECS}",
 		"%{IncludeDir.stduuid}",
 	}
@@ -279,7 +279,7 @@ project "DaydreamEditor"
 		"Daydream/Source",
 		"Daydream/Vendor",
 		"%{IncludeDir.DaydreamMath}",
-		"%{IncludeDir.DreamSTL}",
+		"%{IncludeDir.DreamTL}",
 		"%{IncludeDir.DreamECS}",
 		"%{IncludeDir.ReverieGUI}",
 		"%{IncludeDir.stduuid}",

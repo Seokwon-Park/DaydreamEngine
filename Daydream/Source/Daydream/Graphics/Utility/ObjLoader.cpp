@@ -276,7 +276,7 @@ namespace Daydream
 				if (objects.IsEmpty()) StartObject("");
 
 				Array<ObjectPart>& parts = objects[currentObject].parts;
-				ObjectPart* found = DreamSTL::FindIf(parts.begin(), parts.end(), [&](const ObjectPart& _part) { return _part.materialName == materialName; });
+				ObjectPart* found = DreamTL::FindIf(parts.begin(), parts.end(), [&](const ObjectPart& _part) { return _part.materialName == materialName; });
 				if (found == parts.end())
 				{
 					parts.Emplace().materialName = materialName;

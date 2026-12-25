@@ -42,7 +42,7 @@ namespace Daydream
 		const std::time_t seconds = std::chrono::system_clock::to_time_t(_record.time);
 		std::tm local = {};
 		localtime_s(&local, &seconds);
-		std::string text(ToStdView(DreamSTL::Format("[{:02}:{:02}:{:02}] {}: {}", local.tm_hour, local.tm_min, local.tm_sec, _record.category, _record.message)));
+		std::string text(ToStdView(DreamTL::Format("[{:02}:{:02}:{:02}] {}: {}", local.tm_hour, local.tm_min, local.tm_sec, _record.category, _record.message)));
 
 		std::lock_guard lock(pendingMutex);
 		pendingLines.Add({ 0, _record.level, Move(text) });
@@ -85,7 +85,7 @@ namespace Daydream
 		{
 			// 한 줄씩 지우면 로그가 올 때마다 전부 옮겨야 하므로 한꺼번에 덜어 낸다
 			const UInt32 removed = lines.Size() - MaxLineCount * 3 / 4;
-			DreamSTL::MoveForward(lines.Data() + removed, lines.Data() + lines.Size(), lines.Data());
+			DreamTL::MoveForward(lines.Data() + removed, lines.Data() + lines.Size(), lines.Data());
 			while (lines.Size() > MaxLineCount * 3 / 4)
 			{
 				lines.Pop();

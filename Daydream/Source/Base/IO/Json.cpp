@@ -24,7 +24,7 @@ namespace Daydream
 
 		bool Fail(const char* _message)
 		{
-			const UInt64 line = 1 + DreamSTL::Count(text.begin(), text.begin() + position, '\n');
+			const UInt64 line = 1 + DreamTL::Count(text.begin(), text.begin() + position, '\n');
 			error = String(_message) + " (line " + ToString(line) + ")";
 			return false;
 		}

@@ -2,11 +2,11 @@
 
 #include <vector>
 
-#include "DreamSTL/Array.h"
+#include "DreamTL/Array.h"
 
 namespace Daydream
 {
-	using DreamSTL::Array;
+	using DreamTL::Array;
 
 	// For data that comes from outside the engine, such as the std::vector a library returns.
 	template<typename T>
