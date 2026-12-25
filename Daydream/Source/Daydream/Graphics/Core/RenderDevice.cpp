@@ -10,12 +10,38 @@
 #include "Daydream/Graphics/API/DirectX12/D3D12RenderDevice.h"
 #include "Daydream/Graphics/API/Vulkan/VulkanRenderDevice.h"
 
+#include "Daydream/Graphics/Cache/PipelineStateCache.h"
+#include "Daydream/Graphics/Cache/SamplerCache.h"
 #include "Daydream/Graphics/Resources/Buffer.h"
 
 #include "Daydream/Graphics/Utility/GraphicsUtility.h"
 
 namespace Daydream
 {
+	RenderDevice::RenderDevice()
+	{
+		pipelineStateCache = MakeUnique<PipelineStateCache>(*this);
+		samplerCache = MakeUnique<SamplerCache>(*this);
+	}
+
+	RenderDevice::~RenderDevice() = default;
+
+	GraphicsPipelineState* RenderDevice::RequestPipelineState(const GraphicsPipelineStateDesc& _desc)
+	{
+		return pipelineStateCache->Request(_desc);
+	}
+
+	Sampler* RenderDevice::RequestSampler(const SamplerDesc& _desc)
+	{
+		return samplerCache->Request(_desc);
+	}
+
+	void RenderDevice::ClearCaches()
+	{
+		pipelineStateCache->Clear();
+		samplerCache->Clear();
+	}
+
 	UInt32 RenderDevice::GetAlignedRowPitch(UInt32 _width, RenderFormat _format) const
 	{
 		return _width * GraphicsUtility::GetRenderFormatSize(_format);

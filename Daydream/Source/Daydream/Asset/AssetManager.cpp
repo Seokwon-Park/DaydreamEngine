@@ -6,6 +6,7 @@
 
 #include "Daydream/Graphics/Resources/Texture/Texture2D.h"
 #include "Daydream/Graphics/Utility/MeshGenerator.h"
+#include "Daydream/Graphics/Utility/ShaderCompileHelper.h"
 
 
 #include "Daydream/Core/UUID.h"
@@ -114,6 +115,18 @@ namespace Daydream
 	AssetType GetAssetTypeFromPath(const Path& _path)
 	{
 		return GetAssetTypeFromExtension(_path.GetExtension());
+	}
+
+	AssetManager::AssetManager()
+	{
+		shaderCompiler = MakeUnique<ShaderCompileHelper>();
+	}
+
+	AssetManager::~AssetManager() = default;
+
+	bool AssetManager::Init()
+	{
+		return shaderCompiler->Init();
 	}
 
 	Array<AssetMetadata> AssetManager::GetAssetsByType(AssetType _type) const
@@ -258,7 +271,7 @@ namespace Daydream
 			loadedAsset = AssetImporter::LoadMaterial(metadata, *this);
 			break;
 		case AssetType::Shader:
-			loadedAsset = AssetImporter::LoadShader(metadata);
+			loadedAsset = AssetImporter::LoadShader(metadata, *shaderCompiler);
 			break;
 		default:
 			// 로드할 수 없는 타입

@@ -4,7 +4,6 @@
 #include "Daydream/Graphics/Core/Renderer.h"
 #include "Daydream/Graphics/Resources/Struct/TransformData.h"
 #include "Daydream/Graphics/Utility/GraphicsUtility.h"
-#include "Daydream/Graphics/Cache/GraphicsCacheRegistry.h"
 
 namespace Daydream
 {
@@ -439,7 +438,7 @@ namespace Daydream
 		const UInt32 depthResource = _pass.GetDepthWrite().resource;
 		psoDesc.depthStencilFormat = depthResource != UINT32_MAX ? resources[depthResource].format : RenderFormat::UNKNOWN;
 
-		_pass.SetPipelineState(GraphicsCacheRegistry::RequestPipelineState(psoDesc));
+		_pass.SetPipelineState(Renderer::GetRenderDevice()->RequestPipelineState(psoDesc));
 	}
 
 	void RenderGraph::DrawItems(const RenderGraphPass& _pass) const

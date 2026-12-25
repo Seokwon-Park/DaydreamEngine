@@ -459,9 +459,6 @@
     <ClInclude Include="Source\Daydream\Graphics\Cache\DescHasher.h">
       <Filter>Source\Daydream\Graphics\Cache</Filter>
     </ClInclude>
-    <ClInclude Include="Source\Daydream\Graphics\Cache\GraphicsCacheRegistry.h">
-      <Filter>Source\Daydream\Graphics\Cache</Filter>
-    </ClInclude>
     <ClInclude Include="Source\Daydream\Graphics\Cache\GraphicsResourceCache.h">
       <Filter>Source\Daydream\Graphics\Cache</Filter>
     </ClInclude>
@@ -1112,9 +1109,6 @@
     <ClCompile Include="Source\Daydream\Graphics\API\Vulkan\VulkanUtility.cpp">
       <Filter>Source\Daydream\Graphics\API\Vulkan</Filter>
     </ClCompile>
-    <ClCompile Include="Source\Daydream\Graphics\Cache\GraphicsCacheRegistry.cpp">
-      <Filter>Source\Daydream\Graphics\Cache</Filter>
-    </ClCompile>
     <ClCompile Include="Source\Daydream\Graphics\Cache\GraphicsResourceCache.cpp">
       <Filter>Source\Daydream\Graphics\Cache</Filter>
     </ClCompile>
@@ -1203,9 +1197,6 @@
       <Filter>Source\Daydream\Graphics\Resources</Filter>
     </ClCompile>
     <ClCompile Include="Source\Daydream\Graphics\Resources\Model.cpp">
-      <Filter>Source\Daydream\Graphics\Resources</Filter>
-    </ClCompile>
-    <ClCompile Include="Source\Daydream\Graphics\Resources\Sampler.cpp">
       <Filter>Source\Daydream\Graphics\Resources</Filter>
     </ClCompile>
     <ClCompile Include="Source\Daydream\Graphics\Resources\Shader.cpp">

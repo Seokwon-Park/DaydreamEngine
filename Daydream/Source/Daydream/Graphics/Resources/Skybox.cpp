@@ -3,7 +3,6 @@
 
 #include "Daydream/Graphics/Core/Renderer.h"
 #include "Daydream/Graphics/Core/RendererAssets.h"
-#include "Daydream/Graphics/Cache/GraphicsCacheRegistry.h"
 #include "Daydream/Graphics/Utility/MeshGenerator.h"
 
 namespace Daydream
@@ -50,19 +49,19 @@ namespace Daydream
 		desc.InitWithShaderPipeline(_assets.equirectangularPipeline);
 		desc.renderTargetFormats = { RenderFormat::R16G16B16A16_FLOAT };
 
-		equirectangularPSO = GraphicsCacheRegistry::RequestPipelineState(desc);
+		equirectangularPSO = Renderer::GetRenderDevice()->RequestPipelineState(desc);
 
 		desc.InitWithShaderPipeline(_assets.irradiancePipeline);
 		desc.renderTargetFormats = { RenderFormat::R16G16B16A16_FLOAT };
-		irradiancePSO = GraphicsCacheRegistry::RequestPipelineState(desc);
+		irradiancePSO = Renderer::GetRenderDevice()->RequestPipelineState(desc);
 
 		desc.InitWithShaderPipeline(_assets.prefilterPipeline);
 		desc.renderTargetFormats = { RenderFormat::R16G16B16A16_FLOAT };
-		prefilterPSO = GraphicsCacheRegistry::RequestPipelineState(desc);
+		prefilterPSO = Renderer::GetRenderDevice()->RequestPipelineState(desc);
 
 		desc.InitWithShaderPipeline(_assets.brdfPipeline);
 		desc.renderTargetFormats = { RenderFormat::R16G16B16A16_FLOAT };
-		brdfPSO = GraphicsCacheRegistry::RequestPipelineState(desc);
+		brdfPSO = Renderer::GetRenderDevice()->RequestPipelineState(desc);
 
 		quadMesh = _assets.quadMesh;
 		boxMesh = _assets.boxMesh;

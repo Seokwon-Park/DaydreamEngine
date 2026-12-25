@@ -34,6 +34,8 @@ namespace Daydream
 	class VertexArray;
 	class BufferLayout;
 	class Material;
+	class PipelineStateCache;
+	class SamplerCache;
 
 	struct RendererAPIInfo
 	{
@@ -46,7 +48,8 @@ namespace Daydream
 	class RenderDevice
 	{
 	public:
-		virtual ~RenderDevice() {};
+		RenderDevice();
+		virtual ~RenderDevice();
 
 		virtual bool Init() = 0; // 실패하면 이유를 로그에 남기고 false. 그 뒤에는 지우는 것만 할 수 있다
 		virtual void Shutdown() = 0;
@@ -72,6 +75,13 @@ namespace Daydream
 		virtual UniquePtr<Sampler> CreateSampler(const SamplerDesc& _desc) = 0;
 		virtual UniquePtr<GuiRenderer> CreateGuiRenderer() = 0;
 
+		// 같은 설정으로 만든 것이 있으면 그것을 돌려주고, 없으면 만들어서 보관한다. 돌려준 것은 장치의 것이므로 지우지 않는다
+		GraphicsPipelineState* RequestPipelineState(const GraphicsPipelineStateDesc& _desc);
+		Sampler* RequestSampler(const SamplerDesc& _desc);
+
+		// 보관한 것을 모두 지운다. API별 장치가 살아 있어야 지울 수 있으므로 장치를 지우기 전에 부른다
+		void ClearCaches();
+
 		virtual UInt32 GetAlignedRowPitch(UInt32 _width, RenderFormat _format) const;
 
 		inline const RendererAPIInfo& GetAPIInfo() { return info; }
@@ -82,5 +92,8 @@ namespace Daydream
 	protected:
 		RendererAPIType API = RendererAPIType::None;
 		RendererAPIInfo info;
+	private:
+		UniquePtr<PipelineStateCache> pipelineStateCache;
+		UniquePtr<SamplerCache> samplerCache;
 	};
 }

@@ -1,7 +1,7 @@
 #include "DaydreamPCH.h"
 #include "Daydream/Graphics/Resources/Texture/Texture.h"
-#include "Daydream/Graphics/Cache/GraphicsCacheRegistry.h"
 #include "Daydream/Graphics/Core/DeletionQueue.h"
+#include "Daydream/Graphics/Core/Renderer.h"
 
 #include "TextureView.h"
 
@@ -44,6 +44,6 @@ namespace Daydream
 	void Texture::SetSampler(const SamplerDesc& _desc)
 	{
 		samplerDesc = _desc;
-		sampler = GraphicsCacheRegistry::RequestSampler(_desc);
+		sampler = Renderer::GetRenderDevice()->RequestSampler(_desc);
 	}
 }

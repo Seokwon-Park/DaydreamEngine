@@ -4,7 +4,6 @@
 
 #include "Daydream/Scene/Scene.h"
 #include "Daydream/Graphics/Utility/ModelLoader.h"
-#include "Daydream/Graphics/Utility/ShaderCompileHelper.h"
 
 #include "Daydream/Graphics/Resources/Mesh.h"
 #include "Daydream/Graphics/Resources/Skybox.h"
@@ -64,7 +63,7 @@ namespace Daydream
 		}
 
 		/*	RenderCommand::Init(renderDevice.get());*/
-		return ShaderCompileHelper::Init();
+		return true;
 	}
 
 	bool Renderer::InitRenderDevice(RendererAPIType _API)
@@ -110,7 +109,6 @@ namespace Daydream
 			return;
 		}
 
-		ShaderCompileHelper::Shutdown();
 		EnableRenderThread(false);
 		renderThread = nullptr;
 
@@ -128,6 +126,7 @@ namespace Daydream
 
 		// 장치와 컨텍스트가 살아 있는 동안 남은 리소스를 모두 삭제
 		renderDevice->WaitIdle();
+		renderDevice->ClearCaches();
 		DeletionQueue::Shutdown();
 
 		guiRenderer.Reset();

@@ -48,7 +48,6 @@ namespace Daydream
 			return shaderPipeline->GetShaderBindingInfo(_name);
 		}
 
-		static UniquePtr<GraphicsPipelineState> Create(const GraphicsPipelineStateDesc& _desc);
 	protected:
 		ShaderPipeline* shaderPipeline;
 

@@ -218,7 +218,6 @@
     <ClInclude Include="Source\Daydream\Graphics\API\Vulkan\VulkanTextureView.h" />
     <ClInclude Include="Source\Daydream\Graphics\API\Vulkan\VulkanUtility.h" />
     <ClInclude Include="Source\Daydream\Graphics\Cache\DescHasher.h" />
-    <ClInclude Include="Source\Daydream\Graphics\Cache\GraphicsCacheRegistry.h" />
     <ClInclude Include="Source\Daydream\Graphics\Cache\GraphicsResourceCache.h" />
     <ClInclude Include="Source\Daydream\Graphics\Cache\PipelineStateCache.h" />
     <ClInclude Include="Source\Daydream\Graphics\Cache\SamplerCache.h" />
@@ -437,7 +436,6 @@
     <ClCompile Include="Source\Daydream\Graphics\API\Vulkan\VulkanTextureCube.cpp" />
     <ClCompile Include="Source\Daydream\Graphics\API\Vulkan\VulkanTextureView.cpp" />
     <ClCompile Include="Source\Daydream\Graphics\API\Vulkan\VulkanUtility.cpp" />
-    <ClCompile Include="Source\Daydream\Graphics\Cache\GraphicsCacheRegistry.cpp" />
     <ClCompile Include="Source\Daydream\Graphics\Cache\GraphicsResourceCache.cpp" />
     <ClCompile Include="Source\Daydream\Graphics\Cache\PipelineStateCache.cpp" />
     <ClCompile Include="Source\Daydream\Graphics\Cache\SamplerCache.cpp" />
@@ -468,7 +466,6 @@
     <ClCompile Include="Source\Daydream\Graphics\Resources\Material.cpp" />
     <ClCompile Include="Source\Daydream\Graphics\Resources\Mesh.cpp" />
     <ClCompile Include="Source\Daydream\Graphics\Resources\Model.cpp" />
-    <ClCompile Include="Source\Daydream\Graphics\Resources\Sampler.cpp" />
     <ClCompile Include="Source\Daydream\Graphics\Resources\Shader.cpp" />
     <ClCompile Include="Source\Daydream\Graphics\Resources\ShaderPipeline.cpp" />
     <ClCompile Include="Source\Daydream\Graphics\Resources\Skybox.cpp" />

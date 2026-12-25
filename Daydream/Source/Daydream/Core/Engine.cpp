@@ -3,7 +3,6 @@
 
 #include "Base/IO/FileSystem.h"
 #include "Daydream/Asset/AssetManager.h"
-#include "Daydream/Graphics/Cache/GraphicsCacheRegistry.h"
 #include "Daydream/Graphics/Core/Renderer.h"
 #include "Daydream/Gui/Gui.h"
 
@@ -43,7 +42,6 @@ namespace Daydream
 		gui.Reset();
 		Renderer::WaitGPUIdle();
 		assetManager.Reset();
-		GraphicsCacheRegistry::Shutdown();
 		Renderer::Shutdown();
 		window.Reset();
 	}
@@ -69,9 +67,12 @@ namespace Daydream
 			return false;
 		}
 
-		GraphicsCacheRegistry::Init();
-
 		assetManager = MakeUnique<AssetManager>();
+		if (!assetManager->Init())
+		{
+			DAYDREAM_CORE_ERROR("Failed To Initialize Asset Manager!");
+			return false;
+		}
 		assetManager->LoadAssetMetadataFromDirectory("Asset");
 		assetManager->LoadAssetMetadataFromDirectory("Resource");
 		assetManager->CreateBuiltinAssets();

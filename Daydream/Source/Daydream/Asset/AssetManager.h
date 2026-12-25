@@ -5,6 +5,8 @@
 
 namespace Daydream
 {
+	class ShaderCompileHelper;
+
 	struct AssetMetadata
 	{
 		AssetHandle handle; // 이 에셋의 고유 ID
@@ -28,10 +30,13 @@ namespace Daydream
 	class AssetManager
 	{
 	public:
-		AssetManager() = default;
+		AssetManager();
+		~AssetManager();
 
 		AssetManager(const AssetManager&) = delete;
 		AssetManager& operator=(const AssetManager&) = delete;
+
+		bool Init();   // Creates the shader compiler. False if that fails, and the log has the reason.
 
 		void LoadAssetMetadataFromDirectory(const Path& _directoryPath, bool _isRecursive = true);
 		void CreateBuiltinAssets();
@@ -90,6 +95,7 @@ namespace Daydream
 		AssetMetadata LoadMetadata(const Path& _path);
 		SharedPtr<Asset> LoadAssetCache(AssetHandle _uuid);
 
+		UniquePtr<ShaderCompileHelper> shaderCompiler;
 		HashMap<AssetHandle, AssetMetadata> assetRegistry;
 		HashMap<String, AssetHandle> assetPathMap;
 		HashMap<AssetHandle, SharedPtr<Asset>> loadedAssetCache;

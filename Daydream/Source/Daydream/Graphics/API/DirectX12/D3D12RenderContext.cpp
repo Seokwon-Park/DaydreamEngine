@@ -8,7 +8,6 @@
 #include "D3D12Buffer.h"
 #include "D3D12Utility.h"
 #include "Daydream/Graphics/Resources/Mesh.h"
-#include "Daydream/Graphics/Cache/GraphicsCacheRegistry.h"
 #include "Daydream/Graphics/Core/Renderer.h"
 
 
@@ -391,11 +390,11 @@ namespace Daydream
 		GraphicsPipelineStateDesc resizeDesc;
 		resizeDesc.InitWithShaderPipeline(mipPipeline);
 		resizeDesc.renderTargetFormats = { _texture->GetFormat() };
-		auto resizePSO = GraphicsCacheRegistry::RequestPipelineState(resizeDesc);
+		auto resizePSO = device->RequestPipelineState(resizeDesc);
 
 		BindPipelineState(resizePSO);
 		D3D12GraphicsPipelineState* d3d12PipelineState = Cast<D3D12GraphicsPipelineState*>(resizePSO);
-		const D3D12Sampler* sampler = Cast<const D3D12Sampler*>(GraphicsCacheRegistry::RequestSampler({}));
+		const D3D12Sampler* sampler = Cast<const D3D12Sampler*>(device->RequestSampler({}));
 		GetD3D12ActiveCommandList()->SetGraphicsRootDescriptorTable(d3d12PipelineState->GetDescriptorTableIndex("TextureSampler"), sampler->GetSamplerHandle());
 		BindVertexBuffer(mipQuad->GetVertexBuffer()->GetGPUBuffer(), mipQuad->GetVertexBuffer()->GetStride());
 		BindIndexBuffer(mipQuad->GetIndexBuffer()->GetGPUBuffer());

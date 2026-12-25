@@ -203,13 +203,6 @@ namespace Daydream
 		return true;
 	}
 
-	void ShaderCompileHelper::Shutdown()
-	{
-		//utils->Release();
-		//utils = nullptr;
-		//compiler->Release();
-		//compiler = nullptr;
-	}
 	void ShaderCompileHelper::CompileToDXIL(const Path& _filePath, ShaderType _type, ComPtr<IDxcBlob>& _shaderBlob, Array<ShaderSourceFile>& _outSources)
 	{
 		ComPtr<IDxcBlobEncoding> sourceBlob;

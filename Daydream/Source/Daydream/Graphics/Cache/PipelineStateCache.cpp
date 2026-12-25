@@ -3,6 +3,7 @@
 
 #include "Daydream/Graphics/States/PipelineState/GraphicsPipelineState.h"
 
+#include "Daydream/Graphics/Core/RenderDevice.h"
 #include "DescHasher.h"
 
 namespace Daydream
@@ -40,7 +41,8 @@ namespace Daydream
 		}
 	}
 
-	PipelineStateCache::PipelineStateCache()
+	PipelineStateCache::PipelineStateCache(RenderDevice& _device)
+		: device(_device)
 	{
 	}
 
@@ -51,7 +53,7 @@ namespace Daydream
 
 	UniquePtr<GraphicsPipelineState> PipelineStateCache::CreateResource(const GraphicsPipelineStateDesc& _key)
 	{
-		return GraphicsPipelineState::Create(_key);
+		return device.CreatePipelineState(_key);
 	}
 
 
