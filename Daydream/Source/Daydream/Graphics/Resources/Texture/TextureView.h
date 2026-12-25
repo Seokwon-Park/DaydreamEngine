@@ -36,8 +36,6 @@ namespace Daydream
 
 		inline GPUTexture* GetOriginTexture() const { return originTexture; }
 		inline const TextureViewDesc& GetDesc() { return desc; }
-
-		static UniquePtr<TextureView> Create(Texture* _texture, const TextureViewDesc& _desc);
 	protected:
 		TextureViewDesc desc;
 		GPUTexture* originTexture;

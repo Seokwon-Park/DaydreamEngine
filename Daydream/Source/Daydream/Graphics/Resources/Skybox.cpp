@@ -7,7 +7,8 @@
 
 namespace Daydream
 {
-	Skybox::Skybox()
+	Skybox::Skybox(RenderDevice& _device)
+		: device(_device)
 	{
 		skyboxCaptureViewProjection[0].viewMatrix = Matrix4x4::CreateLookToLH(Vector3(0.0f, 0.0f, 0.0f), Vector3(1.0f, 0.0f, 0.0f), Vector3(0.0f, 1.0f, 0.0f));
 		skyboxCaptureViewProjection[1].viewMatrix = Matrix4x4::CreateLookToLH(Vector3(0.0f, 0.0f, 0.0f), Vector3(-1.0f, 0.0f, 0.0f), Vector3(0.0f, 1.0f, 0.0f));
@@ -25,7 +26,7 @@ namespace Daydream
 			skyboxCaptureViewProjection[i].viewMatrix.Transpose();
 			skyboxCaptureViewProjection[i].projectionMatrix.Transpose();
 			skyboxCaptureViewProjection[i].viewProjectionMatrix.Transpose();
-			cubeFaceConstantBuffers[i] = ConstantBuffer::Create(sizeof(ViewProjectionData));
+			cubeFaceConstantBuffers[i] = ConstantBuffer::Create(device, sizeof(ViewProjectionData));
 		}
 	}
 
@@ -49,19 +50,19 @@ namespace Daydream
 		desc.InitWithShaderPipeline(_assets.equirectangularPipeline);
 		desc.renderTargetFormats = { RenderFormat::R16G16B16A16_FLOAT };
 
-		equirectangularPSO = Renderer::GetRenderDevice()->RequestPipelineState(desc);
+		equirectangularPSO = device.RequestPipelineState(desc);
 
 		desc.InitWithShaderPipeline(_assets.irradiancePipeline);
 		desc.renderTargetFormats = { RenderFormat::R16G16B16A16_FLOAT };
-		irradiancePSO = Renderer::GetRenderDevice()->RequestPipelineState(desc);
+		irradiancePSO = device.RequestPipelineState(desc);
 
 		desc.InitWithShaderPipeline(_assets.prefilterPipeline);
 		desc.renderTargetFormats = { RenderFormat::R16G16B16A16_FLOAT };
-		prefilterPSO = Renderer::GetRenderDevice()->RequestPipelineState(desc);
+		prefilterPSO = device.RequestPipelineState(desc);
 
 		desc.InitWithShaderPipeline(_assets.brdfPipeline);
 		desc.renderTargetFormats = { RenderFormat::R16G16B16A16_FLOAT };
-		brdfPSO = Renderer::GetRenderDevice()->RequestPipelineState(desc);
+		brdfPSO = device.RequestPipelineState(desc);
 
 		quadMesh = _assets.quadMesh;
 		boxMesh = _assets.boxMesh;
@@ -75,7 +76,7 @@ namespace Daydream
 		textureDesc.mipLevels = skyboxMipLevels;
 		textureDesc.textureUsage = TextureUsage::ShaderResource | TextureUsage::RenderTarget;
 		textureDesc.format = RenderFormat::R16G16B16A16_FLOAT;
-		skyboxTextureCube = TextureCube::Create(textureDesc);
+		skyboxTextureCube = TextureCube::Create(device, textureDesc);
 
 		TextureViewDesc rtvDesc{};
 		TextureViewDesc dsvDesc{};
@@ -87,7 +88,7 @@ namespace Daydream
 			rtvDesc.mipLevels = 1;
 			rtvDesc.baseLayer = i;
 			rtvDesc.layerCount = 1;
-			skyboxFaceRTVs[i] = TextureView::Create(skyboxTextureCube.Get(), rtvDesc);
+			skyboxFaceRTVs[i] = device.CreateTextureView(skyboxTextureCube.Get(), rtvDesc);
 		}
 
 		//////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -99,7 +100,7 @@ namespace Daydream
 		textureDesc.mipLevels = 1;
 		textureDesc.textureUsage = TextureUsage::ShaderResource | TextureUsage::RenderTarget;
 		textureDesc.format = RenderFormat::R16G16B16A16_FLOAT;
-		irradianceTextureCube = TextureCube::Create(textureDesc);
+		irradianceTextureCube = TextureCube::Create(device, textureDesc);
 
 		irradianceRTVs.Resize(6);
 		for (UInt32 i = 0; i < 6; i++)
@@ -110,7 +111,7 @@ namespace Daydream
 			rtvDesc.baseLayer = i;
 			rtvDesc.layerCount = 1;
 
-			irradianceRTVs[i] = TextureView::Create(irradianceTextureCube.Get(), rtvDesc);
+			irradianceRTVs[i] = device.CreateTextureView(irradianceTextureCube.Get(), rtvDesc);
 		}
 
 		//////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -125,7 +126,7 @@ namespace Daydream
 		textureDesc.textureUsage = TextureUsage::ShaderResource | TextureUsage::RenderTarget;
 		textureDesc.format = RenderFormat::R16G16B16A16_FLOAT;
 
-		prefilterTextureCube = TextureCube::Create(textureDesc);
+		prefilterTextureCube = TextureCube::Create(device, textureDesc);
 
 
 		prefilterRTVs.Resize(6 * prefilterMipLevels);
@@ -142,14 +143,14 @@ namespace Daydream
 				rtvDesc.baseLayer = face;
 				rtvDesc.layerCount = 1;
 
-				prefilterRTVs[index] = TextureView::Create(prefilterTextureCube.Get(), rtvDesc);
+				prefilterRTVs[index] = device.CreateTextureView(prefilterTextureCube.Get(), rtvDesc);
 			}
 		}
 
 		roughnessConstantBuffers.Resize(prefilterMipLevels);
 		for (UInt32 mip = 0; mip < prefilterMipLevels; mip++)
 		{
-			roughnessConstantBuffers[mip] = ConstantBuffer::Create(sizeof(Vector4));
+			roughnessConstantBuffers[mip] = ConstantBuffer::Create(device, sizeof(Vector4));
 		}
 
 		//////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -161,15 +162,15 @@ namespace Daydream
 		textureDesc.mipLevels = 1;
 		textureDesc.textureUsage = TextureUsage::ShaderResource | TextureUsage::RenderTarget;
 		textureDesc.format = RenderFormat::R16G16B16A16_FLOAT;
-		BRDFTexture = Texture2D::Create(textureDesc);
-		BRDFTexture->SetSampler(SamplerDesc::ClampToEdge());
+		textureDesc.sampler = SamplerDesc::ClampToEdge();
+		BRDFTexture = Texture2D::Create(device, textureDesc);
 
 		rtvDesc.type = TextureViewType::RenderTarget;
 		rtvDesc.baseMip = 0;
 		rtvDesc.mipLevels = 1;
 		rtvDesc.baseLayer = 0;
 		rtvDesc.layerCount = 1;
-		BRDFRTV = TextureView::Create(BRDFTexture.Get(), rtvDesc);
+		BRDFRTV = device.CreateTextureView(BRDFTexture.Get(), rtvDesc);
 
 		equirectangularTexture = _assets.defaultSky;
 		requestedTexture = equirectangularTexture;

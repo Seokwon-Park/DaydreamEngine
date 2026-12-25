@@ -2,15 +2,13 @@
 #include "Mesh.h"
 #include "Daydream/Graphics/Utility/ModelLoader.h"
 
-#include "Daydream/Graphics/Core/Renderer.h"
-
 
 namespace Daydream
 {
-	Mesh::Mesh(const MeshData& _meshData)
+	Mesh::Mesh(RenderDevice& _device, const MeshData& _meshData)
 	{
-		vertexBuffer = VertexBuffer::CreateStatic((UInt32)_meshData.vertices.Size() * sizeof(Vertex), sizeof(Vertex), _meshData.vertices.Data());
-		indexBuffer = IndexBuffer::Create(_meshData.indices.Data(), (UInt32)_meshData.indices.Size());
+		vertexBuffer = VertexBuffer::CreateStatic(_device, (UInt32)_meshData.vertices.Size() * sizeof(Vertex), sizeof(Vertex), _meshData.vertices.Data());
+		indexBuffer = IndexBuffer::Create(_device, _meshData.indices.Data(), (UInt32)_meshData.indices.Size());
 
 	}
 	Mesh::Mesh(UniquePtr<VertexBuffer> _vertexBuffer, UniquePtr<IndexBuffer> _indexBuffer)
@@ -34,9 +32,9 @@ namespace Daydream
 		return MakeShared<Mesh>();
 	}
 
-	SharedPtr<Mesh> Mesh::Create(const MeshData& _meshData)
+	SharedPtr<Mesh> Mesh::Create(RenderDevice& _device, const MeshData& _meshData)
 	{
-		return MakeShared<Mesh>(_meshData);
+		return MakeShared<Mesh>(_device, _meshData);
 	}
 
 	SharedPtr<Mesh> Mesh::Create(UniquePtr<VertexBuffer> _vertexBuffer, UniquePtr<IndexBuffer> _indexBuffer)

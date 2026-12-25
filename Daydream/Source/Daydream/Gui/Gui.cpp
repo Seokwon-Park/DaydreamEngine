@@ -27,8 +27,8 @@ namespace Daydream
 		}
 	}
 
-	Gui::Gui(DaydreamWindow& _window)
-		: window(_window), context(MakeUnique<Reverie::Context>())
+	Gui::Gui(DaydreamWindow& _window, RenderDevice& _device)
+		: window(_window), device(_device), context(MakeUnique<Reverie::Context>())
 	{
 		if (context->AddFont(ReadBinaryFile("Asset/Font/NotoSansKR-Regular.ttf"), 18.0f) == nullptr)
 		{
@@ -108,7 +108,7 @@ namespace Daydream
 				desc.format = RenderFormat::R8G8B8A8_UNORM;
 				desc.isVSync = false; // 메인 창이 이미 기다린다. 창마다 기다리면 창의 수만큼 느려진다
 				Renderer::WaitForRenderThread();
-				target.swapchain = Swapchain::Create(LiminalWindow::GetOSHandle(*window), desc);
+				target.swapchain = device.CreateSwapchain(LiminalWindow::GetOSHandle(*window), desc);
 				if (target.swapchain == nullptr)
 				{
 					target.isFailed = true; // 이 창이 메인 창으로 돌아갈 때까지 다시 만들지 않는다

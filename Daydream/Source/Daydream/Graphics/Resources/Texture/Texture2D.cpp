@@ -7,13 +7,13 @@
 
 namespace Daydream
 {
-	Texture2D::Texture2D(UniquePtr<GPUTexture> _texture)
-		:Texture(Move(_texture))
+	Texture2D::Texture2D(RenderDevice& _device, UniquePtr<GPUTexture> _texture, const SamplerDesc& _sampler)
+		:Texture(_device, Move(_texture), _sampler)
 	{
 
 	}
 
-	UniquePtr<Texture2D> Texture2D::Create(const Texture2DDesc& _desc, const void* _initialData)
+	UniquePtr<Texture2D> Texture2D::Create(RenderDevice& _device, const Texture2DDesc& _desc, const void* _initialData)
 	{
 		TextureDesc desc{};
 		desc.width = _desc.width;
@@ -25,13 +25,13 @@ namespace Daydream
 		desc.textureUsage = _desc.textureUsage;
 		desc.type = TextureType::Texture2D;
 
-		UniquePtr<GPUTexture> gpuTexture = Renderer::GetRenderDevice()->CreateGPUTexture(desc);
-		UniquePtr<Texture2D> texture2D = MakeUnique<Texture2D>(Move(gpuTexture));
+		UniquePtr<GPUTexture> gpuTexture = _device.CreateGPUTexture(desc);
+		UniquePtr<Texture2D> texture2D = MakeUnique<Texture2D>(_device, Move(gpuTexture), _desc.sampler);
 
 		if (_initialData)
 		{
 			UInt32 unalignedRowPitch = _desc.width * GraphicsUtility::GetRenderFormatSize(_desc.format);
-			UInt32 alignedRowPitch = Renderer::GetRenderDevice()->GetAlignedRowPitch(_desc.width, _desc.format);
+			UInt32 alignedRowPitch = _device.GetAlignedRowPitch(_desc.width, _desc.format);
 			UInt32 totalBytes = alignedRowPitch * _desc.height;
 
 			Byte* alignedImageData = new Byte[totalBytes];

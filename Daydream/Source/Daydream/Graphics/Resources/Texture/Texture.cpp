@@ -1,7 +1,7 @@
 #include "DaydreamPCH.h"
 #include "Daydream/Graphics/Resources/Texture/Texture.h"
 #include "Daydream/Graphics/Core/DeletionQueue.h"
-#include "Daydream/Graphics/Core/Renderer.h"
+#include "Daydream/Graphics/Core/RenderDevice.h"
 
 #include "TextureView.h"
 
@@ -19,7 +19,7 @@ namespace Daydream
 		}
 
 	}
-	Texture::Texture(UniquePtr<GPUTexture> _texture)
+	Texture::Texture(RenderDevice& _device, UniquePtr<GPUTexture> _texture, const SamplerDesc& _sampler)
 		: gpuTexture(Move(_texture))
 	{
 		TextureViewDesc srvDesc{};
@@ -29,9 +29,9 @@ namespace Daydream
 		srvDesc.baseLayer = 0;
 		srvDesc.layerCount = GetLayerCount();
 
-		defaultSRV = TextureView::Create(this, srvDesc);
+		defaultSRV = _device.CreateTextureView(this, srvDesc);
 
-		SetSampler(samplerDesc);
+		sampler = _device.RequestSampler(_sampler);
 	}
 	Texture::~Texture()
 	{
@@ -40,10 +40,5 @@ namespace Daydream
 	void Texture::DeferredDestroy(Texture* _texture)
 	{
 		DeletionQueue::Enqueue(_texture);
-	}
-	void Texture::SetSampler(const SamplerDesc& _desc)
-	{
-		samplerDesc = _desc;
-		sampler = Renderer::GetRenderDevice()->RequestSampler(_desc);
 	}
 }

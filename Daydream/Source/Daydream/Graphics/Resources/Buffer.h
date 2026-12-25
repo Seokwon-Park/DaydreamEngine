@@ -5,6 +5,8 @@
 
 namespace Daydream
 {
+	class RenderDevice;
+
 	struct BufferDesc
 	{
 		UInt64 size = 0;
@@ -54,8 +56,8 @@ namespace Daydream
 
 		inline UInt32 GetStride() const { return stride; };
 
-		static UniquePtr<VertexBuffer> CreateDynamic(UInt32 _size, UInt32 _stride, const void* _initialData = nullptr, UInt32 _initialDataSize = 0);
-		static UniquePtr<VertexBuffer> CreateStatic(UInt32 _size, UInt32 _stride, const void* _initialData);
+		static UniquePtr<VertexBuffer> CreateDynamic(RenderDevice& _device, UInt32 _size, UInt32 _stride, const void* _initialData = nullptr, UInt32 _initialDataSize = 0);
+		static UniquePtr<VertexBuffer> CreateStatic(RenderDevice& _device, UInt32 _size, UInt32 _stride, const void* _initialData);
 	private:
 		UInt32 stride;
 	};
@@ -68,7 +70,7 @@ namespace Daydream
 
 		UInt32 GetIndexCount() const { return indexCount; }
 
-		static UniquePtr<IndexBuffer> Create(const UInt32* _indices, UInt32 _count);
+		static UniquePtr<IndexBuffer> Create(RenderDevice& _device, const UInt32* _indices, UInt32 _count);
 	private:
 		UInt32 indexCount;
 
@@ -80,9 +82,9 @@ namespace Daydream
 		ConstantBuffer(UniquePtr<GPUBuffer> _buffer);
 		~ConstantBuffer() {}
 
-		static UniquePtr<ConstantBuffer> Create(UInt32 _size);
+		static UniquePtr<ConstantBuffer> Create(RenderDevice& _device, UInt32 _size);
 		template <typename T>
-		static UniquePtr<ConstantBuffer> Create() { return Create(sizeof(T)); }
+		static UniquePtr<ConstantBuffer> Create(RenderDevice& _device) { return Create(_device, sizeof(T)); }
 	protected:
 	};
 
@@ -93,7 +95,7 @@ namespace Daydream
 		StructuredBuffer(UniquePtr<GPUBuffer> _buffer);
 		~StructuredBuffer() {}
 
-		static UniquePtr<StructuredBuffer> Create(UInt32 _size);
+		static UniquePtr<StructuredBuffer> Create(RenderDevice& _device, UInt32 _size);
 	};
 
 	class UploadBuffer : public Buffer
@@ -102,7 +104,7 @@ namespace Daydream
 		UploadBuffer(UniquePtr<GPUBuffer> _buffer);
 		~UploadBuffer();
 
-		static UniquePtr<UploadBuffer> Create(UInt32 _size);
+		static UniquePtr<UploadBuffer> Create(RenderDevice& _device, UInt32 _size);
 	protected:
 	};
 
@@ -112,7 +114,7 @@ namespace Daydream
 		ReadbackBuffer(UniquePtr<GPUBuffer> _buffer);
 		~ReadbackBuffer();
 
-		static UniquePtr<ReadbackBuffer> Create(UInt32 _size);
+		static UniquePtr<ReadbackBuffer> Create(RenderDevice& _device, UInt32 _size);
 	protected:
 	};
 

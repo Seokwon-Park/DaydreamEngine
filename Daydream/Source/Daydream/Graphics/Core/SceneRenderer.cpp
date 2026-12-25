@@ -10,10 +10,10 @@
 
 namespace Daydream
 {
-	SceneRenderer::SceneRenderer(AssetManager& _assetManager)
-		: assetManager(_assetManager)
+	SceneRenderer::SceneRenderer(RenderDevice& _device, AssetManager& _assetManager)
+		: device(_device), assetManager(_assetManager)
 	{
-		renderGraph = MakeUnique<RenderGraph>(assetManager.GetAsset<Mesh>(AssetDefaults::QuadMeshHandle));
+		renderGraph = MakeUnique<RenderGraph>(device, assetManager.GetAsset<Mesh>(AssetDefaults::QuadMeshHandle));
 		skyboxMesh = assetManager.GetAsset<Mesh>(AssetDefaults::SkyboxSphereHandle);
 
 		Texture2DDesc desc;
@@ -21,8 +21,8 @@ namespace Daydream
 		desc.height = 1;
 		desc.format = RenderFormat::R8G8B8A8_UNORM;
 		desc.textureUsage = TextureUsage::RenderTarget | TextureUsage::ShaderResource;
-		result.texture = Texture2D::Create(desc);
-		result.texture->SetSampler(SamplerDesc::ClampToEdge());
+		desc.sampler = SamplerDesc::ClampToEdge();
+		result.texture = Texture2D::Create(device, desc);
 
 		TextureViewDesc rtvDesc{};
 		rtvDesc.type = TextureViewType::RenderTarget;
@@ -30,7 +30,7 @@ namespace Daydream
 		rtvDesc.mipLevels = 1;
 		rtvDesc.baseLayer = 0;
 		rtvDesc.layerCount = 1;
-		result.renderTargetView = TextureView::Create(result.texture.Get(), rtvDesc);
+		result.renderTargetView = device.CreateTextureView(result.texture.Get(), rtvDesc);
 
 		//TextureViewDesc srvDesc{};
 		//srvDesc.type = TextureViewType::ShaderResource;
@@ -44,8 +44,7 @@ namespace Daydream
 		desc.height = 2048;
 		desc.format = RenderFormat::R24G8_TYPELESS;
 		desc.textureUsage = TextureUsage::DepthStencil | TextureUsage::ShaderResource;
-		shadowMap.texture = Texture2D::Create(desc);
-		shadowMap.texture->SetSampler(SamplerDesc::ClampToEdge());
+		shadowMap.texture = Texture2D::Create(device, desc);
 
 		TextureViewDesc dsvDesc{};
 		dsvDesc.type = TextureViewType::DepthStencil;
@@ -53,7 +52,7 @@ namespace Daydream
 		dsvDesc.mipLevels = 1;
 		dsvDesc.baseLayer = 0;
 		dsvDesc.layerCount = 1;
-		shadowMap.depthStencilView = TextureView::Create(shadowMap.texture.Get(), dsvDesc);
+		shadowMap.depthStencilView = device.CreateTextureView(shadowMap.texture.Get(), dsvDesc);
 
 		//srvDesc.type = TextureViewType::ShaderResource;
 		//srvDesc.format = RenderFormat::R24_UNORM_X8_TYPELESS;
@@ -286,8 +285,8 @@ namespace Daydream
 			desc.height = grow(oldHeight, _height);
 			desc.format = RenderFormat::R8G8B8A8_UNORM;
 			desc.textureUsage = TextureUsage::RenderTarget | TextureUsage::ShaderResource;
-			result.texture = Texture2D::Create(desc);
-			result.texture->SetSampler(SamplerDesc::ClampToEdge());
+			desc.sampler = SamplerDesc::ClampToEdge();
+			result.texture = Texture2D::Create(device, desc);
 
 			TextureViewDesc rtvDesc{};
 			rtvDesc.type = TextureViewType::RenderTarget;
@@ -295,7 +294,7 @@ namespace Daydream
 			rtvDesc.mipLevels = 1;
 			rtvDesc.baseLayer = 0;
 			rtvDesc.layerCount = 1;
-			result.renderTargetView = TextureView::Create(result.texture.Get(), rtvDesc);
+			result.renderTargetView = device.CreateTextureView(result.texture.Get(), rtvDesc);
 		}
 	}
 }

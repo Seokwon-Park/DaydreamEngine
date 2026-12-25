@@ -43,6 +43,7 @@ namespace Daydream
 		Renderer::WaitGPUIdle();
 		assetManager.Reset();
 		Renderer::Shutdown();
+		renderDevice.Reset();
 		window.Reset();
 	}
 
@@ -67,7 +68,7 @@ namespace Daydream
 			return false;
 		}
 
-		assetManager = MakeUnique<AssetManager>();
+		assetManager = MakeUnique<AssetManager>(*renderDevice);
 		if (!assetManager->Init())
 		{
 			DAYDREAM_CORE_ERROR("Failed To Initialize Asset Manager!");
@@ -77,7 +78,7 @@ namespace Daydream
 		assetManager->LoadAssetMetadataFromDirectory("Resource");
 		assetManager->CreateBuiltinAssets();
 
-		gui = MakeUnique<Gui>(*window);
+		gui = MakeUnique<Gui>(*window, *renderDevice);
 
 		Renderer::PostInit(FindRendererAssets(*assetManager));
 
@@ -146,7 +147,25 @@ namespace Daydream
 
 	bool Engine::InitRenderer(RendererAPIType _rendererAPI)
 	{
-		return Renderer::Init(_rendererAPI) && Renderer::CreateSwapchain(*window);
+		renderDevice = RenderDevice::Create(_rendererAPI);
+		if (renderDevice == nullptr)
+		{
+			DAYDREAM_CORE_ERROR("Unsupported graphics API! ({0})", static_cast<Int32>(_rendererAPI));
+			return false;
+		}
+		if (!renderDevice->Init())
+		{
+			return false;
+		}
+
+		const RendererAPIInfo& info = renderDevice->GetAPIInfo();
+		DAYDREAM_RENDERER_INFO("{}", info.APIName);
+		DAYDREAM_RENDERER_INFO("  Vendor: {0}", info.vendor);
+		DAYDREAM_RENDERER_INFO("  GPU Info: {0}", info.physicalDeviceInfo);
+		DAYDREAM_RENDERER_INFO("  Version: {0}", info.version);
+
+		Renderer::Init(*renderDevice);
+		return Renderer::CreateSwapchain(*window);
 	}
 
 	void Engine::OnEvent(Event& _event)

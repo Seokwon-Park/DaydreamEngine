@@ -61,7 +61,7 @@ namespace Daydream
 	public:
 		ASSET_CLASS_TYPE(Mesh)
 		Mesh() {};
-		Mesh(const MeshData& _meshData);
+		Mesh(RenderDevice& _device, const MeshData& _meshData);
 		Mesh(UniquePtr<VertexBuffer> _vertexBuffer, UniquePtr<IndexBuffer> _indexBuffer);
 		~Mesh();
 
@@ -72,7 +72,7 @@ namespace Daydream
 		void Bind();
 
 		static SharedPtr<Mesh> Create();
-		static SharedPtr<Mesh> Create(const MeshData& _meshData);
+		static SharedPtr<Mesh> Create(RenderDevice& _device, const MeshData& _meshData);
 		static SharedPtr<Mesh> Create(UniquePtr<VertexBuffer> _vertexBuffer, UniquePtr<IndexBuffer> _indexBuffer);
 	private:
 		UniquePtr<VertexBuffer> vertexBuffer;

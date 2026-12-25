@@ -16,9 +16,7 @@ namespace Daydream
 		activeScene = MakeUnique<Scene>();
 		activeScene->name = "MainScene";
 
-		sceneRenderer = MakeUnique<SceneRenderer>(assetManager);
-
-		viewProjMat = ConstantBuffer::Create(sizeof(Daydream::Matrix4x4));
+		sceneRenderer = MakeUnique<SceneRenderer>(_engine.GetRenderDevice(), assetManager);
 
 		CreateDefaultScene();
 
@@ -75,8 +73,6 @@ namespace Daydream
 		}
 		editorCamera->Update(input);
 		sceneHierarchyPanel->Update();
-		//Matrix4x4 mat = editorCamera->GetViewProjectionMatrix();
-		//Renderer::UpdateConstantBuffer(viewProjMat, mat);
 
 		if (viewportPanel->IsControllingCamera())
 		{

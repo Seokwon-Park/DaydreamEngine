@@ -10,11 +10,12 @@
 namespace Daydream
 {
 	struct RendererAssets;
+	class RenderDevice;
 
 	class Skybox
 	{
 	public:
-		Skybox();
+		explicit Skybox(RenderDevice& _device);
 		~Skybox();
 
 		void CreateResources(const RendererAssets& _assets);
@@ -48,6 +49,8 @@ namespace Daydream
 		void GenerateIrradianceCubemap();
 		void GeneratePrefilterCubemap();
 		void GenerateBRDF();
+
+		RenderDevice& device;
 
 		UInt32 skyboxMipLevels = 0;
 		UInt32 prefilterMipLevels = 0;

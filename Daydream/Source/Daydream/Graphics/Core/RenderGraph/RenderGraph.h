@@ -45,7 +45,7 @@ namespace Daydream
 	{
 	public:
 		// _quad covers the screen in passes that have nothing to draw.
-		explicit RenderGraph(const Mesh* _quad);
+		RenderGraph(RenderDevice& _device, const Mesh* _quad);
 		~RenderGraph();
 
 		RenderGraphResourceHandle AddResource(const String& _name, const RenderGraphResourceDesc& _desc);
@@ -94,6 +94,8 @@ namespace Daydream
 
 		// The graph is rebuilt every frame, so a message is logged only the first time.
 		bool IsFirstReport(const String& _message);
+
+		RenderDevice& device;
 
 		RenderGraphBlackboard blackboard;
 		Array<ResourceNode> resources;

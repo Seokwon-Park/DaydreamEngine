@@ -39,8 +39,8 @@ namespace Daydream
 		}
 	}
 
-	RenderGraph::RenderGraph(const Mesh* _quad)
-		: quadMesh(_quad)
+	RenderGraph::RenderGraph(RenderDevice& _device, const Mesh* _quad)
+		: device(_device), quadMesh(_quad)
 	{
 	}
 
@@ -438,7 +438,7 @@ namespace Daydream
 		const UInt32 depthResource = _pass.GetDepthWrite().resource;
 		psoDesc.depthStencilFormat = depthResource != UINT32_MAX ? resources[depthResource].format : RenderFormat::UNKNOWN;
 
-		_pass.SetPipelineState(Renderer::GetRenderDevice()->RequestPipelineState(psoDesc));
+		_pass.SetPipelineState(device.RequestPipelineState(psoDesc));
 	}
 
 	void RenderGraph::DrawItems(const RenderGraphPass& _pass) const

@@ -60,8 +60,6 @@ namespace Daydream
 		SharedPtr<Sampler> sampler;
 		UniquePtr<Texture2D> texture;
 
-		UniquePtr<ConstantBuffer> viewProjMat;
-
 		GraphicsPipelineState* depthPSO;
 		GraphicsPipelineState* gBufferPSO;
 		GraphicsPipelineState* deferredLightingPSO;

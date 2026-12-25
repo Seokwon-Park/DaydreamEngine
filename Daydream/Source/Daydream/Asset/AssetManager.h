@@ -5,6 +5,7 @@
 
 namespace Daydream
 {
+	class RenderDevice;
 	class ShaderCompileHelper;
 
 	struct AssetMetadata
@@ -30,7 +31,7 @@ namespace Daydream
 	class AssetManager
 	{
 	public:
-		AssetManager();
+		explicit AssetManager(RenderDevice& _device);   // has to outlive this
 		~AssetManager();
 
 		AssetManager(const AssetManager&) = delete;
@@ -95,6 +96,7 @@ namespace Daydream
 		AssetMetadata LoadMetadata(const Path& _path);
 		SharedPtr<Asset> LoadAssetCache(AssetHandle _uuid);
 
+		RenderDevice& device;
 		UniquePtr<ShaderCompileHelper> shaderCompiler;
 		HashMap<AssetHandle, AssetMetadata> assetRegistry;
 		HashMap<String, AssetHandle> assetPathMap;

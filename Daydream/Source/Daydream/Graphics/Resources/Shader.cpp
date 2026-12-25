@@ -1,7 +1,7 @@
 #include "DaydreamPCH.h"
 #include "Daydream/Graphics/Resources/Shader.h"
 
-#include "Daydream/Graphics/Core/Renderer.h"
+#include "Daydream/Graphics/Core/RenderDevice.h"
 #include "Daydream/Graphics/Utility/GraphicsUtility.h"
 
 namespace Daydream
@@ -19,11 +19,6 @@ namespace Daydream
 		return CreateNativeShader(_result.bytecode);
 	}
 
-	SharedPtr<Shader> Shader::Create(const ShaderType& _type)
-	{
-		return Renderer::GetRenderDevice()->CreateShader(_type);
-	}
-
 	Shader* ShaderFile::GetStage(ShaderType _type) const
 	{
 		for (const SharedPtr<Shader>& stage : stages)
@@ -33,12 +28,12 @@ namespace Daydream
 		return nullptr;
 	}
 
-	SharedPtr<ShaderFile> ShaderFile::Create(const ShaderCache& _cache)
+	SharedPtr<ShaderFile> ShaderFile::Create(RenderDevice& _device, const ShaderCache& _cache)
 	{
 		SharedPtr<ShaderFile> file = MakeShared<ShaderFile>();
 		for (const ShaderCompileResult& result : _cache.stages)
 		{
-			SharedPtr<Shader> stage = Shader::Create(result.type);
+			SharedPtr<Shader> stage = _device.CreateShader(result.type);
 			if (stage == nullptr || !stage->Load(result)) return nullptr;
 			file->stages.Add(stage);
 		}

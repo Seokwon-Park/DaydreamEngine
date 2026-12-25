@@ -50,7 +50,7 @@ namespace Daydream
 			singleTimeCommandQueue.Enqueue(Forward<RenderFunction>(_command));
 		}
 
-		static bool Init(RendererAPIType _API); // 실패해도 Shutdown을 불러야 한다
+		static void Init(RenderDevice& _device); // 장치는 Shutdown을 부를 때까지 살아 있어야 한다
 		static void PostInit(const RendererAssets& _assets);
 		static void Shutdown();
 
@@ -144,8 +144,6 @@ namespace Daydream
 		inline static GuiRenderer* GetGuiRenderer() { return guiRenderer.Get(); } // 연결하지 않은 API면 nullptr
 
 		//static Renderer& Get() { return *instance; }
-		inline static RendererAPIType GetAPI() { return renderDevice->GetAPI(); }
-		inline static RenderDevice* GetRenderDevice() { return renderDevice.Get(); }
 		inline static Skybox* GetSkybox() { return skybox.Get(); }
 		inline static RenderCommandList* GetActiveCommandList() { return renderContext->GetActiveCommandList(); }
 		inline static Texture2DPool* GetTexturePool() { return texturePool.Get(); }
@@ -154,11 +152,10 @@ namespace Daydream
 		inline static StructuredBufferPool* GetStructuredBufferPool() { return structuredBufferPool.Get(); }
 	private:
 		Renderer() = default;
-		static bool InitRenderDevice(RendererAPIType _API);
 
 		inline static RenderContext* GetRenderContext() { return renderContext.Get(); }
 
-		inline static UniquePtr<RenderDevice> renderDevice = nullptr;
+		inline static RenderDevice* renderDevice = nullptr;
 		inline static UniquePtr<RenderContext> renderContext = nullptr;
 		inline static UniquePtr<GuiRenderer> guiRenderer = nullptr;
 		inline static UniquePtr<Skybox> skybox = nullptr;

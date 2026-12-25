@@ -64,7 +64,7 @@ namespace Daydream
 		virtual UniquePtr<TextureView> CreateTextureView(Texture* _texture, const TextureViewDesc& _desc) = 0;
 		virtual UniquePtr<GraphicsPipelineState> CreatePipelineState(const GraphicsPipelineStateDesc& _desc) = 0;
 		virtual SharedPtr<Shader> CreateShader(const ShaderType& _type) = 0;
-		// _osWindow는 OS의 창 핸들 (Windows에서는 HWND)
+		// _osWindow는 OS의 창 핸들 (Windows에서는 HWND). 렌더 스레드가 켜져 있으면 Renderer::WaitForRenderThread 뒤에 부른다
 		// 실패하면 이유를 로그에 남기고 nullptr을 돌려준다
 		virtual UniquePtr<Swapchain> CreateSwapchain(void* _osWindow, const SwapchainDesc& _desc) = 0;
 		//virtual SharedPtr<Texture2D> CreateEmptyTexture2D(const TextureDesc& _desc) = 0;

@@ -9,12 +9,11 @@ namespace Daydream
 	class UploadBufferPool : public ResourcePoolBase<UInt32, UniquePtr<UploadBuffer>>
 	{
 	public:
-		UploadBufferPool();
+		explicit UploadBufferPool(RenderDevice& _device);
 		virtual ~UploadBufferPool();
 
 		UniquePtr<UploadBuffer> RequestBuffer(UInt32 _size);
-	protected:
-
 	private:
+		RenderDevice& device;
 	};
 }

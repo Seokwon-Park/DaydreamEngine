@@ -3,7 +3,8 @@
 
 namespace Daydream
 {
-	ConstantBufferPool::ConstantBufferPool()
+	ConstantBufferPool::ConstantBufferPool(RenderDevice& _device)
+		: device(_device)
 	{
 	}
 
@@ -16,7 +17,7 @@ namespace Daydream
 		UniquePtr<ConstantBuffer> buffer;
 		if (!TakeFree(_size, buffer))
 		{
-			buffer = ConstantBuffer::Create(_size);
+			buffer = ConstantBuffer::Create(device, _size);
 		}
 
 		return buffer;

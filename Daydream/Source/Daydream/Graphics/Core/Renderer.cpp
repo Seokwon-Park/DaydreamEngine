@@ -13,12 +13,9 @@ namespace Daydream
 {
 	//Renderer* Renderer::instance = nullptr;
 
-	bool Renderer::Init(RendererAPIType _API)
+	void Renderer::Init(RenderDevice& _device)
 	{
-		if (!InitRenderDevice(_API))
-		{
-			return false;
-		}
+		renderDevice = &_device;
 
 		// 초기 데이터를 올리는 명령이 다음 프레임에 기록되므로 한 프레임 더 기다린다.
 		// 메인 창 밖의 창들은 메인 창의 명령 뒤에 제출되어 메인 창의 펜스로는 끝났는지 알 수 없으므로 또 한 프레임 더 기다린다
@@ -28,18 +25,18 @@ namespace Daydream
 
 		guiRenderer = renderDevice->CreateGuiRenderer();
 
-		texturePool = MakeUnique<Texture2DPool>();
+		texturePool = MakeUnique<Texture2DPool>(_device);
 		// 렌더 타깃은 GPU만 쓰므로 기다리지 않는다. 같은 프레임의 뒤 패스도 바로 다시 쓴다
 		texturePool->Setup(0, 100);
 		pools.Add(texturePool.Get());
-		uploadBufferPool = MakeUnique<UploadBufferPool>();
+		uploadBufferPool = MakeUnique<UploadBufferPool>(_device);
 		// 업로드 버퍼는 메인 스레드가 바로 쓰므로 GPU가 다 읽은 뒤에 다시 내줘야 한다.
 		// 복사는 다음 프레임에 기록되고(+1), 렌더 스레드는 메인 스레드보다, GPU는 렌더 스레드보다 늦다
 		uploadBufferPool->Setup(1 + MaxCommandListsInFlight + MaxFramesInFlight, 100);
 		pools.Add(uploadBufferPool.Get());
-		constantBufferPool = MakeUnique<ConstantBufferPool>();
+		constantBufferPool = MakeUnique<ConstantBufferPool>(_device);
 		pools.Add(constantBufferPool.Get());
-		structuredBufferPool = MakeUnique<StructuredBufferPool>();
+		structuredBufferPool = MakeUnique<StructuredBufferPool>(_device);
 		pools.Add(structuredBufferPool.Get());
 
 		commandQueues.Resize(MaxCommandListsInFlight);
@@ -61,31 +58,6 @@ namespace Daydream
 		{
 			renderThread->Start();
 		}
-
-		/*	RenderCommand::Init(renderDevice.get());*/
-		return true;
-	}
-
-	bool Renderer::InitRenderDevice(RendererAPIType _API)
-	{
-		renderDevice = RenderDevice::Create(_API);
-		if (renderDevice == nullptr)
-		{
-			DAYDREAM_CORE_ERROR("Unsupported graphics API! ({0})", static_cast<Int32>(_API));
-			return false;
-		}
-		if (!renderDevice->Init())
-		{
-			renderDevice.Reset();
-			return false;
-		}
-
-		const RendererAPIInfo& info = renderDevice->GetAPIInfo();
-		DAYDREAM_RENDERER_INFO("{}", info.APIName);
-		DAYDREAM_RENDERER_INFO("  Vendor: {0}", info.vendor);
-		DAYDREAM_RENDERER_INFO("  GPU Info: {0}", info.physicalDeviceInfo);
-		DAYDREAM_RENDERER_INFO("  Version: {0}", info.version);
-		return true;
 	}
 
 	void Renderer::PostInit(const RendererAssets& _assets)
@@ -97,7 +69,7 @@ namespace Daydream
 
 		renderContext->SetMipGenerationAssets(_assets.resizePipeline, _assets.quadMesh);
 
-		skybox = MakeUnique<Skybox>();
+		skybox = MakeUnique<Skybox>(*renderDevice);
 		skybox->CreateResources(_assets);
 		EnqueuePreFrameCommand([]() {skybox->GenerateDefault(); });
 	}
@@ -132,7 +104,7 @@ namespace Daydream
 		guiRenderer.Reset();
 		renderContext.Reset();
 		windowSwapchainMap.Clear();
-		renderDevice.Reset();
+		renderDevice = nullptr;
 		//delete instance;
 		//instance = nullptr;
 	}

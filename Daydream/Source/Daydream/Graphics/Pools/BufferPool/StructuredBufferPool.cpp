@@ -14,7 +14,7 @@ namespace Daydream
 		UniquePtr<StructuredBuffer> buffer;
 		if (!TakeFree(size, buffer))
 		{
-			buffer = StructuredBuffer::Create(size);
+			buffer = StructuredBuffer::Create(device, size);
 		}
 
 		return buffer;

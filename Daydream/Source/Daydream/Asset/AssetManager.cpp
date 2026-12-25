@@ -4,6 +4,7 @@
 #include "AssetImporter.h"
 #include "AssetDefaults.h"
 
+#include "Daydream/Graphics/Core/RenderDevice.h"
 #include "Daydream/Graphics/Resources/Texture/Texture2D.h"
 #include "Daydream/Graphics/Utility/MeshGenerator.h"
 #include "Daydream/Graphics/Utility/ShaderCompileHelper.h"
@@ -117,9 +118,10 @@ namespace Daydream
 		return GetAssetTypeFromExtension(_path.GetExtension());
 	}
 
-	AssetManager::AssetManager()
+	AssetManager::AssetManager(RenderDevice& _device)
+		: device(_device)
 	{
-		shaderCompiler = MakeUnique<ShaderCompileHelper>();
+		shaderCompiler = MakeUnique<ShaderCompileHelper>(device.GetAPI());
 	}
 
 	AssetManager::~AssetManager() = default;
@@ -258,20 +260,20 @@ namespace Daydream
 		switch (metadata.type)
 		{
 		case AssetType::Texture2D:
-			loadedAsset = AssetImporter::LoadTexture2D(metadata);
+			loadedAsset = AssetImporter::LoadTexture2D(metadata, device);
 			break;
 		case AssetType::TextureCube:
 			//loadedAsset = AssetImporter::LoadTextureCube(metadata.filePath);
 			break;
 		case AssetType::Model:
-			loadedAsset = AssetImporter::LoadModel(metadata, *this);
+			loadedAsset = AssetImporter::LoadModel(metadata, device, *this);
 			break;
 			// ... 기타 애셋 타입
 		case AssetType::Material:
 			loadedAsset = AssetImporter::LoadMaterial(metadata, *this);
 			break;
 		case AssetType::Shader:
-			loadedAsset = AssetImporter::LoadShader(metadata, *shaderCompiler);
+			loadedAsset = AssetImporter::LoadShader(metadata, device, *shaderCompiler);
 			break;
 		default:
 			// 로드할 수 없는 타입
@@ -308,31 +310,31 @@ namespace Daydream
 		pixelData[2] = 255;
 		pixelData[3] = 255;
 		assetPathMap["DefaultTexture"] = AssetDefaults::AlbedoHandle;
-		loadedAssetCache[AssetDefaults::AlbedoHandle] = Texture2D::Create(desc, pixelData.Data());
+		loadedAssetCache[AssetDefaults::AlbedoHandle] = Texture2D::Create(device, desc, pixelData.Data());
 
 		pixelData[0] = 128;
 		pixelData[1] = 128;
 		pixelData[2] = 255;
 		assetPathMap["DefaultNormal"] = AssetDefaults::NormalHandle;
-		loadedAssetCache[AssetDefaults::NormalHandle] = Texture2D::Create(desc, pixelData.Data());
+		loadedAssetCache[AssetDefaults::NormalHandle] = Texture2D::Create(device, desc, pixelData.Data());
 
 		pixelData[0] = 128;
 		pixelData[1] = 128;
 		pixelData[2] = 128;
 		assetPathMap["DefaultRoughness"] = AssetDefaults::RoughnessHandle;
-		loadedAssetCache[AssetDefaults::RoughnessHandle] = Texture2D::Create(desc, pixelData.Data());
+		loadedAssetCache[AssetDefaults::RoughnessHandle] = Texture2D::Create(device, desc, pixelData.Data());
 
 		pixelData[0] = 0;
 		pixelData[1] = 0;
 		pixelData[2] = 0;
 		assetPathMap["DefaultMetallic"] = AssetDefaults::MetallicHandle;
-		loadedAssetCache[AssetDefaults::MetallicHandle] = Texture2D::Create(desc, pixelData.Data());
+		loadedAssetCache[AssetDefaults::MetallicHandle] = Texture2D::Create(device, desc, pixelData.Data());
 
 		pixelData[0] = 255;
 		pixelData[1] = 255;
 		pixelData[2] = 255;
 		assetPathMap["DefaultAO"] = AssetDefaults::AOHandle;
-		loadedAssetCache[AssetDefaults::AOHandle] = Texture2D::Create(desc, pixelData.Data());
+		loadedAssetCache[AssetDefaults::AOHandle] = Texture2D::Create(device, desc, pixelData.Data());
 	}
 
 	void AssetManager::CreateBuiltinMesh()
@@ -346,8 +348,8 @@ namespace Daydream
 		};
 
 		UInt32 indices[6] = { 0,1,2,2,3,0 };
-		UniquePtr<VertexBuffer> vertexBuffer = VertexBuffer::CreateStatic(sizeof(vertices), 20, vertices);
-		UniquePtr<IndexBuffer> indexBuffer = IndexBuffer::Create(indices, 6);
+		UniquePtr<VertexBuffer> vertexBuffer = VertexBuffer::CreateStatic(device, sizeof(vertices), 20, vertices);
+		UniquePtr<IndexBuffer> indexBuffer = IndexBuffer::Create(device, indices, 6);
 
 		assetPathMap["DefaultQuadMesh"] = AssetDefaults::QuadMeshHandle;
 		loadedAssetCache[AssetDefaults::QuadMeshHandle] = Mesh::Create(Move(vertexBuffer), Move(indexBuffer));
@@ -358,8 +360,8 @@ namespace Daydream
 		{
 			positions.Add(v.position);
 		}
-		vertexBuffer = VertexBuffer::CreateStatic(sizeof(Vector3) * (UInt32)positions.Size(), 12, positions.Data());
-		indexBuffer = IndexBuffer::Create(meshData.indices.Data(), (UInt32)meshData.indices.Size());
+		vertexBuffer = VertexBuffer::CreateStatic(device, sizeof(Vector3) * (UInt32)positions.Size(), 12, positions.Data());
+		indexBuffer = IndexBuffer::Create(device, meshData.indices.Data(), (UInt32)meshData.indices.Size());
 		assetPathMap["DefaultBoxMesh"] = AssetDefaults::BoxMeshHandle;
 		loadedAssetCache[AssetDefaults::BoxMeshHandle] = Mesh::Create(Move(vertexBuffer), Move(indexBuffer));
 
@@ -370,8 +372,8 @@ namespace Daydream
 			positions.Add(v.position);
 		}
 
-		vertexBuffer = VertexBuffer::CreateStatic(sizeof(Vector3) * positions.Size(), 12, positions.Data());
-		indexBuffer = IndexBuffer::Create(meshData.indices.Data(), meshData.indices.Size());
+		vertexBuffer = VertexBuffer::CreateStatic(device, sizeof(Vector3) * positions.Size(), 12, positions.Data());
+		indexBuffer = IndexBuffer::Create(device, meshData.indices.Data(), meshData.indices.Size());
 		assetPathMap["DefaultSkyboxSphereMesh"] = AssetDefaults::SkyboxSphereHandle;
 		loadedAssetCache[AssetDefaults::SkyboxSphereHandle] = Mesh::Create(Move(vertexBuffer), Move(indexBuffer));
 	}

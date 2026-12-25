@@ -66,7 +66,7 @@ namespace Daydream
     class SceneRenderer
     {
     public:
-        explicit SceneRenderer(AssetManager& _assetManager);   // has to outlive this
+        SceneRenderer(RenderDevice& _device, AssetManager& _assetManager);   // both have to outlive this
         virtual ~SceneRenderer();
 
         virtual void RenderScene(const SceneData& _sceneData);
@@ -89,6 +89,7 @@ namespace Daydream
         // 결과 텍스처가 작으면 더 큰 것으로 바꾼다. 크면 그대로 둔다
         void GrowResultTexture(UInt32 _width, UInt32 _height);
 
+        RenderDevice& device;
         AssetManager& assetManager;
 
         Texture2DAllocation result;
