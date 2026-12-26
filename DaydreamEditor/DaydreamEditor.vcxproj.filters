@@ -17,6 +17,9 @@
     <ClInclude Include="Source\EditorPanels\PropertyPanel.h">
       <Filter>EditorPanels</Filter>
     </ClInclude>
+    <ClInclude Include="Source\EditorPanels\RenderGraphPanel.h">
+      <Filter>EditorPanels</Filter>
+    </ClInclude>
     <ClInclude Include="Source\EditorPanels\SceneHierarchyPanel.h">
       <Filter>EditorPanels</Filter>
     </ClInclude>
@@ -41,6 +44,9 @@
       <Filter>EditorPanels</Filter>
     </ClCompile>
     <ClCompile Include="Source\EditorPanels\PropertyPanel.cpp">
+      <Filter>EditorPanels</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\EditorPanels\RenderGraphPanel.cpp">
       <Filter>EditorPanels</Filter>
     </ClCompile>
     <ClCompile Include="Source\EditorPanels\SceneHierarchyPanel.cpp">

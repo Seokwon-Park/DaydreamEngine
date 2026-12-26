@@ -6,6 +6,7 @@
 #include "EditorPanels/ConsolePanel.h"
 #include "EditorPanels/PropertyPanel.h"
 #include "EditorPanels/AssetBrowserPanel.h"
+#include "EditorPanels/RenderGraphPanel.h"
 #include "EditorCamera.h"
 
 #include "Daydream/Event/KeyEvent.h"
@@ -87,5 +88,6 @@ namespace Daydream
 		UniquePtr<PropertyPanel> propertyPanel;
 		UniquePtr<SceneHierarchyPanel> sceneHierarchyPanel;
 		UniquePtr<AssetBrowserPanel> assetBrowserPanel;
+		UniquePtr<RenderGraphPanel> renderGraphPanel;
 	};
 }

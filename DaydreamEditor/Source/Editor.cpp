@@ -27,12 +27,14 @@ namespace Daydream
 		sceneHierarchyPanel = MakeUnique<SceneHierarchyPanel>();
 		sceneHierarchyPanel->SetCurrentContext(activeScene.Get());
 		assetBrowserPanel = MakeUnique<AssetBrowserPanel>(assetManager);
+		renderGraphPanel = MakeUnique<RenderGraphPanel>(*sceneRenderer->GetRenderGraph());
 
 		editorPanels.Add(&_consolePanel);
 		editorPanels.Add(viewportPanel.Get());
 		editorPanels.Add(propertyPanel.Get());
 		editorPanels.Add(sceneHierarchyPanel.Get());
 		editorPanels.Add(assetBrowserPanel.Get());
+		editorPanels.Add(renderGraphPanel.Get());
 
 		_engine.SetEventCallback(BIND_EVENT_FN(OnEvent));
 	}
@@ -152,8 +154,7 @@ namespace Daydream
 		}
 		if (const Reverie::MenuScope menu(_gui, "View"); menu)
 		{
-			(void)Reverie::MenuItem(_gui, "RenderGraphEditor", { .enabled = false });
-			Reverie::Separator(_gui);
+			if (Reverie::MenuItem(_gui, "Render Graph", { .checked = renderGraphPanel->IsOpen() })) renderGraphPanel->SetOpen(!renderGraphPanel->IsOpen());
 			if (Reverie::MenuItem(_gui, "Test", { .checked = isTestOpen })) isTestOpen = !isTestOpen;
 			Reverie::Separator(_gui);
 			if (Reverie::MenuItem(_gui, "VSync", { .checked = window.IsVSync() })) Renderer::SetVSync(&window, !window.IsVSync());

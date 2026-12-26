@@ -64,6 +64,8 @@ namespace Daydream
 
 		const Array<ResourceNode>& GetResourceNodes() const { return resources; }
 		const Array<RenderGraphPass>& GetRenderPasses() const { return passes; }
+		// Indices of the passes in the order they run. Empty if the graph could not be compiled.
+		const Array<UInt32>& GetExecutionOrder() const { return executionOrder; }
 
 		// Bound to the shader as _bindName, or as the resource's own name if empty.
 		void Read(RenderGraphPassHandle _pass, RenderGraphResourceHandle _resource, StringID _bindName = StringID());
