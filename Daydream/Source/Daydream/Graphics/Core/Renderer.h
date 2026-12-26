@@ -14,7 +14,6 @@
 #include "Daydream/Graphics/Resources/Skybox.h"
 #include "Daydream/Graphics/Resources/Texture/TextureView.h"
 #include "Daydream/Graphics/Pools/TexturePool/Texture2DPool.h"
-#include "Daydream/Graphics/Pools/BufferPool/UploadBufferPool.h"
 #include "Daydream/Graphics/Pools/BufferPool/ConstantBufferPool.h"
 #include "Daydream/Graphics/Pools/BufferPool/StructuredBufferPool.h"
 
@@ -116,9 +115,6 @@ namespace Daydream
 
 		static void DrawIndexed(UInt32 _indexCount);
 
-		static void CopyBuffer(const Buffer* _src, const Buffer* _dst, UInt32 _copySize, UInt32 _srcOffset, UInt32 _dstOffset);
-		static void CopyBufferToTexture2D(const Buffer* _src, const Texture2D* _dst);
-
 		static void CopyTexture2D(const Texture2D* _src, const Texture2D* _dst);
 		static void CopyTexture2DToTextureCube(const Texture2D* _srcTexture2D, const TextureCube* _dstCubemap, UInt32 _faceIndex, UInt32 _mipLevel = 0);
 		static void CopyTextureCubeToTexture2D(const TextureCube* _srcCubemap, const Texture2D* _dstTexture2D, UInt32 _faceIndex, UInt32 _mipLevel = 0);
@@ -130,10 +126,9 @@ namespace Daydream
 			UInt32 _baseLayer = 0,
 			UInt32 _layerCount = -1);
 
-		static void TransitionBufferState(Buffer * _buffer, ResourceState _afterState);
-
 		static void GenerateMips(Texture* _texture);
 
+		// 새로 만든 버퍼와 텍스처에 데이터를 올리고, EnqueuePreFrameCommand로 넣은 것을 부른다
 		static void ExecutePreFrameCommands();
 
 		static void Submit();
@@ -147,7 +142,6 @@ namespace Daydream
 		inline static Skybox* GetSkybox() { return skybox.Get(); }
 		inline static RenderCommandList* GetActiveCommandList() { return renderContext->GetActiveCommandList(); }
 		inline static Texture2DPool* GetTexturePool() { return texturePool.Get(); }
-		inline static UploadBufferPool* GetUploadBufferPool() { return uploadBufferPool.Get(); }
 		inline static ConstantBufferPool* GetConstantBufferPool() { return constantBufferPool.Get(); }
 		inline static StructuredBufferPool* GetStructuredBufferPool() { return structuredBufferPool.Get(); }
 	private:
@@ -161,7 +155,6 @@ namespace Daydream
 		inline static UniquePtr<Skybox> skybox = nullptr;
 
 		inline static UniquePtr<Texture2DPool> texturePool;
-		inline static UniquePtr<UploadBufferPool> uploadBufferPool;
 		inline static UniquePtr<ConstantBufferPool> constantBufferPool;
 		inline static UniquePtr<StructuredBufferPool> structuredBufferPool;
 

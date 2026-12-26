@@ -1,6 +1,7 @@
 #include "DaydreamPCH.h"
 #include "Daydream/Graphics/Core/Renderer.h"
 #include "Daydream/Graphics/Core/DeletionQueue.h"
+#include "Daydream/Graphics/Core/UploadQueue.h"
 
 #include "Daydream/Scene/Scene.h"
 #include "Daydream/Graphics/Utility/ModelLoader.h"
@@ -29,11 +30,9 @@ namespace Daydream
 		// 렌더 타깃은 GPU만 쓰므로 기다리지 않는다. 같은 프레임의 뒤 패스도 바로 다시 쓴다
 		texturePool->Setup(0, 100);
 		pools.Add(texturePool.Get());
-		uploadBufferPool = MakeUnique<UploadBufferPool>(_device);
 		// 업로드 버퍼는 메인 스레드가 바로 쓰므로 GPU가 다 읽은 뒤에 다시 내줘야 한다.
 		// 복사는 다음 프레임에 기록되고(+1), 렌더 스레드는 메인 스레드보다, GPU는 렌더 스레드보다 늦다
-		uploadBufferPool->Setup(1 + MaxCommandListsInFlight + MaxFramesInFlight, 100);
-		pools.Add(uploadBufferPool.Get());
+		_device.GetUploadQueue().SetReuseDelay(1 + MaxCommandListsInFlight + MaxFramesInFlight);
 		constantBufferPool = MakeUnique<ConstantBufferPool>(_device);
 		pools.Add(constantBufferPool.Get());
 		structuredBufferPool = MakeUnique<StructuredBufferPool>(_device);
@@ -86,12 +85,12 @@ namespace Daydream
 
 		pools.Clear();
 		texturePool = nullptr;
-		uploadBufferPool = nullptr;
 		constantBufferPool = nullptr;
 		structuredBufferPool = nullptr;
 
 		skybox = nullptr;
 
+		renderDevice->GetUploadQueue().Clear();
 		// 실행되지 못한 명령이 리소스를 붙잡고 있을 수 있으므로 먼저 버린다
 		singleTimeCommandQueue = {};
 		commandQueues.Clear();
@@ -352,23 +351,6 @@ namespace Daydream
 	//		});
 	//}
 
-	void Renderer::CopyBuffer(const Buffer* _src, const Buffer* _dst, UInt32 _copySize, UInt32 _srcOffset, UInt32 _dstOffset)
-	{
-		EnqueueCommand([_src, _dst, _copySize, _srcOffset, _dstOffset]()
-			{
-				renderContext->CopyBuffer(_src->GetGPUBuffer(), _dst->GetGPUBuffer(), _copySize, _srcOffset, _dstOffset);
-			});
-	}
-
-	void Renderer::CopyBufferToTexture2D(const Buffer* _src, const Texture2D* _dst)
-	{
-		EnqueueCommand([_src, _dst]()
-			{
-				renderContext->CopyBufferToTexture(_src->GetGPUBuffer(), _dst->GetGPUTexture());
-			});
-	}
-
-
 	void Renderer::CopyTexture2D(const Texture2D* _src, const Texture2D* _dst)
 	{
 		EnqueueCommand([_src, _dst]()
@@ -440,19 +422,6 @@ namespace Daydream
 	}
 
 
-	void Renderer::TransitionBufferState(Buffer* _buffer, ResourceState _afterState)
-	{
-		EnqueueCommand([_buffer, _afterState]()
-			{
-				if (_buffer->GetGPUBuffer()->GetState() == _afterState)
-				{
-					return;
-				}
-				renderContext->TransitionBufferState(_buffer->GetGPUBuffer(), _afterState);
-			});
-	}
-
-
 	void Renderer::GenerateMips(Texture* _texture)
 	{
 		EnqueueCommand([_texture]()
@@ -463,6 +432,16 @@ namespace Daydream
 
 	void Renderer::ExecutePreFrameCommands()
 	{
+		// 하늘을 만드는 명령이 방금 불러온 텍스처를 읽으므로 데이터를 먼저 올린다
+		Array<UploadQueue::Upload> uploads = renderDevice->GetUploadQueue().TakePending();
+		if (!uploads.IsEmpty())
+		{
+			EnqueueCommand([uploads = Move(uploads)]()
+				{
+					UploadQueue::Record(*renderContext, uploads);
+				});
+		}
+
 		while (!singleTimeCommandQueue.IsEmpty())
 		{
 			// 실행 중에 같은 큐에 명령이 추가되면 큐 안의 명령이 옮겨질 수 있으므로 먼저 꺼낸다
@@ -522,6 +501,7 @@ namespace Daydream
 		}
 		currentLoop += 1;
 		DeletionQueue::SetRecordingFrame(currentLoop);
+		renderDevice->SetRecordingFrame(currentLoop);
 		for (IResourcePool* pool : pools)
 		{
 			pool->UpdatePoolState(currentLoop);

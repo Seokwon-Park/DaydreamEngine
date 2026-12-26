@@ -1,9 +1,8 @@
 #include "DaydreamPCH.h"
 #include "Texture2D.h"
 
-#include "Daydream/Graphics/Core/Renderer.h"
-#include "Daydream/Graphics/Utility/GraphicsUtility.h"
-
+#include "Daydream/Graphics/Core/RenderDevice.h"
+#include "Daydream/Graphics/Core/UploadQueue.h"
 
 namespace Daydream
 {
@@ -30,31 +29,7 @@ namespace Daydream
 
 		if (_initialData)
 		{
-			UInt32 unalignedRowPitch = _desc.width * GraphicsUtility::GetRenderFormatSize(_desc.format);
-			UInt32 alignedRowPitch = _device.GetAlignedRowPitch(_desc.width, _desc.format);
-			UInt32 totalBytes = alignedRowPitch * _desc.height;
-
-			Byte* alignedImageData = new Byte[totalBytes];
-			const Byte* srcByte = (Byte*)_initialData;
-
-			for (UInt32 row = 0; row < _desc.height; row++)
-			{
-				memcpy(alignedImageData + (row * alignedRowPitch), srcByte + (row * unalignedRowPitch), unalignedRowPitch);
-			}
-
-			UniquePtr<UploadBuffer> uploadBuffer = Renderer::GetUploadBufferPool()->RequestBuffer(totalBytes);
-			uploadBuffer->UpdateData(alignedImageData, totalBytes);
-
-			delete[] alignedImageData;
-
-			Renderer::EnqueuePreFrameCommand([source = uploadBuffer.Get(), dest = texture2D.Get()]()
-				{
-					Renderer::TransitionTextureState(dest, ResourceState::CopyDest, 0, 1, 0, -1);
-					Renderer::CopyBufferToTexture2D(source, dest);
-					Renderer::TransitionTextureState(dest, ResourceState::ShaderResource, 0, 1, 0, -1);
-				});
-
-			Renderer::GetUploadBufferPool()->ReturnResource(totalBytes, Move(uploadBuffer));
+			_device.GetUploadQueue().UploadToTexture(*texture2D->GetGPUTexture(), _initialData);
 		}
 
 		return texture2D;

@@ -2,9 +2,7 @@
 #include "Daydream/Graphics/Resources/Buffer.h"
 #include "Daydream/Graphics/Core/RenderDevice.h"
 #include "Daydream/Graphics/Core/DeletionQueue.h"
-
-#include "Daydream/Graphics/Core/Renderer.h"
-#include "Daydream/Graphics/Core/RenderContext.h"
+#include "Daydream/Graphics/Core/UploadQueue.h"
 
 namespace Daydream
 {
@@ -50,19 +48,7 @@ namespace Daydream
 
 		UniquePtr<GPUBuffer> gpuBuffer = _device.CreateGPUBuffer(desc);
 		UniquePtr<VertexBuffer> vertexBuffer = MakeUnique<VertexBuffer>(Move(gpuBuffer), _stride);
-		UniquePtr<UploadBuffer> uploadBuffer = Renderer::GetUploadBufferPool()->RequestBuffer(_size);
-		uploadBuffer->UpdateData(_initialData, _size);
-
-		// 명령이 실행되기 전에 둘 다 버려져도 풀과 삭제 대기열이 GPU가 다 쓸 때까지 살려 둔다
-		Renderer::EnqueuePreFrameCommand([source = uploadBuffer.Get(), dest = vertexBuffer.Get(), _size]()
-			{
-				Renderer::TransitionBufferState(dest, ResourceState::CopyDest);
-				Renderer::CopyBuffer(source, dest, _size, 0, 0);
-				Renderer::TransitionBufferState(dest, ResourceState::VertexBuffer);
-			});
-
-		Renderer::GetUploadBufferPool()->ReturnResource(desc.size, Move(uploadBuffer));
-
+		_device.GetUploadQueue().UploadToBuffer(*vertexBuffer->GetGPUBuffer(), _initialData, _size, ResourceState::VertexBuffer);
 		return vertexBuffer;
 	}
 
@@ -73,26 +59,16 @@ namespace Daydream
 
 	UniquePtr<IndexBuffer> IndexBuffer::Create(RenderDevice& _device, const UInt32* _indices, UInt32 _count)
 	{
+		const UInt32 size = sizeof(UInt32) * _count;
+
 		BufferDesc desc{};
 		desc.bufferUsage = BufferUsage::Index;
 		desc.memoryUsage = MemoryUsage::Static;
-		desc.size = sizeof(UInt32) * _count;
+		desc.size = size;
 
 		UniquePtr<GPUBuffer> gpuBuffer = _device.CreateGPUBuffer(desc);
 		UniquePtr<IndexBuffer> indexBuffer = MakeUnique<IndexBuffer>(Move(gpuBuffer), _count);
-		UniquePtr<UploadBuffer> uploadBuffer = Renderer::GetUploadBufferPool()->RequestBuffer(desc.size);
-		uploadBuffer->UpdateData(_indices, desc.size);
-
-		Renderer::EnqueuePreFrameCommand([source = uploadBuffer.Get(), dest = indexBuffer.Get(), size = desc.size]()
-			{
-				Renderer::TransitionBufferState(dest, ResourceState::CopyDest);
-				Renderer::CopyBuffer(source, dest, size, 0, 0);
-				Renderer::TransitionBufferState(dest, ResourceState::IndexBuffer);
-			}
-		);
-
-		Renderer::GetUploadBufferPool()->ReturnResource(desc.size, Move(uploadBuffer));
-
+		_device.GetUploadQueue().UploadToBuffer(*indexBuffer->GetGPUBuffer(), _indices, size, ResourceState::IndexBuffer);
 		return indexBuffer;
 	}
 

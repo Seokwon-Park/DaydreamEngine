@@ -11,7 +11,7 @@ namespace Daydream
 	// 렌더 명령은 일반 포인터만 들고 있고, GPU도 제출된 프레임이 끝날 때까지 리소스를 읽기 때문이다.
 	//
 	//   K번 프레임을 기록하는 동안 버려진 객체 -> K번 프레임까지 쓰일 수 있음
-	//   단, 초기 데이터를 올리는 명령(EnqueuePreFrameCommand)은 다음 프레임에 기록됨 -> K + 1번 프레임까지
+	//   단, 초기 데이터를 올리는 명령(UploadQueue)은 다음 프레임에 기록될 수 있음 -> K + 1번 프레임까지
 	//   K + 1 + MaxFramesInFlight번 프레임의 BeginFrame이 그 작업이 끝나기를 기다림 -> 그 직후에 삭제
 	//
 	// 직접 부를 일은 거의 없다. Buffer, Texture, TextureView를 담은 Unique가 알아서 여기로 보낸다

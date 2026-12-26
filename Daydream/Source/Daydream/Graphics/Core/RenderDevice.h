@@ -36,6 +36,7 @@ namespace Daydream
 	class Material;
 	class PipelineStateCache;
 	class SamplerCache;
+	class UploadQueue;
 
 	struct RendererAPIInfo
 	{
@@ -79,6 +80,12 @@ namespace Daydream
 		GraphicsPipelineState* RequestPipelineState(const GraphicsPipelineStateDesc& _desc);
 		Sampler* RequestSampler(const SamplerDesc& _desc);
 
+		// 버퍼와 텍스처를 만들 때 넣은 데이터를 모아 두는 곳
+		UploadQueue& GetUploadQueue() { return *uploadQueue; }
+
+		// 메인 스레드가 지금부터 기록할 프레임 번호. 다 쓴 것을 언제 다시 쓸지 정하는 데 쓴다
+		void SetRecordingFrame(UInt32 _frame);
+
 		// 보관한 것을 모두 지운다. API별 장치가 살아 있어야 지울 수 있으므로 장치를 지우기 전에 부른다
 		void ClearCaches();
 
@@ -95,5 +102,6 @@ namespace Daydream
 	private:
 		UniquePtr<PipelineStateCache> pipelineStateCache;
 		UniquePtr<SamplerCache> samplerCache;
+		UniquePtr<UploadQueue> uploadQueue;
 	};
 }
