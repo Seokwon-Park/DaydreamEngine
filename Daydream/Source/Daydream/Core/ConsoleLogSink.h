@@ -22,6 +22,6 @@ namespace Daydream
 		unsigned int oldCodePage = 0;
 		bool useColor = false;
 
-		DreamSTL::String line; // 메모리를 다시 쓰려고 남겨 둔다
+		DreamTL::String line; // 메모리를 다시 쓰려고 남겨 둔다
 	};
 }

@@ -7,9 +7,9 @@
 [submodule "Daydream/Vendor/DaydreamMath"]
 	path = Daydream/Vendor/DaydreamMath
 	url = https://github.com/Seokwon-Park/DaydreamMath
-[submodule "Daydream/Vendor/DreamSTL"]
-	path = Daydream/Vendor/DreamSTL
-	url = https://github.com/Seokwon-Park/DreamSTL
+[submodule "Daydream/Vendor/DreamTL"]
+	path = Daydream/Vendor/DreamTL
+	url = https://github.com/Seokwon-Park/DreamTL
 [submodule "Daydream/Vendor/ReverieGUI"]
 	path = Daydream/Vendor/ReverieGUI
 	url = https://github.com/Seokwon-Park/ReverieGUI

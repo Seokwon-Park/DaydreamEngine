@@ -3,7 +3,6 @@
 
 #include "Daydream/Graphics/Core/Renderer.h"
 #include "Daydream/Graphics/States/PipelineState/GraphicsPipelineState.h"
-#include "Daydream/Graphics/Cache/GraphicsCacheRegistry.h"
 
 namespace Daydream
 {

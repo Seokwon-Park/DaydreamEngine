@@ -5,7 +5,7 @@ on:
     paths:
       - "Daydream/Source/Base/**"
       - "Daydream/Source/Platform/**FileSystem.cpp"
-      - "Daydream/Vendor/DreamSTL"
+      - "Daydream/Vendor/DreamTL"
       - "Daydream/Vendor/DaydreamMath"
       - "Tests/IO/**"
       - ".github/workflows/io-tests.yml"
@@ -13,7 +13,7 @@ on:
     paths:
       - "Daydream/Source/Base/**"
       - "Daydream/Source/Platform/**FileSystem.cpp"
-      - "Daydream/Vendor/DreamSTL"
+      - "Daydream/Vendor/DreamTL"
       - "Daydream/Vendor/DaydreamMath"
       - "Tests/IO/**"
       - ".github/workflows/io-tests.yml"
@@ -33,7 +33,7 @@ jobs:
     steps:
       - uses: actions/checkout@v5
       # 테스트에 필요한 서브모듈만 받는다
-      - run: git submodule update --init --depth 1 Daydream/Vendor/DreamSTL Daydream/Vendor/DaydreamMath
+      - run: git submodule update --init --depth 1 Daydream/Vendor/DreamTL Daydream/Vendor/DaydreamMath
       - run: cmake -S Tests/IO -B Build/IOTests -DCMAKE_BUILD_TYPE=${{ matrix.config }}
       - run: cmake --build Build/IOTests --config ${{ matrix.config }} 2>&1 | tee build.log
         shell: bash

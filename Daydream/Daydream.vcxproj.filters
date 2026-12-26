@@ -133,14 +133,14 @@
     <Filter Include="Vendor\DaydreamMath\DaydreamMath">
       <UniqueIdentifier>{53B283C4-3F03-6F06-6867-5DC854170270}</UniqueIdentifier>
     </Filter>
-    <Filter Include="Vendor\DreamSTL">
-      <UniqueIdentifier>{BE6FBE0B-2AFB-2BD0-330C-AFC49F1688D0}</UniqueIdentifier>
+    <Filter Include="Vendor\DreamTL">
+      <UniqueIdentifier>{4B4915E9-3717-09EF-20AB-79150C18E553}</UniqueIdentifier>
     </Filter>
-    <Filter Include="Vendor\DreamSTL\Include">
-      <UniqueIdentifier>{11DD5EAE-7D14-A745-861E-0B69F2D4CD3E}</UniqueIdentifier>
+    <Filter Include="Vendor\DreamTL\Include">
+      <UniqueIdentifier>{9EF30826-8AED-3178-735A-C8885FF397E4}</UniqueIdentifier>
     </Filter>
-    <Filter Include="Vendor\DreamSTL\Include\DreamSTL">
-      <UniqueIdentifier>{FCFA907A-E84B-7CBC-11B0-6A7EFD5F0F26}</UniqueIdentifier>
+    <Filter Include="Vendor\DreamTL\Include\DreamTL">
+      <UniqueIdentifier>{56B8EE95-42DE-B8FC-2B24-3EC817E9DDC8}</UniqueIdentifier>
     </Filter>
     <Filter Include="Vendor\VulkanMemoryAllocator">
       <UniqueIdentifier>{AD23688B-99DE-5737-4296-D0812E30A2C7}</UniqueIdentifier>
@@ -459,9 +459,6 @@
     <ClInclude Include="Source\Daydream\Graphics\Cache\DescHasher.h">
       <Filter>Source\Daydream\Graphics\Cache</Filter>
     </ClInclude>
-    <ClInclude Include="Source\Daydream\Graphics\Cache\GraphicsCacheRegistry.h">
-      <Filter>Source\Daydream\Graphics\Cache</Filter>
-    </ClInclude>
     <ClInclude Include="Source\Daydream\Graphics\Cache\GraphicsResourceCache.h">
       <Filter>Source\Daydream\Graphics\Cache</Filter>
     </ClInclude>
@@ -750,122 +747,122 @@
     <ClInclude Include="Vendor\DaydreamMath\DaydreamMath\VectorMath.h">
       <Filter>Vendor\DaydreamMath\DaydreamMath</Filter>
     </ClInclude>
-    <ClInclude Include="Vendor\DreamSTL\Include\DreamSTL\Algorithm.h">
-      <Filter>Vendor\DreamSTL\Include\DreamSTL</Filter>
+    <ClInclude Include="Vendor\DreamTL\Include\DreamTL\Algorithm.h">
+      <Filter>Vendor\DreamTL\Include\DreamTL</Filter>
     </ClInclude>
-    <ClInclude Include="Vendor\DreamSTL\Include\DreamSTL\Allocator.h">
-      <Filter>Vendor\DreamSTL\Include\DreamSTL</Filter>
+    <ClInclude Include="Vendor\DreamTL\Include\DreamTL\Allocator.h">
+      <Filter>Vendor\DreamTL\Include\DreamTL</Filter>
     </ClInclude>
-    <ClInclude Include="Vendor\DreamSTL\Include\DreamSTL\Array.h">
-      <Filter>Vendor\DreamSTL\Include\DreamSTL</Filter>
+    <ClInclude Include="Vendor\DreamTL\Include\DreamTL\Array.h">
+      <Filter>Vendor\DreamTL\Include\DreamTL</Filter>
     </ClInclude>
-    <ClInclude Include="Vendor\DreamSTL\Include\DreamSTL\Array.inl">
-      <Filter>Vendor\DreamSTL\Include\DreamSTL</Filter>
+    <ClInclude Include="Vendor\DreamTL\Include\DreamTL\Array.inl">
+      <Filter>Vendor\DreamTL\Include\DreamTL</Filter>
     </ClInclude>
-    <ClInclude Include="Vendor\DreamSTL\Include\DreamSTL\ContiguousIterator.h">
-      <Filter>Vendor\DreamSTL\Include\DreamSTL</Filter>
+    <ClInclude Include="Vendor\DreamTL\Include\DreamTL\ContiguousIterator.h">
+      <Filter>Vendor\DreamTL\Include\DreamTL</Filter>
     </ClInclude>
-    <ClInclude Include="Vendor\DreamSTL\Include\DreamSTL\ContiguousIterator.inl">
-      <Filter>Vendor\DreamSTL\Include\DreamSTL</Filter>
+    <ClInclude Include="Vendor\DreamTL\Include\DreamTL\ContiguousIterator.inl">
+      <Filter>Vendor\DreamTL\Include\DreamTL</Filter>
     </ClInclude>
-    <ClInclude Include="Vendor\DreamSTL\Include\DreamSTL\Core.h">
-      <Filter>Vendor\DreamSTL\Include\DreamSTL</Filter>
+    <ClInclude Include="Vendor\DreamTL\Include\DreamTL\Core.h">
+      <Filter>Vendor\DreamTL\Include\DreamTL</Filter>
     </ClInclude>
-    <ClInclude Include="Vendor\DreamSTL\Include\DreamSTL\DefaultAllocator.h">
-      <Filter>Vendor\DreamSTL\Include\DreamSTL</Filter>
+    <ClInclude Include="Vendor\DreamTL\Include\DreamTL\DefaultAllocator.h">
+      <Filter>Vendor\DreamTL\Include\DreamTL</Filter>
     </ClInclude>
-    <ClInclude Include="Vendor\DreamSTL\Include\DreamSTL\Format.h">
-      <Filter>Vendor\DreamSTL\Include\DreamSTL</Filter>
+    <ClInclude Include="Vendor\DreamTL\Include\DreamTL\Format.h">
+      <Filter>Vendor\DreamTL\Include\DreamTL</Filter>
     </ClInclude>
-    <ClInclude Include="Vendor\DreamSTL\Include\DreamSTL\Format.inl">
-      <Filter>Vendor\DreamSTL\Include\DreamSTL</Filter>
+    <ClInclude Include="Vendor\DreamTL\Include\DreamTL\Format.inl">
+      <Filter>Vendor\DreamTL\Include\DreamTL</Filter>
     </ClInclude>
-    <ClInclude Include="Vendor\DreamSTL\Include\DreamSTL\Function.h">
-      <Filter>Vendor\DreamSTL\Include\DreamSTL</Filter>
+    <ClInclude Include="Vendor\DreamTL\Include\DreamTL\Function.h">
+      <Filter>Vendor\DreamTL\Include\DreamTL</Filter>
     </ClInclude>
-    <ClInclude Include="Vendor\DreamSTL\Include\DreamSTL\Function.inl">
-      <Filter>Vendor\DreamSTL\Include\DreamSTL</Filter>
+    <ClInclude Include="Vendor\DreamTL\Include\DreamTL\Function.inl">
+      <Filter>Vendor\DreamTL\Include\DreamTL</Filter>
     </ClInclude>
-    <ClInclude Include="Vendor\DreamSTL\Include\DreamSTL\HashMap.h">
-      <Filter>Vendor\DreamSTL\Include\DreamSTL</Filter>
+    <ClInclude Include="Vendor\DreamTL\Include\DreamTL\HashMap.h">
+      <Filter>Vendor\DreamTL\Include\DreamTL</Filter>
     </ClInclude>
-    <ClInclude Include="Vendor\DreamSTL\Include\DreamSTL\HashMap.inl">
-      <Filter>Vendor\DreamSTL\Include\DreamSTL</Filter>
+    <ClInclude Include="Vendor\DreamTL\Include\DreamTL\HashMap.inl">
+      <Filter>Vendor\DreamTL\Include\DreamTL</Filter>
     </ClInclude>
-    <ClInclude Include="Vendor\DreamSTL\Include\DreamSTL\HashSet.h">
-      <Filter>Vendor\DreamSTL\Include\DreamSTL</Filter>
+    <ClInclude Include="Vendor\DreamTL\Include\DreamTL\HashSet.h">
+      <Filter>Vendor\DreamTL\Include\DreamTL</Filter>
     </ClInclude>
-    <ClInclude Include="Vendor\DreamSTL\Include\DreamSTL\HashSet.inl">
-      <Filter>Vendor\DreamSTL\Include\DreamSTL</Filter>
+    <ClInclude Include="Vendor\DreamTL\Include\DreamTL\HashSet.inl">
+      <Filter>Vendor\DreamTL\Include\DreamTL</Filter>
     </ClInclude>
-    <ClInclude Include="Vendor\DreamSTL\Include\DreamSTL\HashTable.h">
-      <Filter>Vendor\DreamSTL\Include\DreamSTL</Filter>
+    <ClInclude Include="Vendor\DreamTL\Include\DreamTL\HashTable.h">
+      <Filter>Vendor\DreamTL\Include\DreamTL</Filter>
     </ClInclude>
-    <ClInclude Include="Vendor\DreamSTL\Include\DreamSTL\HashTable.inl">
-      <Filter>Vendor\DreamSTL\Include\DreamSTL</Filter>
+    <ClInclude Include="Vendor\DreamTL\Include\DreamTL\HashTable.inl">
+      <Filter>Vendor\DreamTL\Include\DreamTL</Filter>
     </ClInclude>
-    <ClInclude Include="Vendor\DreamSTL\Include\DreamSTL\Iterator.h">
-      <Filter>Vendor\DreamSTL\Include\DreamSTL</Filter>
+    <ClInclude Include="Vendor\DreamTL\Include\DreamTL\Iterator.h">
+      <Filter>Vendor\DreamTL\Include\DreamTL</Filter>
     </ClInclude>
-    <ClInclude Include="Vendor\DreamSTL\Include\DreamSTL\List.h">
-      <Filter>Vendor\DreamSTL\Include\DreamSTL</Filter>
+    <ClInclude Include="Vendor\DreamTL\Include\DreamTL\List.h">
+      <Filter>Vendor\DreamTL\Include\DreamTL</Filter>
     </ClInclude>
-    <ClInclude Include="Vendor\DreamSTL\Include\DreamSTL\List.inl">
-      <Filter>Vendor\DreamSTL\Include\DreamSTL</Filter>
+    <ClInclude Include="Vendor\DreamTL\Include\DreamTL\List.inl">
+      <Filter>Vendor\DreamTL\Include\DreamTL</Filter>
     </ClInclude>
-    <ClInclude Include="Vendor\DreamSTL\Include\DreamSTL\ListIterator.h">
-      <Filter>Vendor\DreamSTL\Include\DreamSTL</Filter>
+    <ClInclude Include="Vendor\DreamTL\Include\DreamTL\ListIterator.h">
+      <Filter>Vendor\DreamTL\Include\DreamTL</Filter>
     </ClInclude>
-    <ClInclude Include="Vendor\DreamSTL\Include\DreamSTL\ListIterator.inl">
-      <Filter>Vendor\DreamSTL\Include\DreamSTL</Filter>
+    <ClInclude Include="Vendor\DreamTL\Include\DreamTL\ListIterator.inl">
+      <Filter>Vendor\DreamTL\Include\DreamTL</Filter>
     </ClInclude>
-    <ClInclude Include="Vendor\DreamSTL\Include\DreamSTL\Optional.h">
-      <Filter>Vendor\DreamSTL\Include\DreamSTL</Filter>
+    <ClInclude Include="Vendor\DreamTL\Include\DreamTL\Optional.h">
+      <Filter>Vendor\DreamTL\Include\DreamTL</Filter>
     </ClInclude>
-    <ClInclude Include="Vendor\DreamSTL\Include\DreamSTL\Queue.h">
-      <Filter>Vendor\DreamSTL\Include\DreamSTL</Filter>
+    <ClInclude Include="Vendor\DreamTL\Include\DreamTL\Queue.h">
+      <Filter>Vendor\DreamTL\Include\DreamTL</Filter>
     </ClInclude>
-    <ClInclude Include="Vendor\DreamSTL\Include\DreamSTL\Queue.inl">
-      <Filter>Vendor\DreamSTL\Include\DreamSTL</Filter>
+    <ClInclude Include="Vendor\DreamTL\Include\DreamTL\Queue.inl">
+      <Filter>Vendor\DreamTL\Include\DreamTL</Filter>
     </ClInclude>
-    <ClInclude Include="Vendor\DreamSTL\Include\DreamSTL\ReverseIterator.h">
-      <Filter>Vendor\DreamSTL\Include\DreamSTL</Filter>
+    <ClInclude Include="Vendor\DreamTL\Include\DreamTL\ReverseIterator.h">
+      <Filter>Vendor\DreamTL\Include\DreamTL</Filter>
     </ClInclude>
-    <ClInclude Include="Vendor\DreamSTL\Include\DreamSTL\ReverseIterator.inl">
-      <Filter>Vendor\DreamSTL\Include\DreamSTL</Filter>
+    <ClInclude Include="Vendor\DreamTL\Include\DreamTL\ReverseIterator.inl">
+      <Filter>Vendor\DreamTL\Include\DreamTL</Filter>
     </ClInclude>
-    <ClInclude Include="Vendor\DreamSTL\Include\DreamSTL\SharedPtr.h">
-      <Filter>Vendor\DreamSTL\Include\DreamSTL</Filter>
+    <ClInclude Include="Vendor\DreamTL\Include\DreamTL\SharedPtr.h">
+      <Filter>Vendor\DreamTL\Include\DreamTL</Filter>
     </ClInclude>
-    <ClInclude Include="Vendor\DreamSTL\Include\DreamSTL\SharedPtr.inl">
-      <Filter>Vendor\DreamSTL\Include\DreamSTL</Filter>
+    <ClInclude Include="Vendor\DreamTL\Include\DreamTL\SharedPtr.inl">
+      <Filter>Vendor\DreamTL\Include\DreamTL</Filter>
     </ClInclude>
-    <ClInclude Include="Vendor\DreamSTL\Include\DreamSTL\Stack.h">
-      <Filter>Vendor\DreamSTL\Include\DreamSTL</Filter>
+    <ClInclude Include="Vendor\DreamTL\Include\DreamTL\Stack.h">
+      <Filter>Vendor\DreamTL\Include\DreamTL</Filter>
     </ClInclude>
-    <ClInclude Include="Vendor\DreamSTL\Include\DreamSTL\String.h">
-      <Filter>Vendor\DreamSTL\Include\DreamSTL</Filter>
+    <ClInclude Include="Vendor\DreamTL\Include\DreamTL\String.h">
+      <Filter>Vendor\DreamTL\Include\DreamTL</Filter>
     </ClInclude>
-    <ClInclude Include="Vendor\DreamSTL\Include\DreamSTL\String.inl">
-      <Filter>Vendor\DreamSTL\Include\DreamSTL</Filter>
+    <ClInclude Include="Vendor\DreamTL\Include\DreamTL\String.inl">
+      <Filter>Vendor\DreamTL\Include\DreamTL</Filter>
     </ClInclude>
-    <ClInclude Include="Vendor\DreamSTL\Include\DreamSTL\StringView.h">
-      <Filter>Vendor\DreamSTL\Include\DreamSTL</Filter>
+    <ClInclude Include="Vendor\DreamTL\Include\DreamTL\StringView.h">
+      <Filter>Vendor\DreamTL\Include\DreamTL</Filter>
     </ClInclude>
-    <ClInclude Include="Vendor\DreamSTL\Include\DreamSTL\StringView.inl">
-      <Filter>Vendor\DreamSTL\Include\DreamSTL</Filter>
+    <ClInclude Include="Vendor\DreamTL\Include\DreamTL\StringView.inl">
+      <Filter>Vendor\DreamTL\Include\DreamTL</Filter>
     </ClInclude>
-    <ClInclude Include="Vendor\DreamSTL\Include\DreamSTL\ToString.h">
-      <Filter>Vendor\DreamSTL\Include\DreamSTL</Filter>
+    <ClInclude Include="Vendor\DreamTL\Include\DreamTL\ToString.h">
+      <Filter>Vendor\DreamTL\Include\DreamTL</Filter>
     </ClInclude>
-    <ClInclude Include="Vendor\DreamSTL\Include\DreamSTL\UniquePtr.h">
-      <Filter>Vendor\DreamSTL\Include\DreamSTL</Filter>
+    <ClInclude Include="Vendor\DreamTL\Include\DreamTL\UniquePtr.h">
+      <Filter>Vendor\DreamTL\Include\DreamTL</Filter>
     </ClInclude>
-    <ClInclude Include="Vendor\DreamSTL\Include\DreamSTL\UniquePtr.inl">
-      <Filter>Vendor\DreamSTL\Include\DreamSTL</Filter>
+    <ClInclude Include="Vendor\DreamTL\Include\DreamTL\UniquePtr.inl">
+      <Filter>Vendor\DreamTL\Include\DreamTL</Filter>
     </ClInclude>
-    <ClInclude Include="Vendor\DreamSTL\Include\DreamSTL\Utility.h">
-      <Filter>Vendor\DreamSTL\Include\DreamSTL</Filter>
+    <ClInclude Include="Vendor\DreamTL\Include\DreamTL\Utility.h">
+      <Filter>Vendor\DreamTL\Include\DreamTL</Filter>
     </ClInclude>
     <ClInclude Include="Vendor\stb\stb_image.h">
       <Filter>Vendor\stb</Filter>
@@ -1112,9 +1109,6 @@
     <ClCompile Include="Source\Daydream\Graphics\API\Vulkan\VulkanUtility.cpp">
       <Filter>Source\Daydream\Graphics\API\Vulkan</Filter>
     </ClCompile>
-    <ClCompile Include="Source\Daydream\Graphics\Cache\GraphicsCacheRegistry.cpp">
-      <Filter>Source\Daydream\Graphics\Cache</Filter>
-    </ClCompile>
     <ClCompile Include="Source\Daydream\Graphics\Cache\GraphicsResourceCache.cpp">
       <Filter>Source\Daydream\Graphics\Cache</Filter>
     </ClCompile>
@@ -1203,9 +1197,6 @@
       <Filter>Source\Daydream\Graphics\Resources</Filter>
     </ClCompile>
     <ClCompile Include="Source\Daydream\Graphics\Resources\Model.cpp">
-      <Filter>Source\Daydream\Graphics\Resources</Filter>
-    </ClCompile>
-    <ClCompile Include="Source\Daydream\Graphics\Resources\Sampler.cpp">
       <Filter>Source\Daydream\Graphics\Resources</Filter>
     </ClCompile>
     <ClCompile Include="Source\Daydream\Graphics\Resources\Shader.cpp">

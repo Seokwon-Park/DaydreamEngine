@@ -5,6 +5,8 @@
 
 namespace Daydream
 {
+	class RenderDevice;
+
 	struct SamplerHash
 	{
 		UInt64 operator()(const SamplerDesc& _desc) const;
@@ -13,11 +15,12 @@ namespace Daydream
 	class SamplerCache : public GraphicsResourceCache<SamplerDesc, Sampler, SamplerHash>
 	{
 	public:
-		SamplerCache();
+		explicit SamplerCache(RenderDevice& _device);
 		virtual ~SamplerCache();
 
 		virtual UniquePtr<Sampler> CreateResource(const SamplerDesc& _key) override;
 
-
+	private:
+		RenderDevice& device;
 	};
 }

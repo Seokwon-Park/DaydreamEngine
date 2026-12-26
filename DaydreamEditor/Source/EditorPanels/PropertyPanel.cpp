@@ -299,10 +299,10 @@ namespace Daydream
 	{
 		const auto isBefore = [](const AssetMetadata& _a, const AssetMetadata& _b) { return ToView(_a.name) < ToView(_b.name); };
 		meshes = assetManager.GetAssetsByType(AssetType::Mesh);
-		DreamSTL::Sort(meshes.begin(), meshes.end(), isBefore);
+		DreamTL::Sort(meshes.begin(), meshes.end(), isBefore);
 		materials = assetManager.GetAssetsByType(AssetType::Material);
-		DreamSTL::Sort(materials.begin(), materials.end(), isBefore);
+		DreamTL::Sort(materials.begin(), materials.end(), isBefore);
 		textures = assetManager.GetAssetsByType(AssetType::Texture2D);
-		DreamSTL::Sort(textures.begin(), textures.end(), isBefore);
+		DreamTL::Sort(textures.begin(), textures.end(), isBefore);
 	}
 }

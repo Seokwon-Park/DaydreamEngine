@@ -81,7 +81,7 @@ namespace Daydream
 		{
 			line.Append(GetLevelColor(_record.level));
 		}
-		DreamSTL::FormatTo(line, "[{:02}:{:02}:{:02}.{:03}] {:<8} {:<5} ",
+		DreamTL::FormatTo(line, "[{:02}:{:02}:{:02}.{:03}] {:<8} {:<5} ",
 			local.tm_hour, local.tm_min, local.tm_sec, milliseconds, _record.category, GetLevelName(_record.level));
 		line.Append(_record.message);
 		if (useColor)

@@ -5,6 +5,8 @@
 
 namespace Daydream
 {
+	class RenderDevice;
+
 	struct GraphicsPipelineStateHash
 	{
 		UInt64 operator()(const GraphicsPipelineStateDesc& _desc) const;
@@ -13,12 +15,12 @@ namespace Daydream
 	class PipelineStateCache : public GraphicsResourceCache<GraphicsPipelineStateDesc, GraphicsPipelineState, GraphicsPipelineStateHash>
 	{
 	public:
-		PipelineStateCache();
+		explicit PipelineStateCache(RenderDevice& _device);
 		virtual ~PipelineStateCache();
 
 		virtual UniquePtr<GraphicsPipelineState> CreateResource(const GraphicsPipelineStateDesc& _key) override;
 
 	private:
-
+		RenderDevice& device;
 	};
 }

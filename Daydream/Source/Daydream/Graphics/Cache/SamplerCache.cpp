@@ -1,11 +1,13 @@
 #include "DaydreamPCH.h"
 #include "SamplerCache.h"
 
+#include "Daydream/Graphics/Core/RenderDevice.h"
 #include "DescHasher.h"
 
 namespace Daydream
 {
-	SamplerCache::SamplerCache()
+	SamplerCache::SamplerCache(RenderDevice& _device)
+		: device(_device)
 	{
 	}
 
@@ -16,7 +18,7 @@ namespace Daydream
 
 	UniquePtr<Sampler> SamplerCache::CreateResource(const SamplerDesc& _key)
 	{
-		return Sampler::Create(_key);
+		return device.CreateSampler(_key);
 	}
 
 	UInt64 SamplerHash::operator()(const SamplerDesc& _desc) const

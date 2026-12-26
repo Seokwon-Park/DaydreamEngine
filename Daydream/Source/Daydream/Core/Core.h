@@ -10,4 +10,4 @@
 #define DAYDREAM_API 
 #endif
 
-#define BIND_EVENT_FN(fn) [this](auto&&... args) -> decltype(auto) { return this->fn(DreamSTL::Forward<decltype(args)>(args)...); }
+#define BIND_EVENT_FN(fn) [this](auto&&... args) -> decltype(auto) { return this->fn(DreamTL::Forward<decltype(args)>(args)...); }

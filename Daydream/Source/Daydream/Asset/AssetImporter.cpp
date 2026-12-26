@@ -5,7 +5,6 @@
 #include "Daydream/Graphics/Utility/ModelLoader.h"
 #include "Daydream/Graphics/Utility/ShaderCompileHelper.h"
 
-#include "Daydream/Graphics/Cache/GraphicsCacheRegistry.h"
 
 #include "Daydream/Graphics/States/PipelineState/GraphicsPipelineState.h"
 #include "Daydream/Graphics/Resources/Texture/Texture2D.h"
@@ -269,7 +268,7 @@ namespace Daydream
 		return newModel;
 	}
 
-	SharedPtr<ShaderFile> AssetImporter::LoadShader(const AssetMetadata& _metaData)
+	SharedPtr<ShaderFile> AssetImporter::LoadShader(const AssetMetadata& _metaData, ShaderCompileHelper& _shaderCompiler)
 	{
 		const Path& shaderPath = _metaData.filePath;
 		Path shaderCacheDir = shaderPath.GetParentPath() / "Cache";
@@ -283,7 +282,7 @@ namespace Daydream
 		if (!ShaderCompileHelper::LoadCache(shaderCachePath, cache))
 		{
 			DAYDREAM_CORE_INFO("Compile shader {}", shaderPath.ToString());
-			cache = ShaderCompileHelper::CompileFile(shaderPath);
+			cache = _shaderCompiler.CompileFile(shaderPath);
 			if (cache.stages.IsEmpty()) return nullptr;
 
 			ShaderCompileHelper::SaveCache(shaderCachePath, cache);

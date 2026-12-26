@@ -3,7 +3,7 @@
 #include <cmath>
 #include <string_view>
 
-#include "DreamSTL/Algorithm.h"
+#include "DreamTL/Algorithm.h"
 #include "ReverieGUI/ReverieGUI.h"
 
 namespace Daydream
@@ -188,8 +188,8 @@ namespace Daydream
 		}
 
 		const auto isNameLess = [](const Entry& _a, const Entry& _b) { return _a.name < _b.name; };
-		DreamSTL::Sort(folder.folders.Data(), folder.folders.Data() + folder.folders.Size(), isNameLess);
-		DreamSTL::Sort(folder.files.Data(), folder.files.Data() + folder.files.Size(), isNameLess);
+		DreamTL::Sort(folder.folders.Data(), folder.folders.Data() + folder.folders.Size(), isNameLess);
+		DreamTL::Sort(folder.files.Data(), folder.files.Data() + folder.files.Size(), isNameLess);
 		return folder;
 	}
 

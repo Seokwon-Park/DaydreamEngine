@@ -1,8 +1,8 @@
 #pragma once
 
-#include "DreamSTL/HashMap.h"
+#include "DreamTL/HashMap.h"
 
 namespace Daydream
 {
-	using DreamSTL::HashMap;
+	using DreamTL::HashMap;
 }

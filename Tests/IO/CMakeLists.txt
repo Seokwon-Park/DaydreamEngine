@@ -7,13 +7,13 @@ project(DaydreamIOTests CXX)
 
 set(ROOT ${CMAKE_CURRENT_SOURCE_DIR}/../..)
 set(SOURCE ${ROOT}/Daydream/Source)
-set(DREAMSTL ${ROOT}/Daydream/Vendor/DreamSTL)
+set(DREAMTL ${ROOT}/Daydream/Vendor/DreamTL)
 
 add_executable(IOTests
 	Source/PathTests.cpp
 	Source/FileSystemTests.cpp
 	Source/StringIDTests.cpp
-	${DREAMSTL}/Tests/Source/main.cpp
+	${DREAMTL}/Tests/Source/main.cpp
 	${SOURCE}/Base/StringID.cpp
 	${SOURCE}/Base/Unicode.cpp
 	${SOURCE}/Base/IO/Path.cpp
@@ -23,7 +23,7 @@ add_executable(IOTests
 	${SOURCE}/Platform/OSPosix/PosixFileSystem.cpp)
 
 target_compile_features(IOTests PRIVATE cxx_std_20)
-target_include_directories(IOTests PRIVATE Stub ${SOURCE} ${DREAMSTL}/Include ${DREAMSTL}/Tests/Source
+target_include_directories(IOTests PRIVATE Stub ${SOURCE} ${DREAMTL}/Include ${DREAMTL}/Tests/Source
 	${ROOT}/Daydream/Vendor/DaydreamMath)
 
 if(MSVC)
