@@ -77,6 +77,11 @@ if(MSVC)
 	target_compile_options(SceneTests PRIVATE /wd4201)   # Color.h의 이름 없는 구조체
 endif()
 
+if(CMAKE_CXX_COMPILER_ID STREQUAL "GNU")
+	# DreamTL::Function을 옮길 때 저장 공간을 안 쓴 부분까지 통째로 복사하는데, GCC가 최적화할 때 이것을 경고한다
+	target_compile_options(SceneTests PRIVATE -Wno-maybe-uninitialized)
+endif()
+
 enable_testing()
 add_test(NAME IOTests COMMAND IOTests)
 add_test(NAME SceneTests COMMAND SceneTests)

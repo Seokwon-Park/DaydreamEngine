@@ -124,6 +124,7 @@ namespace Daydream
 				metadata.handle = meshHandle;
 				metadata.filePath = pathMapKey;
 				metadata.type = AssetType::Mesh;
+				metadata.model = _metaData.handle;
 				_assetManager.Register(metadata);
 
 				// 새로운 노드 객체 생성

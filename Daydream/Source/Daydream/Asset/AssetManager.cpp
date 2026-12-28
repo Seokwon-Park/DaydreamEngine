@@ -73,6 +73,10 @@ namespace Daydream
 			case AssetType::Shader:
 				return "Shader";
 				break;
+			case AssetType::ShaderPipeline:
+				return "ShaderPipeline";
+			case AssetType::TextureCube:
+				return "TextureCube";
 			case AssetType::Model:
 				return "Model";
 				break;
@@ -154,20 +158,13 @@ namespace Daydream
 		CreateBuiltinTexture2D();
 		CreateBuiltinMesh();
 		CreateBuiltinShaderPipeline();
+		CreateBuiltinMaterial();
 
 		// GetAsset gives an asset its ID when it loads it, but these are already loaded. A material file is written with the IDs of its textures.
 		for (const auto& [handle, asset] : loadedAssetCache)
 		{
 			asset->SetAssetHandle(handle);
 		}
-
-		AssetMetadata metadata;
-		metadata.handle = AssetDefaults::MaterialHandle;
-		metadata.filePath = "";
-		metadata.type = AssetType::Material;
-		metadata.name = "";
-
-		assetRegistry[AssetDefaults::MaterialHandle] = metadata;
 	}
 
 	const AssetMetadata& AssetManager::GetAssetMetadata(AssetHandle _handle) const
@@ -224,6 +221,7 @@ namespace Daydream
 				subAssetMetadata.filePath = meshNode["Path"].as<String>();
 				subAssetMetadata.type = StringToAssetType(meshNode["Type"].as<String>());
 				subAssetMetadata.name = meshNode["Name"].as<String>();
+				subAssetMetadata.model = metadata.handle;
 
 				metadata.subAssets[subAssetMetadata.filePath.ToString()] = subAssetMetadata;
 				DAYDREAM_CORE_INFO("{}", subAsset.first.as<String>());
@@ -239,59 +237,85 @@ namespace Daydream
 		return metadata;
 	}
 
-	SharedPtr<Asset> AssetManager::LoadAssetCache(AssetHandle _uuid)
+	Asset* AssetManager::FindOrLoad(AssetHandle _handle, AssetType _type)
 	{
-		// 1. 메타데이터 레지스트리에서 애셋 정보 찾기
-		auto itr = assetRegistry.Find(_uuid);
+		if (!_handle.IsValid()) return nullptr;
+
+		Asset* asset = nullptr;
+		if (const auto itr = loadedAssetCache.Find(_handle); itr != loadedAssetCache.end())
+		{
+			asset = itr->GetValue().Get();
+		}
+		else
+		{
+			if (failedAssets.Contains(_handle)) return nullptr;
+
+			const SharedPtr<Asset> loaded = Load(_handle);
+			if (loaded == nullptr)
+			{
+				failedAssets.Add(_handle);
+				return nullptr;
+			}
+			loaded->SetAssetHandle(_handle);
+			loadedAssetCache[_handle] = loaded;
+			asset = loaded.Get();
+		}
+
+		if (asset == nullptr || asset->GetAssetType() == _type) return asset;
+
+		if (!failedAssets.Contains(_handle))
+		{
+			failedAssets.Add(_handle);
+			DAYDREAM_CORE_ERROR("[Asset] {} is a {}, but it is used as a {}!", _handle.ToString(), AssetTypeToString(asset->GetAssetType()), AssetTypeToString(_type));
+		}
+		return nullptr;
+	}
+
+	SharedPtr<Asset> AssetManager::Load(AssetHandle _handle)
+	{
+		const auto itr = assetRegistry.Find(_handle);
 		if (itr == assetRegistry.end())
 		{
-			DAYDREAM_CORE_WARN("Cannot find AssetMetaData!");
+			DAYDREAM_CORE_ERROR("[Asset] There is no asset with the handle {}!", _handle.ToString());
 			return nullptr;
 		}
 
 		// Copied, because loading a model registers its meshes and materials, which can move the elements of the registry.
 		const AssetMetadata metadata = itr->GetValue();
+		DAYDREAM_CORE_INFO("[Asset] Load {} ({})", metadata.filePath.ToString(), metadata.handle.ToString());
 
-		DAYDREAM_CORE_INFO("{}", metadata.filePath.ToString());
-		DAYDREAM_CORE_INFO("{}", metadata.handle.ToString());
-
-		// 2. 메타데이터의 'Type'에 따라 적절한 임포터 호출
-		SharedPtr<Asset> loadedAsset = nullptr;
+		SharedPtr<Asset> asset;
 		switch (metadata.type)
 		{
 		case AssetType::Texture2D:
-			loadedAsset = AssetImporter::LoadTexture2D(metadata, device);
-			break;
-		case AssetType::TextureCube:
-			//loadedAsset = AssetImporter::LoadTextureCube(metadata.filePath);
+			asset = AssetImporter::LoadTexture2D(metadata, device);
 			break;
 		case AssetType::Model:
-			loadedAsset = AssetImporter::LoadModel(metadata, device, *this);
+			asset = AssetImporter::LoadModel(metadata, device, *this);
 			break;
-			// ... 기타 애셋 타입
+		case AssetType::Mesh:
+			// Loading the model adds all of its meshes
+			FindOrLoad(metadata.model, AssetType::Model);
+			if (const auto mesh = loadedAssetCache.Find(_handle); mesh != loadedAssetCache.end()) asset = mesh->GetValue();
+			break;
 		case AssetType::Material:
-			loadedAsset = AssetImporter::LoadMaterial(metadata, *this);
+			asset = AssetImporter::LoadMaterial(metadata, *this);
 			break;
 		case AssetType::Shader:
-			loadedAsset = AssetImporter::LoadShader(metadata, device, *shaderCompiler);
+			asset = AssetImporter::LoadShader(metadata, device, *shaderCompiler);
 			break;
 		default:
-			// 로드할 수 없는 타입
-			return nullptr;
+			break;   // Can't be loaded from a file
 		}
 
-		if (loadedAsset == nullptr)
+		if (asset == nullptr)
 		{
-			// 파일이 없거나, 임포트 중 손상됨
+			DAYDREAM_CORE_ERROR("[Asset] Could not load {} ({})!", metadata.filePath.ToString(), metadata.handle.ToString());
 			return nullptr;
 		}
 
-		// 3. 로드 성공 -> 캐시에 저장
-		loadedAssetCache[_uuid] = loadedAsset;
-		loadedAsset->SetAssetName(metadata.name);
-
-		// 4. 로드된 애셋(SharedPtr<Asset>) 반환
-		return loadedAsset;
+		asset->SetAssetName(metadata.name);
+		return asset;
 	}
 
 	void AssetManager::CreateBuiltinTexture2D()
@@ -376,6 +400,25 @@ namespace Daydream
 		indexBuffer = IndexBuffer::Create(device, meshData.indices.Data(), meshData.indices.Size());
 		assetPathMap["DefaultSkyboxSphereMesh"] = AssetDefaults::SkyboxSphereHandle;
 		loadedAssetCache[AssetDefaults::SkyboxSphereHandle] = Mesh::Create(Move(vertexBuffer), Move(indexBuffer));
+	}
+
+	void AssetManager::CreateBuiltinMaterial()
+	{
+		SharedPtr<Material> material = Material::Create(GetAsset<ShaderPipeline>(AssetDefaults::GBufferPipelineHandle));
+		material->SetTextureBinding("mat_AlbedoMap", GetAsset<Texture2D>(AssetDefaults::AlbedoHandle));
+		material->SetTextureBinding("mat_NormalMap", GetAsset<Texture2D>(AssetDefaults::NormalHandle));
+		material->SetTextureBinding("mat_RoughnessMap", GetAsset<Texture2D>(AssetDefaults::RoughnessHandle));
+		material->SetTextureBinding("mat_MetallicMap", GetAsset<Texture2D>(AssetDefaults::MetallicHandle));
+		material->SetTextureBinding("mat_AOMap", GetAsset<Texture2D>(AssetDefaults::AOHandle));
+		loadedAssetCache[AssetDefaults::MaterialHandle] = Move(material);
+
+		// Registered as well, so that an editor offers it
+		AssetMetadata metadata;
+		metadata.handle = AssetDefaults::MaterialHandle;
+		metadata.filePath = "DefaultMaterial";
+		metadata.type = AssetType::Material;
+		metadata.name = "Default";
+		Register(metadata);
 	}
 
 	void AssetManager::CreateBuiltinShaderPipeline()
@@ -564,6 +607,7 @@ namespace Daydream
 		if (assetRegistry.Find(_metadata.handle) == assetRegistry.end())
 		{
 			assetRegistry[_metadata.handle] = _metadata;
+			failedAssets.Remove(_metadata.handle);
 			assetPathMap[_metadata.filePath.ToString()] = _metadata.handle;
 		}
 		if (!_metadata.subAssets.IsEmpty())
