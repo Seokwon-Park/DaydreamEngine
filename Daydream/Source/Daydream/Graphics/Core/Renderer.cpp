@@ -7,7 +7,6 @@
 #include "Daydream/Graphics/Utility/ModelLoader.h"
 
 #include "Daydream/Graphics/Resources/Mesh.h"
-#include "Daydream/Graphics/Resources/Skybox.h"
 
 
 namespace Daydream
@@ -23,8 +22,6 @@ namespace Daydream
 		DeletionQueue::Init(MaxFramesInFlight + 2);
 
 		renderContext = renderDevice->CreateContext();
-
-		guiRenderer = renderDevice->CreateGuiRenderer();
 
 		texturePool = MakeUnique<Texture2DPool>(_device);
 		// 렌더 타깃은 GPU만 쓰므로 기다리지 않는다. 같은 프레임의 뒤 패스도 바로 다시 쓴다
@@ -59,18 +56,14 @@ namespace Daydream
 		}
 	}
 
-	void Renderer::PostInit(const RendererAssets& _assets)
+	void Renderer::PostInit(ShaderPipeline* _resizePipeline, const Mesh* _quadMesh)
 	{
 		if (useRenderThread)
 		{
 			renderContext->EnableThreadedRendering();
 		}
 
-		renderContext->SetMipGenerationAssets(_assets.resizePipeline, _assets.quadMesh);
-
-		skybox = MakeUnique<Skybox>(*renderDevice);
-		skybox->CreateResources(_assets);
-		EnqueuePreFrameCommand([]() {skybox->GenerateDefault(); });
+		renderContext->SetMipGenerationAssets(_resizePipeline, _quadMesh);
 	}
 
 	void Renderer::Shutdown()
@@ -88,11 +81,8 @@ namespace Daydream
 		constantBufferPool = nullptr;
 		structuredBufferPool = nullptr;
 
-		skybox = nullptr;
-
 		renderDevice->GetUploadQueue().Clear();
 		// 실행되지 못한 명령이 리소스를 붙잡고 있을 수 있으므로 먼저 버린다
-		singleTimeCommandQueue = {};
 		commandQueues.Clear();
 
 		// 장치와 컨텍스트가 살아 있는 동안 남은 리소스를 모두 삭제
@@ -100,7 +90,6 @@ namespace Daydream
 		renderDevice->ClearCaches();
 		DeletionQueue::Shutdown();
 
-		guiRenderer.Reset();
 		renderContext.Reset();
 		windowSwapchainMap.Clear();
 		renderDevice = nullptr;
@@ -430,24 +419,15 @@ namespace Daydream
 			});
 	}
 
-	void Renderer::ExecutePreFrameCommands()
+	void Renderer::UploadPendingData()
 	{
-		// 하늘을 만드는 명령이 방금 불러온 텍스처를 읽으므로 데이터를 먼저 올린다
 		Array<UploadQueue::Upload> uploads = renderDevice->GetUploadQueue().TakePending();
-		if (!uploads.IsEmpty())
-		{
-			EnqueueCommand([uploads = Move(uploads)]()
-				{
-					UploadQueue::Record(*renderContext, uploads);
-				});
-		}
+		if (uploads.IsEmpty()) return;
 
-		while (!singleTimeCommandQueue.IsEmpty())
-		{
-			// 실행 중에 같은 큐에 명령이 추가되면 큐 안의 명령이 옮겨질 수 있으므로 먼저 꺼낸다
-			RenderCommand command = singleTimeCommandQueue.Dequeue();
-			command();
-		}
+		EnqueueCommand([uploads = Move(uploads)]()
+			{
+				UploadQueue::Record(*renderContext, uploads);
+			});
 	}
 
 	void Renderer::Submit()

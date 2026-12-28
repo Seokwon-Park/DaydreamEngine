@@ -235,7 +235,6 @@
     <ClInclude Include="Source\Daydream\Graphics\Core\RenderGraph\RenderGraphTypes.h" />
     <ClInclude Include="Source\Daydream\Graphics\Core\RenderThread.h" />
     <ClInclude Include="Source\Daydream\Graphics\Core\Renderer.h" />
-    <ClInclude Include="Source\Daydream\Graphics\Core\RendererAssets.h" />
     <ClInclude Include="Source\Daydream\Graphics\Core\RenderingInfo.h" />
     <ClInclude Include="Source\Daydream\Graphics\Core\SceneRenderer.h" />
     <ClInclude Include="Source\Daydream\Graphics\Core\Swapchain.h" />

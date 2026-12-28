@@ -2,6 +2,7 @@
 #include "SceneRenderer.h"
 
 #include "Renderer.h"
+#include "Daydream/Graphics/Resources/Skybox.h"
 #include "Daydream/Scene/Components/TransformComponent.h"
 #include "Daydream/Scene/Components/LightComponents.h"
 #include "Daydream/Scene/Components/MeshRendererComponent.h"
@@ -15,6 +16,16 @@ namespace Daydream
 	{
 		renderGraph = MakeUnique<RenderGraph>(device, assetManager.GetAsset<Mesh>(AssetDefaults::QuadMeshHandle));
 		skyboxMesh = assetManager.GetAsset<Mesh>(AssetDefaults::SkyboxSphereHandle);
+		skybox = MakeUnique<Skybox>(device, SkyboxAssets
+			{
+				.equirectangularPipeline = assetManager.GetAsset<ShaderPipeline>(AssetDefaults::EquirectangularPipelineHandle),
+				.irradiancePipeline = assetManager.GetAsset<ShaderPipeline>(AssetDefaults::IrradiancePipelineHandle),
+				.prefilterPipeline = assetManager.GetAsset<ShaderPipeline>(AssetDefaults::PrefilterPipelineHandle),
+				.brdfPipeline = assetManager.GetAsset<ShaderPipeline>(AssetDefaults::BRDFPipelineHandle),
+				.quadMesh = assetManager.GetAsset<Mesh>(AssetDefaults::QuadMeshHandle),
+				.boxMesh = assetManager.GetAsset<Mesh>(AssetDefaults::BoxMeshHandle),
+				.defaultPanorama = assetManager.GetAsset<Texture2D>(AssetDefaults::SkyPanoramaHandle),
+			});
 
 		Texture2DDesc desc;
 		desc.width = 1;
@@ -85,10 +96,14 @@ namespace Daydream
 		cameraData.viewProj.projectionMatrix.Transpose();
 		cameraData.viewProj.viewProjectionMatrix.Transpose();
 
-		PrepareSky(scene);
+		Texture2D* panorama = FindPanorama(scene);
 		PrepareLighting(scene, cameraData);
 
 		RenderGraphDrawList opaqueDrawList = CreateDrawListFromScene(_sceneData.scene, cameraData);
+
+		// 위에서 처음 불러온 메시와 텍스처도 이번 프레임에 쓰므로, 그리기 전에 데이터를 올린다
+		Renderer::UploadPendingData();
+		skybox->Update(panorama);
 
 		ViewProjectionData skyboxViewProjection = _sceneData.cameraData.viewProj;
 
@@ -105,7 +120,6 @@ namespace Daydream
 		renderGraph->Reset();
 
 		// Values the shaders pick up by name
-		Skybox* skybox = Renderer::GetSkybox();
 		renderGraph->SetConstant("Camera", cameraData.viewProj);
 		renderGraph->SetConstant("LightViewProjection", lightViewProj);
 		renderGraph->SetConstant("Lights", lightData);
@@ -191,7 +205,7 @@ namespace Daydream
 		return drawList;
 	}
 
-	void SceneRenderer::PrepareSky(Scene* _scene)
+	Texture2D* SceneRenderer::FindPanorama(Scene* _scene)
 	{
 		const SkyComponent* sky = nullptr;
 		UInt32 skyIndex = 0;
@@ -203,13 +217,9 @@ namespace Daydream
 				skyIndex = _entity.GetIndex();
 			});
 
-		lightData.skyIntensity = 0.0f;
 		Texture2D* panorama = sky ? assetManager.GetAsset<Texture2D>(sky->panorama) : nullptr;
-		if (panorama != nullptr)
-		{
-			Renderer::GetSkybox()->SetEnvironment(panorama);
-			lightData.skyIntensity = sky->intensity;
-		}
+		lightData.skyIntensity = panorama ? sky->intensity : 0.0f;
+		return panorama;
 	}
 
 	void SceneRenderer::PrepareLighting(Scene* _scene, const CameraData& _cameraData)

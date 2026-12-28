@@ -9,23 +9,33 @@
 
 namespace Daydream
 {
-	struct RendererAssets;
 	class RenderDevice;
+	class ShaderPipeline;
+
+	// What the sky is made with. They have to outlive the Skybox.
+	struct SkyboxAssets
+	{
+		ShaderPipeline* equirectangularPipeline = nullptr;
+		ShaderPipeline* irradiancePipeline = nullptr;
+		ShaderPipeline* prefilterPipeline = nullptr;
+		ShaderPipeline* brdfPipeline = nullptr;
+
+		Mesh* quadMesh = nullptr;
+		Mesh* boxMesh = nullptr;
+
+		Texture2D* defaultPanorama = nullptr;
+	};
 
 	class Skybox
 	{
 	public:
-		explicit Skybox(RenderDevice& _device);
+		Skybox(RenderDevice& _device, const SkyboxAssets& _assets);
 		~Skybox();
 
-		void CreateResources(const RendererAssets& _assets);
-		void GenerateDefault();
-		void Update();
-
-		// Changes the sky to a 2:1 panorama texture, together with the light that comes from it.
-		// Can be called anywhere in a frame. The new sky is made at the start of the next frame.
+		// Makes the sky from a 2:1 panorama texture, together with the light that comes from it. nullptr keeps the last one.
 		// Does nothing if it is already the sky, so it can be called every frame.
-		void SetEnvironment(Texture2D* _texture);
+		// It draws, so call it after the data of the panorama is uploaded and before the scene is drawn.
+		void Update(Texture2D* _panorama);
 
 		inline Texture2D* GetBRDFTexture()
 		{
@@ -44,6 +54,7 @@ namespace Daydream
 			return prefilterTextureCube.Get();
 		}
 	private:
+		void CreateResources(const SkyboxAssets& _assets);
 		void GenerateEnvironment();
 		void GenerateSkyboxCubemap();
 		void GenerateIrradianceCubemap();
@@ -87,7 +98,7 @@ namespace Daydream
 		SharedPtr<Material> skyboxMaterial;
 
 		Texture2D* equirectangularTexture = nullptr; // 2D->Cube 원본 텍스쳐
-		Texture2D* requestedTexture = nullptr; // the last one given to SetEnvironment
+		bool isGenerated = false;
 		UniquePtr<TextureView> equirectangularSRV; // 2D->Cube 원본 텍스쳐뷰
 
 		Array<UniquePtr<Texture2D>> equirectangularResultTextures;

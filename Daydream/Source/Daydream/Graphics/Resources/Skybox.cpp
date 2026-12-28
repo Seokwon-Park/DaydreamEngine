@@ -2,12 +2,11 @@
 #include "Skybox.h"
 
 #include "Daydream/Graphics/Core/Renderer.h"
-#include "Daydream/Graphics/Core/RendererAssets.h"
 #include "Daydream/Graphics/Utility/MeshGenerator.h"
 
 namespace Daydream
 {
-	Skybox::Skybox(RenderDevice& _device)
+	Skybox::Skybox(RenderDevice& _device, const SkyboxAssets& _assets)
 		: device(_device)
 	{
 		skyboxCaptureViewProjection[0].viewMatrix = Matrix4x4::CreateLookToLH(Vector3(0.0f, 0.0f, 0.0f), Vector3(1.0f, 0.0f, 0.0f), Vector3(0.0f, 1.0f, 0.0f));
@@ -28,6 +27,8 @@ namespace Daydream
 			skyboxCaptureViewProjection[i].viewProjectionMatrix.Transpose();
 			cubeFaceConstantBuffers[i] = ConstantBuffer::Create(device, sizeof(ViewProjectionData));
 		}
+
+		CreateResources(_assets);
 	}
 
 	Skybox::~Skybox()
@@ -44,7 +45,7 @@ namespace Daydream
 		resizeMaterial = nullptr;*/
 	}
 
-	void Skybox::CreateResources(const RendererAssets& _assets)
+	void Skybox::CreateResources(const SkyboxAssets& _assets)
 	{
 		GraphicsPipelineStateDesc desc;
 		desc.InitWithShaderPipeline(_assets.equirectangularPipeline);
@@ -172,36 +173,30 @@ namespace Daydream
 		rtvDesc.layerCount = 1;
 		BRDFRTV = device.CreateTextureView(BRDFTexture.Get(), rtvDesc);
 
-		equirectangularTexture = _assets.defaultSky;
-		requestedTexture = equirectangularTexture;
+		equirectangularTexture = _assets.defaultPanorama;
 	}
 
-	void Skybox::GenerateDefault()
+	void Skybox::Update(Texture2D* _panorama)
 	{
-		for (int i = 0; i < 6; i++)
+		if (_panorama == nullptr) _panorama = equirectangularTexture;
+		if (isGenerated && _panorama == equirectangularTexture) return;
+
+		if (!isGenerated)
 		{
-			Renderer::UpdateConstantBuffer(cubeFaceConstantBuffers[i].Get(), skyboxCaptureViewProjection[i]);
+			for (int i = 0; i < 6; i++)
+			{
+				Renderer::UpdateConstantBuffer(cubeFaceConstantBuffers[i].Get(), skyboxCaptureViewProjection[i]);
+			}
+
+			// The BRDF table does not depend on the sky, so it is made only once.
+			Renderer::TransitionTextureState(BRDFTexture.Get(), ResourceState::RenderTarget);
+			GenerateBRDF();
+			Renderer::TransitionTextureState(BRDFTexture.Get(), ResourceState::ShaderResource);
 		}
 
-		// The BRDF table does not depend on the sky, so it is made only once.
-		Renderer::TransitionTextureState(BRDFTexture.Get(), ResourceState::RenderTarget);
-		GenerateBRDF();
-		Renderer::TransitionTextureState(BRDFTexture.Get(), ResourceState::ShaderResource);
-
+		equirectangularTexture = _panorama;
+		isGenerated = true;
 		GenerateEnvironment();
-	}
-
-	void Skybox::SetEnvironment(Texture2D* _texture)
-	{
-		if (_texture == nullptr || _texture == requestedTexture) return;
-		requestedTexture = _texture;
-
-		// A texture that was just loaded reaches the GPU at the start of the next frame too, so nothing may use it before that.
-		Renderer::EnqueuePreFrameCommand([this, _texture]()
-			{
-				equirectangularTexture = _texture;
-				GenerateEnvironment();
-			});
 	}
 
 	void Skybox::GenerateEnvironment()
@@ -218,15 +213,6 @@ namespace Daydream
 		Renderer::TransitionTextureState(prefilterTextureCube.Get(), ResourceState::RenderTarget);
 		GeneratePrefilterCubemap();
 		Renderer::TransitionTextureState(prefilterTextureCube.Get(), ResourceState::ShaderResource);
-	}
-
-	void Skybox::Update()
-	{
-		//if (oldTextures.size() > 200)
-		//{
-		//	DAYDREAM_CORE_INFO("Clear Old SkyboxTextures");
-		//	oldTextures.clear();
-		//}
 	}
 
 	void Skybox::GenerateSkyboxCubemap()

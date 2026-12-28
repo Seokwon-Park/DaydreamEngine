@@ -28,7 +28,7 @@ namespace Daydream
 	}
 
 	Gui::Gui(DaydreamWindow& _window, RenderDevice& _device)
-		: window(_window), device(_device), context(MakeUnique<Reverie::Context>())
+		: window(_window), device(_device), guiRenderer(_device.CreateGuiRenderer()), context(MakeUnique<Reverie::Context>())
 	{
 		if (context->AddFont(ReadBinaryFile("Asset/Font/NotoSansKR-Regular.ttf"), 18.0f) == nullptr)
 		{
@@ -58,20 +58,20 @@ namespace Daydream
 		// 다음 프레임을 만드는 동안 렌더 스레드가 그릴 수 있게 복사해서 넘긴다
 		const Swapchain* swapchain = Renderer::GetSwapchain(&window);
 		snapshot = MakeUnique<Reverie::DrawDataSnapshot>(context->GetDrawData());
-		Renderer::EnqueueCommand([drawing = snapshot.Get(), swapchain]()
+		Renderer::EnqueueCommand([renderer = guiRenderer.Get(), drawing = snapshot.Get(), swapchain]()
 			{
 				// UI를 만든 뒤에 창의 크기가 바뀌었으면 실제로 그릴 화면에 맞춘다
 				drawing->SetDisplaySize({ static_cast<Float32>(swapchain->GetWidth()), static_cast<Float32>(swapchain->GetHeight()) });
-				Renderer::GetGuiRenderer()->Prepare(Renderer::GetActiveCommandList(), drawing->Get(), 0);
+				renderer->Prepare(Renderer::GetActiveCommandList(), drawing->Get(), 0);
 			});
 	}
 
 	void Gui::RenderGui()
 	{
 		// 앞에서 보낸 Prepare가 같은 그림을 쓰므로, 다 그린 뒤에 지워지도록 여기서 넘긴다
-		Renderer::EnqueueCommand([drawing = Move(snapshot)]()
+		Renderer::EnqueueCommand([renderer = guiRenderer.Get(), drawing = Move(snapshot)]()
 			{
-				Renderer::GetGuiRenderer()->Render(Renderer::GetActiveCommandList(), drawing->Get(), 0);
+				renderer->Render(Renderer::GetActiveCommandList(), drawing->Get(), 0);
 			});
 	}
 
@@ -129,16 +129,16 @@ namespace Daydream
 			const UInt32 index = i + 1; // 0은 메인 창이다
 			UniquePtr<Reverie::DrawDataSnapshot> drawing = MakeUnique<Reverie::DrawDataSnapshot>(content.drawData);
 			Renderer::BeginFrame(swapchain);
-			Renderer::EnqueueCommand([drawing = drawing.Get(), swapchain, index]()
+			Renderer::EnqueueCommand([renderer = guiRenderer.Get(), drawing = drawing.Get(), swapchain, index]()
 				{
 					drawing->SetDisplaySize({ static_cast<Float32>(swapchain->GetWidth()), static_cast<Float32>(swapchain->GetHeight()) });
-					Renderer::GetGuiRenderer()->Prepare(Renderer::GetActiveCommandList(), drawing->Get(), index);
+					renderer->Prepare(Renderer::GetActiveCommandList(), drawing->Get(), index);
 				});
 			const UInt32 background = content.background.rgba;
 			Renderer::BeginRendering(swapchain, Color((background & 0xFF) / 255.0f, (background >> 8 & 0xFF) / 255.0f, (background >> 16 & 0xFF) / 255.0f, 1.0f));
-			Renderer::EnqueueCommand([drawing = Move(drawing), index]()
+			Renderer::EnqueueCommand([renderer = guiRenderer.Get(), drawing = Move(drawing), index]()
 				{
-					Renderer::GetGuiRenderer()->Render(Renderer::GetActiveCommandList(), drawing->Get(), index);
+					renderer->Render(Renderer::GetActiveCommandList(), drawing->Get(), index);
 				});
 			Renderer::EndRendering(RenderingInfo());
 			Renderer::EndFrame(swapchain);

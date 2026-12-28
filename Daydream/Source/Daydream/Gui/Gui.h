@@ -5,6 +5,7 @@ namespace Reverie { class Context; class DrawDataSnapshot; class LiminalPlatform
 namespace Daydream
 {
 	class DaydreamWindow;
+	class GuiRenderer;
 	class RenderDevice;
 	class Swapchain;
 
@@ -14,7 +15,7 @@ namespace Daydream
 	{
 	public:
 		Gui(DaydreamWindow& _window, RenderDevice& _device); // 렌더러를 만든 뒤에 만든다
-		~Gui();
+		~Gui(); // GPU가 GUI를 다 그린 뒤에 지운다
 
 		Gui(const Gui&) = delete;
 		Gui& operator=(const Gui&) = delete;
@@ -42,6 +43,7 @@ namespace Daydream
 		DaydreamWindow& window;
 		RenderDevice& device;
 
+		UniquePtr<GuiRenderer> guiRenderer; // 렌더 스레드에서 쓴다
 		UniquePtr<Reverie::Context> context;
 		UniquePtr<Reverie::LiminalPlatform> platform; // 입력과 끌어낸 창. context를 쓰므로 먼저 지워져야 한다
 		UniquePtr<Reverie::DrawDataSnapshot> snapshot; // EndGui와 RenderGui 사이에만 있다

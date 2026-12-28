@@ -4,28 +4,12 @@
 #include "Base/IO/FileSystem.h"
 #include "Daydream/Asset/AssetManager.h"
 #include "Daydream/Graphics/Core/Renderer.h"
+#include "Daydream/Graphics/Resources/Mesh.h"
+#include "Daydream/Graphics/Resources/ShaderPipeline.h"
 #include "Daydream/Gui/Gui.h"
 
 namespace Daydream
 {
-	namespace
-	{
-		RendererAssets FindRendererAssets(AssetManager& _assetManager)
-		{
-			return
-			{
-				.equirectangularPipeline = _assetManager.GetAsset<ShaderPipeline>(AssetDefaults::EquirectangularPipelineHandle),
-				.irradiancePipeline = _assetManager.GetAsset<ShaderPipeline>(AssetDefaults::IrradiancePipelineHandle),
-				.prefilterPipeline = _assetManager.GetAsset<ShaderPipeline>(AssetDefaults::PrefilterPipelineHandle),
-				.brdfPipeline = _assetManager.GetAsset<ShaderPipeline>(AssetDefaults::BRDFPipelineHandle),
-				.resizePipeline = _assetManager.GetAsset<ShaderPipeline>(AssetDefaults::ResizePipelineHandle),
-				.quadMesh = _assetManager.GetAsset<Mesh>(AssetDefaults::QuadMeshHandle),
-				.boxMesh = _assetManager.GetAsset<Mesh>(AssetDefaults::BoxMeshHandle),
-				.defaultSky = _assetManager.GetAsset<Texture2D>(AssetDefaults::SkyPanoramaHandle),
-			};
-		}
-	}
-
 	Engine::Engine() = default;
 
 	Engine::~Engine()
@@ -39,8 +23,9 @@ namespace Daydream
 		// 시작하다가 실패하면 BeginFrame을 거치지 않고 여기로 온다
 		Renderer::EnableRenderThread(false);
 
-		gui.Reset();
 		Renderer::WaitGPUIdle();
+
+		gui.Reset();
 		assetManager.Reset();
 		Renderer::Shutdown();
 		renderDevice.Reset();
@@ -80,7 +65,7 @@ namespace Daydream
 
 		gui = MakeUnique<Gui>(*window, *renderDevice);
 
-		Renderer::PostInit(FindRendererAssets(*assetManager));
+		Renderer::PostInit(assetManager->GetAsset<ShaderPipeline>(AssetDefaults::ResizePipelineHandle), assetManager->GetAsset<Mesh>(AssetDefaults::QuadMeshHandle));
 
 		frameLimit = _options.frameCount;
 		isRunning = true;
@@ -99,7 +84,7 @@ namespace Daydream
 		timeStep.UpdateTime();
 
 		Renderer::BeginFrame(window.Get());
-		Renderer::ExecutePreFrameCommands();
+		Renderer::UploadPendingData();
 
 		gui->BeginGui(timeStep.GetDeltaTime());
 		return true;
@@ -108,7 +93,7 @@ namespace Daydream
 	void Engine::EndFrame()
 	{
 		// 패널이 방금 불러온 텍스처도 이번 프레임에 그리므로, 그리기 전에 데이터를 올린다
-		Renderer::ExecutePreFrameCommands();
+		Renderer::UploadPendingData();
 		gui->EndGui();
 
 		Renderer::BeginRendering(window.Get(), Color::Blue);

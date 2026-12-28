@@ -8,6 +8,7 @@
 namespace Daydream
 {
     class AssetManager;
+    class Skybox;
 
     struct CameraData
     {
@@ -84,7 +85,7 @@ namespace Daydream
         inline RenderGraph* GetRenderGraph() const { return renderGraph.Get(); }
     protected:
         RenderGraphDrawList CreateDrawListFromScene(Scene* _scene, const CameraData& _cameraData);
-        void PrepareSky(Scene* _scene);
+        Texture2D* FindPanorama(Scene* _scene);   // nullptr if the scene has no sky. Sets the sky intensity too
         void PrepareLighting(Scene* _scene, const CameraData& _cameraData);
         // 결과 텍스처가 작으면 더 큰 것으로 바꾼다. 크면 그대로 둔다
         void GrowResultTexture(UInt32 _width, UInt32 _height);
@@ -104,6 +105,7 @@ namespace Daydream
         ViewProjectionData lightViewProj;
         ViewProjectionData cameraViewProj;
         UniquePtr<RenderGraph> renderGraph;
+        UniquePtr<Skybox> skybox;
 
         Mesh* skyboxMesh;
     };

@@ -4,14 +4,12 @@
 #include "RenderCommandList.h"
 #include "RenderCommandQueue.h"
 #include "RenderThread.h"
-#include "RendererAssets.h"
 
 #include "Daydream/Core/Window.h"
 #include "Daydream/Graphics/Core/RenderDevice.h"
 #include "Daydream/Graphics/Core/RenderContext.h"
 #include "Daydream/Graphics/Core/Swapchain.h"
 #include "Daydream/Graphics/Camera/Camera.h"
-#include "Daydream/Graphics/Resources/Skybox.h"
 #include "Daydream/Graphics/Resources/Texture/TextureView.h"
 #include "Daydream/Graphics/Pools/TexturePool/Texture2DPool.h"
 #include "Daydream/Graphics/Pools/BufferPool/ConstantBufferPool.h"
@@ -42,15 +40,8 @@ namespace Daydream
 			}
 		}
 
-		// This Commands are executed before starting layerloop
-		template<typename RenderFunction>
-		static void EnqueuePreFrameCommand(RenderFunction&& _command)
-		{
-			singleTimeCommandQueue.Enqueue(Forward<RenderFunction>(_command));
-		}
-
 		static void Init(RenderDevice& _device); // 장치는 Shutdown을 부를 때까지 살아 있어야 한다
-		static void PostInit(const RendererAssets& _assets);
+		static void PostInit(ShaderPipeline* _resizePipeline, const Mesh* _quadMesh); // 둘은 D3D12가 밉을 만들 때 쓴다
 		static void Shutdown();
 
 		static void WaitGPUIdle();
@@ -128,18 +119,15 @@ namespace Daydream
 
 		static void GenerateMips(Texture* _texture);
 
-		// 새로 만든 버퍼와 텍스처에 데이터를 올리고, EnqueuePreFrameCommand로 넣은 것을 부른다
-		static void ExecutePreFrameCommands();
+		// 새로 만든 버퍼와 텍스처에 데이터를 올린다. BeginRendering과 EndRendering 사이가 아닌 곳에서 부른다
+		static void UploadPendingData();
 
 		static void Submit();
 
 
 		inline static UInt32 GetCurrentLoop() { return currentLoop; }
 
-		inline static GuiRenderer* GetGuiRenderer() { return guiRenderer.Get(); } // 연결하지 않은 API면 nullptr
-
 		//static Renderer& Get() { return *instance; }
-		inline static Skybox* GetSkybox() { return skybox.Get(); }
 		inline static RenderCommandList* GetActiveCommandList() { return renderContext->GetActiveCommandList(); }
 		inline static Texture2DPool* GetTexturePool() { return texturePool.Get(); }
 		inline static ConstantBufferPool* GetConstantBufferPool() { return constantBufferPool.Get(); }
@@ -151,8 +139,6 @@ namespace Daydream
 
 		inline static RenderDevice* renderDevice = nullptr;
 		inline static UniquePtr<RenderContext> renderContext = nullptr;
-		inline static UniquePtr<GuiRenderer> guiRenderer = nullptr;
-		inline static UniquePtr<Skybox> skybox = nullptr;
 
 		inline static UniquePtr<Texture2DPool> texturePool;
 		inline static UniquePtr<ConstantBufferPool> constantBufferPool;
@@ -164,7 +150,6 @@ namespace Daydream
 		////////////////////////////////////////////////////////////////// 
 		inline static bool useRenderThread = true;
 
-		inline static Queue<RenderCommand> singleTimeCommandQueue;
 		inline static Array<UniquePtr<RenderCommandQueue>> commandQueues;
 		//이 큐가 현재 렌더 스레드에서 사용중인지
 		inline static std::atomic<bool> commandQueueBusyFlags[MaxCommandListsInFlight];
