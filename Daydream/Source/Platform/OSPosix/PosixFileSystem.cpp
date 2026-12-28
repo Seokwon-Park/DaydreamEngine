@@ -4,6 +4,7 @@
 #if defined(__linux__) || defined(__APPLE__)
 
 #include <cerrno>
+#include <cstdio>
 #include <cstdlib>
 #include <dirent.h>
 #include <fcntl.h>
@@ -82,6 +83,23 @@ namespace Daydream
 	bool FileSystem::MakeSingleDirectory(const Path& _dirPath)
 	{
 		return mkdir(_dirPath.ToString().CStr(), 0777) == 0; // 실제 권한은 사용자의 umask가 정한다
+	}
+
+	bool FileSystem::MoveOver(const Path& _from, const Path& _to)
+	{
+		// rename은 _to가 쓰기 금지여도 없애고, 권한은 _from의 것을 남긴다. 그래서 먼저 확인하고 권한을 맞춘다
+		struct stat info;
+		if (stat(_to.ToString().CStr(), &info) == 0)
+		{
+			if (access(_to.ToString().CStr(), W_OK) != 0) return false;
+			if (chmod(_from.ToString().CStr(), info.st_mode & 07777) != 0) return false;
+		}
+		return std::rename(_from.ToString().CStr(), _to.ToString().CStr()) == 0;
+	}
+
+	bool FileSystem::RemoveFile(const Path& _filePath)
+	{
+		return unlink(_filePath.ToString().CStr()) == 0;
 	}
 
 	Path FileSystem::GetAbsolutePath(const Path& _path)
@@ -174,6 +192,11 @@ namespace Daydream
 			total += static_cast<UInt64>(count);
 		}
 		return true;
+	}
+
+	bool FileHandle::FlushToDisk()
+	{
+		return IsOpened() && fsync(static_cast<int>(handle)) == 0;
 	}
 }
 

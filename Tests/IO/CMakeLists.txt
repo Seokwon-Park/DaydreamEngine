@@ -1,4 +1,4 @@
-# Base의 IO, StringID, Threading만 따로 빌드해서 모든 플랫폼에서 테스트한다. 엔진 빌드는 premake가 한다.
+# Base의 IO, Data, StringID, Threading만 따로 빌드해서 모든 플랫폼에서 테스트한다. 엔진 빌드는 premake가 한다.
 #   cmake -S Tests/IO -B Build/IOTests
 #   cmake --build Build/IOTests --config Debug
 #   ctest --test-dir Build/IOTests -C Debug --output-on-failure
@@ -14,9 +14,13 @@ add_executable(IOTests
 	Source/FileSystemTests.cpp
 	Source/StringIDTests.cpp
 	Source/MutexTests.cpp
+	Source/DataTests.cpp
 	${DREAMTL}/Tests/Source/main.cpp
 	${SOURCE}/Base/StringID.cpp
 	${SOURCE}/Base/Unicode.cpp
+	${SOURCE}/Base/Data/DataValue.cpp
+	${SOURCE}/Base/Data/DataFile.cpp
+	${SOURCE}/Base/Data/Json.cpp
 	${SOURCE}/Base/IO/Path.cpp
 	${SOURCE}/Base/IO/File.cpp
 	${SOURCE}/Base/IO/FileSystem.cpp

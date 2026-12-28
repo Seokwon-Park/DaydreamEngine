@@ -122,9 +122,12 @@
     <ClInclude Include="Source\Base\Container\HashSet.h" />
     <ClInclude Include="Source\Base\Container\Queue.h" />
     <ClInclude Include="Source\Base\Container\SortedMap.h" />
+    <ClInclude Include="Source\Base\Data\DataFile.h" />
+    <ClInclude Include="Source\Base\Data\DataValue.h" />
+    <ClInclude Include="Source\Base\Data\Json.h" />
+    <ClInclude Include="Source\Base\Data\ParseNumber.h" />
     <ClInclude Include="Source\Base\IO\File.h" />
     <ClInclude Include="Source\Base\IO\FileSystem.h" />
-    <ClInclude Include="Source\Base\IO\Json.h" />
     <ClInclude Include="Source\Base\IO\Path.h" />
     <ClInclude Include="Source\Base\IO\Yaml.h" />
     <ClInclude Include="Source\Base\Math\Color.h" />
@@ -359,9 +362,11 @@
     <ClInclude Include="Vendor\xxHash\xxhash.h" />
   </ItemGroup>
   <ItemGroup>
+    <ClCompile Include="Source\Base\Data\DataFile.cpp" />
+    <ClCompile Include="Source\Base\Data\DataValue.cpp" />
+    <ClCompile Include="Source\Base\Data\Json.cpp" />
     <ClCompile Include="Source\Base\IO\File.cpp" />
     <ClCompile Include="Source\Base\IO\FileSystem.cpp" />
-    <ClCompile Include="Source\Base\IO\Json.cpp" />
     <ClCompile Include="Source\Base\IO\Path.cpp" />
     <ClCompile Include="Source\Base\Math\Color.cpp" />
     <ClCompile Include="Source\Base\Math\Transform.cpp" />

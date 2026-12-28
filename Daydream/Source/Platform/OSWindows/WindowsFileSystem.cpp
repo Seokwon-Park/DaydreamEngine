@@ -121,6 +121,16 @@ namespace Daydream
 		return CreateDirectoryW(ToNativePath(_dirPath).c_str(), nullptr);
 	}
 
+	bool FileSystem::MoveOver(const Path& _from, const Path& _to)
+	{
+		return MoveFileExW(ToNativePath(_from).c_str(), ToNativePath(_to).c_str(), MOVEFILE_REPLACE_EXISTING | MOVEFILE_WRITE_THROUGH);
+	}
+
+	bool FileSystem::RemoveFile(const Path& _filePath)
+	{
+		return DeleteFileW(ToNativePath(_filePath).c_str());
+	}
+
 	Path FileSystem::GetAbsolutePath(const Path& _path)
 	{
 		if (_path.IsEmpty()) return Path();
@@ -208,6 +218,11 @@ namespace Daydream
 			total += count;
 		}
 		return true;
+	}
+
+	bool FileHandle::FlushToDisk()
+	{
+		return IsOpened() && FlushFileBuffers(ToHandle(handle));
 	}
 }
 

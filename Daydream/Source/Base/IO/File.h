@@ -24,6 +24,7 @@ namespace Daydream
 		UInt64 GetSize() const;
 		UInt64 Read(void* _data, UInt64 _size);  // 실제로 읽은 바이트 수. _size보다 작으면 파일의 끝이거나 오류
 		bool Write(const void* _data, UInt64 _size);
+		bool FlushToDisk();                      // 운영체제가 모아 둔 것까지 디스크에 쓸 때까지 기다린다
 
 	private:
 		static constexpr Int64 InvalidHandle = -1;

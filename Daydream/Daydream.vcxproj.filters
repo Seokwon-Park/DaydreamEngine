@@ -10,6 +10,9 @@
     <Filter Include="Source\Base\Container">
       <UniqueIdentifier>{721D6B63-DE89-265E-A77D-BEBB13A948C6}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Source\Base\Data">
+      <UniqueIdentifier>{09C7CF45-F5BF-EE97-1EF2-D31C0A4ACEA3}</UniqueIdentifier>
+    </Filter>
     <Filter Include="Source\Base\IO">
       <UniqueIdentifier>{473B5617-3309-4A1D-1C9D-BA43080A2682}</UniqueIdentifier>
     </Filter>
@@ -174,13 +177,22 @@
     <ClInclude Include="Source\Base\Container\SortedMap.h">
       <Filter>Source\Base\Container</Filter>
     </ClInclude>
+    <ClInclude Include="Source\Base\Data\DataFile.h">
+      <Filter>Source\Base\Data</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Base\Data\DataValue.h">
+      <Filter>Source\Base\Data</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Base\Data\Json.h">
+      <Filter>Source\Base\Data</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Base\Data\ParseNumber.h">
+      <Filter>Source\Base\Data</Filter>
+    </ClInclude>
     <ClInclude Include="Source\Base\IO\File.h">
       <Filter>Source\Base\IO</Filter>
     </ClInclude>
     <ClInclude Include="Source\Base\IO\FileSystem.h">
-      <Filter>Source\Base\IO</Filter>
-    </ClInclude>
-    <ClInclude Include="Source\Base\IO\Json.h">
       <Filter>Source\Base\IO</Filter>
     </ClInclude>
     <ClInclude Include="Source\Base\IO\Path.h">
@@ -881,13 +893,19 @@
     </ClInclude>
   </ItemGroup>
   <ItemGroup>
+    <ClCompile Include="Source\Base\Data\DataFile.cpp">
+      <Filter>Source\Base\Data</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Base\Data\DataValue.cpp">
+      <Filter>Source\Base\Data</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Base\Data\Json.cpp">
+      <Filter>Source\Base\Data</Filter>
+    </ClCompile>
     <ClCompile Include="Source\Base\IO\File.cpp">
       <Filter>Source\Base\IO</Filter>
     </ClCompile>
     <ClCompile Include="Source\Base\IO\FileSystem.cpp">
-      <Filter>Source\Base\IO</Filter>
-    </ClCompile>
-    <ClCompile Include="Source\Base\IO\Json.cpp">
       <Filter>Source\Base\IO</Filter>
     </ClCompile>
     <ClCompile Include="Source\Base\IO\Path.cpp">
