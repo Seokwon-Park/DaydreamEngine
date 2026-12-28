@@ -246,9 +246,6 @@
     <ClInclude Include="Source\Daydream\Core\EngineOptions.h">
       <Filter>Source\Daydream\Core</Filter>
     </ClInclude>
-    <ClInclude Include="Source\Daydream\Core\FileDialog.h">
-      <Filter>Source\Daydream\Core</Filter>
-    </ClInclude>
     <ClInclude Include="Source\Daydream\Core\Input.h">
       <Filter>Source\Daydream\Core</Filter>
     </ClInclude>
@@ -930,9 +927,6 @@
       <Filter>Source\Daydream\Core</Filter>
     </ClCompile>
     <ClCompile Include="Source\Daydream\Core\EngineOptions.cpp">
-      <Filter>Source\Daydream\Core</Filter>
-    </ClCompile>
-    <ClCompile Include="Source\Daydream\Core\FileDialog.cpp">
       <Filter>Source\Daydream\Core</Filter>
     </ClCompile>
     <ClCompile Include="Source\Daydream\Core\Input.cpp">

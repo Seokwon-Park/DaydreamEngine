@@ -34,12 +34,6 @@
     <Platform Solution="Debug|x64" Project="x64" />
     <Platform Solution="Release|x64" Project="x64" />
   </Project>
-  <Project Path="Daydream\Vendor\nfd-extended\nfd-extended.vcxproj" Id="BB3D63F3-A7A0-F297-5026-2B4E3C68BE1A">
-    <BuildType Solution="Debug|x64" Project="Debug" />
-    <BuildType Solution="Release|x64" Project="Release" />
-    <Platform Solution="Debug|x64" Project="x64" />
-    <Platform Solution="Release|x64" Project="x64" />
-  </Project>
   <Project Path="Daydream\Vendor\ReverieGUI\ReverieGUI.vcxproj" Id="3CC9CBCC-2881-0D1A-9188-E6757D5FA80A">
     <BuildType Solution="Debug|x64" Project="Debug" />
     <BuildType Solution="Release|x64" Project="Release" />
