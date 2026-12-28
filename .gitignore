@@ -367,3 +367,6 @@ FodyWeavers.xsd
 *.ddmat
 *.ddmeta
 
+# What the editor remembers between runs, such as its panel layout
+/DaydreamEditor/Saved/
+

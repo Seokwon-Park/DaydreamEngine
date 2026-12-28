@@ -134,7 +134,9 @@ namespace Daydream
 
 	bool Engine::CreateMainWindow(const EngineOptions& _options)
 	{
-		window = DaydreamWindow::Create(WindowDesc(_options.windowTitle, _options.width, _options.height));
+		WindowDesc desc(_options.windowTitle, _options.width, _options.height);
+		desc.placement = _options.windowPlacement;
+		window = DaydreamWindow::Create(desc);
 		if (window == nullptr)
 		{
 			return false;

@@ -270,6 +270,9 @@
     <ClInclude Include="Source\Daydream\Core\WindowDefine.h">
       <Filter>Source\Daydream\Core</Filter>
     </ClInclude>
+    <ClInclude Include="Source\Daydream\Core\WindowPlacement.h">
+      <Filter>Source\Daydream\Core</Filter>
+    </ClInclude>
     <ClInclude Include="Source\Daydream\Enum\EnumDefines.h">
       <Filter>Source\Daydream\Enum</Filter>
     </ClInclude>

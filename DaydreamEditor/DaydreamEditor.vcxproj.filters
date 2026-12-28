@@ -32,6 +32,7 @@
     <ClInclude Include="Source\EditorPanels\ViewportPanel.h">
       <Filter>EditorPanels</Filter>
     </ClInclude>
+    <ClInclude Include="Source\EditorSettings.h" />
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="Source\Editor.cpp" />
@@ -58,5 +59,6 @@
     <ClCompile Include="Source\EditorPanels\ViewportPanel.cpp">
       <Filter>EditorPanels</Filter>
     </ClCompile>
+    <ClCompile Include="Source\EditorSettings.cpp" />
   </ItemGroup>
 </Project>

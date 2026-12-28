@@ -97,6 +97,25 @@ namespace Daydream
 			default: return Mouse::Button4;
 			}
 		}
+
+		// 저장한 자리의 제목 줄을 지금 있는 모니터에서 잡을 수 있는지
+		bool IsReachable(const WindowPlacement& _placement)
+		{
+			constexpr Int32 TitleHeight = 30;
+			constexpr Int32 MinVisible = 100;
+
+			Liminal::MonitorInfo monitors[16];
+			const size_t count = Math::Min(Liminal::GetMonitors(monitors, std::size(monitors)), std::size(monitors));
+			for (size_t i = 0; i < count; i++)
+			{
+				const Liminal::MonitorInfo& monitor = monitors[i];
+				const Int32 left = Math::Max(_placement.x, monitor.workX);
+				const Int32 right = Math::Min(_placement.x + static_cast<Int32>(_placement.width), monitor.workX + monitor.workWidth);
+				const Int32 titleTop = _placement.y - TitleHeight;
+				if (right - left >= MinVisible && titleTop >= monitor.workY - TitleHeight / 2 && titleTop + TitleHeight <= monitor.workY + monitor.workHeight) return true;
+			}
+			return false;
+		}
 	}
 
 	LiminalWindow::LiminalWindow(const WindowDesc& _desc)
@@ -132,8 +151,22 @@ namespace Daydream
 		openWindows.Add(this);
 
 		// Create에 넘기는 크기는 배율을 곱하기 전의 값이다. desc는 픽셀이므로 만든 뒤에 맞춘다
-		window->SetFramebufferSize({ static_cast<Int32>(desc.width), static_cast<Int32>(desc.height) });
+		if (desc.placement && IsReachable(*desc.placement))
+		{
+			window->SetContentRect(desc.placement->x, desc.placement->y, { static_cast<Int32>(desc.placement->width), static_cast<Int32>(desc.placement->height) });
+		}
+		else
+		{
+			const UInt32 wantedWidth = desc.placement ? desc.placement->width : desc.width;
+			const UInt32 wantedHeight = desc.placement ? desc.placement->height : desc.height;
+			window->SetFramebufferSize({ static_cast<Int32>(wantedWidth), static_cast<Int32>(wantedHeight) });
+		}
 		window->Show();
+		placement = ReadPlacement();
+		if (desc.placement && desc.placement->isMaximized)
+		{
+			window->Maximize();
+		}
 
 		// 화면보다 큰 창은 Windows가 줄인다. 스왑체인을 실제 크기로 만들어야 한다
 		const Liminal::Extent size = window->GetFramebufferSize();
@@ -192,6 +225,7 @@ namespace Daydream
 		for (LiminalWindow* target : openWindows)
 		{
 			target->UpdateSize();
+			target->UpdatePlacement();
 		}
 	}
 
@@ -202,6 +236,10 @@ namespace Daydream
 		case Liminal::EventType::WindowClose: Dispatch(WindowCloseEvent()); break;
 		case Liminal::EventType::WindowFocus: Dispatch(WindowFocusEvent(true, desc.title)); break;
 		case Liminal::EventType::WindowBlur: Dispatch(WindowFocusEvent(false, desc.title)); break;
+
+		case Liminal::EventType::WindowMove:
+		case Liminal::EventType::FramebufferResize:
+		case Liminal::EventType::WindowRestore: isPlacementChanged = true; break;
 
 		case Liminal::EventType::KeyDown: OnKey(ToKeyCode(_event.key.key), true); break;
 		case Liminal::EventType::KeyUp: OnKey(ToKeyCode(_event.key.key), false); break;
@@ -263,6 +301,29 @@ namespace Daydream
 		width = static_cast<UInt32>(size.width);
 		height = static_cast<UInt32>(size.height);
 		Dispatch(WindowResizeEvent(desc.title, width, height));
+	}
+
+	void LiminalWindow::UpdatePlacement()
+	{
+		// 최소화한 창은 어디에 있었는지 알 수 없다. 최소화하기 전의 것을 그대로 둔다
+		if (window->IsMinimized() || window->IsFullscreen()) return;
+
+		placement.isMaximized = window->IsMaximized();
+		if (placement.isMaximized) return;
+
+		// 최대화하는 도중에는 위치만 먼저 바뀌어 있을 수 있다. 이벤트가 온 뒤에는 상태도 바뀌어 있으므로 그때만 읽는다
+		if (isPlacementChanged) placement = ReadPlacement();
+		isPlacementChanged = false;
+	}
+
+	WindowPlacement LiminalWindow::ReadPlacement() const
+	{
+		WindowPlacement result;
+		const Liminal::Extent size = window->GetFramebufferSize();
+		window->GetContentPosition(result.x, result.y);
+		result.width = static_cast<UInt32>(size.width);
+		result.height = static_cast<UInt32>(size.height);
+		return result;
 	}
 
 	void LiminalWindow::Dispatch(Event&& _event)

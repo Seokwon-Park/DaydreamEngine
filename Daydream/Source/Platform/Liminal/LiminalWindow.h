@@ -29,6 +29,7 @@ namespace Daydream
 
 		UInt32 GetWidth() const override { return width; }
 		UInt32 GetHeight() const override { return height; }
+		WindowPlacement GetPlacement() const override { return placement; }
 
 		void SetEventCallback(const EventCallbackFn& _callbackFn) override { eventCallback = _callbackFn; }
 		void SetEventFilter(const EventFilterFn& _filterFn) override { eventFilter = _filterFn; }
@@ -53,11 +54,15 @@ namespace Daydream
 		void OnKey(KeyCode _key, bool _isDown);
 		void OnMouseButton(MouseCode _button, bool _isDown);
 		void UpdateSize();
+		void UpdatePlacement();
+		WindowPlacement ReadPlacement() const;
 		void Dispatch(Event&& _event);
 
 		Liminal::Window* window = nullptr;
 		UInt32 width = 0;
 		UInt32 height = 0;
+		WindowPlacement placement;
+		bool isPlacementChanged = false;
 		bool isVSync = false;
 
 		EventCallbackFn eventCallback;

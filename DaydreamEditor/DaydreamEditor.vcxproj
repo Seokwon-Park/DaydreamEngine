@@ -126,6 +126,7 @@ copy /B /Y "..\Daydream\Vendor\dxcompiler\dxil.dll" "..\Build\Bin\Release\$(Proj
     <ClInclude Include="Source\EditorPanels\TransformGizmo.h" />
     <ClInclude Include="Source\EditorPanels\UIPanel.h" />
     <ClInclude Include="Source\EditorPanels\ViewportPanel.h" />
+    <ClInclude Include="Source\EditorSettings.h" />
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="Source\Editor.cpp" />
@@ -138,6 +139,7 @@ copy /B /Y "..\Daydream\Vendor\dxcompiler\dxil.dll" "..\Build\Bin\Release\$(Proj
     <ClCompile Include="Source\EditorPanels\SceneHierarchyPanel.cpp" />
     <ClCompile Include="Source\EditorPanels\TransformGizmo.cpp" />
     <ClCompile Include="Source\EditorPanels\ViewportPanel.cpp" />
+    <ClCompile Include="Source\EditorSettings.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\Daydream\Daydream.vcxproj">

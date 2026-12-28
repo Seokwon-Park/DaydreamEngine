@@ -155,6 +155,7 @@
     <ClInclude Include="Source\Daydream\Core\UUID.h" />
     <ClInclude Include="Source\Daydream\Core\Window.h" />
     <ClInclude Include="Source\Daydream\Core\WindowDefine.h" />
+    <ClInclude Include="Source\Daydream\Core\WindowPlacement.h" />
     <ClInclude Include="Source\Daydream\Enum\EnumDefines.h" />
     <ClInclude Include="Source\Daydream\Enum\RendererEnums.h" />
     <ClInclude Include="Source\Daydream\Event\ApplicationEvent.h" />

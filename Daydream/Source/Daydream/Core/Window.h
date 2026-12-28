@@ -1,6 +1,7 @@
 #pragma once
 
 #include "WindowDefine.h"
+#include "WindowPlacement.h"
 #include "Daydream/Event/Event.h"
 #include "Daydream/Graphics/Core/Swapchain.h"
 
@@ -13,6 +14,7 @@ namespace Daydream
 		String title;
 		UInt32 width;	// 테두리를 뺀 안쪽 크기, 픽셀
 		UInt32 height;
+		Optional<WindowPlacement> placement;	// 있으면 크기 대신 쓴다. 모니터가 없어져서 잡을 수 없는 자리면 크기만 쓴다
 
 		WindowDesc(const String& _title = "Daydream Engine",
 			UInt32 _width = 1280,
@@ -38,6 +40,7 @@ namespace Daydream
 
 		virtual UInt32 GetWidth() const = 0;
 		virtual UInt32 GetHeight() const = 0;
+		virtual WindowPlacement GetPlacement() const = 0;
 
 		// Window attributes
 		virtual void SetEventCallback(const EventCallbackFn& _callbackFn) = 0;

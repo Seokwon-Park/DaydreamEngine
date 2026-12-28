@@ -60,6 +60,7 @@ namespace Daydream
 			}
 			_outOptions.width = width;
 			_outOptions.height = height;
+			_outOptions.isSizeSpecified = true;
 			return true;
 		}
 

@@ -1,5 +1,6 @@
 #pragma once
 
+#include "Daydream/Core/WindowPlacement.h"
 #include "Daydream/Enum/RendererEnums.h"
 
 namespace Daydream
@@ -11,6 +12,8 @@ namespace Daydream
 		RendererAPIType rendererAPI = RendererAPIType::OpenGL; // --api
 		UInt32 width = 1280;                                   // --size
 		UInt32 height = 720;
+		bool isSizeSpecified = false;                          // --size를 적었다
+		Optional<WindowPlacement> windowPlacement;             // 있으면 크기 대신 이 자리에 연다
 		UInt32 frameCount = 0;                                 // --frames. 이만큼 그리고 끝낸다. 0이면 창을 닫을 때까지 그린다
 		bool isHelpRequested = false;                          // --help
 	};

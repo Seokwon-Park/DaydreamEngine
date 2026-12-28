@@ -7,8 +7,13 @@
 
 namespace Daydream
 {
-	Editor::Editor(Engine& _engine, ConsolePanel& _consolePanel, const ComponentList& _components)
-		: window(_engine.GetWindow()), assetManager(_engine.GetAssetManager()), input(_engine.GetWindow()), gui(_engine.GetGuiContext()), requestExit([&_engine]() { _engine.RequestExit(); })
+	namespace
+	{
+		constexpr Float32 SaveInterval = 1.0f;   // 초. 에디터가 갑자기 꺼져도 배치가 남도록 끌 때만이 아니라 중간에도 저장한다
+	}
+
+	Editor::Editor(Engine& _engine, ConsolePanel& _consolePanel, const ComponentList& _components, const EditorSettings& _settings, bool _keepsSettings)
+		: window(_engine.GetWindow()), assetManager(_engine.GetAssetManager()), input(_engine.GetWindow()), gui(_engine.GetGuiContext()), requestExit([&_engine]() { _engine.RequestExit(); }), keepsSettings(_keepsSettings), savedSettings(_settings)
 	{
 		editorCamera = MakeUnique<EditorCamera>();
 		editorCamera->SetPosition({ 0.0f,0.0f,-2.0f });
@@ -35,12 +40,51 @@ namespace Daydream
 		editorPanels.Add(sceneHierarchyPanel.Get());
 		editorPanels.Add(assetBrowserPanel.Get());
 		editorPanels.Add(renderGraphPanel.Get());
+
+		isTestOpen = _settings.isTestOpen;
+		renderGraphPanel->SetOpen(_settings.isRenderGraphOpen);
+		Renderer::SetVSync(&window, _settings.isVSync);
+		if (!gui.LoadWindows(_settings.panelLayout)) SetDefaultDockLayout(gui);
+	}
+
+	Editor::~Editor()
+	{
+		SaveSettingsIfChanged();
 	}
 
 	void Editor::Update(Float32 _deltaTime)
 	{
 		UpdateScene(_deltaTime);
 		DrawGui();
+
+		timeUntilSave -= _deltaTime;
+		if (timeUntilSave <= 0.0f && gui.GetActiveId() == Reverie::InvalidWidgetId)   // 창을 끄는 중이면 놓을 때까지 기다린다
+		{
+			SaveSettingsIfChanged();
+			timeUntilSave = SaveInterval;
+		}
+	}
+
+	EditorSettings Editor::GetSettings() const
+	{
+		return
+		{
+			.window = window.GetPlacement(),
+			.panelLayout = gui.SaveWindows(),
+			.isVSync = window.IsVSync(),
+			.isRenderGraphOpen = renderGraphPanel->IsOpen(),
+			.isTestOpen = isTestOpen,
+		};
+	}
+
+	void Editor::SaveSettingsIfChanged()
+	{
+		if (!keepsSettings) return;
+
+		EditorSettings settings = GetSettings();
+		if (settings == savedSettings) return;
+		SaveEditorSettings(settings);
+		savedSettings = Move(settings);   // 저장하지 못했어도 다시 바뀔 때까지 되풀이하지 않는다
 	}
 
 	void Editor::CreateDefaultScene()
@@ -95,14 +139,6 @@ namespace Daydream
 
 	void Editor::DrawGui()
 	{
-		// 배치는 다음 프레임부터 적용되므로 그때부터 그린다
-		if (!isDockLayoutSet)
-		{
-			SetDefaultDockLayout(gui);
-			isDockLayoutSet = true;
-			return;
-		}
-
 		HandleShortcuts(gui);
 
 		gui.BeginLayout("Main", gui.GetDisplayRect(), { .direction = Reverie::Direction::Column, .style = { .background = gui.GetTheme().background } });
