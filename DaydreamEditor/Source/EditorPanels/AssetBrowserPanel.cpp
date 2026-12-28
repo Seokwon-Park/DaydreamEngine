@@ -80,7 +80,7 @@ namespace Daydream
 		const int count = folderCount + static_cast<int>(folder.files.Size());
 
 		const Reverie::Theme& theme = _gui.GetTheme();
-		const float rowHeight = GetCellHeight(_gui) + CellGap;
+		const float rowHeight = _gui.GetPixelGrid().SnapLength(GetCellHeight(_gui) + CellGap);   // 화면에서 정수 픽셀이어야 줄 수를 곱해도 어긋나지 않는다
 
 		const std::string listName = "Files/" + std::string(ToStdView(currentPath.ToString()));   // 폴더마다 스크롤한 곳을 따로 기억한다
 		const Reverie::WidgetId listId = _gui.GetId(listName);

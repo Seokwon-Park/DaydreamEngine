@@ -175,8 +175,8 @@ namespace Daydream
 		snprintf(text, sizeof(text), "FPS: %.1f", smoothedFrameTime > 0.0f ? 1.0f / smoothedFrameTime : 0.0f);
 		Reverie::Text(_gui, text);
 
-		const Reverie::Size width = Reverie::Size::Fixed(viewportPanel->GetSize().x / 3.0f);
-		const Reverie::Size height = Reverie::Size::Fixed(viewportPanel->GetSize().y / 3.0f);
+		const Reverie::Size width = Reverie::Size::Fixed(viewportPanel->GetSize().x / _gui.GetScale() / 3.0f);
+		const Reverie::Size height = Reverie::Size::Fixed(viewportPanel->GetSize().y / _gui.GetScale() / 3.0f);
 		Reverie::Image(_gui, assetManager.GetAssetByPath<Texture2D>("Resource/skybox.hdr")->GetDefaultSRV()->GetGuiTextureId(), width, height);
 		Reverie::Image(_gui, sceneRenderer->GetShadowMapView()->GetGuiTextureId(), width, height);
 	}

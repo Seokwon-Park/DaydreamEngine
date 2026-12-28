@@ -19,13 +19,13 @@ namespace Daydream
 		void SetSelectedEntity(Entity _entity);
 		void SetGizmoMode(GizmoMode _mode) { gizmo.SetMode(_mode); }
 
-		const Vector2& GetSize() const { return size; }   // 지난 프레임의 크기. 아직 보인 적이 없으면 0이다
+		const Vector2& GetSize() const { return size; }   // 그릴 크기. 배율이 적용된 화면 픽셀이고 지난 프레임의 것이다. 아직 보인 적이 없으면 0이다
 		bool IsControllingCamera() const { return isControllingCamera; }
 
 		void OnGuiRender(Reverie::Context& _gui) override;
 	private:
 		// 결과 텍스처에서 이번에 그린 부분
-		Reverie::Rect GetImageUV(const Reverie::Rect& _rect) const;
+		Reverie::Rect GetImageUV(const Reverie::Rect& _pixels) const;
 		void UpdateCameraControl(Reverie::Context& _gui, Reverie::WidgetId _view);
 		void UpdateGizmo(const Reverie::Context& _gui, const Reverie::ButtonState& _view, const Reverie::Rect& _rect);
 
