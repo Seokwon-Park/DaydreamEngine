@@ -8,22 +8,16 @@ namespace Daydream
 	{
 		Int32 width = 0;
 		Int32 height = 0;
-		std::variant<Array<UInt8>, Array<Float32>> data;
+		Array<UInt8> data; // 픽셀의 바이트를 그대로 저장한다 (8비트 정수나 32비트 실수, 4채널)
 
 		const void* GetRawDataPtr() const
 		{
-			return std::visit([](const auto& array) -> const void*
-				{
-					return array.Data();
-				}, data);
+			return data.Data();
 		}
 
 		UInt64 GetTotalByte() const
 		{
-			return std::visit([](const auto& array) -> UInt64
-				{
-					return array.Size() * sizeof(array[0]);
-				}, data);
+			return data.Size();
 		}
 	};
 
@@ -47,13 +41,9 @@ namespace Daydream
 
 			DAYDREAM_CORE_ASSERT(pixels, "Failed to load image!");
 
-			using ArrayType = Array<std::conditional_t<std::is_same_v<T, stbi_uc>, UInt8, Float32>>;
-			imageData.data = ArrayType();
-			auto& pixelData = std::get<ArrayType>(imageData.data);
-
-			UInt64 imageSize = (UInt64)imageData.width * imageData.height * 4;
-			pixelData.Resize(imageSize);
-			memcpy(pixelData.Data(), pixels, imageSize * sizeof(T));
+			UInt64 byteCount = (UInt64)imageData.width * imageData.height * 4 * sizeof(T);
+			imageData.data.Resize(byteCount);
+			memcpy(imageData.data.Data(), pixels, byteCount);
 
 			stbi_image_free(pixels);
 
