@@ -16,7 +16,7 @@ namespace Daydream
 		activeScene = MakeUnique<Scene>();
 		activeScene->name = "MainScene";
 
-		sceneRenderer = MakeUnique<SceneRenderer>(_engine.GetRenderDevice(), assetManager);
+		sceneRenderer = MakeUnique<SceneRenderer>(_engine.GetRenderDevice(), Renderer::GetFrameResources(), assetManager);
 
 		CreateDefaultScene();
 
@@ -88,7 +88,7 @@ namespace Daydream
 		sceneData.scene = activeScene.Get();
 		sceneData.width = static_cast<UInt32>(viewportPanel->GetSize().x);
 		sceneData.height = static_cast<UInt32>(viewportPanel->GetSize().y);
-		sceneRenderer->RenderScene(sceneData);
+		sceneRenderer->RenderScene(Renderer::GetRecorder(), sceneData);
 	}
 
 	void Editor::DrawGui()

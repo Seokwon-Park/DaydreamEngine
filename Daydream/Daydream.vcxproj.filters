@@ -471,7 +471,13 @@
     <ClInclude Include="Source\Daydream\Graphics\Camera\Camera.h">
       <Filter>Source\Daydream\Graphics\Camera</Filter>
     </ClInclude>
+    <ClInclude Include="Source\Daydream\Graphics\Core\CommandRecorder.h">
+      <Filter>Source\Daydream\Graphics\Core</Filter>
+    </ClInclude>
     <ClInclude Include="Source\Daydream\Graphics\Core\DeletionQueue.h">
+      <Filter>Source\Daydream\Graphics\Core</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Daydream\Graphics\Core\FrameResources.h">
       <Filter>Source\Daydream\Graphics\Core</Filter>
     </ClInclude>
     <ClInclude Include="Source\Daydream\Graphics\Core\RenderCommandList.h">
@@ -1121,7 +1127,13 @@
     <ClCompile Include="Source\Daydream\Graphics\Camera\Camera.cpp">
       <Filter>Source\Daydream\Graphics\Camera</Filter>
     </ClCompile>
+    <ClCompile Include="Source\Daydream\Graphics\Core\CommandRecorder.cpp">
+      <Filter>Source\Daydream\Graphics\Core</Filter>
+    </ClCompile>
     <ClCompile Include="Source\Daydream\Graphics\Core\DeletionQueue.cpp">
+      <Filter>Source\Daydream\Graphics\Core</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Daydream\Graphics\Core\FrameResources.cpp">
       <Filter>Source\Daydream\Graphics\Core</Filter>
     </ClCompile>
     <ClCompile Include="Source\Daydream\Graphics\Core\RenderCommandList.cpp">

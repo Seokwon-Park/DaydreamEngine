@@ -9,6 +9,7 @@
 
 namespace Daydream
 {
+	class CommandRecorder;
 	class RenderDevice;
 	class ShaderPipeline;
 
@@ -35,7 +36,7 @@ namespace Daydream
 		// Makes the sky from a 2:1 panorama texture, together with the light that comes from it. nullptr keeps the last one.
 		// Does nothing if it is already the sky, so it can be called every frame.
 		// It draws, so call it after the data of the panorama is uploaded and before the scene is drawn.
-		void Update(Texture2D* _panorama);
+		void Update(CommandRecorder& _recorder, Texture2D* _panorama);
 
 		inline Texture2D* GetBRDFTexture()
 		{
@@ -55,11 +56,11 @@ namespace Daydream
 		}
 	private:
 		void CreateResources(const SkyboxAssets& _assets);
-		void GenerateEnvironment();
-		void GenerateSkyboxCubemap();
-		void GenerateIrradianceCubemap();
-		void GeneratePrefilterCubemap();
-		void GenerateBRDF();
+		void GenerateEnvironment(CommandRecorder& _recorder);
+		void GenerateSkyboxCubemap(CommandRecorder& _recorder);
+		void GenerateIrradianceCubemap(CommandRecorder& _recorder);
+		void GeneratePrefilterCubemap(CommandRecorder& _recorder);
+		void GenerateBRDF(CommandRecorder& _recorder);
 
 		RenderDevice& device;
 

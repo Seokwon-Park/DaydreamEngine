@@ -1,7 +1,9 @@
 #include "DaydreamPCH.h"
 #include "Skybox.h"
 
-#include "Daydream/Graphics/Core/Renderer.h"
+#include "Daydream/Graphics/Core/CommandRecorder.h"
+#include "Daydream/Graphics/Core/RenderDevice.h"
+#include "Daydream/Graphics/Resources/Buffer.h"
 #include "Daydream/Graphics/Utility/MeshGenerator.h"
 
 namespace Daydream
@@ -176,7 +178,7 @@ namespace Daydream
 		equirectangularTexture = _assets.defaultPanorama;
 	}
 
-	void Skybox::Update(Texture2D* _panorama)
+	void Skybox::Update(CommandRecorder& _recorder, Texture2D* _panorama)
 	{
 		if (_panorama == nullptr) _panorama = equirectangularTexture;
 		if (isGenerated && _panorama == equirectangularTexture) return;
@@ -185,37 +187,37 @@ namespace Daydream
 		{
 			for (int i = 0; i < 6; i++)
 			{
-				Renderer::UpdateConstantBuffer(cubeFaceConstantBuffers[i].Get(), skyboxCaptureViewProjection[i]);
+				_recorder.UpdateConstantBuffer(cubeFaceConstantBuffers[i].Get(), skyboxCaptureViewProjection[i]);
 			}
 
 			// The BRDF table does not depend on the sky, so it is made only once.
-			Renderer::TransitionTextureState(BRDFTexture.Get(), ResourceState::RenderTarget);
-			GenerateBRDF();
-			Renderer::TransitionTextureState(BRDFTexture.Get(), ResourceState::ShaderResource);
+			_recorder.TransitionTextureState(BRDFTexture.Get(), ResourceState::RenderTarget);
+			GenerateBRDF(_recorder);
+			_recorder.TransitionTextureState(BRDFTexture.Get(), ResourceState::ShaderResource);
 		}
 
 		equirectangularTexture = _panorama;
 		isGenerated = true;
-		GenerateEnvironment();
+		GenerateEnvironment(_recorder);
 	}
 
-	void Skybox::GenerateEnvironment()
+	void Skybox::GenerateEnvironment(CommandRecorder& _recorder)
 	{
-		Renderer::TransitionTextureState(skyboxTextureCube.Get(), ResourceState::RenderTarget);
-		GenerateSkyboxCubemap();
-		Renderer::TransitionTextureState(skyboxTextureCube.Get(), ResourceState::ShaderResource);
+		_recorder.TransitionTextureState(skyboxTextureCube.Get(), ResourceState::RenderTarget);
+		GenerateSkyboxCubemap(_recorder);
+		_recorder.TransitionTextureState(skyboxTextureCube.Get(), ResourceState::ShaderResource);
 
 		// Both read the sky cubemap.
-		Renderer::TransitionTextureState(irradianceTextureCube.Get(), ResourceState::RenderTarget);
-		GenerateIrradianceCubemap();
-		Renderer::TransitionTextureState(irradianceTextureCube.Get(), ResourceState::ShaderResource);
+		_recorder.TransitionTextureState(irradianceTextureCube.Get(), ResourceState::RenderTarget);
+		GenerateIrradianceCubemap(_recorder);
+		_recorder.TransitionTextureState(irradianceTextureCube.Get(), ResourceState::ShaderResource);
 
-		Renderer::TransitionTextureState(prefilterTextureCube.Get(), ResourceState::RenderTarget);
-		GeneratePrefilterCubemap();
-		Renderer::TransitionTextureState(prefilterTextureCube.Get(), ResourceState::ShaderResource);
+		_recorder.TransitionTextureState(prefilterTextureCube.Get(), ResourceState::RenderTarget);
+		GeneratePrefilterCubemap(_recorder);
+		_recorder.TransitionTextureState(prefilterTextureCube.Get(), ResourceState::ShaderResource);
 	}
 
-	void Skybox::GenerateSkyboxCubemap()
+	void Skybox::GenerateSkyboxCubemap(CommandRecorder& _recorder)
 	{
 		for (int i = 0; i < 6; i++)
 		{
@@ -231,18 +233,18 @@ namespace Daydream
 
 			renderingInfo.colorAttachments.Add(attachDesc);
 
-			Renderer::BeginRendering(renderingInfo);
-			Renderer::BindPipelineState(equirectangularPSO);
-			Renderer::BindConstantBuffer("Camera", cubeFaceConstantBuffers[i].Get());
-			Renderer::BindShaderResourceView("Texture", equirectangularTexture);
-			Renderer::BindMesh(boxMesh);
-			Renderer::DrawIndexed(boxMesh->GetIndexCount());
-			Renderer::EndRendering(renderingInfo);
+			_recorder.BeginRendering(renderingInfo);
+			_recorder.BindPipelineState(equirectangularPSO);
+			_recorder.BindConstantBuffer("Camera", cubeFaceConstantBuffers[i].Get());
+			_recorder.BindShaderResourceView("Texture", equirectangularTexture);
+			_recorder.BindMesh(boxMesh);
+			_recorder.DrawIndexed(boxMesh->GetIndexCount());
+			_recorder.EndRendering(renderingInfo);
 		}
-		Renderer::GenerateMips(skyboxTextureCube.Get());
+		_recorder.GenerateMips(skyboxTextureCube.Get());
 	}
 
-	void Skybox::GenerateIrradianceCubemap()
+	void Skybox::GenerateIrradianceCubemap(CommandRecorder& _recorder)
 	{
 		for (int i = 0; i < 6; i++)
 		{
@@ -258,22 +260,22 @@ namespace Daydream
 
 			renderingInfo.colorAttachments.Add(attachDesc);
 
-			Renderer::BeginRendering(renderingInfo);
-			Renderer::BindPipelineState(irradiancePSO);
-			Renderer::BindConstantBuffer("Camera", cubeFaceConstantBuffers[i].Get());
-			Renderer::BindShaderResourceView("TextureCubemap", skyboxTextureCube.Get());
-			Renderer::BindMesh(boxMesh);
-			Renderer::DrawIndexed(boxMesh->GetIndexCount());
-			Renderer::EndRendering(renderingInfo);
+			_recorder.BeginRendering(renderingInfo);
+			_recorder.BindPipelineState(irradiancePSO);
+			_recorder.BindConstantBuffer("Camera", cubeFaceConstantBuffers[i].Get());
+			_recorder.BindShaderResourceView("TextureCubemap", skyboxTextureCube.Get());
+			_recorder.BindMesh(boxMesh);
+			_recorder.DrawIndexed(boxMesh->GetIndexCount());
+			_recorder.EndRendering(renderingInfo);
 		}
 	}
 
-	void Skybox::GeneratePrefilterCubemap()
+	void Skybox::GeneratePrefilterCubemap(CommandRecorder& _recorder)
 	{
 		for (UInt32 mip = 0; mip < prefilterMipLevels; mip++)
 		{
 			roughness = Vector4(0.0f, 0.0f, 0.0f, (float)mip / (prefilterMipLevels - 1));
-			Renderer::UpdateConstantBuffer(roughnessConstantBuffers[mip].Get(), roughness);
+			_recorder.UpdateConstantBuffer(roughnessConstantBuffers[mip].Get(), roughness);
 
 			RenderArea renderArea;
 			renderArea.x = 0;
@@ -294,19 +296,19 @@ namespace Daydream
 
 				renderingInfo.colorAttachments.Add(attachDesc);
 
-				Renderer::BeginRendering(renderingInfo);
-				Renderer::BindPipelineState(prefilterPSO);
-				Renderer::BindConstantBuffer("Camera", cubeFaceConstantBuffers[face].Get());
-				Renderer::BindConstantBuffer("Roughness", roughnessConstantBuffers[mip].Get());
-				Renderer::BindShaderResourceView("TextureCubemap", skyboxTextureCube.Get());
-				Renderer::BindMesh(boxMesh);
-				Renderer::DrawIndexed(boxMesh->GetIndexCount());
-				Renderer::EndRendering(renderingInfo);
+				_recorder.BeginRendering(renderingInfo);
+				_recorder.BindPipelineState(prefilterPSO);
+				_recorder.BindConstantBuffer("Camera", cubeFaceConstantBuffers[face].Get());
+				_recorder.BindConstantBuffer("Roughness", roughnessConstantBuffers[mip].Get());
+				_recorder.BindShaderResourceView("TextureCubemap", skyboxTextureCube.Get());
+				_recorder.BindMesh(boxMesh);
+				_recorder.DrawIndexed(boxMesh->GetIndexCount());
+				_recorder.EndRendering(renderingInfo);
 			}
 		}
 	}
 
-	void Skybox::GenerateBRDF()
+	void Skybox::GenerateBRDF(CommandRecorder& _recorder)
 	{
 		RenderingInfo renderingInfo{};
 
@@ -319,10 +321,10 @@ namespace Daydream
 		attachDesc.view = BRDFRTV.Get();
 
 		renderingInfo.colorAttachments.Add(attachDesc);
-		Renderer::BeginRendering(renderingInfo);
-		Renderer::BindPipelineState(brdfPSO);
-		Renderer::BindMesh(quadMesh);
-		Renderer::DrawIndexed(quadMesh->GetIndexCount());
-		Renderer::EndRendering(renderingInfo);
+		_recorder.BeginRendering(renderingInfo);
+		_recorder.BindPipelineState(brdfPSO);
+		_recorder.BindMesh(quadMesh);
+		_recorder.DrawIndexed(quadMesh->GetIndexCount());
+		_recorder.EndRendering(renderingInfo);
 	}
 }

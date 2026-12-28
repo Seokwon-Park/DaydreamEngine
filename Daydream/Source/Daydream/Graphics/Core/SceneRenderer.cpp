@@ -1,7 +1,10 @@
 #include "DaydreamPCH.h"
 #include "SceneRenderer.h"
 
-#include "Renderer.h"
+#include "CommandRecorder.h"
+#include "FrameResources.h"
+#include "RenderDevice.h"
+#include "UploadQueue.h"
 #include "Daydream/Graphics/Resources/Skybox.h"
 #include "Daydream/Scene/Components/TransformComponent.h"
 #include "Daydream/Scene/Components/LightComponents.h"
@@ -11,10 +14,10 @@
 
 namespace Daydream
 {
-	SceneRenderer::SceneRenderer(RenderDevice& _device, AssetManager& _assetManager)
-		: device(_device), assetManager(_assetManager)
+	SceneRenderer::SceneRenderer(RenderDevice& _device, FrameResources& _frameResources, AssetManager& _assetManager)
+		: device(_device), frameResources(_frameResources), assetManager(_assetManager)
 	{
-		renderGraph = MakeUnique<RenderGraph>(device, assetManager.GetAsset<Mesh>(AssetDefaults::QuadMeshHandle));
+		renderGraph = MakeUnique<RenderGraph>(device, frameResources, assetManager.GetAsset<Mesh>(AssetDefaults::QuadMeshHandle));
 		skyboxMesh = assetManager.GetAsset<Mesh>(AssetDefaults::SkyboxSphereHandle);
 		skybox = MakeUnique<Skybox>(device, SkyboxAssets
 			{
@@ -76,11 +79,11 @@ namespace Daydream
 
 	SceneRenderer::~SceneRenderer()
 	{
-		Renderer::GetTexturePool()->ReturnAllocation(result);
-		Renderer::GetTexturePool()->ReturnAllocation(shadowMap);
+		frameResources.GetTextures().ReturnAllocation(result);
+		frameResources.GetTextures().ReturnAllocation(shadowMap);
 	}
 
-	void SceneRenderer::RenderScene(const SceneData& _sceneData)
+	void SceneRenderer::RenderScene(CommandRecorder& _recorder, const SceneData& _sceneData)
 	{
 		drawWidth = Math::Max(1U, _sceneData.width);
 		drawHeight = Math::Max(1U, _sceneData.height);
@@ -102,8 +105,8 @@ namespace Daydream
 		RenderGraphDrawList opaqueDrawList = CreateDrawListFromScene(_sceneData.scene, cameraData);
 
 		// 위에서 처음 불러온 메시와 텍스처도 이번 프레임에 쓰므로, 그리기 전에 데이터를 올린다
-		Renderer::UploadPendingData();
-		skybox->Update(panorama);
+		device.GetUploadQueue().RecordPending(_recorder);
+		skybox->Update(_recorder, panorama);
 
 		ViewProjectionData skyboxViewProjection = _sceneData.cameraData.viewProj;
 
@@ -182,11 +185,11 @@ namespace Daydream
 		}
 
 		renderGraph->Compile();
-		renderGraph->Execute();
+		renderGraph->Execute(_recorder);
 
 		// The editor shows both as images.
-		Renderer::TransitionTextureState(result.texture.Get(), ResourceState::ShaderResource);
-		Renderer::TransitionTextureState(shadowMap.texture.Get(), ResourceState::ShaderResource);
+		_recorder.TransitionTextureState(result.texture.Get(), ResourceState::ShaderResource);
+		_recorder.TransitionTextureState(shadowMap.texture.Get(), ResourceState::ShaderResource);
 	}
 	 
 	RenderGraphDrawList SceneRenderer::CreateDrawListFromScene(Scene* _scene, const CameraData& _cameraData)
@@ -288,7 +291,7 @@ namespace Daydream
 			const auto grow = [](UInt32 _old, UInt32 _new) { return _new > _old ? (_new + GrowStep - 1) / GrowStep * GrowStep : _old; };
 
 			// 쓰던 텍스처는 풀에 돌려주면 GPU가 다 쓴 뒤에 지워진다
-			Renderer::GetTexturePool()->ReturnAllocation(result);
+			frameResources.GetTextures().ReturnAllocation(result);
 
 			Texture2DDesc desc;
 			desc.width = grow(oldWidth, _width);

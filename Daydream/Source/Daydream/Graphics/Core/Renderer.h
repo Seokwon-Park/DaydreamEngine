@@ -1,6 +1,8 @@
 #pragma once
 
 #include "Base/StringID.h"
+#include "CommandRecorder.h"
+#include "FrameResources.h"
 #include "RenderCommandList.h"
 #include "RenderCommandQueue.h"
 #include "RenderThread.h"
@@ -11,9 +13,6 @@
 #include "Daydream/Graphics/Core/Swapchain.h"
 #include "Daydream/Graphics/Camera/Camera.h"
 #include "Daydream/Graphics/Resources/Texture/TextureView.h"
-#include "Daydream/Graphics/Pools/TexturePool/Texture2DPool.h"
-#include "Daydream/Graphics/Pools/BufferPool/ConstantBufferPool.h"
-#include "Daydream/Graphics/Pools/BufferPool/StructuredBufferPool.h"
 
 namespace Daydream
 {
@@ -24,21 +23,6 @@ namespace Daydream
 		static constexpr UInt32 MaxFramesInFlight = 3;
 		static constexpr UInt32 MaxCommandListsInFlight = 3;
 
-
-		template<typename RenderFunction>
-		static void EnqueueCommand(RenderFunction&& _command)
-		{
-			if (useRenderThread)
-			{
-				// 멀티스레드
-				commandQueues[recordingQueueIndex]->AddRenderCommand(Forward<RenderFunction>(_command));
-			}
-			else
-			{
-				// 싱글스레드(디버깅)용 모드
-				_command();
-			}
-		}
 
 		static void Init(RenderDevice& _device); // 장치는 Shutdown을 부를 때까지 살아 있어야 한다
 		static void PostInit(ShaderPipeline* _resizePipeline, const Mesh* _quadMesh); // 둘은 D3D12가 밉을 만들 때 쓴다
@@ -53,12 +37,10 @@ namespace Daydream
 
 		static void BeginFrame(DaydreamWindow* _window);
 		static void EndFrame(DaydreamWindow* _window);
-		static void BeginRendering(DaydreamWindow* _window, Color _clearColor);
 
 		// 메인 창 말고 다른 창에도 그릴 때 쓴다. 메인 창의 BeginFrame과 EndFrame이 끝난 뒤, Submit 전에 부른다
 		static void BeginFrame(Swapchain* _swapchain);
 		static void EndFrame(Swapchain* _swapchain);
-		static void BeginRendering(Swapchain* _swapchain, Color _clearColor);
 
 		static void EnableRenderThread(bool _enabled);
 
@@ -67,89 +49,27 @@ namespace Daydream
 		static void WaitForRenderThread();
 		static bool IsRenderThreadEnabled() { return useRenderThread; }
 
-		static void BeginRendering(const RenderingInfo& _renderingInfo);
-		static void EndRendering(const RenderingInfo& _renderingInfo);
-
-		static void BindPipelineState(const GraphicsPipelineState* _pipelineState);
-
-		//static void SetTexture2D(const String& _name, SharedPtr<Texture2D> _texture);
-		//static void SetTextureCube(const String& _name, SharedPtr<TextureCube> _textureCube);
-		static void BindShaderResourceView(StringID _name, const Texture* _texture);
-		static void BindShaderResourceView(StringID _name, const TextureView* _textureView, const Sampler* _samplerState);
-		static void BindConstantBuffer(StringID _name, const ConstantBuffer* _buffer);
-		static void BindStructuredBuffer(StringID _name, const StructuredBuffer* _buffer);
-
-		static void UpdateConstantBuffer(ConstantBuffer* _buffer, const void* _data, UInt32 _size)
-		{
-			Array<UInt8> dataCopy = ToArray((const UInt8*)_data, _size);
-
-			EnqueueCommand([_buffer, data = Move(dataCopy)]()
-				{
-					// 렌더 스레드에서 안전하게 복사된 데이터를 사용
-					_buffer->UpdateData(data.Data(), data.Size());
-				});
-		}
-
-		template <typename DataType>
-		static void UpdateConstantBuffer(ConstantBuffer* _buffer, const DataType& _data)
-		{
-			EnqueueCommand([_buffer, _data]()
-				{
-					_buffer->UpdateData(&_data, sizeof(DataType));
-				});
-		}
-
-		static void UpdateStructuredBuffer(StructuredBuffer* _buffer, const void* _data, UInt32 _size);
-
-		static void BindMesh(const Mesh* _mesh);
-		static void BindMaterial(const Material* _material);
-
-		static void DrawIndexed(UInt32 _indexCount);
-
-		static void CopyTexture2D(const Texture2D* _src, const Texture2D* _dst);
-		static void CopyTexture2DToTextureCube(const Texture2D* _srcTexture2D, const TextureCube* _dstCubemap, UInt32 _faceIndex, UInt32 _mipLevel = 0);
-		static void CopyTextureCubeToTexture2D(const TextureCube* _srcCubemap, const Texture2D* _dstTexture2D, UInt32 _faceIndex, UInt32 _mipLevel = 0);
-
-		static void TransitionTextureState(Texture* _texture,
-			ResourceState _afterState,
-			UInt32 _baseMip = 0,
-			UInt32 _mipLevels = -1,
-			UInt32 _baseLayer = 0,
-			UInt32 _layerCount = -1);
-
-		static void GenerateMips(Texture* _texture);
-
-		// 새로 만든 버퍼와 텍스처에 데이터를 올린다. BeginRendering과 EndRendering 사이가 아닌 곳에서 부른다
-		static void UploadPendingData();
-
 		static void Submit();
 
 
 		inline static UInt32 GetCurrentLoop() { return currentLoop; }
 
 		//static Renderer& Get() { return *instance; }
-		inline static RenderCommandList* GetActiveCommandList() { return renderContext->GetActiveCommandList(); }
-		inline static Texture2DPool* GetTexturePool() { return texturePool.Get(); }
-		inline static ConstantBufferPool* GetConstantBufferPool() { return constantBufferPool.Get(); }
-		inline static StructuredBufferPool* GetStructuredBufferPool() { return structuredBufferPool.Get(); }
+		static CommandRecorder& GetRecorder() { return recorder; }
+		static FrameResources& GetFrameResources() { return *frameResources; }
 	private:
 		Renderer() = default;
-
-		inline static RenderContext* GetRenderContext() { return renderContext.Get(); }
 
 		inline static RenderDevice* renderDevice = nullptr;
 		inline static UniquePtr<RenderContext> renderContext = nullptr;
 
-		inline static UniquePtr<Texture2DPool> texturePool;
-		inline static UniquePtr<ConstantBufferPool> constantBufferPool;
-		inline static UniquePtr<StructuredBufferPool> structuredBufferPool;
-
-		inline static Array<IResourcePool*> pools;
+		inline static UniquePtr<FrameResources> frameResources;
 		////////////////////////////////////////////////////////////////// 
 		// RenderThread
 		////////////////////////////////////////////////////////////////// 
 		inline static bool useRenderThread = true;
 
+		inline static CommandRecorder recorder; // 지금 적고 있는 큐를 가리킨다
 		inline static Array<UniquePtr<RenderCommandQueue>> commandQueues;
 		//이 큐가 현재 렌더 스레드에서 사용중인지
 		inline static std::atomic<bool> commandQueueBusyFlags[MaxCommandListsInFlight];

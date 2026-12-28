@@ -23,17 +23,10 @@ namespace Daydream
 
 		renderContext = renderDevice->CreateContext();
 
-		texturePool = MakeUnique<Texture2DPool>(_device);
-		// 렌더 타깃은 GPU만 쓰므로 기다리지 않는다. 같은 프레임의 뒤 패스도 바로 다시 쓴다
-		texturePool->Setup(0, 100);
-		pools.Add(texturePool.Get());
+		frameResources = MakeUnique<FrameResources>(_device);
 		// 업로드 버퍼는 메인 스레드가 바로 쓰므로 GPU가 다 읽은 뒤에 다시 내줘야 한다.
 		// 복사는 다음 프레임에 기록되고(+1), 렌더 스레드는 메인 스레드보다, GPU는 렌더 스레드보다 늦다
 		_device.GetUploadQueue().SetReuseDelay(1 + MaxCommandListsInFlight + MaxFramesInFlight);
-		constantBufferPool = MakeUnique<ConstantBufferPool>(_device);
-		pools.Add(constantBufferPool.Get());
-		structuredBufferPool = MakeUnique<StructuredBufferPool>(_device);
-		pools.Add(structuredBufferPool.Get());
 
 		commandQueues.Resize(MaxCommandListsInFlight);
 		for (auto& commandList : commandQueues)
@@ -48,6 +41,7 @@ namespace Daydream
 		}
 
 		recordingQueueIndex = 0;
+		recorder.queue = commandQueues[recordingQueueIndex].Get();
 
 		renderThread = MakeUnique<RenderThread>();
 		if (useRenderThread)
@@ -76,13 +70,10 @@ namespace Daydream
 		EnableRenderThread(false);
 		renderThread = nullptr;
 
-		pools.Clear();
-		texturePool = nullptr;
-		constantBufferPool = nullptr;
-		structuredBufferPool = nullptr;
-
+		frameResources.Reset();
 		renderDevice->GetUploadQueue().Clear();
 		// 실행되지 못한 명령이 리소스를 붙잡고 있을 수 있으므로 먼저 버린다
+		recorder.queue = nullptr;
 		commandQueues.Clear();
 
 		// 장치와 컨텍스트가 살아 있는 동안 남은 리소스를 모두 삭제
@@ -126,7 +117,7 @@ namespace Daydream
 		//renderContext->SetViewport(0, 0, _width, _height);
 		Swapchain* swapchain = windowSwapchainMap[_window].Get();
 		// 렌더 스레드가 앞 프레임을 그리는 동안 크기가 바뀌지 않도록 명령으로 보낸다
-		EnqueueCommand([swapchain, _width, _height]()
+		recorder.Record([swapchain, _width, _height](RenderContext&)
 			{
 				swapchain->ResizeSwapchain(_width, _height);
 			});
@@ -137,7 +128,7 @@ namespace Daydream
 		_window->SetVSync(_enabled);
 		Swapchain* swapchain = windowSwapchainMap[_window].Get();
 		// 렌더 스레드가 화면에 내는 동안 바뀌지 않도록 명령으로 보낸다
-		EnqueueCommand([swapchain, _enabled]()
+		recorder.Record([swapchain, _enabled](RenderContext&)
 			{
 				swapchain->SetVSync(_enabled);
 			});
@@ -172,13 +163,13 @@ namespace Daydream
 	{
 		Swapchain* swapchain = windowSwapchainMap[_window].Get();
 		const UInt32 frame = currentLoop;
-		EnqueueCommand([swapchain, frame]()
+		recorder.Record([swapchain, frame](RenderContext& _context)
 			{
 				swapchain->BeginFrame();
-				renderContext->AcquireResources();
+				_context.AcquireResources();
 				// 방금 (frame - MaxFramesInFlight)번 프레임까지 GPU 작업이 끝난 것을 확인했다
 				DeletionQueue::Flush(frame);
-				renderContext->SetActiveCommandList(swapchain->GetCurrentCommandList());
+				_context.SetActiveCommandList(swapchain->GetCurrentCommandList());
 				//clear CapturedBuffer Safe
 				//renderContext->ReleaseCapturedBuffer();
 			});
@@ -186,10 +177,10 @@ namespace Daydream
 
 	void Renderer::BeginFrame(Swapchain* _swapchain)
 	{
-		EnqueueCommand([_swapchain]()
+		recorder.Record([_swapchain](RenderContext& _context)
 			{
 				_swapchain->BeginFrame();
-				renderContext->SetActiveCommandList(_swapchain->GetCurrentCommandList());
+				_context.SetActiveCommandList(_swapchain->GetCurrentCommandList());
 			});
 	}
 
@@ -200,233 +191,10 @@ namespace Daydream
 
 	void Renderer::EndFrame(Swapchain* _swapchain)
 	{
-		EnqueueCommand([_swapchain]()
+		recorder.Record([_swapchain](RenderContext&)
 			{
 				_swapchain->EndFrame();
 				_swapchain->Present();
-			});
-	}
-
-	void Renderer::BeginRendering(const RenderingInfo& _renderingInfo)
-	{
-		EnqueueCommand([_renderingInfo]()
-			{
-				renderContext->BeginRendering(_renderingInfo);
-			});
-	}
-
-	void Renderer::EndRendering(const RenderingInfo& _renderingInfo)
-	{
-		EnqueueCommand([_renderingInfo]()
-			{
-				renderContext->EndRendering(_renderingInfo);
-			});
-	}
-
-	void Renderer::BeginRendering(DaydreamWindow* _window, Color _clearColor)
-	{
-		BeginRendering(windowSwapchainMap[_window].Get(), _clearColor);
-	}
-
-	void Renderer::BeginRendering(Swapchain* _swapchain, Color _clearColor)
-	{
-		EnqueueCommand([_swapchain, _clearColor]()
-			{
-				RenderingInfo renderingInfo{};
-				renderingInfo.renderArea.width = _swapchain->GetWidth();
-				renderingInfo.renderArea.height = _swapchain->GetHeight();
-
-				AttachmentDesc desc;
-				desc.view = _swapchain->GetCurrentRenderTargetView();
-				desc.clearValue.colorClearValue = _clearColor;
-				renderingInfo.colorAttachments.Add(desc);
-
-				renderContext->BeginRendering(renderingInfo);
-			});
-	}
-
-	//		});
-	//}
-
-	void Renderer::BindPipelineState(const GraphicsPipelineState* _pipelineState)
-	{
-		EnqueueCommand([_pipelineState]()
-			{
-				renderContext->BindPipelineState(_pipelineState);
-			});
-	}
-
-
-
-	void Renderer::BindShaderResourceView(StringID _name, const Texture* _texture)
-	{
-		BindShaderResourceView(_name, _texture->GetDefaultSRV(), _texture->GetSampler());
-	}
-
-	//void Renderer::SetTexture2D(const String& _name, const Texture2D> _texture)
-	//{
-	//	EnqueueCommand([_name, _texture]()
-	//		{
-	//			renderContext->SetTexture2D(_name, _texture);
-	//		});
-	//}
-	//void Renderer::SetTextureCube(const String& _name, const TextureCube> _textureCube)
-	//{
-	//	EnqueueCommand([_name, _textureCube]()
-	//		{
-	//			renderContext->SetTextureCube(_name, _textureCube);
-	//		});
-	//}
-	void Renderer::BindShaderResourceView(StringID _name, const TextureView* _textureView, const Sampler* _samplerState)
-	{
-		EnqueueCommand([_name, _textureView, _samplerState]()
-			{
-				renderContext->BindShaderResourceView(_name, _textureView, _samplerState);
-			});
-	}
-
-	void Renderer::BindConstantBuffer(StringID _name, const ConstantBuffer* _buffer)
-	{
-		EnqueueCommand([_name, _buffer]()
-			{
-				renderContext->BindConstantBuffer(_name, _buffer->GetGPUBuffer());
-			});
-	}
-
-	void Renderer::BindStructuredBuffer(StringID _name, const StructuredBuffer* _buffer)
-	{
-		EnqueueCommand([_name, _buffer]()
-			{
-				renderContext->BindStructuredBuffer(_name, _buffer->GetGPUBuffer());
-			});
-	}
-
-	void Renderer::UpdateStructuredBuffer(StructuredBuffer* _buffer, const void* _data, UInt32 _size)
-	{
-		// Copied, because the render thread runs this later.
-		EnqueueCommand([_buffer, data = ToArray(static_cast<const UInt8*>(_data), _size)]()
-			{
-				_buffer->UpdateData(data.Data(), static_cast<UInt32>(data.Size()));
-			});
-	}
-
-	void Renderer::BindMesh(const Mesh* _mesh)
-	{
-		// 메시는 실행되기 전에 삭제될 수 있지만, 버퍼는 DeletionQueue가 GPU가 다 쓸 때까지 살려 둔다
-		EnqueueCommand([vertexBuffer = _mesh->GetVertexBuffer(), indexBuffer = _mesh->GetIndexBuffer()]()
-			{
-				renderContext->BindVertexBuffer(vertexBuffer->GetGPUBuffer(), vertexBuffer->GetStride());
-				renderContext->BindIndexBuffer(indexBuffer->GetGPUBuffer());
-			});
-	}
-
-	void Renderer::BindMaterial(const Material* _material)
-	{
-		// 에디터가 머티리얼을 바꾸는 동안 렌더 스레드가 읽지 않도록 여기서 텍스처를 꺼내 둔다
-		for (const auto& [name, texture] : _material->GetTextureBindings())
-		{
-			BindShaderResourceView(name, texture);
-		}
-	}
-
-	void Renderer::DrawIndexed(UInt32 _indexCount)
-	{
-		EnqueueCommand([_indexCount]()
-			{
-				renderContext->DrawIndexed(_indexCount);
-			});
-	}
-
-	//		});
-	//}
-
-	void Renderer::CopyTexture2D(const Texture2D* _src, const Texture2D* _dst)
-	{
-		EnqueueCommand([_src, _dst]()
-			{
-				TextureCopyRegion region = {};
-				region.extent[0] = _src->GetWidth();
-				region.extent[1] = _src->GetHeight();
-				region.extent[2] = 1; // 2D니까 깊이는 1
-
-				region.srcSubresource.layerCount = 1; // 2D니까 레이어도 1
-				renderContext->CopyTexture(_src->GetGPUTexture(), _dst->GetGPUTexture(), region);
-			});
-	}
-
-	void Renderer::CopyTexture2DToTextureCube(const Texture2D* _srcTexture2D, const TextureCube* _dstCubemap, UInt32 _faceIndex, UInt32 _mipLevel)
-	{
-		EnqueueCommand([_dstCubemap, _faceIndex, _srcTexture2D, _mipLevel]()
-			{
-				TextureCopyRegion region = {};
-				region.extent[0] = _srcTexture2D->GetWidth();
-				region.extent[1] = _srcTexture2D->GetHeight();
-				region.extent[2] = 1;
-
-				region.srcSubresource.mipLevel = 0;
-				region.srcSubresource.baseLayer = 0;
-				region.srcSubresource.layerCount = 1;
-
-				region.dstSubresource.mipLevel = _mipLevel;
-				region.dstSubresource.baseLayer = _faceIndex;
-				region.dstSubresource.layerCount = 1;
-
-				renderContext->CopyTexture(_srcTexture2D->GetGPUTexture(), _dstCubemap->GetGPUTexture(), region);
-			});
-	}
-
-	void Renderer::CopyTextureCubeToTexture2D(const TextureCube* _srcCubemap, const Texture2D* _dstTexture2D, UInt32 _faceIndex, UInt32 _mipLevel)
-	{
-		EnqueueCommand([_srcCubemap, _faceIndex, _dstTexture2D, _mipLevel]()
-			{
-				TextureCopyRegion region = {};
-				region.extent[0] = _srcCubemap->GetWidth();
-				region.extent[1] = _srcCubemap->GetHeight();
-				region.extent[2] = 1;
-
-				region.srcSubresource.mipLevel = _mipLevel;
-				region.srcSubresource.baseLayer = _faceIndex;
-				region.srcSubresource.layerCount = 1;
-
-				region.dstSubresource.mipLevel = 0;
-				region.dstSubresource.baseLayer = 0;
-				region.dstSubresource.layerCount = 1;
-
-				renderContext->CopyTexture(_srcCubemap->GetGPUTexture(), _dstTexture2D->GetGPUTexture(), region);
-			});
-	}
-
-	void Renderer::TransitionTextureState(Texture* _texture, ResourceState _afterState, UInt32 _baseMip, UInt32 _mipLevels, UInt32 _baseLayer, UInt32 _layerCount)
-	{
-		EnqueueCommand([_texture, _afterState, _baseMip, _mipLevels, _baseLayer, _layerCount]()
-			{
-				// 그리던 곳에 이어서 그릴 때는 상태가 같아도 앞의 쓰기가 끝나기를 기다려야 한다
-				const bool isWrite = _afterState == ResourceState::RenderTarget || _afterState == ResourceState::DepthWrite;
-				if (_texture->GetGPUTexture()->GetState() == _afterState && !isWrite)
-				{
-					return;
-				}
-				renderContext->TransitionTextureState(_texture->GetGPUTexture(), _afterState, _baseMip, _mipLevels, _baseLayer, _layerCount);
-			});
-	}
-
-
-	void Renderer::GenerateMips(Texture* _texture)
-	{
-		EnqueueCommand([_texture]()
-			{
-				renderContext->GenerateMips(_texture->GetGPUTexture());
-			});
-	}
-
-	void Renderer::UploadPendingData()
-	{
-		Array<UploadQueue::Upload> uploads = renderDevice->GetUploadQueue().TakePending();
-		if (uploads.IsEmpty()) return;
-
-		EnqueueCommand([uploads = Move(uploads)]()
-			{
-				UploadQueue::Record(*renderContext, uploads);
 			});
 	}
 
@@ -446,7 +214,7 @@ namespace Daydream
 			renderContext->PublishResources();
 
 			// 렌더스레드에 비동기 실행 요청 + 작업이 끝나면 실행할 함수
-			renderThread->Submit(submittedQueue, [submittedQueueIndex]()
+			renderThread->Submit(submittedQueue, renderContext.Get(), [submittedQueueIndex]()
 				{
 					// [렌더 스레드에서 실행됨] 작업이 끝났으므로 큐 상태를 '사용 가능(false)'으로 변경
 					// 메인 스레드가 신호를 놓치지 않도록 잠근 상태에서 바꾼다
@@ -460,6 +228,7 @@ namespace Daydream
 
 			// 새로 명령을 추가할 큐의 인덱스로 업데이트
 			recordingQueueIndex = (recordingQueueIndex + 1) % MaxCommandListsInFlight;
+			recorder.queue = commandQueues[recordingQueueIndex].Get();
 			std::unique_lock<std::mutex> lock(commandQueueStateMutex);
 			commandQueueStateCV.wait(lock, []()
 				{
@@ -471,20 +240,12 @@ namespace Daydream
 		}
 		else
 		{
-			//싱글 스레드일 경우 그냥 실행
-			submittedQueue->Execute();
-		}
-		for (IResourcePool* pool : pools)
-		{
-			pool->FlushInFlight();
-			pool->CleanUp(); // If not used for 100 frames, remove from pool
+			// 렌더 스레드를 켰을 때와 같은 순서로, 모아 둔 것을 여기서 실행한다
+			submittedQueue->Execute(*renderContext);
 		}
 		currentLoop += 1;
+		frameResources->SetRecordingFrame(currentLoop);
 		DeletionQueue::SetRecordingFrame(currentLoop);
 		renderDevice->SetRecordingFrame(currentLoop);
-		for (IResourcePool* pool : pools)
-		{
-			pool->UpdatePoolState(currentLoop);
-		}
 	}
 }

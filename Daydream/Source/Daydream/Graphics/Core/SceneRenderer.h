@@ -8,6 +8,8 @@
 namespace Daydream
 {
     class AssetManager;
+    class CommandRecorder;
+    class FrameResources;
     class Skybox;
 
     struct CameraData
@@ -67,10 +69,10 @@ namespace Daydream
     class SceneRenderer
     {
     public:
-        SceneRenderer(RenderDevice& _device, AssetManager& _assetManager);   // both have to outlive this
+        SceneRenderer(RenderDevice& _device, FrameResources& _frameResources, AssetManager& _assetManager);   // all of them have to outlive this
         virtual ~SceneRenderer();
 
-        virtual void RenderScene(const SceneData& _sceneData);
+        virtual void RenderScene(CommandRecorder& _recorder, const SceneData& _sceneData);
         
 
         // 결과 텍스처는 커지기만 하므로, 왼쪽 위에서 GetDrawWidth x GetDrawHeight만큼만 이번에 그린 그림이다
@@ -91,6 +93,7 @@ namespace Daydream
         void GrowResultTexture(UInt32 _width, UInt32 _height);
 
         RenderDevice& device;
+        FrameResources& frameResources;
         AssetManager& assetManager;
 
         Texture2DAllocation result;

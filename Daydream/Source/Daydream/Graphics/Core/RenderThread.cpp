@@ -48,14 +48,14 @@ namespace Daydream
 			workerThread.join();
 		}
 	}
-	void RenderThread::Submit(RenderCommandQueue* _queue, UniqueFunction<void()> _onComplete)
+	void RenderThread::Submit(RenderCommandQueue* _queue, RenderContext* _context, UniqueFunction<void()> _onComplete)
 	{
 		DAYDREAM_CORE_ASSERT(_queue, "RenderThread::Submit - queue is null!");
 		DAYDREAM_CORE_ASSERT(isRunning, "RenderThread::Submit - render thread is not running!");
 
 		{
 			std::lock_guard<std::mutex> lock(queueMutex);
-			submitQueue.Enqueue({ _queue, Move(_onComplete) });
+			submitQueue.Enqueue({ _queue, _context, Move(_onComplete) });
 			++inFlightCount;
 		}
 
@@ -107,7 +107,7 @@ namespace Daydream
 			if (queueToExecute.queue)
 			{
 				//렌더링 실행
-				queueToExecute.queue->Execute();
+				queueToExecute.queue->Execute(*queueToExecute.context);
 
 				// 콜백함수 실행
 				if (queueToExecute.onComplete)

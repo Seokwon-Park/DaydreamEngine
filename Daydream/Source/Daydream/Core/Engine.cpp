@@ -4,6 +4,7 @@
 #include "Base/IO/FileSystem.h"
 #include "Daydream/Asset/AssetManager.h"
 #include "Daydream/Graphics/Core/Renderer.h"
+#include "Daydream/Graphics/Core/UploadQueue.h"
 #include "Daydream/Graphics/Resources/Mesh.h"
 #include "Daydream/Graphics/Resources/ShaderPipeline.h"
 #include "Daydream/Gui/Gui.h"
@@ -84,7 +85,7 @@ namespace Daydream
 		timeStep.UpdateTime();
 
 		Renderer::BeginFrame(window.Get());
-		Renderer::UploadPendingData();
+		renderDevice->GetUploadQueue().RecordPending(Renderer::GetRecorder());
 
 		gui->BeginGui(timeStep.GetDeltaTime());
 		return true;
@@ -93,14 +94,15 @@ namespace Daydream
 	void Engine::EndFrame()
 	{
 		// 패널이 방금 불러온 텍스처도 이번 프레임에 그리므로, 그리기 전에 데이터를 올린다
-		Renderer::UploadPendingData();
-		gui->EndGui();
+		CommandRecorder& recorder = Renderer::GetRecorder();
+		renderDevice->GetUploadQueue().RecordPending(recorder);
+		gui->EndGui(recorder);
 
-		Renderer::BeginRendering(window.Get(), Color::Blue);
-		gui->RenderGui();
-		Renderer::EndRendering(RenderingInfo());
+		recorder.BeginRendering(*Renderer::GetSwapchain(window.Get()), Color::Blue);
+		gui->RenderGui(recorder);
+		recorder.EndRendering(RenderingInfo());
 		Renderer::EndFrame(window.Get());
-		gui->RenderDetachedWindows();
+		gui->RenderDetachedWindows(recorder);
 		Renderer::Submit();
 
 		window->OnUpdateInputState();

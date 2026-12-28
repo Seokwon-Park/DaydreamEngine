@@ -10,6 +10,9 @@
 
 namespace Daydream
 {
+	class CommandRecorder;
+	class FrameResources;
+
 	class RenderGraphBlackboard
 	{
 	public:
@@ -38,7 +41,7 @@ namespace Daydream
 
 		// Binds every constant, buffer and texture the pipeline's shaders ask for by name.
 		// A name found in _overrides wins. Names found in neither are skipped.
-		void BindFor(const ShaderPipeline* _pipeline, const RenderGraphBlackboard* _overrides = nullptr) const;
+		void BindFor(CommandRecorder& _recorder, FrameResources& _frameResources, const ShaderPipeline* _pipeline, const RenderGraphBlackboard* _overrides = nullptr) const;
 	private:
 		struct TextureBinding
 		{

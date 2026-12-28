@@ -1,7 +1,11 @@
 #include "DaydreamPCH.h"
 #include "RenderGraph.h"
 
-#include "Daydream/Graphics/Core/Renderer.h"
+#include "Daydream/Graphics/Core/CommandRecorder.h"
+#include "Daydream/Graphics/Core/FrameResources.h"
+#include "Daydream/Graphics/Core/RenderDevice.h"
+#include "Daydream/Graphics/Resources/Material.h"
+#include "Daydream/Graphics/Resources/Mesh.h"
 #include "Daydream/Graphics/Resources/Struct/TransformData.h"
 #include "Daydream/Graphics/Utility/GraphicsUtility.h"
 
@@ -39,8 +43,8 @@ namespace Daydream
 		}
 	}
 
-	RenderGraph::RenderGraph(RenderDevice& _device, const Mesh* _quad)
-		: device(_device), quadMesh(_quad)
+	RenderGraph::RenderGraph(RenderDevice& _device, FrameResources& _frameResources, const Mesh* _quad)
+		: device(_device), frameResources(_frameResources), quadMesh(_quad)
 	{
 	}
 
@@ -141,7 +145,7 @@ namespace Daydream
 		return true;
 	}
 
-	void RenderGraph::Execute()
+	void RenderGraph::Execute(CommandRecorder& _recorder)
 	{
 		for (UInt32 passId : executionOrder)
 		{
@@ -157,7 +161,7 @@ namespace Daydream
 
 					if (!resource.isExternal && resource.firstPass == passId)
 					{
-						resource.allocation = Renderer::GetTexturePool()->AllocateTexture2DHandle(
+						resource.allocation = frameResources.GetTextures().AllocateTexture2DHandle(
 							resource.width, resource.height, resource.format
 						);
 					}
@@ -174,7 +178,7 @@ namespace Daydream
 				attachDesc.storeOp = write.storeOp;
 				renderingInfo.colorAttachments.Add(attachDesc);
 
-				Renderer::TransitionTextureState(target.texture.Get(), ResourceState::RenderTarget);
+				_recorder.TransitionTextureState(target.texture.Get(), ResourceState::RenderTarget);
 			}
 
 			const RenderGraphWrite& depthWrite = pass.GetDepthWrite();
@@ -188,44 +192,44 @@ namespace Daydream
 				attachDesc.storeOp = depthWrite.storeOp;
 				renderingInfo.depthAttachment = attachDesc;
 
-				Renderer::TransitionTextureState(target.texture.Get(), ResourceState::DepthWrite);
+				_recorder.TransitionTextureState(target.texture.Get(), ResourceState::DepthWrite);
 			}
 
 			for (const RenderGraphRead& read : pass.GetReads())
 			{
-				Renderer::TransitionTextureState(resources[read.resource].GetAllocation().texture.Get(), ResourceState::ShaderResource);
+				_recorder.TransitionTextureState(resources[read.resource].GetAllocation().texture.Get(), ResourceState::ShaderResource);
 			}
 
 			renderingInfo.renderArea.x = 0;
 			renderingInfo.renderArea.y = 0;
 
-			Renderer::BeginRendering(renderingInfo);
-			Renderer::BindPipelineState(pass.GetPipelineState());
+			_recorder.BeginRendering(renderingInfo);
+			_recorder.BindPipelineState(pass.GetPipelineState());
 
 			for (const RenderGraphRead& read : pass.GetReads())
 			{
-				Renderer::BindShaderResourceView(read.bindName, resources[read.resource].GetAllocation().texture.Get());
+				_recorder.BindShaderResourceView(read.bindName, resources[read.resource].GetAllocation().texture.Get());
 			}
-			blackboard.BindFor(pass.GetPipeline(), &pass.GetDesc().overrides);
+			blackboard.BindFor(_recorder, frameResources, pass.GetPipeline(), &pass.GetDesc().overrides);
 
 			// A shader that uses "World" draws meshes even when there are none this frame.
 			if (pass.GetPipeline()->GetPipelineType() == PipelineType::Geometry || !pass.GetDesc().drawList.IsEmpty())
 			{
-				DrawItems(pass);
+				DrawItems(_recorder, pass);
 			}
 			else
 			{
-				DrawFullScreen();
+				DrawFullScreen(_recorder);
 			}
 
-			Renderer::EndRendering(renderingInfo);
+			_recorder.EndRendering(renderingInfo);
 
 			// Give back the textures no later pass needs.
 			for (ResourceNode& resource : resources)
 			{
 				if (!resource.isExternal && resource.lastPass == passId)
 				{
-					Renderer::GetTexturePool()->ReturnAllocation(resource.allocation);
+					frameResources.GetTextures().ReturnAllocation(resource.allocation);
 				}
 			}
 		}
@@ -441,7 +445,7 @@ namespace Daydream
 		_pass.SetPipelineState(device.RequestPipelineState(psoDesc));
 	}
 
-	void RenderGraph::DrawItems(const RenderGraphPass& _pass) const
+	void RenderGraph::DrawItems(CommandRecorder& _recorder, const RenderGraphPass& _pass) const
 	{
 		const ShaderPipeline* pipeline = _pass.GetPipeline();
 		const bool usesWorld = pipeline->GetPipelineType() == PipelineType::Geometry;
@@ -457,25 +461,25 @@ namespace Daydream
 				transformData.worldInverseTranspose = transformData.world.Inversed().Transposed();
 
 				const UInt32 size = sizeof(TransformConstantBufferData);
-				UniquePtr<ConstantBuffer> constantBuffer = Renderer::GetConstantBufferPool()->RequestBuffer(size);
-				Renderer::UpdateConstantBuffer(constantBuffer.Get(), transformData);
-				Renderer::BindConstantBuffer(world, constantBuffer.Get());
-				Renderer::GetConstantBufferPool()->ReturnResource(size, Move(constantBuffer));
+				UniquePtr<ConstantBuffer> constantBuffer = frameResources.GetConstantBuffers().RequestBuffer(size);
+				_recorder.UpdateConstantBuffer(constantBuffer.Get(), transformData);
+				_recorder.BindConstantBuffer(world, constantBuffer.Get());
+				frameResources.GetConstantBuffers().ReturnResource(size, Move(constantBuffer));
 			}
 
-			Renderer::BindMesh(renderItem.mesh);
+			_recorder.BindMesh(renderItem.mesh);
 			if (usesMaterial && renderItem.material)
 			{
-				Renderer::BindMaterial(renderItem.material);
+				_recorder.BindMaterial(renderItem.material);
 			}
-			Renderer::DrawIndexed(renderItem.mesh->GetIndexCount());
+			_recorder.DrawIndexed(renderItem.mesh->GetIndexCount());
 		}
 	}
 
-	void RenderGraph::DrawFullScreen() const
+	void RenderGraph::DrawFullScreen(CommandRecorder& _recorder) const
 	{
-		Renderer::BindMesh(quadMesh);
-		Renderer::DrawIndexed(quadMesh->GetIndexCount());
+		_recorder.BindMesh(quadMesh);
+		_recorder.DrawIndexed(quadMesh->GetIndexCount());
 	}
 
 	bool RenderGraph::IsFirstReport(const String& _message)

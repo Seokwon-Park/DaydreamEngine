@@ -2,7 +2,8 @@
 
 namespace Daydream
 {
-	using RenderCommand = UniqueFunction<void()>;
+	class RenderContext;
+	using RenderCommand = UniqueFunction<void(RenderContext&)>;
 
 	class RenderCommandQueue
 	{
@@ -10,8 +11,8 @@ namespace Daydream
 		RenderCommandQueue() {};
 		~RenderCommandQueue() = default;
 
-		void AddRenderCommand(RenderCommand _command);
-		void Execute();
+		void AddRenderCommand(RenderCommand&& _command);
+		void Execute(RenderContext& _context);
 	protected:
 
 	private:

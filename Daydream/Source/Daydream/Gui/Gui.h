@@ -4,6 +4,7 @@ namespace Reverie { class Context; class DrawDataSnapshot; class LiminalPlatform
 
 namespace Daydream
 {
+	class CommandRecorder;
 	class DaydreamWindow;
 	class GuiRenderer;
 	class RenderDevice;
@@ -24,11 +25,11 @@ namespace Daydream
 
 		// BeginGui와 EndGui 사이에서 GetContext에 화면을 그린다
 		void BeginGui(Float32 _deltaTime);
-		void EndGui();
+		void EndGui(CommandRecorder& _recorder);
 		// EndGui에서 만든 그림을 그린다. EndGui는 렌더 타겟을 열기 전에, 이것은 연 뒤에 부른다
-		void RenderGui();
+		void RenderGui(CommandRecorder& _recorder);
 		// 메인 창 밖으로 끌어낸 창들을 저마다의 OS 창에 그린다. 메인 창의 EndFrame 뒤, Submit 전에 부른다
-		void RenderDetachedWindows();
+		void RenderDetachedWindows(CommandRecorder& _recorder);
 	private:
 		// 밖으로 끌어낸 창이 쓰는 OS 창 하나. 닫히면 다음 창에 다시 쓴다
 		struct DetachedTarget

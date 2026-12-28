@@ -1,6 +1,7 @@
 #include "DaydreamPCH.h"
 #include "UploadQueue.h"
 
+#include "Daydream/Graphics/Core/CommandRecorder.h"
 #include "Daydream/Graphics/Core/RenderContext.h"
 #include "Daydream/Graphics/Core/RenderDevice.h"
 #include "Daydream/Graphics/Pools/BufferPool/UploadBufferPool.h"
@@ -58,30 +59,30 @@ namespace Daydream
 		pending.Add({ .source = CopyToUploadBuffer(alignedPixels.Data(), size), .texture = &_texture, .size = size, .finalState = ResourceState::ShaderResource });
 	}
 
-	Array<UploadQueue::Upload> UploadQueue::TakePending()
+	void UploadQueue::RecordPending(CommandRecorder& _recorder)
 	{
+		if (pending.IsEmpty()) return;
+
 		Array<Upload> uploads;
 		uploads.Swap(pending);
-		return uploads;
-	}
-
-	void UploadQueue::Record(RenderContext& _context, const Array<Upload>& _uploads)
-	{
-		for (const Upload& upload : _uploads)
-		{
-			if (upload.buffer != nullptr)
+		_recorder.Record([uploads = Move(uploads)](RenderContext& _context)
 			{
-				Transition(_context, upload.buffer, ResourceState::CopyDest);
-				_context.CopyBuffer(upload.source, upload.buffer, upload.size);
-				Transition(_context, upload.buffer, upload.finalState);
-			}
-			else
-			{
-				Transition(_context, upload.texture, ResourceState::CopyDest);
-				_context.CopyBufferToTexture(upload.source, upload.texture);
-				Transition(_context, upload.texture, upload.finalState);
-			}
-		}
+				for (const Upload& upload : uploads)
+				{
+					if (upload.buffer != nullptr)
+					{
+						Transition(_context, upload.buffer, ResourceState::CopyDest);
+						_context.CopyBuffer(upload.source, upload.buffer, upload.size);
+						Transition(_context, upload.buffer, upload.finalState);
+					}
+					else
+					{
+						Transition(_context, upload.texture, ResourceState::CopyDest);
+						_context.CopyBufferToTexture(upload.source, upload.texture);
+						Transition(_context, upload.texture, upload.finalState);
+					}
+				}
+			});
 	}
 
 	void UploadQueue::SetReuseDelay(UInt32 _frames)
