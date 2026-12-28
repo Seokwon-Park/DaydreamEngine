@@ -29,7 +29,7 @@ namespace Daydream
 
 		pthread_join(handle, nullptr);
 		isStarted = false;
-		function = nullptr; // 함수가 붙잡고 있던 것을 놓아준다
+		function.Reset(); // 함수가 붙잡고 있던 것을 놓아준다
 	}
 
 	void Thread::Run()
