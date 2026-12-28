@@ -38,10 +38,21 @@ set(DREAMECS ${ROOT}/Daydream/Vendor/DreamECS)
 
 add_executable(SceneTests
 	Source/SceneTests.cpp
+	Source/SceneFileTests.cpp
 	${DREAMTL}/Tests/Source/main.cpp
+	${SOURCE}/Base/Data/DataValue.cpp
+	${SOURCE}/Base/Data/Json.cpp
 	${SOURCE}/Base/Math/Transform.cpp
+	${SOURCE}/Daydream/Asset/AssetDefaults.cpp
+	${SOURCE}/Daydream/Core/UUID.cpp
+	${SOURCE}/Daydream/Scene/ComponentList.cpp
 	${SOURCE}/Daydream/Scene/EntityId.cpp
 	${SOURCE}/Daydream/Scene/Scene.cpp
+	${SOURCE}/Daydream/Scene/SceneFile.cpp
+	${SOURCE}/Daydream/Scene/Components/CameraComponent.cpp
+	${SOURCE}/Daydream/Scene/Components/LightComponents.cpp
+	${SOURCE}/Daydream/Scene/Components/MeshRendererComponent.cpp
+	${SOURCE}/Daydream/Scene/Components/SkyComponent.cpp
 	${SOURCE}/Daydream/Scene/Components/TransformComponent.cpp
 	${DREAMECS}/Source/EntityIdPool.cpp
 	${DREAMECS}/Source/EntitySet.cpp

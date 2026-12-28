@@ -38,7 +38,7 @@ namespace Daydream
 			type.has = [](const DreamECS::EntityStore& _store, DreamECS::Entity _entity) { return _store.Find<T>(_entity) != nullptr; };
 			type.add = [_default](DreamECS::EntityStore& _store, DreamECS::Entity _entity) { _store.Set<T>(_entity, _default); };
 			type.remove = [](DreamECS::EntityStore& _store, DreamECS::Entity _entity) { _store.Remove<T>(_entity); };
-			type.getFields = [](DreamECS::EntityStore& _store, DreamECS::Entity _entity) -> Array<Field>
+			type.getFields = []([[maybe_unused]] DreamECS::EntityStore& _store, [[maybe_unused]] DreamECS::Entity _entity) -> Array<Field>
 				{
 					if constexpr (requires(T& _component) { GetFields(_component); })
 					{
