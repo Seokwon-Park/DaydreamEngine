@@ -11,42 +11,36 @@ namespace Daydream
 
 	RenderThread::~RenderThread()
 	{
-		// 스레드가 잠든 채로 남으면 jthread가 끝나기를 영원히 기다린다
+		// 스레드가 잠든 채로 남으면 Thread의 소멸자가 영원히 기다린다
 		Stop();
 	}
 
 	void RenderThread::Start()
 	{
-		//1로 덮어쓰기 전의 값이 1이었으면 함수 종료
-		if (isRunning.exchange(1))
+		//true로 덮어쓰기 전의 값이 true였으면 함수 종료
+		if (isRunning.exchange(true))
 		{
 			return;
 		}
 
-		//스레드 실행 jthread의 stoptoken 넘겨서 안전한 종료 대비 및 워커 스레드의 루프 실행
-		workerThread = std::jthread([this](std::stop_token _stopToken)
+		workerThread.Start("Render", [this]()
 			{
-				WorkerLoop(_stopToken);
+				WorkerLoop();
 			});
 	}
 	void RenderThread::Stop()
 	{
-		//0으로 덮어쓰기 전의 값이 0 이었으면 함수 종료
-		if (!isRunning.exchange(0))
 		{
-			return;
-		}
-
-		if (workerThread.joinable())
-		{
+			// 잠그지 않으면 워커가 조건을 확인한 뒤 잠들기 직전에 신호가 지나가서 깨어나지 못할 수 있다
+			ScopedLock lock(queueMutex);
+			if (!isRunning)
 			{
-				// 잠그지 않으면 워커가 조건을 확인한 뒤 잠들기 직전에 신호가 지나가서 깨어나지 못할 수 있다
-				ScopedLock lock(queueMutex);
-				workerThread.request_stop();
+				return;
 			}
-			queueCV.WakeAll();
-			workerThread.join();
+			isRunning = false;
 		}
+		queueCV.WakeAll();
+		workerThread.Join();
 	}
 	void RenderThread::Submit(RenderCommandQueue* _queue, RenderContext* _context, UniqueFunction<void()> _onComplete)
 	{
@@ -70,7 +64,7 @@ namespace Daydream
 			});
 	}
 
-	void RenderThread::WorkerLoop(std::stop_token _stopToken)
+	void RenderThread::WorkerLoop()
 	{
 		while(true)
 		{
@@ -82,23 +76,18 @@ namespace Daydream
 
 				// Wait의 조건을 확인하고 조건이 true라면 그냥 넘어감
 				// 조건이 아무것도맞지 않으면 신호를 기다리는 상태가 됨
-				// 이후 신호가 오면 다음 3가지 조건 중 하나라도 만족하면 락을 다시 가지고 넘어감
+				// 이후 신호가 오면 다음 2가지 조건 중 하나라도 만족하면 락을 다시 가지고 넘어감
 				// 1) 큐에 일감이 들어왔을 때
 				// 2) 스레드 종료 요청이 들어왔을 때
-				// 3) isRunning이 false로 바뀌었을 때
-				queueCV.Wait(queueMutex, [this, _stopToken]()
+				queueCV.Wait(queueMutex, [this]()
 					{
-						return !submitQueue.IsEmpty() || _stopToken.stop_requested() || !isRunning.load();
+						return !submitQueue.IsEmpty() || !isRunning;
 					});
 
 				// 깨어났는데 큐가 비어있다면, 이것은 일감 때문이 아니라 종료 요청
 				if (submitQueue.IsEmpty())
 				{
-					if (_stopToken.stop_requested() || !isRunning.load())
-					{
-						break; // 무한 루프를 부수고 스레드를 완전히 종료
-					}
-					continue; // 만약의 가짜 깨어남이라면 다시 루프의 처음으로
+					break; // 무한 루프를 부수고 스레드를 완전히 종료
 				}
 
 				queueToExecute = submitQueue.Dequeue();

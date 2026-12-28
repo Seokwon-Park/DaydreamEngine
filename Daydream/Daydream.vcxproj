@@ -136,6 +136,7 @@
     <ClInclude Include="Source\Base\StringID.h" />
     <ClInclude Include="Source\Base\Threading\ConditionVariable.h" />
     <ClInclude Include="Source\Base\Threading\Mutex.h" />
+    <ClInclude Include="Source\Base\Threading\Thread.h" />
     <ClInclude Include="Source\Base\Time\TimeStep.h" />
     <ClInclude Include="Source\Base\TypeCast.h" />
     <ClInclude Include="Source\Base\Unicode.h" />
@@ -523,11 +524,13 @@
     <ClCompile Include="Source\Platform\OSPosix\PosixConditionVariable.cpp" />
     <ClCompile Include="Source\Platform\OSPosix\PosixFileSystem.cpp" />
     <ClCompile Include="Source\Platform\OSPosix\PosixMutex.cpp" />
+    <ClCompile Include="Source\Platform\OSPosix\PosixThread.cpp" />
     <ClCompile Include="Source\Platform\OSWindows\WGLContext.cpp" />
     <ClCompile Include="Source\Platform\OSWindows\WindowsConditionVariable.cpp" />
     <ClCompile Include="Source\Platform\OSWindows\WindowsFileSystem.cpp" />
     <ClCompile Include="Source\Platform\OSWindows\WindowsMutex.cpp" />
     <ClCompile Include="Source\Platform\OSWindows\WindowsPlatform.cpp" />
+    <ClCompile Include="Source\Platform\OSWindows\WindowsThread.cpp" />
     <ClCompile Include="Vendor\D3D12MemoryAllocator\D3D12MemAlloc.cpp" />
     <ClCompile Include="Vendor\VulkanMemoryAllocator\vk_mem_alloc.cpp" />
     <ClCompile Include="Vendor\stb\stb_image.cpp" />

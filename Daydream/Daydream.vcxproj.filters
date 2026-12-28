@@ -219,6 +219,9 @@
     <ClInclude Include="Source\Base\Threading\Mutex.h">
       <Filter>Source\Base\Threading</Filter>
     </ClInclude>
+    <ClInclude Include="Source\Base\Threading\Thread.h">
+      <Filter>Source\Base\Threading</Filter>
+    </ClInclude>
     <ClInclude Include="Source\Base\Time\TimeStep.h">
       <Filter>Source\Base\Time</Filter>
     </ClInclude>
@@ -1370,6 +1373,9 @@
     <ClCompile Include="Source\Platform\OSPosix\PosixMutex.cpp">
       <Filter>Source\Platform\OSPosix</Filter>
     </ClCompile>
+    <ClCompile Include="Source\Platform\OSPosix\PosixThread.cpp">
+      <Filter>Source\Platform\OSPosix</Filter>
+    </ClCompile>
     <ClCompile Include="Source\Platform\OSWindows\WGLContext.cpp">
       <Filter>Source\Platform\OSWindows</Filter>
     </ClCompile>
@@ -1383,6 +1389,9 @@
       <Filter>Source\Platform\OSWindows</Filter>
     </ClCompile>
     <ClCompile Include="Source\Platform\OSWindows\WindowsPlatform.cpp">
+      <Filter>Source\Platform\OSWindows</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Platform\OSWindows\WindowsThread.cpp">
       <Filter>Source\Platform\OSWindows</Filter>
     </ClCompile>
     <ClCompile Include="Vendor\D3D12MemoryAllocator\D3D12MemAlloc.cpp">

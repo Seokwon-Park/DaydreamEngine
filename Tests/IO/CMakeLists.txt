@@ -15,6 +15,7 @@ add_executable(IOTests
 	Source/StringIDTests.cpp
 	Source/MutexTests.cpp
 	Source/ConditionVariableTests.cpp
+	Source/ThreadTests.cpp
 	Source/DataTests.cpp
 	${DREAMTL}/Tests/Source/main.cpp
 	${SOURCE}/Base/StringID.cpp
@@ -30,7 +31,9 @@ add_executable(IOTests
 	${SOURCE}/Platform/OSWindows/WindowsMutex.cpp
 	${SOURCE}/Platform/OSPosix/PosixMutex.cpp
 	${SOURCE}/Platform/OSWindows/WindowsConditionVariable.cpp
-	${SOURCE}/Platform/OSPosix/PosixConditionVariable.cpp)
+	${SOURCE}/Platform/OSPosix/PosixConditionVariable.cpp
+	${SOURCE}/Platform/OSWindows/WindowsThread.cpp
+	${SOURCE}/Platform/OSPosix/PosixThread.cpp)
 
 option(SANITIZE "Address, UndefinedBehavior 검사 (Windows 제외)" ON)
 

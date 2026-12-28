@@ -8,7 +8,6 @@
 #include <memory>
 #include <algorithm>
 #include <functional>
-#include <thread>
 #include <shared_mutex>
 
 #include <bit>

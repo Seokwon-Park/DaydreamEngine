@@ -1,6 +1,7 @@
 #pragma once
 
 #include "Base/Threading/ConditionVariable.h"
+#include "Base/Threading/Thread.h"
 
 namespace Daydream
 {
@@ -19,13 +20,12 @@ namespace Daydream
 		void Submit(RenderCommandQueue* _queue, RenderContext* _context, UniqueFunction<void()> _onComplete);
 		void WaitIdle();
 
-		bool IsRunning() const { return isRunning; }
 	protected:
 
 	private:
-		void WorkerLoop(std::stop_token _stopToken);
+		void WorkerLoop();
 
-		std::jthread workerThread;
+		Thread workerThread;
 
 		struct SubmittedQueue
 		{
@@ -42,6 +42,6 @@ namespace Daydream
 		ConditionVariable idleCV;
 		std::atomic<UInt32> inFlightCount = 0;
 
-		std::atomic<bool> isRunning = false;
+		std::atomic<bool> isRunning = false; // false로 바꿀 때는 queueMutex를 잠근다
 	};
 }
