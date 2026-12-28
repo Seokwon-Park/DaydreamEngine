@@ -1,52 +1,64 @@
 # DaydreamEngine
 <img width="300" height="300" alt="Daydream Icon" src="https://github.com/user-attachments/assets/ab7b46c6-c115-482a-bb7c-4e57d9e7350c" />
 
+3D game engine and editor in C++20
+
 ## Features
-- **Traditional Entity-Component Architecture**
-- **Cross-Platform Support:** Powered by GLFW (Currently Windows 10)
-- **Multi-Backend Rendering:**
-  - OpenGL 4.5
-  - DirectX 11 & 12
-  - Vulkan 1.4
-- **Unified Shader Workflow:** Write once in HLSL, cross-compiled via SPIRV-Cross for all backends.
+- **Graphics APIs:** OpenGL 4.5+, Direct3D 11, Direct3D 12, Vulkan 1.4
+- **Rendering:** Render graph, deferred PBR, shadow map, image-based lighting
+- **Shaders:** HLSL source, converted with DXC and SPIRV-Cross
+- **ECS:** [DreamECS](https://github.com/Seokwon-Park/DreamECS)
+- **Editor UI:** [ReverieGUI](https://github.com/Seokwon-Park/ReverieGUI)
+- **Window and input:** [Liminal](https://github.com/Seokwon-Park/Liminal)
 
-## Environment
-This project has been developed and tested in the following environment:
+Not implemented: scene save/load, undo, play mode
 
-* **OS:** Windows 10 (64-bit)
-* **IDE:** Visual Studio 2022
-* **GPU Tested:** NVIDIA Geforce RTX 2070 SUPER
-  
-## Prerequisites
-To build and run the engine, you need:
+## Requirements
+- Windows 64-bit
+- Visual Studio 2026 (Desktop development with C++)
+- Windows SDK
+- Vulkan SDK 1.4.321.1+, including "Shader Toolchain Debug Symbols" (required for every graphics API)
 
-* **Windows 10**
-* **Visual Studio 2022** (Desktop development with C++)
-* **SDKs:**
-    * **Vulkan SDK:** 1.4.321.1 or higher (Required for Vulkan backend)
-    * **Windows SDK:** Latest version (Required for DX11/12)
+Tested on Windows 11, GeForce RTX 5060 and RTX 2070 SUPER
 
-## Getting Started
+## Build
 
-### 1. Clone the Repository
-Use the `--recursive` flag to verify that all dependencies are loaded correctly.
-
-Clone the repository
+### Clone
 ```bash
 git clone --recursive https://github.com/Seokwon-Park/DaydreamEngine
+cd DaydreamEngine
 ```
 
-If you have already cloned the repository non-recursively, you can initialize the submodules with the following command:
+Submodules only:
 ```bash
 git submodule update --init --recursive
 ```
 
-### 2. Generate Project Files
-Run the script to generate the Visual Studio solution files.
+### Command line
+```bat
+Setup\CheckEnv.bat
+.\Build.bat Release
+```
 
-Execute Win-GenProjects.bat (Windows Only).
+Default configuration: Debug
 
-Open the generated solution file (e.g., DaydreamEngine.sln) in Visual Studio 2022.
+### Visual Studio
+1. Run `Win-GenProjects.bat`
+2. Open `Daydream.slnx`
+3. Set `DaydreamEditor` as the startup project
+4. Build
 
-Set DaydreamEditor as the startup project and build.
+## Run
+Working directory: `DaydreamEditor`
 
+```bat
+cd DaydreamEditor
+..\Build\Bin\Release\DaydreamEditor\DaydreamEditor.exe --api vulkan
+```
+
+| Option | Description |
+|---|---|
+| `--api <name>` | `opengl` (default), `d3d11`, `d3d12`, `vulkan` |
+| `--size <WxH>` | Window size (default `1280x720`) |
+| `--frames <count>` | Exit after this many frames |
+| `--help` | Show options |
