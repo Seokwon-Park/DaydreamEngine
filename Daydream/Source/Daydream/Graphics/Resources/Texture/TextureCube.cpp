@@ -1,7 +1,7 @@
 #include "DaydreamPCH.h"
 #include "TextureCube.h"
 
-#include "Daydream/Graphics/Core/Renderer.h"
+#include "Daydream/Graphics/Core/RenderDevice.h"
 #include "Daydream/Graphics/Utility/ImageLoader.h"
 
 namespace Daydream

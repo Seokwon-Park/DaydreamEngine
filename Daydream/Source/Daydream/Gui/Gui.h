@@ -8,6 +8,7 @@ namespace Daydream
 	class DaydreamWindow;
 	class GuiRenderer;
 	class RenderDevice;
+	class Renderer;
 	class Swapchain;
 
 	// ReverieGUI의 한 프레임을 만들어 렌더 스레드로 보낸다.
@@ -15,7 +16,7 @@ namespace Daydream
 	class Gui
 	{
 	public:
-		Gui(DaydreamWindow& _window, RenderDevice& _device); // 렌더러를 만든 뒤에 만든다
+		Gui(DaydreamWindow& _window, RenderDevice& _device); // 장치는 이것보다 오래 살아야 한다
 		~Gui(); // GPU가 GUI를 다 그린 뒤에 지운다
 
 		Gui(const Gui&) = delete;
@@ -25,11 +26,11 @@ namespace Daydream
 
 		// BeginGui와 EndGui 사이에서 GetContext에 화면을 그린다
 		void BeginGui(Float32 _deltaTime);
-		void EndGui(CommandRecorder& _recorder);
+		void EndGui(CommandRecorder& _recorder, const Swapchain& _swapchain); // _swapchain은 메인 창의 것
 		// EndGui에서 만든 그림을 그린다. EndGui는 렌더 타겟을 열기 전에, 이것은 연 뒤에 부른다
 		void RenderGui(CommandRecorder& _recorder);
 		// 메인 창 밖으로 끌어낸 창들을 저마다의 OS 창에 그린다. 메인 창의 EndFrame 뒤, Submit 전에 부른다
-		void RenderDetachedWindows(CommandRecorder& _recorder);
+		void RenderDetachedWindows(Renderer& _renderer);
 	private:
 		// 밖으로 끌어낸 창이 쓰는 OS 창 하나. 닫히면 다음 창에 다시 쓴다
 		struct DetachedTarget

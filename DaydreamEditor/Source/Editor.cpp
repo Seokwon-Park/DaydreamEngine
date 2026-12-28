@@ -8,7 +8,7 @@
 namespace Daydream
 {
 	Editor::Editor(Engine& _engine, ConsolePanel& _consolePanel, const ComponentList& _components)
-		: window(_engine.GetWindow()), assetManager(_engine.GetAssetManager()), input(_engine.GetWindow()), gui(_engine.GetGuiContext()), requestExit([&_engine]() { _engine.RequestExit(); })
+		: window(_engine.GetWindow()), renderer(_engine.GetRenderer()), assetManager(_engine.GetAssetManager()), input(_engine.GetWindow()), gui(_engine.GetGuiContext()), requestExit([&_engine]() { _engine.RequestExit(); })
 	{
 		editorCamera = MakeUnique<EditorCamera>();
 		editorCamera->SetPosition({ 0.0f,0.0f,-2.0f });
@@ -16,7 +16,7 @@ namespace Daydream
 		activeScene = MakeUnique<Scene>();
 		activeScene->name = "MainScene";
 
-		sceneRenderer = MakeUnique<SceneRenderer>(_engine.GetRenderDevice(), Renderer::GetFrameResources(), assetManager);
+		sceneRenderer = MakeUnique<SceneRenderer>(_engine.GetRenderDevice(), renderer.GetFrameResources(), assetManager);
 
 		CreateDefaultScene();
 
@@ -88,7 +88,7 @@ namespace Daydream
 		sceneData.scene = activeScene.Get();
 		sceneData.width = static_cast<UInt32>(viewportPanel->GetSize().x);
 		sceneData.height = static_cast<UInt32>(viewportPanel->GetSize().y);
-		sceneRenderer->RenderScene(Renderer::GetRecorder(), sceneData);
+		sceneRenderer->RenderScene(renderer.GetRecorder(), sceneData);
 	}
 
 	void Editor::DrawGui()
@@ -153,7 +153,7 @@ namespace Daydream
 			if (Reverie::MenuItem(_gui, "Render Graph", { .checked = renderGraphPanel->IsOpen() })) renderGraphPanel->SetOpen(!renderGraphPanel->IsOpen());
 			if (Reverie::MenuItem(_gui, "Test", { .checked = isTestOpen })) isTestOpen = !isTestOpen;
 			Reverie::Separator(_gui);
-			if (Reverie::MenuItem(_gui, "VSync", { .checked = window.IsVSync() })) Renderer::SetVSync(&window, !window.IsVSync());
+			if (Reverie::MenuItem(_gui, "VSync", { .checked = window.IsVSync() })) renderer.SetVSync(window, !window.IsVSync());
 			Reverie::Separator(_gui);
 			if (Reverie::MenuItem(_gui, "Reset Layout")) SetDefaultDockLayout(_gui);
 		}

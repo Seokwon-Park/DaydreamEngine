@@ -3,7 +3,6 @@
 
 #include "glad/glad.h"
 
-#include "Daydream/Graphics/Core/Renderer.h"
 #include "OpenGLUtility.h"
 
 namespace Daydream

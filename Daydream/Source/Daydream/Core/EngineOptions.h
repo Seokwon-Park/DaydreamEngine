@@ -12,6 +12,7 @@ namespace Daydream
 		UInt32 width = 1280;                                   // --size
 		UInt32 height = 720;
 		UInt32 frameCount = 0;                                 // --frames. 이만큼 그리고 끝낸다. 0이면 창을 닫을 때까지 그린다
+		bool useRenderThread = true;                           // --no-render-thread. 끄면 메인 스레드가 그린다. 그리는 순서는 같다
 		bool isHelpRequested = false;                          // --help
 	};
 

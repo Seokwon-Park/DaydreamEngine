@@ -1,99 +1,61 @@
 #include "DaydreamPCH.h"
-#include "Daydream/Graphics/Core/Renderer.h"
+#include "Renderer.h"
+
 #include "Daydream/Graphics/Core/DeletionQueue.h"
 #include "Daydream/Graphics/Core/UploadQueue.h"
 
-#include "Daydream/Scene/Scene.h"
-#include "Daydream/Graphics/Utility/ModelLoader.h"
-
-#include "Daydream/Graphics/Resources/Mesh.h"
-
-
 namespace Daydream
 {
-	//Renderer* Renderer::instance = nullptr;
-
-	void Renderer::Init(RenderDevice& _device)
+	Renderer::Renderer(RenderDevice& _device, bool _useRenderThread)
+		: device(_device), context(_device.CreateContext()), frameResources(MakeUnique<FrameResources>(_device)), useRenderThread(_useRenderThread)
 	{
-		renderDevice = &_device;
-
 		// 초기 데이터를 올리는 명령이 다음 프레임에 기록되므로 한 프레임 더 기다린다.
 		// 메인 창 밖의 창들은 메인 창의 명령 뒤에 제출되어 메인 창의 펜스로는 끝났는지 알 수 없으므로 또 한 프레임 더 기다린다
 		DeletionQueue::Init(MaxFramesInFlight + 2);
 
-		renderContext = renderDevice->CreateContext();
-
-		frameResources = MakeUnique<FrameResources>(_device);
 		// 업로드 버퍼는 메인 스레드가 바로 쓰므로 GPU가 다 읽은 뒤에 다시 내줘야 한다.
 		// 복사는 다음 프레임에 기록되고(+1), 렌더 스레드는 메인 스레드보다, GPU는 렌더 스레드보다 늦다
-		_device.GetUploadQueue().SetReuseDelay(1 + MaxCommandListsInFlight + MaxFramesInFlight);
+		device.GetUploadQueue().SetReuseDelay(1 + MaxCommandListsInFlight + MaxFramesInFlight);
 
 		commandQueues.Resize(MaxCommandListsInFlight);
-		for (auto& commandList : commandQueues)
+		for (auto& commandQueue : commandQueues)
 		{
-			commandList = MakeUnique<RenderCommandQueue>();
+			commandQueue = MakeUnique<RenderCommandQueue>();
 		}
-
-		// memory_order_relaxed는 동기화 순서가 중요하지 않은 단순 초기화에 사용
-		for (auto& queueBusy : commandQueueBusyFlags)
-		{
-			queueBusy.store(false, std::memory_order_relaxed);
-		}
-
-		recordingQueueIndex = 0;
 		recorder.queue = commandQueues[recordingQueueIndex].Get();
 
-		renderThread = MakeUnique<RenderThread>();
 		if (useRenderThread)
 		{
-			renderThread->Start();
+			renderThread.Start();
 		}
+	}
+
+	Renderer::~Renderer()
+	{
+		StopRenderThread();
+
+		frameResources.Reset();
+		device.GetUploadQueue().Clear();
+		// 실행되지 못한 명령이 리소스를 붙잡고 있을 수 있으므로 먼저 버린다
+		commandQueues.Clear();
+
+		// 장치와 컨텍스트가 살아 있는 동안 남은 리소스를 모두 삭제
+		device.WaitIdle();
+		device.ClearCaches();
+		DeletionQueue::Shutdown();
+
+		context.Reset();
+		swapchains.Clear();
 	}
 
 	void Renderer::PostInit(ShaderPipeline* _resizePipeline, const Mesh* _quadMesh)
 	{
 		if (useRenderThread)
 		{
-			renderContext->EnableThreadedRendering();
+			context->EnableThreadedRendering();
 		}
 
-		renderContext->SetMipGenerationAssets(_resizePipeline, _quadMesh);
-	}
-
-	void Renderer::Shutdown()
-	{
-		if (renderDevice == nullptr)
-		{
-			return;
-		}
-
-		EnableRenderThread(false);
-		renderThread = nullptr;
-
-		frameResources.Reset();
-		renderDevice->GetUploadQueue().Clear();
-		// 실행되지 못한 명령이 리소스를 붙잡고 있을 수 있으므로 먼저 버린다
-		recorder.queue = nullptr;
-		commandQueues.Clear();
-
-		// 장치와 컨텍스트가 살아 있는 동안 남은 리소스를 모두 삭제
-		renderDevice->WaitIdle();
-		renderDevice->ClearCaches();
-		DeletionQueue::Shutdown();
-
-		renderContext.Reset();
-		windowSwapchainMap.Clear();
-		renderDevice = nullptr;
-		//delete instance;
-		//instance = nullptr;
-	}
-
-	void Renderer::WaitGPUIdle()
-	{
-		if (renderDevice != nullptr)
-		{
-			renderDevice->WaitIdle();
-		}
+		context->SetMipGenerationAssets(_resizePipeline, _quadMesh);
 	}
 
 	bool Renderer::CreateSwapchain(DaydreamWindow& _window)
@@ -101,101 +63,83 @@ namespace Daydream
 		SwapchainDesc desc;
 		desc.width = _window.GetWidth();
 		desc.height = _window.GetHeight();
-		desc.imageCount = Renderer::MaxFramesInFlight;
+		desc.imageCount = MaxFramesInFlight;
 		desc.format = RenderFormat::R8G8B8A8_UNORM;
 		desc.isFullscreen = false;
 		desc.isVSync = _window.IsVSync();
 
-		UniquePtr<Swapchain> swapchain = renderDevice->CreateSwapchain(_window.GetOSWindow(), desc);
+		UniquePtr<Swapchain> swapchain = device.CreateSwapchain(_window.GetOSWindow(), desc);
 		if (swapchain == nullptr) return false;
-		windowSwapchainMap.Add(&_window, Move(swapchain));
+		swapchains.Add(&_window, Move(swapchain));
 		return true;
 	}
 
-	void Renderer::OnSwapchainResize(DaydreamWindow* _window, UInt32 _width, UInt32 _height)
+	void Renderer::OnSwapchainResize(DaydreamWindow& _window, UInt32 _width, UInt32 _height)
 	{
-		//renderContext->SetViewport(0, 0, _width, _height);
-		Swapchain* swapchain = windowSwapchainMap[_window].Get();
 		// 렌더 스레드가 앞 프레임을 그리는 동안 크기가 바뀌지 않도록 명령으로 보낸다
-		recorder.Record([swapchain, _width, _height](RenderContext&)
+		recorder.Record([swapchain = &FindSwapchain(_window), _width, _height](RenderContext&)
 			{
 				swapchain->ResizeSwapchain(_width, _height);
 			});
 	}
 
-	void Renderer::SetVSync(DaydreamWindow* _window, bool _enabled)
+	void Renderer::SetVSync(DaydreamWindow& _window, bool _enabled)
 	{
-		_window->SetVSync(_enabled);
-		Swapchain* swapchain = windowSwapchainMap[_window].Get();
+		_window.SetVSync(_enabled);
 		// 렌더 스레드가 화면에 내는 동안 바뀌지 않도록 명령으로 보낸다
-		recorder.Record([swapchain, _enabled](RenderContext&)
+		recorder.Record([swapchain = &FindSwapchain(_window), _enabled](RenderContext&)
 			{
 				swapchain->SetVSync(_enabled);
 			});
 	}
 
-	void Renderer::EnableRenderThread(bool _enabled)
+	void Renderer::BeginFrame(DaydreamWindow& _window)
 	{
-		if (renderThread)
-		{
-			if (_enabled)
-			{
-				renderThread->Start();
-			}
-			else
-			{
-				// 제출한 명령을 모두 실행한 뒤에 멈춘다
-				renderThread->Stop();
-			}
-		}
-		useRenderThread = _enabled;
-	}
-
-	void Renderer::WaitForRenderThread()
-	{
-		if (useRenderThread && renderThread)
-		{
-			renderThread->WaitIdle();
-		}
-	}
-
-	void Renderer::BeginFrame(DaydreamWindow* _window)
-	{
-		Swapchain* swapchain = windowSwapchainMap[_window].Get();
-		const UInt32 frame = currentLoop;
-		recorder.Record([swapchain, frame](RenderContext& _context)
+		recorder.Record([swapchain = &FindSwapchain(_window), frame = recordingFrame](RenderContext& _context)
 			{
 				swapchain->BeginFrame();
 				_context.AcquireResources();
 				// 방금 (frame - MaxFramesInFlight)번 프레임까지 GPU 작업이 끝난 것을 확인했다
 				DeletionQueue::Flush(frame);
 				_context.SetActiveCommandList(swapchain->GetCurrentCommandList());
-				//clear CapturedBuffer Safe
-				//renderContext->ReleaseCapturedBuffer();
 			});
 	}
 
-	void Renderer::BeginFrame(Swapchain* _swapchain)
+	void Renderer::EndFrame(DaydreamWindow& _window)
 	{
-		recorder.Record([_swapchain](RenderContext& _context)
+		EndFrame(FindSwapchain(_window));
+	}
+
+	void Renderer::BeginFrame(Swapchain& _swapchain)
+	{
+		recorder.Record([swapchain = &_swapchain](RenderContext& _context)
 			{
-				_swapchain->BeginFrame();
-				_context.SetActiveCommandList(_swapchain->GetCurrentCommandList());
+				swapchain->BeginFrame();
+				_context.SetActiveCommandList(swapchain->GetCurrentCommandList());
 			});
 	}
 
-	void Renderer::EndFrame(DaydreamWindow* _window)
+	void Renderer::EndFrame(Swapchain& _swapchain)
 	{
-		EndFrame(windowSwapchainMap[_window].Get());
-	}
-
-	void Renderer::EndFrame(Swapchain* _swapchain)
-	{
-		recorder.Record([_swapchain](RenderContext&)
+		recorder.Record([swapchain = &_swapchain](RenderContext&)
 			{
-				_swapchain->EndFrame();
-				_swapchain->Present();
+				swapchain->EndFrame();
+				swapchain->Present();
 			});
+	}
+
+	void Renderer::WaitForRenderThread()
+	{
+		if (useRenderThread)
+		{
+			renderThread.WaitIdle();
+		}
+	}
+
+	void Renderer::StopRenderThread()
+	{
+		renderThread.Stop();
+		useRenderThread = false;
 	}
 
 	void Renderer::Submit()
@@ -204,17 +148,17 @@ namespace Daydream
 		const UInt32 submittedQueueIndex = recordingQueueIndex;
 		RenderCommandQueue* submittedQueue = commandQueues[submittedQueueIndex].Get();
 
-		if (useRenderThread && renderThread)
+		if (useRenderThread)
 		{
 			// 큐의 상태를 사용중으로 잠금
 			// memory_order_release는 이 시점 이전의 모든 메모리 기록이 다른 스레드에게 확실히 보이도록 보장
 			commandQueueBusyFlags[submittedQueueIndex].store(true, std::memory_order_release);
 
 			// 메인 스레드가 만든 리소스를 렌더 스레드에서 쓸 수 있게 한다
-			renderContext->PublishResources();
+			context->PublishResources();
 
 			// 렌더스레드에 비동기 실행 요청 + 작업이 끝나면 실행할 함수
-			renderThread->Submit(submittedQueue, renderContext.Get(), [submittedQueueIndex]()
+			renderThread.Submit(submittedQueue, context.Get(), [this, submittedQueueIndex]()
 				{
 					// [렌더 스레드에서 실행됨] 작업이 끝났으므로 큐 상태를 '사용 가능(false)'으로 변경
 					// 메인 스레드가 신호를 놓치지 않도록 잠근 상태에서 바꾼다
@@ -230,7 +174,7 @@ namespace Daydream
 			recordingQueueIndex = (recordingQueueIndex + 1) % MaxCommandListsInFlight;
 			recorder.queue = commandQueues[recordingQueueIndex].Get();
 			std::unique_lock<std::mutex> lock(commandQueueStateMutex);
-			commandQueueStateCV.wait(lock, []()
+			commandQueueStateCV.wait(lock, [this]()
 				{
 					// 메인 스레드가 다음으로 쓰려고 하는 큐를, 렌더 스레드가 아직도 지우지 못하고있다면
 					// 메인 스레드는 CPU를 점유하지 않고 여기서 대기
@@ -241,11 +185,12 @@ namespace Daydream
 		else
 		{
 			// 렌더 스레드를 켰을 때와 같은 순서로, 모아 둔 것을 여기서 실행한다
-			submittedQueue->Execute(*renderContext);
+			submittedQueue->Execute(*context);
 		}
-		currentLoop += 1;
-		frameResources->SetRecordingFrame(currentLoop);
-		DeletionQueue::SetRecordingFrame(currentLoop);
-		renderDevice->SetRecordingFrame(currentLoop);
+
+		recordingFrame += 1;
+		frameResources->SetRecordingFrame(recordingFrame);
+		DeletionQueue::SetRecordingFrame(recordingFrame);
+		device.SetRecordingFrame(recordingFrame);
 	}
 }

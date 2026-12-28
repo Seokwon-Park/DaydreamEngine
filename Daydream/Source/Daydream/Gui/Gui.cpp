@@ -50,15 +50,14 @@ namespace Daydream
 		context->BeginFrame(_deltaTime, { static_cast<Float32>(window.GetWidth()), static_cast<Float32>(window.GetHeight()) });
 	}
 
-	void Gui::EndGui(CommandRecorder& _recorder)
+	void Gui::EndGui(CommandRecorder& _recorder, const Swapchain& _swapchain)
 	{
 		context->EndFrame();
 		platform->Update();
 
 		// 다음 프레임을 만드는 동안 렌더 스레드가 그릴 수 있게 복사해서 넘긴다
-		const Swapchain* swapchain = Renderer::GetSwapchain(&window);
 		snapshot = MakeUnique<Reverie::DrawDataSnapshot>(context->GetDrawData());
-		_recorder.Record([renderer = guiRenderer.Get(), drawing = snapshot.Get(), swapchain](RenderContext& _context)
+		_recorder.Record([renderer = guiRenderer.Get(), drawing = snapshot.Get(), swapchain = &_swapchain](RenderContext& _context)
 			{
 				// UI를 만든 뒤에 창의 크기가 바뀌었으면 실제로 그릴 화면에 맞춘다
 				drawing->SetDisplaySize({ static_cast<Float32>(swapchain->GetWidth()), static_cast<Float32>(swapchain->GetHeight()) });
@@ -75,8 +74,9 @@ namespace Daydream
 			});
 	}
 
-	void Gui::RenderDetachedWindows(CommandRecorder& _recorder)
+	void Gui::RenderDetachedWindows(Renderer& _renderer)
 	{
+		CommandRecorder& recorder = _renderer.GetRecorder();
 		const std::span<const Reverie::LiminalDetachedWindow> windows = platform->GetDetachedWindows();
 		detachedTargets.Resize(static_cast<UInt32>(windows.size()));
 		for (UInt32 i = 0; i < windows.size(); i++)
@@ -88,7 +88,7 @@ namespace Daydream
 				// 메인 창에 다시 그린 뒤에 사라지게 해서, 메인 창으로 돌아가는 패널이 깜빡이지 않게 한다
 				if (target.isRevealed)
 				{
-					_recorder.Record([window](RenderContext&) { window->SetCloaked(true); });
+					recorder.Record([window](RenderContext&) { window->SetCloaked(true); });
 					target.isRevealed = false;
 				}
 				target.isFailed = false;
@@ -107,7 +107,7 @@ namespace Daydream
 				desc.imageCount = Renderer::MaxFramesInFlight;
 				desc.format = RenderFormat::R8G8B8A8_UNORM;
 				desc.isVSync = false; // 메인 창이 이미 기다린다. 창마다 기다리면 창의 수만큼 느려진다
-				Renderer::WaitForRenderThread();
+				_renderer.WaitForRenderThread();
 				target.swapchain = device.CreateSwapchain(LiminalWindow::GetOSHandle(*window), desc);
 				if (target.swapchain == nullptr)
 				{
@@ -120,7 +120,7 @@ namespace Daydream
 			{
 				if (target.width != 0) // 방금 만든 것은 이미 이 크기다
 				{
-					_recorder.Record([swapchain, width, height](RenderContext&) { swapchain->ResizeSwapchain(width, height); });
+					recorder.Record([swapchain, width, height](RenderContext&) { swapchain->ResizeSwapchain(width, height); });
 				}
 				target.width = width;
 				target.height = height;
@@ -128,24 +128,24 @@ namespace Daydream
 
 			const UInt32 index = i + 1; // 0은 메인 창이다
 			UniquePtr<Reverie::DrawDataSnapshot> drawing = MakeUnique<Reverie::DrawDataSnapshot>(content.drawData);
-			Renderer::BeginFrame(swapchain);
-			_recorder.Record([renderer = guiRenderer.Get(), drawing = drawing.Get(), swapchain, index](RenderContext& _context)
+			_renderer.BeginFrame(*swapchain);
+			recorder.Record([renderer = guiRenderer.Get(), drawing = drawing.Get(), swapchain, index](RenderContext& _context)
 				{
 					drawing->SetDisplaySize({ static_cast<Float32>(swapchain->GetWidth()), static_cast<Float32>(swapchain->GetHeight()) });
 					renderer->Prepare(_context.GetActiveCommandList(), drawing->Get(), index);
 				});
 			const UInt32 background = content.background.rgba;
-			_recorder.BeginRendering(*swapchain, Color((background & 0xFF) / 255.0f, (background >> 8 & 0xFF) / 255.0f, (background >> 16 & 0xFF) / 255.0f, 1.0f));
-			_recorder.Record([renderer = guiRenderer.Get(), drawing = Move(drawing), index](RenderContext& _context)
+			recorder.BeginRendering(*swapchain, Color((background & 0xFF) / 255.0f, (background >> 8 & 0xFF) / 255.0f, (background >> 16 & 0xFF) / 255.0f, 1.0f));
+			recorder.Record([renderer = guiRenderer.Get(), drawing = Move(drawing), index](RenderContext& _context)
 				{
 					renderer->Render(_context.GetActiveCommandList(), drawing->Get(), index);
 				});
-			_recorder.EndRendering(RenderingInfo());
-			Renderer::EndFrame(swapchain);
+			recorder.EndRendering(RenderingInfo());
+			_renderer.EndFrame(*swapchain);
 
 			if (!target.isRevealed)
 			{
-				_recorder.Record([window](RenderContext&) { window->SetCloaked(false); });
+				recorder.Record([window](RenderContext&) { window->SetCloaked(false); });
 				target.isRevealed = true;
 			}
 		}

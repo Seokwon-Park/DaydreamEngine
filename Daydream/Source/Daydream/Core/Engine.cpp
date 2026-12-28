@@ -21,14 +21,16 @@ namespace Daydream
 			window->SetEventCallback([](Event&) {});
 		}
 
-		// 시작하다가 실패하면 BeginFrame을 거치지 않고 여기로 온다
-		Renderer::EnableRenderThread(false);
-
-		Renderer::WaitGPUIdle();
+		// 시작하다가 실패하면 BeginFrame을 거치지 않고 여기로 온다. 렌더러를 만들기 전일 수도 있다
+		if (renderer != nullptr)
+		{
+			renderer->StopRenderThread();
+			renderDevice->WaitIdle();
+		}
 
 		gui.Reset();
 		assetManager.Reset();
-		Renderer::Shutdown();
+		renderer.Reset();
 		renderDevice.Reset();
 		window.Reset();
 	}
@@ -48,7 +50,7 @@ namespace Daydream
 			return false;
 		}
 
-		if (!InitRenderer(_options.rendererAPI))
+		if (!InitRenderer(_options))
 		{
 			DAYDREAM_CORE_ERROR("Failed To Initialize Renderer!");
 			return false;
@@ -66,7 +68,7 @@ namespace Daydream
 
 		gui = MakeUnique<Gui>(*window, *renderDevice);
 
-		Renderer::PostInit(assetManager->GetAsset<ShaderPipeline>(AssetDefaults::ResizePipelineHandle), assetManager->GetAsset<Mesh>(AssetDefaults::QuadMeshHandle));
+		renderer->PostInit(assetManager->GetAsset<ShaderPipeline>(AssetDefaults::ResizePipelineHandle), assetManager->GetAsset<Mesh>(AssetDefaults::QuadMeshHandle));
 
 		frameLimit = _options.frameCount;
 		isRunning = true;
@@ -78,14 +80,14 @@ namespace Daydream
 		if (!isRunning)
 		{
 			// 렌더 스레드가 아직 그리는 중일 수 있으므로, 부른 쪽이 쓰던 것을 지우기 전에 멈춘다
-			Renderer::EnableRenderThread(false);
+			renderer->StopRenderThread();
 			return false;
 		}
 
 		timeStep.UpdateTime();
 
-		Renderer::BeginFrame(window.Get());
-		renderDevice->GetUploadQueue().RecordPending(Renderer::GetRecorder());
+		renderer->BeginFrame(*window);
+		renderDevice->GetUploadQueue().RecordPending(renderer->GetRecorder());
 
 		gui->BeginGui(timeStep.GetDeltaTime());
 		return true;
@@ -94,16 +96,17 @@ namespace Daydream
 	void Engine::EndFrame()
 	{
 		// 패널이 방금 불러온 텍스처도 이번 프레임에 그리므로, 그리기 전에 데이터를 올린다
-		CommandRecorder& recorder = Renderer::GetRecorder();
+		CommandRecorder& recorder = renderer->GetRecorder();
+		const Swapchain& swapchain = renderer->GetSwapchain(*window);
 		renderDevice->GetUploadQueue().RecordPending(recorder);
-		gui->EndGui(recorder);
+		gui->EndGui(recorder, swapchain);
 
-		recorder.BeginRendering(*Renderer::GetSwapchain(window.Get()), Color::Blue);
+		recorder.BeginRendering(swapchain, Color::Blue);
 		gui->RenderGui(recorder);
 		recorder.EndRendering(RenderingInfo());
-		Renderer::EndFrame(window.Get());
-		gui->RenderDetachedWindows(recorder);
-		Renderer::Submit();
+		renderer->EndFrame(*window);
+		gui->RenderDetachedWindows(*renderer);
+		renderer->Submit();
 
 		window->OnUpdateInputState();
 		window->OnUpdate();
@@ -132,12 +135,12 @@ namespace Daydream
 		return true;
 	}
 
-	bool Engine::InitRenderer(RendererAPIType _rendererAPI)
+	bool Engine::InitRenderer(const EngineOptions& _options)
 	{
-		renderDevice = RenderDevice::Create(_rendererAPI);
+		renderDevice = RenderDevice::Create(_options.rendererAPI);
 		if (renderDevice == nullptr)
 		{
-			DAYDREAM_CORE_ERROR("Unsupported graphics API! ({0})", static_cast<Int32>(_rendererAPI));
+			DAYDREAM_CORE_ERROR("Unsupported graphics API! ({0})", static_cast<Int32>(_options.rendererAPI));
 			return false;
 		}
 		if (!renderDevice->Init())
@@ -151,8 +154,8 @@ namespace Daydream
 		DAYDREAM_RENDERER_INFO("  GPU Info: {0}", info.physicalDeviceInfo);
 		DAYDREAM_RENDERER_INFO("  Version: {0}", info.version);
 
-		Renderer::Init(*renderDevice);
-		return Renderer::CreateSwapchain(*window);
+		renderer = MakeUnique<Renderer>(*renderDevice, _options.useRenderThread);
+		return renderer->CreateSwapchain(*window);
 	}
 
 	void Engine::OnEvent(Event& _event)
@@ -181,7 +184,7 @@ namespace Daydream
 			return false;
 		}
 
-		Renderer::OnSwapchainResize(window.Get(), _event.GetWidth(), _event.GetHeight());
+		renderer->OnSwapchainResize(*window, _event.GetWidth(), _event.GetHeight());
 		return false;
 	}
 

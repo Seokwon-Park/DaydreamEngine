@@ -1,7 +1,7 @@
 #include "DaydreamPCH.h"
 #include "Material.h"
 
-#include "Daydream/Graphics/Core/Renderer.h"
+#include "Daydream/Graphics/Core/RenderDevice.h"
 #include "Daydream/Graphics/States/PipelineState/GraphicsPipelineState.h"
 
 namespace Daydream

@@ -1,92 +1,77 @@
 #pragma once
 
-#include "Base/StringID.h"
 #include "CommandRecorder.h"
 #include "FrameResources.h"
-#include "RenderCommandList.h"
 #include "RenderCommandQueue.h"
 #include "RenderThread.h"
 
 #include "Daydream/Core/Window.h"
-#include "Daydream/Graphics/Core/RenderDevice.h"
 #include "Daydream/Graphics/Core/RenderContext.h"
+#include "Daydream/Graphics/Core/RenderDevice.h"
 #include "Daydream/Graphics/Core/Swapchain.h"
-#include "Daydream/Graphics/Camera/Camera.h"
-#include "Daydream/Graphics/Resources/Texture/TextureView.h"
 
 namespace Daydream
 {
-	struct Scene;
+	// 프레임을 시작하고 끝내고, 적어 둔 명령을 렌더 스레드로 보낸다. 창마다 스왑체인을 갖는다.
+	// 무엇을 그리는지는 모른다. 그리는 쪽이 GetRecorder로 명령을 적는다. 메인 스레드에서만 부른다
 	class Renderer
 	{
 	public:
 		static constexpr UInt32 MaxFramesInFlight = 3;
 		static constexpr UInt32 MaxCommandListsInFlight = 3;
 
+		// 장치는 이것보다 오래 살아야 한다. 렌더 스레드를 쓰지 않으면 Submit을 부른 스레드가 명령을 실행한다
+		Renderer(RenderDevice& _device, bool _useRenderThread);
+		// GPU가 다 그리기를 기다린 뒤, 삭제를 미뤄 둔 리소스까지 모두 지운다. 리소스를 가진 것들을 먼저 지우고 부른다
+		~Renderer();
 
-		static void Init(RenderDevice& _device); // 장치는 Shutdown을 부를 때까지 살아 있어야 한다
-		static void PostInit(ShaderPipeline* _resizePipeline, const Mesh* _quadMesh); // 둘은 D3D12가 밉을 만들 때 쓴다
-		static void Shutdown();
+		Renderer(const Renderer&) = delete;
+		Renderer& operator=(const Renderer&) = delete;
 
-		static void WaitGPUIdle();
+		// 기본 에셋을 만든 뒤, 첫 프레임 전에 한 번 부른다. 받은 둘은 D3D12가 밉을 만들 때 쓴다
+		void PostInit(ShaderPipeline* _resizePipeline, const Mesh* _quadMesh);
 
-		static bool CreateSwapchain(DaydreamWindow& _window);
-		static const Swapchain* GetSwapchain(DaydreamWindow* _window) { return windowSwapchainMap[_window].Get(); }
-		static void OnSwapchainResize(DaydreamWindow* _window, UInt32 _width, UInt32 _height);
-		static void SetVSync(DaydreamWindow* _window, bool _enabled); // 지금 켜져 있는지는 창의 IsVSync로 안다
+		bool CreateSwapchain(DaydreamWindow& _window);
+		const Swapchain& GetSwapchain(DaydreamWindow& _window) { return FindSwapchain(_window); }
+		void OnSwapchainResize(DaydreamWindow& _window, UInt32 _width, UInt32 _height);
+		void SetVSync(DaydreamWindow& _window, bool _enabled); // 지금 켜져 있는지는 창의 IsVSync로 안다
 
-		static void BeginFrame(DaydreamWindow* _window);
-		static void EndFrame(DaydreamWindow* _window);
+		void BeginFrame(DaydreamWindow& _window);
+		void EndFrame(DaydreamWindow& _window);
 
 		// 메인 창 말고 다른 창에도 그릴 때 쓴다. 메인 창의 BeginFrame과 EndFrame이 끝난 뒤, Submit 전에 부른다
-		static void BeginFrame(Swapchain* _swapchain);
-		static void EndFrame(Swapchain* _swapchain);
+		void BeginFrame(Swapchain& _swapchain);
+		void EndFrame(Swapchain& _swapchain);
 
-		static void EnableRenderThread(bool _enabled);
+		void Submit();
+
+		CommandRecorder& GetRecorder() { return recorder; }
+		FrameResources& GetFrameResources() { return *frameResources; }
 
 		// 제출한 명령을 렌더 스레드가 모두 실행할 때까지 기다린다.
-		// 메인 스레드가 그래픽 장치를 직접 써야 할 때만 부를 것. 렌더 스레드가 꺼져 있으면 바로 돌아온다
-		static void WaitForRenderThread();
-		static bool IsRenderThreadEnabled() { return useRenderThread; }
-
-		static void Submit();
-
-
-		inline static UInt32 GetCurrentLoop() { return currentLoop; }
-
-		//static Renderer& Get() { return *instance; }
-		static CommandRecorder& GetRecorder() { return recorder; }
-		static FrameResources& GetFrameResources() { return *frameResources; }
+		// 메인 스레드가 그래픽 장치를 직접 써야 할 때만 부를 것. 렌더 스레드를 쓰지 않으면 바로 돌아온다
+		void WaitForRenderThread();
+		// 제출한 명령을 모두 실행한 뒤 렌더 스레드를 끝낸다. 그리는 데 쓰던 것을 지우기 전에 부른다
+		void StopRenderThread();
 	private:
-		Renderer() = default;
+		Swapchain& FindSwapchain(DaydreamWindow& _window) { return *swapchains[&_window]; }
 
-		inline static RenderDevice* renderDevice = nullptr;
-		inline static UniquePtr<RenderContext> renderContext = nullptr;
+		RenderDevice& device;
+		UniquePtr<RenderContext> context;
+		UniquePtr<FrameResources> frameResources;
+		HashMap<DaydreamWindow*, UniquePtr<Swapchain>> swapchains;
 
-		inline static UniquePtr<FrameResources> frameResources;
-		////////////////////////////////////////////////////////////////// 
-		// RenderThread
-		////////////////////////////////////////////////////////////////// 
-		inline static bool useRenderThread = true;
+		CommandRecorder recorder; // 지금 적고 있는 큐를 가리킨다
+		Array<UniquePtr<RenderCommandQueue>> commandQueues;
+		UInt32 recordingQueueIndex = 0;
+		UInt32 recordingFrame = 0;
 
-		inline static CommandRecorder recorder; // 지금 적고 있는 큐를 가리킨다
-		inline static Array<UniquePtr<RenderCommandQueue>> commandQueues;
-		//이 큐가 현재 렌더 스레드에서 사용중인지
-		inline static std::atomic<bool> commandQueueBusyFlags[MaxCommandListsInFlight];
-		// 렌더스레드와 충돌 방지
-		inline static std::mutex commandQueueStateMutex;
-		inline static std::condition_variable commandQueueStateCV;
+		// 큐마다 렌더 스레드가 쓰고 있는지. 메인 스레드는 다음에 적을 큐가 빌 때까지 기다린다
+		std::atomic<bool> commandQueueBusyFlags[MaxCommandListsInFlight] = {};
+		std::mutex commandQueueStateMutex;
+		std::condition_variable commandQueueStateCV;
 
-		inline static UniquePtr<RenderThread> renderThread = nullptr;
-		inline static UInt32 recordingQueueIndex = 0;
-		//////////////////////////////////////////////////////////////////////////////////
-
-		inline static UInt32 currentLoop = 0;
-
-		inline static HashMap<DaydreamWindow*, UniquePtr<Swapchain>> windowSwapchainMap;
-
-
+		bool useRenderThread;
+		RenderThread renderThread;
 	};
 }
-
-

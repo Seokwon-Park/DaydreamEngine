@@ -44,6 +44,7 @@ namespace Daydream
 		void DrawTestWindow(Reverie::Context& _gui);
 
 		DaydreamWindow& window;
+		Renderer& renderer;
 		AssetManager& assetManager;
 		Input input;
 		Reverie::Context& gui;
