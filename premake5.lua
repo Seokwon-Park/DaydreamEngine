@@ -44,7 +44,6 @@ workspace "Daydream"
 	IncludeDir["dxcompiler"] = "Daydream/Vendor/dxcompiler/include"
 	IncludeDir["VulkanMemoryAllocator"] = "Daydream/Vendor/VulkanMemoryAllocator"
 	IncludeDir["D3D12MemoryAllocator"] = "Daydream/Vendor/D3D12MemoryAllocator"
-	IncludeDir["stduuid"] = "Daydream/Vendor/stduuid/include"
 	IncludeDir["yaml"] = "Daydream/Vendor/yaml-cpp/include"
 	IncludeDir["xxHash"] = "Daydream/Vendor/xxHash"
 	IncludeDir["ReverieGUI"] = "Daydream/Vendor/ReverieGUI/Include"
@@ -111,7 +110,6 @@ project "Daydream"
 		"%{IncludeDir.dxcompiler}",
 		"%{IncludeDir.VulkanMemoryAllocator}",
 		"%{IncludeDir.D3D12MemoryAllocator}",
-		"%{IncludeDir.stduuid}",
 		"%{IncludeDir.yaml}",
 		"%{IncludeDir.xxHash}",
 		"%{IncludeDir.ReverieGUI}",
@@ -221,7 +219,6 @@ project "Sandbox"
 		"%{IncludeDir.DaydreamMath}",
 		"%{IncludeDir.DreamTL}",
 		"%{IncludeDir.DreamECS}",
-		"%{IncludeDir.stduuid}",
 	}
 	links
 	{
@@ -271,7 +268,6 @@ project "DaydreamEditor"
 		"%{IncludeDir.DreamTL}",
 		"%{IncludeDir.DreamECS}",
 		"%{IncludeDir.ReverieGUI}",
-		"%{IncludeDir.stduuid}",
 	}
 	links
 	{

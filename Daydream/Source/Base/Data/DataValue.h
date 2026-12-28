@@ -58,6 +58,7 @@ namespace Daydream
 		const String& GetKey(UInt32 _index) const { return keys[_index]; }   // Object only
 		const DataValue& Find(StringView _key) const;
 		bool Has(StringView _key) const { return !Find(_key).IsNull(); }
+		bool Contains(StringView _key) const { return FindIndex(_key) < items.Size(); }   // Also true if the value is null
 
 		bool AsBool(bool _default = false) const { return type == Type::Bool ? number != 0.0 : _default; }
 		Float64 AsNumber(Float64 _default = 0.0) const { return type == Type::Number ? number : _default; }
