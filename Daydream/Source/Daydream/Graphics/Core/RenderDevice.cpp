@@ -3,6 +3,7 @@
 
 #include "Daydream/Core/Window.h"
 
+#include "Daydream/Graphics/Core/DeletionQueue.h"
 #include "Daydream/Graphics/Core/Swapchain.h"
 #include "Daydream/Graphics/Core/UploadQueue.h"
 
@@ -21,6 +22,7 @@ namespace Daydream
 {
 	RenderDevice::RenderDevice()
 	{
+		deletionQueue = MakeUnique<DeletionQueue>();
 		pipelineStateCache = MakeUnique<PipelineStateCache>(*this);
 		samplerCache = MakeUnique<SamplerCache>(*this);
 		uploadQueue = MakeUnique<UploadQueue>(*this);
@@ -40,6 +42,7 @@ namespace Daydream
 
 	void RenderDevice::SetRecordingFrame(UInt32 _frame)
 	{
+		deletionQueue->SetRecordingFrame(_frame);
 		uploadQueue->SetRecordingFrame(_frame);
 	}
 

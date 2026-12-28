@@ -14,23 +14,31 @@ namespace Daydream
 	//   단, 초기 데이터를 올리는 명령(UploadQueue)은 다음 프레임에 기록될 수 있음 -> K + 1번 프레임까지
 	//   K + 1 + MaxFramesInFlight번 프레임의 BeginFrame이 그 작업이 끝나기를 기다림 -> 그 직후에 삭제
 	//
-	// 직접 부를 일은 거의 없다. Buffer, Texture, TextureView를 담은 Unique가 알아서 여기로 보낸다
+	// RenderDevice가 하나 갖는다. Buffer, Texture, TextureView는 만들 때 이 주소를 받아 두고,
+	// 그것을 담은 UniquePtr이 지울 때 알아서 여기로 보낸다. 그래서 직접 부를 일은 거의 없다
 	class DeletionQueue
 	{
 	public:
-		static void Init(UInt32 _delayFrames);
+		DeletionQueue() = default;
+		~DeletionQueue();
 
-		// 남은 객체를 모두 삭제하고, 이후에 버려지는 객체는 바로 삭제한다. GPU가 쉬고 있을 때 부를 것
-		static void Shutdown();
+		DeletionQueue(const DeletionQueue&) = delete;
+		DeletionQueue& operator=(const DeletionQueue&) = delete;
+
+		// 이때부터 버려지는 객체의 삭제를 미룬다. 그전에는 바로 삭제한다
+		void Open(UInt32 _delayFrames);
+
+		// 남은 객체를 모두 삭제하고, 이후에 버려지는 객체는 바로 삭제한다. GPU가 쉬고 있고 그래픽 장치가 살아 있을 때 부른다
+		void Close();
 
 		// 메인 스레드가 지금부터 기록할 프레임 번호
-		static void SetRecordingFrame(UInt32 _frame) { recordingFrame.store(_frame, std::memory_order_release); }
+		void SetRecordingFrame(UInt32 _frame) { recordingFrame.store(_frame, std::memory_order_release); }
 
 		// _executingFrame의 BeginFrame이 끝난 직후, 렌더 명령을 실행하는 스레드에서 부를 것
-		static void Flush(UInt32 _executingFrame);
+		void Flush(UInt32 _executingFrame);
 
 		template<typename T>
-		static void Enqueue(T* _object)
+		void Enqueue(T* _object)
 		{
 			static_assert(sizeof(T) > 0, "Cannot delete an incomplete type");
 			if (_object != nullptr)
@@ -49,12 +57,12 @@ namespace Daydream
 			UInt32 frame;
 		};
 
-		static void EnqueueInternal(void* _object, DestroyFunction _destroy);
+		void EnqueueInternal(void* _object, DestroyFunction _destroy);
 
-		inline static std::mutex mutex;
-		inline static Queue<PendingObject> pendingObjects;
-		inline static std::atomic<UInt32> recordingFrame = 0;
-		inline static UInt32 delayFrames = 0;
-		inline static std::atomic<bool> isOpen = false;
+		std::mutex mutex;
+		Queue<PendingObject> pendingObjects;
+		std::atomic<UInt32> recordingFrame = 0;
+		UInt32 delayFrames = 0;
+		std::atomic<bool> isOpen = false;
 	};
 }

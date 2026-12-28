@@ -5,6 +5,7 @@
 
 namespace Daydream
 {
+	class DeletionQueue;
 	class RenderDevice;
 
 	struct BufferDesc
@@ -34,10 +35,10 @@ namespace Daydream
 	class Buffer
 	{
 	public:
-		Buffer(UniquePtr<GPUBuffer> _buffer) : buffer(Move(_buffer)) {}
+		Buffer(RenderDevice& _device, UniquePtr<GPUBuffer> _buffer);
 		virtual ~Buffer() = default;
 
-		// Unique가 삭제할 때 부른다. GPU가 다 쓴 뒤에 삭제
+		// UniquePtr이 삭제할 때 부른다. GPU가 다 쓴 뒤에 삭제
 		static void DeferredDestroy(Buffer* _buffer);
 
 		inline void UpdateData(const void* _data, UInt32 _size) { buffer->UpdateData(_data, _size); }
@@ -45,13 +46,15 @@ namespace Daydream
 		inline UInt64 GetSize() const { return buffer->GetSize(); }
 	protected:
 		UniquePtr<GPUBuffer> buffer;
+	private:
+		DeletionQueue* deletionQueue;
 	};
 
 
 	class VertexBuffer : public Buffer
 	{
 	public:
-		VertexBuffer(UniquePtr<GPUBuffer> _buffer, UInt32 _stride);
+		VertexBuffer(RenderDevice& _device, UniquePtr<GPUBuffer> _buffer, UInt32 _stride);
 		~VertexBuffer() {}
 
 		inline UInt32 GetStride() const { return stride; };
@@ -65,7 +68,7 @@ namespace Daydream
 	class IndexBuffer : public Buffer
 	{
 	public:
-		IndexBuffer(UniquePtr<GPUBuffer> _buffer, UInt32 _indexCount);
+		IndexBuffer(RenderDevice& _device, UniquePtr<GPUBuffer> _buffer, UInt32 _indexCount);
 		~IndexBuffer() {}
 
 		UInt32 GetIndexCount() const { return indexCount; }
@@ -79,7 +82,7 @@ namespace Daydream
 	class ConstantBuffer : public Buffer
 	{
 	public:
-		ConstantBuffer(UniquePtr<GPUBuffer> _buffer);
+		ConstantBuffer(RenderDevice& _device, UniquePtr<GPUBuffer> _buffer);
 		~ConstantBuffer() {}
 
 		static UniquePtr<ConstantBuffer> Create(RenderDevice& _device, UInt32 _size);
@@ -92,7 +95,7 @@ namespace Daydream
 	class StructuredBuffer : public Buffer
 	{
 	public:
-		StructuredBuffer(UniquePtr<GPUBuffer> _buffer);
+		StructuredBuffer(RenderDevice& _device, UniquePtr<GPUBuffer> _buffer);
 		~StructuredBuffer() {}
 
 		static UniquePtr<StructuredBuffer> Create(RenderDevice& _device, UInt32 _size);
@@ -101,7 +104,7 @@ namespace Daydream
 	class UploadBuffer : public Buffer
 	{
 	public:
-		UploadBuffer(UniquePtr<GPUBuffer> _buffer);
+		UploadBuffer(RenderDevice& _device, UniquePtr<GPUBuffer> _buffer);
 		~UploadBuffer();
 
 		static UniquePtr<UploadBuffer> Create(RenderDevice& _device, UInt32 _size);
@@ -111,7 +114,7 @@ namespace Daydream
 	class ReadbackBuffer : public Buffer
 	{
 	public:
-		ReadbackBuffer(UniquePtr<GPUBuffer> _buffer);
+		ReadbackBuffer(RenderDevice& _device, UniquePtr<GPUBuffer> _buffer);
 		~ReadbackBuffer();
 
 		static UniquePtr<ReadbackBuffer> Create(RenderDevice& _device, UInt32 _size);

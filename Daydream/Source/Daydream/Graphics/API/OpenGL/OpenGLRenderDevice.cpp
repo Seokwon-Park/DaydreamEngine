@@ -112,7 +112,7 @@ namespace Daydream
 	UniquePtr<TextureView> OpenGLRenderDevice::CreateTextureView(Texture* _texture, const TextureViewDesc& _desc)
 	{
 		OpenGLGPUTexture* texture = Cast<OpenGLGPUTexture*>(_texture->GetGPUTexture());
-		return MakeUnique<OpenGLTextureView>(texture, _desc);
+		return MakeUnique<OpenGLTextureView>(this, texture, _desc);
 	}
 
 	//SharedPtr<VertexBuffer> OpenGLRenderDevice::CreateDynamicVertexBuffer(UInt32 _size, UInt32 _stride, UInt32 _initialDataSize, const void* _initialData)

@@ -3,14 +3,20 @@
 
 namespace Daydream
 {
-	void DeletionQueue::Init(UInt32 _delayFrames)
+	DeletionQueue::~DeletionQueue()
+	{
+		// 이때는 API별 장치가 이미 없으므로 남은 객체를 삭제할 수 없다
+		DAYDREAM_CORE_ASSERT(pendingObjects.IsEmpty(), "Close must be called before the render device is destroyed!");
+	}
+
+	void DeletionQueue::Open(UInt32 _delayFrames)
 	{
 		std::lock_guard<std::mutex> lock(mutex);
 		delayFrames = _delayFrames;
 		isOpen = true;
 	}
 
-	void DeletionQueue::Shutdown()
+	void DeletionQueue::Close()
 	{
 		isOpen = false;
 

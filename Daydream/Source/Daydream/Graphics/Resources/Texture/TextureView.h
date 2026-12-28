@@ -22,10 +22,10 @@ namespace Daydream
 	class TextureView
 	{
 	public:
-		TextureView(GPUTexture* _texture, const TextureViewDesc& _desc);
+		TextureView(RenderDevice& _device, GPUTexture* _texture, const TextureViewDesc& _desc);
 		virtual ~TextureView();
 
-		// Unique가 삭제할 때 부른다. GPU가 다 쓴 뒤에 삭제
+		// UniquePtr이 삭제할 때 부른다. GPU가 다 쓴 뒤에 삭제
 		static void DeferredDestroy(TextureView* _view);
 
 		// ReverieGUI의 Image에 넘기는 번호(Reverie::TextureId)
@@ -40,6 +40,6 @@ namespace Daydream
 		TextureViewDesc desc;
 		GPUTexture* originTexture;
 	private:
-
+		DeletionQueue* deletionQueue;
 	};
 }

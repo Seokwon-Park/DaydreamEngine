@@ -6,7 +6,7 @@
 namespace Daydream
 {
 	D3D12TextureView::D3D12TextureView(D3D12RenderDevice* _device, D3D12GPUTexture* _texture, const TextureViewDesc& _desc)
-		:TextureView(_texture, _desc)
+		:TextureView(*_device, _texture, _desc)
 	{
 		ID3D12Device* device = _device->GetDevice();
 		ID3D12Resource* resource = _texture->GetID3D12Resource();

@@ -20,7 +20,7 @@ namespace Daydream
 
 	}
 	Texture::Texture(RenderDevice& _device, UniquePtr<GPUTexture> _texture, const SamplerDesc& _sampler)
-		: gpuTexture(Move(_texture))
+		: gpuTexture(Move(_texture)), deletionQueue(&_device.GetDeletionQueue())
 	{
 		TextureViewDesc srvDesc{};
 		srvDesc.type = TextureViewType::ShaderResource;
@@ -39,6 +39,6 @@ namespace Daydream
 	}
 	void Texture::DeferredDestroy(Texture* _texture)
 	{
-		DeletionQueue::Enqueue(_texture);
+		if (_texture != nullptr) _texture->deletionQueue->Enqueue(_texture);
 	}
 }

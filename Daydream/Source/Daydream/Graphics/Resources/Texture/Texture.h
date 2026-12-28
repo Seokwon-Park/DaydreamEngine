@@ -7,6 +7,7 @@
 
 namespace Daydream
 {
+	class DeletionQueue;
 	class RenderDevice;
 	class TextureView;
 
@@ -58,7 +59,7 @@ namespace Daydream
 		Texture(RenderDevice& _device, UniquePtr<GPUTexture> _texture, const SamplerDesc& _sampler);
 		virtual ~Texture();
 
-		// Unique가 삭제할 때 부른다. GPU가 다 쓴 뒤에 삭제
+		// UniquePtr이 삭제할 때 부른다. GPU가 다 쓴 뒤에 삭제
 		static void DeferredDestroy(Texture* _texture);
 
 		inline RenderFormat GetFormat() const { return gpuTexture->GetDesc().format; }
@@ -78,6 +79,8 @@ namespace Daydream
 		UniquePtr<GPUTexture> gpuTexture = nullptr;
 		UniquePtr<TextureView> defaultSRV = nullptr;
 		Sampler* sampler = nullptr;
+	private:
+		DeletionQueue* deletionQueue;
 	};
 
 

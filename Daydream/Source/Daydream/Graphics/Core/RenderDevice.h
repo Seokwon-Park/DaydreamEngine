@@ -36,6 +36,7 @@ namespace Daydream
 	class Material;
 	class PipelineStateCache;
 	class SamplerCache;
+	class DeletionQueue;
 	class UploadQueue;
 
 	struct RendererAPIInfo
@@ -82,8 +83,10 @@ namespace Daydream
 
 		// 버퍼와 텍스처를 만들 때 넣은 데이터를 모아 두는 곳
 		UploadQueue& GetUploadQueue() { return *uploadQueue; }
+		// GPU가 다 쓸 때까지 삭제를 미뤄 두는 곳
+		DeletionQueue& GetDeletionQueue() { return *deletionQueue; }
 
-		// 메인 스레드가 지금부터 기록할 프레임 번호. 다 쓴 것을 언제 다시 쓸지 정하는 데 쓴다
+		// 메인 스레드가 지금부터 기록할 프레임 번호. 다 쓴 것을 언제 지우거나 다시 쓸지 정하는 데 쓴다
 		void SetRecordingFrame(UInt32 _frame);
 
 		// 보관한 것을 모두 지운다. API별 장치가 살아 있어야 지울 수 있으므로 장치를 지우기 전에 부른다
@@ -100,6 +103,7 @@ namespace Daydream
 		RendererAPIType API = RendererAPIType::None;
 		RendererAPIInfo info;
 	private:
+		UniquePtr<DeletionQueue> deletionQueue; // 아래의 것들이 가진 버퍼가 여기로 오므로 가장 오래 남는다
 		UniquePtr<PipelineStateCache> pipelineStateCache;
 		UniquePtr<SamplerCache> samplerCache;
 		UniquePtr<UploadQueue> uploadQueue;

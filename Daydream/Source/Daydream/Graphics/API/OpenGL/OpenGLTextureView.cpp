@@ -2,12 +2,13 @@
 #include "OpenGLTextureView.h"
 
 #include "glad/glad.h"
+#include "OpenGLRenderDevice.h"
 #include "OpenGLUtility.h"
 
 namespace Daydream
 {
-	OpenGLTextureView::OpenGLTextureView(OpenGLGPUTexture* _texture, const TextureViewDesc& _desc)
-		:TextureView(_texture, _desc)
+	OpenGLTextureView::OpenGLTextureView(OpenGLRenderDevice* _device, OpenGLGPUTexture* _texture, const TextureViewDesc& _desc)
+		:TextureView(*_device, _texture, _desc)
 	{
 		glGenTextures(1, &textureViewID);
 

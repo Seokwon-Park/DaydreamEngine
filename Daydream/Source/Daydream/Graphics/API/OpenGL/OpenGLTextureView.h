@@ -5,10 +5,12 @@
 
 namespace Daydream
 {
+	class OpenGLRenderDevice;
+
 	class OpenGLTextureView : public TextureView
 	{
 	public:
-		OpenGLTextureView(OpenGLGPUTexture* _texture, const TextureViewDesc& _desc);
+		OpenGLTextureView(OpenGLRenderDevice* _device, OpenGLGPUTexture* _texture, const TextureViewDesc& _desc);
 		~OpenGLTextureView() override = default;
 
 		virtual UInt64 GetGuiTextureId() const override { return textureViewID; }

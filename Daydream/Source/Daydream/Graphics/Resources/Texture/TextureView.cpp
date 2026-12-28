@@ -2,11 +2,13 @@
 #include "TextureView.h"
 
 #include "Daydream/Graphics/Core/DeletionQueue.h"
+#include "Daydream/Graphics/Core/RenderDevice.h"
 
 namespace Daydream
 {
 
-	TextureView::TextureView(GPUTexture* _texture, const TextureViewDesc& _desc)
+	TextureView::TextureView(RenderDevice& _device, GPUTexture* _texture, const TextureViewDesc& _desc)
+		: deletionQueue(&_device.GetDeletionQueue())
 	{
 		desc = _desc;
 		originTexture = _texture;
@@ -19,7 +21,7 @@ namespace Daydream
 
 	void TextureView::DeferredDestroy(TextureView* _view)
 	{
-		DeletionQueue::Enqueue(_view);
+		if (_view != nullptr) _view->deletionQueue->Enqueue(_view);
 	}
 }
 

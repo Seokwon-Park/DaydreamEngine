@@ -11,7 +11,7 @@ namespace Daydream
 	{
 		// 초기 데이터를 올리는 명령이 다음 프레임에 기록되므로 한 프레임 더 기다린다.
 		// 메인 창 밖의 창들은 메인 창의 명령 뒤에 제출되어 메인 창의 펜스로는 끝났는지 알 수 없으므로 또 한 프레임 더 기다린다
-		DeletionQueue::Init(MaxFramesInFlight + 2);
+		device.GetDeletionQueue().Open(MaxFramesInFlight + 2);
 
 		// 업로드 버퍼는 메인 스레드가 바로 쓰므로 GPU가 다 읽은 뒤에 다시 내줘야 한다.
 		// 복사는 다음 프레임에 기록되고(+1), 렌더 스레드는 메인 스레드보다, GPU는 렌더 스레드보다 늦다
@@ -42,7 +42,7 @@ namespace Daydream
 		// 장치와 컨텍스트가 살아 있는 동안 남은 리소스를 모두 삭제
 		device.WaitIdle();
 		device.ClearCaches();
-		DeletionQueue::Shutdown();
+		device.GetDeletionQueue().Close();
 
 		context.Reset();
 		swapchains.Clear();
@@ -95,12 +95,12 @@ namespace Daydream
 
 	void Renderer::BeginFrame(DaydreamWindow& _window)
 	{
-		recorder.Record([swapchain = &FindSwapchain(_window), frame = recordingFrame](RenderContext& _context)
+		recorder.Record([swapchain = &FindSwapchain(_window), deletionQueue = &device.GetDeletionQueue(), frame = recordingFrame](RenderContext& _context)
 			{
 				swapchain->BeginFrame();
 				_context.AcquireResources();
 				// 방금 (frame - MaxFramesInFlight)번 프레임까지 GPU 작업이 끝난 것을 확인했다
-				DeletionQueue::Flush(frame);
+				deletionQueue->Flush(frame);
 				_context.SetActiveCommandList(swapchain->GetCurrentCommandList());
 			});
 	}
@@ -190,7 +190,6 @@ namespace Daydream
 
 		recordingFrame += 1;
 		frameResources->SetRecordingFrame(recordingFrame);
-		DeletionQueue::SetRecordingFrame(recordingFrame);
 		device.SetRecordingFrame(recordingFrame);
 	}
 }
