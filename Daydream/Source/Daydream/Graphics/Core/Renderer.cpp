@@ -163,18 +163,18 @@ namespace Daydream
 					// [렌더 스레드에서 실행됨] 작업이 끝났으므로 큐 상태를 '사용 가능(false)'으로 변경
 					// 메인 스레드가 신호를 놓치지 않도록 잠근 상태에서 바꾼다
 					{
-						std::lock_guard<std::mutex> lock(commandQueueStateMutex);
+						ScopedLock lock(commandQueueStateMutex);
 						commandQueueBusyFlags[submittedQueueIndex].store(false, std::memory_order_release);
 					}
-					// wait하고 있을 commandQueueStateCV에게 작업이 끝났음을 알림
-					commandQueueStateCV.notify_all();
+					// 기다리고 있을 commandQueueStateCV에게 작업이 끝났음을 알림
+					commandQueueStateCV.WakeAll();
 				});
 
 			// 새로 명령을 추가할 큐의 인덱스로 업데이트
 			recordingQueueIndex = (recordingQueueIndex + 1) % MaxCommandListsInFlight;
 			recorder.queue = commandQueues[recordingQueueIndex].Get();
-			std::unique_lock<std::mutex> lock(commandQueueStateMutex);
-			commandQueueStateCV.wait(lock, [this]()
+			ScopedLock lock(commandQueueStateMutex);
+			commandQueueStateCV.Wait(commandQueueStateMutex, [this]()
 				{
 					// 메인 스레드가 다음으로 쓰려고 하는 큐를, 렌더 스레드가 아직도 지우지 못하고있다면
 					// 메인 스레드는 CPU를 점유하지 않고 여기서 대기

@@ -27,6 +27,8 @@ namespace Daydream
 		void Unlock();
 
 	private:
+		friend class ConditionVariable;   // 자는 동안 handle을 풀고 다시 잠근다
+
 #if defined(_WIN32)
 		void* handle = nullptr;   // SRWLOCK. Windows.h를 헤더에 넣지 않으려고 같은 크기의 자리만 둔다
 #else

@@ -14,6 +14,7 @@ add_executable(IOTests
 	Source/FileSystemTests.cpp
 	Source/StringIDTests.cpp
 	Source/MutexTests.cpp
+	Source/ConditionVariableTests.cpp
 	Source/DataTests.cpp
 	${DREAMTL}/Tests/Source/main.cpp
 	${SOURCE}/Base/StringID.cpp
@@ -27,7 +28,9 @@ add_executable(IOTests
 	${SOURCE}/Platform/OSWindows/WindowsFileSystem.cpp
 	${SOURCE}/Platform/OSPosix/PosixFileSystem.cpp
 	${SOURCE}/Platform/OSWindows/WindowsMutex.cpp
-	${SOURCE}/Platform/OSPosix/PosixMutex.cpp)
+	${SOURCE}/Platform/OSPosix/PosixMutex.cpp
+	${SOURCE}/Platform/OSWindows/WindowsConditionVariable.cpp
+	${SOURCE}/Platform/OSPosix/PosixConditionVariable.cpp)
 
 target_compile_features(IOTests PRIVATE cxx_std_20)
 target_compile_definitions(IOTests PRIVATE $<$<CONFIG:Debug>:DAYDREAM_DEBUG>)

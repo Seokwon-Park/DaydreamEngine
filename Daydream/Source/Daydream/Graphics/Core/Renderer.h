@@ -68,8 +68,8 @@ namespace Daydream
 
 		// 큐마다 렌더 스레드가 쓰고 있는지. 메인 스레드는 다음에 적을 큐가 빌 때까지 기다린다
 		std::atomic<bool> commandQueueBusyFlags[MaxCommandListsInFlight] = {};
-		std::mutex commandQueueStateMutex;
-		std::condition_variable commandQueueStateCV;
+		Mutex commandQueueStateMutex;
+		ConditionVariable commandQueueStateCV;
 
 		bool useRenderThread;
 		RenderThread renderThread;

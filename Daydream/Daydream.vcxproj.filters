@@ -213,6 +213,9 @@
     <ClInclude Include="Source\Base\StringID.h">
       <Filter>Source\Base</Filter>
     </ClInclude>
+    <ClInclude Include="Source\Base\Threading\ConditionVariable.h">
+      <Filter>Source\Base\Threading</Filter>
+    </ClInclude>
     <ClInclude Include="Source\Base\Threading\Mutex.h">
       <Filter>Source\Base\Threading</Filter>
     </ClInclude>
@@ -1331,6 +1334,9 @@
     <ClCompile Include="Source\Platform\Liminal\LiminalWindow.cpp">
       <Filter>Source\Platform\Liminal</Filter>
     </ClCompile>
+    <ClCompile Include="Source\Platform\OSPosix\PosixConditionVariable.cpp">
+      <Filter>Source\Platform\OSPosix</Filter>
+    </ClCompile>
     <ClCompile Include="Source\Platform\OSPosix\PosixFileSystem.cpp">
       <Filter>Source\Platform\OSPosix</Filter>
     </ClCompile>
@@ -1338,6 +1344,9 @@
       <Filter>Source\Platform\OSPosix</Filter>
     </ClCompile>
     <ClCompile Include="Source\Platform\OSWindows\WGLContext.cpp">
+      <Filter>Source\Platform\OSWindows</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Platform\OSWindows\WindowsConditionVariable.cpp">
       <Filter>Source\Platform\OSWindows</Filter>
     </ClCompile>
     <ClCompile Include="Source\Platform\OSWindows\WindowsFileSystem.cpp">

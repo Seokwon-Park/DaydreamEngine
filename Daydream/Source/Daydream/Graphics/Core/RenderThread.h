@@ -1,5 +1,7 @@
 #pragma once
 
+#include "Base/Threading/ConditionVariable.h"
+
 namespace Daydream
 {
 	class RenderCommandQueue;
@@ -32,12 +34,12 @@ namespace Daydream
 			UniqueFunction<void()> onComplete = nullptr;
 		};
 
-		std::mutex queueMutex;
-		std::condition_variable queueCV;
+		Mutex queueMutex;
+		ConditionVariable queueCV;
 		Queue<SubmittedQueue> submitQueue;
 
-		std::mutex idleMutex;
-		std::condition_variable idleCV;
+		Mutex idleMutex;
+		ConditionVariable idleCV;
 		std::atomic<UInt32> inFlightCount = 0;
 
 		std::atomic<bool> isRunning = false;
