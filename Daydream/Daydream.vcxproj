@@ -131,6 +131,7 @@
     <ClInclude Include="Source\Base\Math\Transform.h" />
     <ClInclude Include="Source\Base\Math\TypeTraits.h" />
     <ClInclude Include="Source\Base\StringID.h" />
+    <ClInclude Include="Source\Base\Threading\Mutex.h" />
     <ClInclude Include="Source\Base\Time\TimeStep.h" />
     <ClInclude Include="Source\Base\TypeCast.h" />
     <ClInclude Include="Source\Base\Unicode.h" />
@@ -507,8 +508,10 @@
     </ClCompile>
     <ClCompile Include="Source\Platform\Liminal\LiminalWindow.cpp" />
     <ClCompile Include="Source\Platform\OSPosix\PosixFileSystem.cpp" />
+    <ClCompile Include="Source\Platform\OSPosix\PosixMutex.cpp" />
     <ClCompile Include="Source\Platform\OSWindows\WGLContext.cpp" />
     <ClCompile Include="Source\Platform\OSWindows\WindowsFileSystem.cpp" />
+    <ClCompile Include="Source\Platform\OSWindows\WindowsMutex.cpp" />
     <ClCompile Include="Source\Platform\OSWindows\WindowsPlatform.cpp" />
     <ClCompile Include="Vendor\D3D12MemoryAllocator\D3D12MemAlloc.cpp" />
     <ClCompile Include="Vendor\VulkanMemoryAllocator\vk_mem_alloc.cpp" />

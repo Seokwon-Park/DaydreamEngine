@@ -5,6 +5,7 @@ on:
     paths:
       - "Daydream/Source/Base/**"
       - "Daydream/Source/Platform/**FileSystem.cpp"
+      - "Daydream/Source/Platform/**Mutex.cpp"
       - "Daydream/Vendor/DreamTL"
       - "Daydream/Vendor/DaydreamMath"
       - "Tests/IO/**"
@@ -13,6 +14,7 @@ on:
     paths:
       - "Daydream/Source/Base/**"
       - "Daydream/Source/Platform/**FileSystem.cpp"
+      - "Daydream/Source/Platform/**Mutex.cpp"
       - "Daydream/Vendor/DreamTL"
       - "Daydream/Vendor/DaydreamMath"
       - "Tests/IO/**"

@@ -1,4 +1,4 @@
-# Base/IO만 따로 빌드해서 모든 플랫폼에서 테스트한다. 엔진 빌드는 premake가 한다.
+# Base의 IO, StringID, Threading만 따로 빌드해서 모든 플랫폼에서 테스트한다. 엔진 빌드는 premake가 한다.
 #   cmake -S Tests/IO -B Build/IOTests
 #   cmake --build Build/IOTests --config Debug
 #   ctest --test-dir Build/IOTests -C Debug --output-on-failure
@@ -13,6 +13,7 @@ add_executable(IOTests
 	Source/PathTests.cpp
 	Source/FileSystemTests.cpp
 	Source/StringIDTests.cpp
+	Source/MutexTests.cpp
 	${DREAMTL}/Tests/Source/main.cpp
 	${SOURCE}/Base/StringID.cpp
 	${SOURCE}/Base/Unicode.cpp
@@ -20,9 +21,12 @@ add_executable(IOTests
 	${SOURCE}/Base/IO/File.cpp
 	${SOURCE}/Base/IO/FileSystem.cpp
 	${SOURCE}/Platform/OSWindows/WindowsFileSystem.cpp
-	${SOURCE}/Platform/OSPosix/PosixFileSystem.cpp)
+	${SOURCE}/Platform/OSPosix/PosixFileSystem.cpp
+	${SOURCE}/Platform/OSWindows/WindowsMutex.cpp
+	${SOURCE}/Platform/OSPosix/PosixMutex.cpp)
 
 target_compile_features(IOTests PRIVATE cxx_std_20)
+target_compile_definitions(IOTests PRIVATE $<$<CONFIG:Debug>:DAYDREAM_DEBUG>)
 target_include_directories(IOTests PRIVATE Stub ${SOURCE} ${DREAMTL}/Include ${DREAMTL}/Tests/Source
 	${ROOT}/Daydream/Vendor/DaydreamMath)
 

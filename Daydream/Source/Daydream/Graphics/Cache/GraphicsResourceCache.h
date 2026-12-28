@@ -1,6 +1,6 @@
 #pragma once
 
-#include <mutex>
+#include "Base/Threading/Mutex.h"
 
 namespace Daydream
 {
@@ -21,7 +21,7 @@ namespace Daydream
         Value* Request(const Key& _key)
         {
             // 만드는 동안에도 잠가야 두 스레드가 같은 것을 두 번 만들지 않는다
-            std::lock_guard<std::mutex> lock(mutex);
+            ScopedLock lock(mutex);
             auto it = cache.Find(_key);
             if (it != cache.end())
             {
@@ -36,14 +36,14 @@ namespace Daydream
 
         void Clear() override
         {
-            std::lock_guard<std::mutex> lock(mutex);
+            ScopedLock lock(mutex);
             cache.Clear();
         }
     protected:
         virtual UniquePtr<Value> CreateResource(const Key& _key) = 0;
 
     private:
-        std::mutex mutex;
+        Mutex mutex;
         HashMap<Key, UniquePtr<Value>, Hash> cache;
     };
 }

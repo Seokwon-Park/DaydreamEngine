@@ -16,6 +16,9 @@
     <Filter Include="Source\Base\Math">
       <UniqueIdentifier>{79B6D445-65AF-F397-8EE1-D81C7A39D3A3}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Source\Base\Threading">
+      <UniqueIdentifier>{E58BCABA-51F8-85B5-1AEC-1D138617A81D}</UniqueIdentifier>
+    </Filter>
     <Filter Include="Source\Base\Time">
       <UniqueIdentifier>{3EAED845-2AA7-F797-53D9-DC1C3F31D7A3}</UniqueIdentifier>
     </Filter>
@@ -197,6 +200,9 @@
     </ClInclude>
     <ClInclude Include="Source\Base\StringID.h">
       <Filter>Source\Base</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Base\Threading\Mutex.h">
+      <Filter>Source\Base\Threading</Filter>
     </ClInclude>
     <ClInclude Include="Source\Base\Time\TimeStep.h">
       <Filter>Source\Base\Time</Filter>
@@ -1316,10 +1322,16 @@
     <ClCompile Include="Source\Platform\OSPosix\PosixFileSystem.cpp">
       <Filter>Source\Platform\OSPosix</Filter>
     </ClCompile>
+    <ClCompile Include="Source\Platform\OSPosix\PosixMutex.cpp">
+      <Filter>Source\Platform\OSPosix</Filter>
+    </ClCompile>
     <ClCompile Include="Source\Platform\OSWindows\WGLContext.cpp">
       <Filter>Source\Platform\OSWindows</Filter>
     </ClCompile>
     <ClCompile Include="Source\Platform\OSWindows\WindowsFileSystem.cpp">
+      <Filter>Source\Platform\OSWindows</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Platform\OSWindows\WindowsMutex.cpp">
       <Filter>Source\Platform\OSWindows</Filter>
     </ClCompile>
     <ClCompile Include="Source\Platform\OSWindows\WindowsPlatform.cpp">

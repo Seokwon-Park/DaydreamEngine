@@ -1,5 +1,6 @@
 #pragma once
 
+#include "Base/Threading/Mutex.h"
 #include "Daydream/Graphics/Core/RenderContext.h"
 
 #include "glad/glad.h"
@@ -50,7 +51,7 @@ namespace Daydream
 		UInt32 framebufferID;
 		UInt32 attachedColorCount = 0; // BeginRendering이 붙인 색 타깃의 수
 
-		std::mutex publishedFencesMutex;
+		Mutex publishedFencesMutex;
 		Array<GLsync> publishedFences;
 	};
 }

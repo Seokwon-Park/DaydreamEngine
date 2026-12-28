@@ -1,8 +1,8 @@
 #pragma once
 
-#include <mutex>
 #include <string>
 
+#include "Base/Threading/Mutex.h"
 #include "Daydream.h"
 #include "UIPanel.h"
 
@@ -31,7 +31,7 @@ namespace Daydream
 		void DrawLines(Reverie::Context& _gui);
 		void DrawMenu(Reverie::Context& _gui);
 
-		std::mutex pendingMutex;
+		Mutex pendingMutex;
 		Array<Line> pendingLines;   // pendingMutex로 보호한다
 
 		Array<Line> lines;

@@ -1,9 +1,9 @@
 #pragma once
 
 #include <atomic>
-#include <mutex>
 
 #include "Base/Container/Queue.h"
+#include "Base/Threading/Mutex.h"
 
 namespace Daydream
 {
@@ -59,7 +59,7 @@ namespace Daydream
 
 		void EnqueueInternal(void* _object, DestroyFunction _destroy);
 
-		std::mutex mutex;
+		Mutex mutex;
 		Queue<PendingObject> pendingObjects;
 		std::atomic<UInt32> recordingFrame = 0;
 		UInt32 delayFrames = 0;

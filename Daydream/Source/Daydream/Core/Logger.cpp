@@ -2,8 +2,7 @@
 #include "Logger.h"
 #include "ConsoleLogSink.h"
 
-#include <mutex>
-
+#include "Base/Threading/Mutex.h"
 #include "DreamTL/UniquePtr.h"
 
 namespace Daydream
@@ -20,7 +19,7 @@ namespace Daydream
 
 	namespace
 	{
-		constinit std::mutex sinkMutex;
+		constinit Mutex sinkMutex;
 		constinit LogSink* sinks[Logger::MaxSinkCount] = {};
 
 		// Write 안에서 또 로그를 남기면 자기가 잠근 sinkMutex를 기다리며 멈추므로 버린다
@@ -55,7 +54,7 @@ namespace Daydream
 
 	void Logger::AddSink(LogSink* _sink)
 	{
-		std::lock_guard lock(sinkMutex);
+		ScopedLock lock(sinkMutex);
 		for (LogSink*& sink : sinks)
 		{
 			if (sink == nullptr)
@@ -69,7 +68,7 @@ namespace Daydream
 
 	void Logger::RemoveSink(LogSink* _sink)
 	{
-		std::lock_guard lock(sinkMutex);
+		ScopedLock lock(sinkMutex);
 		for (LogSink*& sink : sinks)
 		{
 			if (sink == _sink)
@@ -91,7 +90,7 @@ namespace Daydream
 		message.Reserve(256);
 		DreamTL::VFormatTo(message, _format, _args);
 
-		std::lock_guard lock(sinkMutex);
+		ScopedLock lock(sinkMutex);
 		const WritingScope writing;
 
 		// 잠근 뒤에 시각을 재야 출력 순서와 시각의 순서가 같다
