@@ -1,7 +1,7 @@
 #pragma once
 
 #include "PropertyType.h"
-#include "Daydream/Core/UUID.h"
+#include "Daydream/Asset/AssetHandle.h"
 
 namespace Daydream
 {

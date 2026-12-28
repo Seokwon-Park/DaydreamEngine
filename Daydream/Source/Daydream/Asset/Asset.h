@@ -1,6 +1,6 @@
 #pragma once
 
-#include "Daydream/Core/UUID.h"
+#include "Daydream/Asset/AssetHandle.h"
 
 namespace Daydream
 {

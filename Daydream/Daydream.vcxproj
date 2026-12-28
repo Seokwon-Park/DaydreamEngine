@@ -143,6 +143,7 @@
     <ClInclude Include="Source\Daydream.h" />
     <ClInclude Include="Source\Daydream\Asset\Asset.h" />
     <ClInclude Include="Source\Daydream\Asset\AssetDefaults.h" />
+    <ClInclude Include="Source\Daydream\Asset\AssetHandle.h" />
     <ClInclude Include="Source\Daydream\Asset\AssetImporter.h" />
     <ClInclude Include="Source\Daydream\Asset\AssetManager.h" />
     <ClInclude Include="Source\Daydream\Core\Assert.h" />
@@ -156,7 +157,6 @@
     <ClInclude Include="Source\Daydream\Core\MouseCodes.h" />
     <ClInclude Include="Source\Daydream\Core\Platform.h" />
     <ClInclude Include="Source\Daydream\Core\PlatformDetection.h" />
-    <ClInclude Include="Source\Daydream\Core\UUID.h" />
     <ClInclude Include="Source\Daydream\Core\Window.h" />
     <ClInclude Include="Source\Daydream\Core\WindowDefine.h" />
     <ClInclude Include="Source\Daydream\Core\WindowPlacement.h" />
@@ -382,6 +382,7 @@
     <ClCompile Include="Source\Base\Unicode.cpp" />
     <ClCompile Include="Source\Daydream\Asset\Asset.cpp" />
     <ClCompile Include="Source\Daydream\Asset\AssetDefaults.cpp" />
+    <ClCompile Include="Source\Daydream\Asset\AssetHandle.cpp" />
     <ClCompile Include="Source\Daydream\Asset\AssetImporter.cpp" />
     <ClCompile Include="Source\Daydream\Asset\AssetManager.cpp" />
     <ClCompile Include="Source\Daydream\Core\ConsoleLogSink.cpp" />
@@ -389,7 +390,6 @@
     <ClCompile Include="Source\Daydream\Core\EngineOptions.cpp" />
     <ClCompile Include="Source\Daydream\Core\Input.cpp" />
     <ClCompile Include="Source\Daydream\Core\Logger.cpp" />
-    <ClCompile Include="Source\Daydream\Core\UUID.cpp" />
     <ClCompile Include="Source\Daydream\Core\Window.cpp" />
     <ClCompile Include="Source\Daydream\Enum\RendererEnums.cpp" />
     <ClCompile Include="Source\Daydream\Graphics\API\DirectX\D3DUtility.cpp" />

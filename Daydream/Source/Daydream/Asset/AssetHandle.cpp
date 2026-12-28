@@ -1,5 +1,5 @@
 #include "DaydreamPCH.h"
-#include "UUID.h"
+#include "AssetHandle.h"
 
 #include <random>
 

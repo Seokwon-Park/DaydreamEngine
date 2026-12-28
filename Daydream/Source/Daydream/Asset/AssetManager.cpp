@@ -10,7 +10,7 @@
 #include "Daydream/Graphics/Utility/ShaderCompileHelper.h"
 
 
-#include "Daydream/Core/UUID.h"
+#include "Daydream/Asset/AssetHandle.h"
 #include "Base/IO/Yaml.h"
 
 namespace Daydream

@@ -3,7 +3,7 @@
 
 #include <cmath>
 
-#include "Daydream/Core/UUID.h"
+#include "Daydream/Asset/AssetHandle.h"
 #include "Components/TransformComponent.h"
 #include "Components/UnknownComponents.h"
 

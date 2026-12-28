@@ -44,7 +44,7 @@ add_executable(SceneTests
 	${SOURCE}/Base/Data/Json.cpp
 	${SOURCE}/Base/Math/Transform.cpp
 	${SOURCE}/Daydream/Asset/AssetDefaults.cpp
-	${SOURCE}/Daydream/Core/UUID.cpp
+	${SOURCE}/Daydream/Asset/AssetHandle.cpp
 	${SOURCE}/Daydream/Scene/ComponentList.cpp
 	${SOURCE}/Daydream/Scene/EntityId.cpp
 	${SOURCE}/Daydream/Scene/Scene.cpp

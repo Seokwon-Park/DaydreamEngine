@@ -240,6 +240,9 @@
     <ClInclude Include="Source\Daydream\Asset\AssetDefaults.h">
       <Filter>Source\Daydream\Asset</Filter>
     </ClInclude>
+    <ClInclude Include="Source\Daydream\Asset\AssetHandle.h">
+      <Filter>Source\Daydream\Asset</Filter>
+    </ClInclude>
     <ClInclude Include="Source\Daydream\Asset\AssetImporter.h">
       <Filter>Source\Daydream\Asset</Filter>
     </ClInclude>
@@ -277,9 +280,6 @@
       <Filter>Source\Daydream\Core</Filter>
     </ClInclude>
     <ClInclude Include="Source\Daydream\Core\PlatformDetection.h">
-      <Filter>Source\Daydream\Core</Filter>
-    </ClInclude>
-    <ClInclude Include="Source\Daydream\Core\UUID.h">
       <Filter>Source\Daydream\Core</Filter>
     </ClInclude>
     <ClInclude Include="Source\Daydream\Core\Window.h">
@@ -953,6 +953,9 @@
     <ClCompile Include="Source\Daydream\Asset\AssetDefaults.cpp">
       <Filter>Source\Daydream\Asset</Filter>
     </ClCompile>
+    <ClCompile Include="Source\Daydream\Asset\AssetHandle.cpp">
+      <Filter>Source\Daydream\Asset</Filter>
+    </ClCompile>
     <ClCompile Include="Source\Daydream\Asset\AssetImporter.cpp">
       <Filter>Source\Daydream\Asset</Filter>
     </ClCompile>
@@ -972,9 +975,6 @@
       <Filter>Source\Daydream\Core</Filter>
     </ClCompile>
     <ClCompile Include="Source\Daydream\Core\Logger.cpp">
-      <Filter>Source\Daydream\Core</Filter>
-    </ClCompile>
-    <ClCompile Include="Source\Daydream\Core\UUID.cpp">
       <Filter>Source\Daydream\Core</Filter>
     </ClCompile>
     <ClCompile Include="Source\Daydream\Core\Window.cpp">
