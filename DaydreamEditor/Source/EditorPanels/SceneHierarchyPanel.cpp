@@ -1,7 +1,5 @@
 #include "SceneHierarchyPanel.h"
 
-#include <variant>
-
 #include "ReverieGUI/ReverieGUI.h"
 
 namespace Daydream
@@ -22,7 +20,10 @@ namespace Daydream
 
 	void SceneHierarchyPanel::OnGuiRender(Reverie::Context& _gui)
 	{
-		HandleDeleteKey(_gui);
+		if (_gui.TakeShortcut("Del"))
+		{
+			entityToDelete = selectedEntity;
+		}
 
 		const Reverie::WindowScope window(_gui, "Scene Hierarchy", { .rect = { 20.0f, 80.0f, 300.0f, 380.0f }, .minSize = { 200.0f, 160.0f } });
 		if (!window || scene == nullptr) return;
@@ -177,22 +178,6 @@ namespace Daydream
 		Reverie::Separator(_gui);
 		// TODO: 이름 변경 기능
 		(void)Reverie::MenuItem(_gui, "Rename", { .shortcut = "F2", .enabled = false });
-	}
-
-	void SceneHierarchyPanel::HandleDeleteKey(const Reverie::Context& _gui)
-	{
-		if (_gui.WantsTextInput()) return;
-
-		const auto& events = _gui.GetInput().keyboard;
-		const bool isPressed = DreamTL::AnyOf(events.data(), events.data() + events.size(), [](const Reverie::KeyboardEvent& _event)
-			{
-				const auto* key = std::get_if<Reverie::KeyEvent>(&_event);
-				return key != nullptr && key->key == Reverie::Key::Delete;
-			});
-		if (isPressed)
-		{
-			entityToDelete = selectedEntity;
-		}
 	}
 
 	void SceneHierarchyPanel::Update()

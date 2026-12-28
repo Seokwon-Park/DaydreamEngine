@@ -33,8 +33,6 @@ namespace Daydream
 		editorPanels.Add(sceneHierarchyPanel.Get());
 		editorPanels.Add(assetBrowserPanel.Get());
 		editorPanels.Add(renderGraphPanel.Get());
-
-		_engine.SetEventCallback(BIND_EVENT_FN(OnEvent));
 	}
 
 	void Editor::Update(Float32 _deltaTime)
@@ -100,6 +98,8 @@ namespace Daydream
 			isDockLayoutSet = true;
 			return;
 		}
+
+		HandleShortcuts(gui);
 
 		gui.BeginLayout("Main", gui.GetDisplayRect(), { .direction = Reverie::Direction::Column, .style = { .background = gui.GetTheme().background } });
 		DrawMenuBar(gui);
@@ -171,76 +171,26 @@ namespace Daydream
 		snprintf(text, sizeof(text), "FPS: %.1f", smoothedFrameTime > 0.0f ? 1.0f / smoothedFrameTime : 0.0f);
 		Reverie::Text(_gui, text);
 
-		const Reverie::Size width = Reverie::Size::Fixed(viewportPanel->GetSize().x / 3.0f);
-		const Reverie::Size height = Reverie::Size::Fixed(viewportPanel->GetSize().y / 3.0f);
+		const Reverie::Size width = Reverie::Size::Fixed(viewportPanel->GetSize().x / _gui.GetScale() / 3.0f);
+		const Reverie::Size height = Reverie::Size::Fixed(viewportPanel->GetSize().y / _gui.GetScale() / 3.0f);
 		Reverie::Image(_gui, assetManager.GetAssetByPath<Texture2D>("Resource/skybox.hdr")->GetDefaultSRV()->GetGuiTextureId(), width, height);
 		Reverie::Image(_gui, sceneRenderer->GetShadowMapView()->GetGuiTextureId(), width, height);
 	}
 
-	void Editor::OnEvent(Event& _event)
+	void Editor::HandleShortcuts(Reverie::Context& _gui)
 	{
-		EventDispatcher dispatcher(_event);
-		dispatcher.Dispatch<KeyPressedEvent>(BIND_EVENT_FN(OnKeyPressed));
-	}
+		// 카메라를 움직이는 동안 W와 E는 카메라의 키다
+		if (viewportPanel->IsControllingCamera()) return;
 
-	bool Editor::OnKeyPressed(KeyPressedEvent& _event)
-	{
-		if (viewportPanel->IsControllingCamera())
+		constexpr Reverie::Shortcut ViewKeys[] = { "1", "2", "3", "4", "5" };
+		for (UInt32 i = 0; i < std::size(ViewKeys); ++i)
 		{
-			return true;
+			if (_gui.TakeShortcut(ViewKeys[i])) viewIndex = i;
 		}
 
-		switch (_event.GetKeyCode())
-		{
-		case Key::D1:
-		{
-			viewIndex = 0;
-			break;
-		}
-		case Key::D2:
-		{
-			viewIndex = 1;
-			break;
-		}
-		case Key::D3:
-		{
-			viewIndex = 2;
-			break;
-		}
-		case Key::D4:
-		{
-			viewIndex = 3;
-			break;
-		}
-		case Key::D5:
-		{
-			viewIndex = 4;
-			break;
-		}
-
-
-
-		case Key::Q:
-		{
-			viewportPanel->SetGizmoMode(GizmoMode::None);
-			break;
-		}
-		case Key::W:
-		{
-			viewportPanel->SetGizmoMode(GizmoMode::Translate);
-			break;
-		}
-		case Key::E:
-		{
-			viewportPanel->SetGizmoMode(GizmoMode::Rotate);
-			break;
-		}
-		case Key::R:
-		{
-			viewportPanel->SetGizmoMode(GizmoMode::Scale);
-			break;
-		}
-		}
-		return false;
+		if (_gui.TakeShortcut("Q")) viewportPanel->SetGizmoMode(GizmoMode::None);
+		if (_gui.TakeShortcut("W")) viewportPanel->SetGizmoMode(GizmoMode::Translate);
+		if (_gui.TakeShortcut("E")) viewportPanel->SetGizmoMode(GizmoMode::Rotate);
+		if (_gui.TakeShortcut("R")) viewportPanel->SetGizmoMode(GizmoMode::Scale);
 	}
 }

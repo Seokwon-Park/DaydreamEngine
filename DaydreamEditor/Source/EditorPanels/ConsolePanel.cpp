@@ -106,7 +106,7 @@ namespace Daydream
 
 		const Reverie::Theme& theme = _gui.GetTheme();
 		const Reverie::Font* font = _gui.GetDefaultFont();
-		const float rowHeight = (font != nullptr ? font->GetHeight() : 14.0f) + theme.paddingY;
+		const float rowHeight = (font != nullptr ? font->GetHeight() : 14.0f) + _gui.GetPixelGrid().SnapLength(theme.paddingY * 0.5f) * 2.0f;   // 화면에서 정수 픽셀이어야 줄 수를 곱해도 어긋나지 않는다
 		const int count = static_cast<int>(shownLines.Size());
 
 		// 보이는 줄만 만들고 나머지는 빈칸으로 자리만 잡는다. 줄의 높이가 모두 같아서 계산할 수 있다

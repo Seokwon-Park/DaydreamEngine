@@ -30,7 +30,6 @@ namespace Daydream
 		void DrawEntity(Reverie::Context& _gui, Entity _entity);
 		void DrawSearchResult(Reverie::Context& _gui, const Array<Entity>& _entities);
 		void DrawMenu(Reverie::Context& _gui);
-		void HandleDeleteKey(const Reverie::Context& _gui);
 		void OpenMenu(Entity _entity, Reverie::WidgetId _node);
 
 		Entity CreateSelected(const String& _name);   // 만들고 고른다
