@@ -28,7 +28,7 @@ namespace Daydream
 			{".hdr", AssetType::Texture2D},
 
 			// 씬
-			{".ddscene", AssetType::Scene}, // 예시
+			{".ddscene", AssetType::Scene},
 
 			{".ddps", AssetType::ShaderPipeline},
 
@@ -56,6 +56,7 @@ namespace Daydream
 			{"ShaderPipeline", AssetType::ShaderPipeline},
 			{"Mesh", AssetType::Mesh},
 			{"Material", AssetType::Material},
+			{"Scene", AssetType::Scene},
 		};
 
 		String AssetTypeToString(AssetType _type)
@@ -69,7 +70,7 @@ namespace Daydream
 				return "Texture2D";
 				break;
 			case AssetType::Scene:
-				break;
+				return "Scene";
 			case AssetType::Shader:
 				return "Shader";
 				break;

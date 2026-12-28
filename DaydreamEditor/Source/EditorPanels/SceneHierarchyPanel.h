@@ -13,7 +13,7 @@ namespace Daydream
 	class SceneHierarchyPanel : public UIPanel
 	{
 	public:
-		void SetCurrentContext(Scene* _scene) { scene = _scene; }
+		void SetCurrentContext(Scene* _scene);   // 씬의 내용을 통째로 바꾼 뒤에도 부른다. 고른 것과 하려던 일을 잊는다
 		void SetSelectedEntity(Entity _entity) { selectedEntity = _entity; }
 		Entity GetSelectedEntity() const;   // 지워졌으면 비어 있다
 

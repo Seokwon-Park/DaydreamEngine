@@ -79,6 +79,9 @@
     </Link>
     <ProjectReference>
     </ProjectReference>
+    <Manifest>
+      <AdditionalManifestFiles>Source/Utf8.manifest;%(AdditionalManifestFiles)</AdditionalManifestFiles>
+    </Manifest>
     <PostBuildEvent>
       <Command>copy /B /Y "..\Daydream\Vendor\dxcompiler\dxcompiler.dll" "..\Build\Bin\Debug\$(ProjectName)"
 copy /B /Y "..\Daydream\Vendor\dxcompiler\dxil.dll" "..\Build\Bin\Debug\$(ProjectName)"</Command>
@@ -110,6 +113,9 @@ copy /B /Y "..\Daydream\Vendor\dxcompiler\dxil.dll" "..\Build\Bin\Debug\$(Projec
     </Link>
     <ProjectReference>
     </ProjectReference>
+    <Manifest>
+      <AdditionalManifestFiles>Source/Utf8.manifest;%(AdditionalManifestFiles)</AdditionalManifestFiles>
+    </Manifest>
     <PostBuildEvent>
       <Command>copy /B /Y "..\Daydream\Vendor\dxcompiler\dxcompiler.dll" "..\Build\Bin\Release\$(ProjectName)"
 copy /B /Y "..\Daydream\Vendor\dxcompiler\dxil.dll" "..\Build\Bin\Release\$(ProjectName)"</Command>
@@ -140,6 +146,9 @@ copy /B /Y "..\Daydream\Vendor\dxcompiler\dxil.dll" "..\Build\Bin\Release\$(Proj
     <ClCompile Include="Source\EditorPanels\TransformGizmo.cpp" />
     <ClCompile Include="Source\EditorPanels\ViewportPanel.cpp" />
     <ClCompile Include="Source\EditorSettings.cpp" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Source\Utf8.manifest" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\Daydream\Daydream.vcxproj">

@@ -19,6 +19,8 @@ namespace Daydream
 	public:
 		explicit AssetBrowserPanel(AssetManager& _assetManager) : assetManager(_assetManager) {}   // 이 패널보다 오래 살아야 한다
 
+		void SetSceneOpener(Function<void(const Path&)> _open) { openScene = Move(_open); }   // 씬을 두 번 눌렀을 때 부른다
+
 		void OnGuiRender(Reverie::Context& _gui) override;
 	private:
 		struct Entry
@@ -43,6 +45,7 @@ namespace Daydream
 		void DrawEntry(Reverie::Context& _gui, const Entry& _entry, bool _isFolder);
 
 		AssetManager& assetManager;
+		Function<void(const Path&)> openScene;
 		Path currentPath = "Asset";
 
 		// 매 프레임 디스크를 읽지 않도록 잠시 기억한다. 트리를 그리는 도중에도 폴더가 추가되는데,

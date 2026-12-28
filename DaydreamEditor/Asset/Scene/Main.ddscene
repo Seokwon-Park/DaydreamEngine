@@ -1,0 +1,1961 @@
+{
+	"version": 1,
+	"name": "MainScene",
+	"entities": [
+		{
+			"id": "d26ea3195600e982",
+			"name": "Test",
+			"components": {
+				"Transform": {
+					"local": {
+						"position": [0, 0, 0],
+						"rotation": [0, 0, 0],
+						"scale": [1, 1, 1]
+					}
+				}
+			}
+		},
+		{
+			"id": "c7ff8bef1fe6fd2f",
+			"name": "Test2",
+			"components": {
+				"Transform": {
+					"local": {
+						"position": [0, 0, 0],
+						"rotation": [0, 0, 0],
+						"scale": [1, 1, 1]
+					}
+				}
+			}
+		},
+		{
+			"id": "7ed80c56b7f054e9",
+			"name": "Sketchfab_model",
+			"components": {
+				"Transform": {
+					"local": {
+						"position": [0, 0, -0],
+						"rotation": [90, 0, 0],
+						"scale": [1, 1, 1]
+					}
+				}
+			}
+		},
+		{
+			"id": "504f854e09cba5dc",
+			"name": "GLTF_SceneRootNode",
+			"parent": "7ed80c56b7f054e9",
+			"components": {
+				"Transform": {
+					"local": {
+						"position": [0, 0, -0],
+						"rotation": [-90, 0, 0],
+						"scale": [1, 1, 1]
+					}
+				}
+			}
+		},
+		{
+			"id": "5883fa5cb1355c79",
+			"name": "_103",
+			"parent": "504f854e09cba5dc",
+			"components": {
+				"Transform": {
+					"local": {
+						"position": [0, 0, -0],
+						"rotation": [0, 0, 0],
+						"scale": [0.008, 0.008, 0.008]
+					}
+				}
+			}
+		},
+		{
+			"id": "703a3c01484ec04d",
+			"name": "Object_6",
+			"parent": "5883fa5cb1355c79",
+			"components": {
+				"Transform": {
+					"local": {
+						"position": [0, 0, -0],
+						"rotation": [0, 0, 0],
+						"scale": [1, 1, 1]
+					}
+				},
+				"MeshRenderer": {
+					"mesh": "6487489e-64e4-40e2-9b44-7c2268667528",
+					"material": "c4b2762e-b83a-4fed-8718-0daad59f3a0e"
+				}
+			}
+		},
+		{
+			"id": "46e5d5d1659719b7",
+			"name": "Object_8",
+			"parent": "5883fa5cb1355c79",
+			"components": {
+				"Transform": {
+					"local": {
+						"position": [0, 0, -0],
+						"rotation": [0, 0, 0],
+						"scale": [1, 1, 1]
+					}
+				},
+				"MeshRenderer": {
+					"mesh": "8fd80028-becb-41a8-a4b6-d54867478f98",
+					"material": "1e3f99aa-ae38-49aa-8e9f-30634bac2890"
+				}
+			}
+		},
+		{
+			"id": "0546381a5967874e",
+			"name": "Object_10",
+			"parent": "5883fa5cb1355c79",
+			"components": {
+				"Transform": {
+					"local": {
+						"position": [0, 0, -0],
+						"rotation": [0, 0, 0],
+						"scale": [1, 1, 1]
+					}
+				},
+				"MeshRenderer": {
+					"mesh": "87e43da6-96b7-4b1d-ace0-b4c89058b069",
+					"material": "4105ab08-e67b-4c29-9f0b-940b3f5d76f4"
+				}
+			}
+		},
+		{
+			"id": "d4513a5b70e15ff8",
+			"name": "Object_12",
+			"parent": "5883fa5cb1355c79",
+			"components": {
+				"Transform": {
+					"local": {
+						"position": [0, 0, -0],
+						"rotation": [0, 0, 0],
+						"scale": [1, 1, 1]
+					}
+				},
+				"MeshRenderer": {
+					"mesh": "ebc07168-6f55-4f68-8557-3db5bf7ba1e7",
+					"material": "2ff45cbf-b645-47d1-8d87-401a0259e3f9"
+				}
+			}
+		},
+		{
+			"id": "9a6b4c08de081ce1",
+			"name": "Object_14",
+			"parent": "5883fa5cb1355c79",
+			"components": {
+				"Transform": {
+					"local": {
+						"position": [0, 0, -0],
+						"rotation": [0, 0, 0],
+						"scale": [1, 1, 1]
+					}
+				},
+				"MeshRenderer": {
+					"mesh": "a182562f-cb9c-47c3-86a6-8407aa979718",
+					"material": "f2ca6160-798e-43ff-850a-6710a90a0fd4"
+				}
+			}
+		},
+		{
+			"id": "a4545324c4b8a62f",
+			"name": "Object_16",
+			"parent": "5883fa5cb1355c79",
+			"components": {
+				"Transform": {
+					"local": {
+						"position": [0, 0, -0],
+						"rotation": [0, 0, 0],
+						"scale": [1, 1, 1]
+					}
+				},
+				"MeshRenderer": {
+					"mesh": "4fea04ef-40e5-4b8f-86e4-a434c44155aa",
+					"material": "fdcf9b01-ee6e-4e7a-96b0-c13fd106a5b5"
+				}
+			}
+		},
+		{
+			"id": "48d314fb1e622bdb",
+			"name": "Object_18",
+			"parent": "5883fa5cb1355c79",
+			"components": {
+				"Transform": {
+					"local": {
+						"position": [0, 0, -0],
+						"rotation": [0, 0, 0],
+						"scale": [1, 1, 1]
+					}
+				},
+				"MeshRenderer": {
+					"mesh": "4289ec1e-8c7e-423b-b87b-d1f528968c46",
+					"material": "a87d4d8c-d57b-4efe-bcf5-369801fdfdb6"
+				}
+			}
+		},
+		{
+			"id": "09407914dcec8d84",
+			"name": "Object_20",
+			"parent": "5883fa5cb1355c79",
+			"components": {
+				"Transform": {
+					"local": {
+						"position": [0, 0, -0],
+						"rotation": [0, 0, 0],
+						"scale": [1, 1, 1]
+					}
+				},
+				"MeshRenderer": {
+					"mesh": "067c0e81-33e9-4d20-82af-507e7c000bc2",
+					"material": "b8b6658c-f1c4-4cee-b1f7-e0980cc93a43"
+				}
+			}
+		},
+		{
+			"id": "c445e0d45de698e9",
+			"name": "Object_22",
+			"parent": "5883fa5cb1355c79",
+			"components": {
+				"Transform": {
+					"local": {
+						"position": [0, 0, -0],
+						"rotation": [0, 0, 0],
+						"scale": [1, 1, 1]
+					}
+				},
+				"MeshRenderer": {
+					"mesh": "22ea8beb-ae63-4e17-adac-471d8c4e2e08",
+					"material": "fdcf9b01-ee6e-4e7a-96b0-c13fd106a5b5"
+				}
+			}
+		},
+		{
+			"id": "96eb67936804b139",
+			"name": "Object_24",
+			"parent": "5883fa5cb1355c79",
+			"components": {
+				"Transform": {
+					"local": {
+						"position": [0, 0, -0],
+						"rotation": [0, 0, 0],
+						"scale": [1, 1, 1]
+					}
+				},
+				"MeshRenderer": {
+					"mesh": "889812cf-457f-4acc-b346-01ec9287275f",
+					"material": "b6c2acb2-d677-45a2-9466-39b2a280cf5b"
+				}
+			}
+		},
+		{
+			"id": "f3a2ccb6840db54c",
+			"name": "Object_26",
+			"parent": "5883fa5cb1355c79",
+			"components": {
+				"Transform": {
+					"local": {
+						"position": [0, 0, -0],
+						"rotation": [0, 0, 0],
+						"scale": [1, 1, 1]
+					}
+				},
+				"MeshRenderer": {
+					"mesh": "c811766e-5ee7-4adb-aebe-d6ced79806e3",
+					"material": "a87d4d8c-d57b-4efe-bcf5-369801fdfdb6"
+				}
+			}
+		},
+		{
+			"id": "c1abfb0356d83cde",
+			"name": "Object_28",
+			"parent": "5883fa5cb1355c79",
+			"components": {
+				"Transform": {
+					"local": {
+						"position": [0, 0, -0],
+						"rotation": [0, 0, 0],
+						"scale": [1, 1, 1]
+					}
+				},
+				"MeshRenderer": {
+					"mesh": "33a9d129-4a6f-4c2d-a65c-df7e9dd160ac",
+					"material": "fdcf9b01-ee6e-4e7a-96b0-c13fd106a5b5"
+				}
+			}
+		},
+		{
+			"id": "5a40f84b12218394",
+			"name": "Object_30",
+			"parent": "5883fa5cb1355c79",
+			"components": {
+				"Transform": {
+					"local": {
+						"position": [0, 0, -0],
+						"rotation": [0, 0, 0],
+						"scale": [1, 1, 1]
+					}
+				},
+				"MeshRenderer": {
+					"mesh": "171fa389-f58e-4ab2-ae8f-6fb842fb2270",
+					"material": "55c82aa6-46cd-4055-a005-a7f7b81d4b71"
+				}
+			}
+		},
+		{
+			"id": "71950466ad59537f",
+			"name": "Object_32",
+			"parent": "5883fa5cb1355c79",
+			"components": {
+				"Transform": {
+					"local": {
+						"position": [0, 0, -0],
+						"rotation": [0, 0, 0],
+						"scale": [1, 1, 1]
+					}
+				},
+				"MeshRenderer": {
+					"mesh": "9e58b8d0-c1be-42e7-908c-8c5223b79ee9",
+					"material": "f2ca6160-798e-43ff-850a-6710a90a0fd4"
+				}
+			}
+		},
+		{
+			"id": "295ec8459327149b",
+			"name": "Object_34",
+			"parent": "5883fa5cb1355c79",
+			"components": {
+				"Transform": {
+					"local": {
+						"position": [0, 0, -0],
+						"rotation": [0, 0, 0],
+						"scale": [1, 1, 1]
+					}
+				},
+				"MeshRenderer": {
+					"mesh": "e4f9dd5c-66c8-4215-929e-d6ae0a7ba695",
+					"material": "a87d4d8c-d57b-4efe-bcf5-369801fdfdb6"
+				}
+			}
+		},
+		{
+			"id": "89644d832ac8dbe8",
+			"name": "Object_36",
+			"parent": "5883fa5cb1355c79",
+			"components": {
+				"Transform": {
+					"local": {
+						"position": [0, 0, -0],
+						"rotation": [0, 0, 0],
+						"scale": [1, 1, 1]
+					}
+				},
+				"MeshRenderer": {
+					"mesh": "dc6afdf8-dc9b-4fbe-a7c7-4fdafccb2388",
+					"material": "f2ca6160-798e-43ff-850a-6710a90a0fd4"
+				}
+			}
+		},
+		{
+			"id": "d451ff36657ff4b1",
+			"name": "Object_38",
+			"parent": "5883fa5cb1355c79",
+			"components": {
+				"Transform": {
+					"local": {
+						"position": [0, 0, -0],
+						"rotation": [0, 0, 0],
+						"scale": [1, 1, 1]
+					}
+				},
+				"MeshRenderer": {
+					"mesh": "37c17cbc-68bc-42af-9f0e-dce095db0b1f",
+					"material": "fdcf9b01-ee6e-4e7a-96b0-c13fd106a5b5"
+				}
+			}
+		},
+		{
+			"id": "ef0f1660e2ab577c",
+			"name": "Object_40",
+			"parent": "5883fa5cb1355c79",
+			"components": {
+				"Transform": {
+					"local": {
+						"position": [0, 0, -0],
+						"rotation": [0, 0, 0],
+						"scale": [1, 1, 1]
+					}
+				},
+				"MeshRenderer": {
+					"mesh": "78d726a3-9fb8-41b6-9099-94ca9b8e75f6",
+					"material": "a87d4d8c-d57b-4efe-bcf5-369801fdfdb6"
+				}
+			}
+		},
+		{
+			"id": "6b176467f1e7f48e",
+			"name": "Object_42",
+			"parent": "5883fa5cb1355c79",
+			"components": {
+				"Transform": {
+					"local": {
+						"position": [0, 0, -0],
+						"rotation": [0, 0, 0],
+						"scale": [1, 1, 1]
+					}
+				},
+				"MeshRenderer": {
+					"mesh": "643d7998-85f0-46ab-a4fe-c0c79643efbe",
+					"material": "fdcf9b01-ee6e-4e7a-96b0-c13fd106a5b5"
+				}
+			}
+		},
+		{
+			"id": "0b81d454c2e2d8d9",
+			"name": "Object_44",
+			"parent": "5883fa5cb1355c79",
+			"components": {
+				"Transform": {
+					"local": {
+						"position": [0, 0, -0],
+						"rotation": [0, 0, 0],
+						"scale": [1, 1, 1]
+					}
+				},
+				"MeshRenderer": {
+					"mesh": "6ec97d51-e680-4b84-be2e-7d518272941e",
+					"material": "a87d4d8c-d57b-4efe-bcf5-369801fdfdb6"
+				}
+			}
+		},
+		{
+			"id": "c511561bc1e9ef77",
+			"name": "Object_46",
+			"parent": "5883fa5cb1355c79",
+			"components": {
+				"Transform": {
+					"local": {
+						"position": [0, 0, -0],
+						"rotation": [0, 0, 0],
+						"scale": [1, 1, 1]
+					}
+				},
+				"MeshRenderer": {
+					"mesh": "3b120ebb-cbea-4c47-a967-492abb23ec0a",
+					"material": "fdcf9b01-ee6e-4e7a-96b0-c13fd106a5b5"
+				}
+			}
+		},
+		{
+			"id": "4d839ef23cf5f88b",
+			"name": "Object_48",
+			"parent": "5883fa5cb1355c79",
+			"components": {
+				"Transform": {
+					"local": {
+						"position": [0, 0, -0],
+						"rotation": [0, 0, 0],
+						"scale": [1, 1, 1]
+					}
+				},
+				"MeshRenderer": {
+					"mesh": "cc758ffc-a053-4f1a-ab4d-b297a22e17d6",
+					"material": "a87d4d8c-d57b-4efe-bcf5-369801fdfdb6"
+				}
+			}
+		},
+		{
+			"id": "5b53b75048c3f9b2",
+			"name": "Object_50",
+			"parent": "5883fa5cb1355c79",
+			"components": {
+				"Transform": {
+					"local": {
+						"position": [0, 0, -0],
+						"rotation": [0, 0, 0],
+						"scale": [1, 1, 1]
+					}
+				},
+				"MeshRenderer": {
+					"mesh": "4dad2c36-a5ee-4c0e-8528-628720e98c47",
+					"material": "fdcf9b01-ee6e-4e7a-96b0-c13fd106a5b5"
+				}
+			}
+		},
+		{
+			"id": "d5d1adb44c407aba",
+			"name": "Object_52",
+			"parent": "5883fa5cb1355c79",
+			"components": {
+				"Transform": {
+					"local": {
+						"position": [0, 0, -0],
+						"rotation": [0, 0, 0],
+						"scale": [1, 1, 1]
+					}
+				},
+				"MeshRenderer": {
+					"mesh": "b1125c06-1d15-4d25-8383-4b40da4e788d",
+					"material": "a87d4d8c-d57b-4efe-bcf5-369801fdfdb6"
+				}
+			}
+		},
+		{
+			"id": "8e781ab13417bf4c",
+			"name": "Object_54",
+			"parent": "5883fa5cb1355c79",
+			"components": {
+				"Transform": {
+					"local": {
+						"position": [0, 0, -0],
+						"rotation": [0, 0, 0],
+						"scale": [1, 1, 1]
+					}
+				},
+				"MeshRenderer": {
+					"mesh": "73f11c3c-5a1f-4ed9-b714-69eb1b1fbb99",
+					"material": "fdcf9b01-ee6e-4e7a-96b0-c13fd106a5b5"
+				}
+			}
+		},
+		{
+			"id": "236139c3da9f2478",
+			"name": "Object_56",
+			"parent": "5883fa5cb1355c79",
+			"components": {
+				"Transform": {
+					"local": {
+						"position": [0, 0, -0],
+						"rotation": [0, 0, 0],
+						"scale": [1, 1, 1]
+					}
+				},
+				"MeshRenderer": {
+					"mesh": "2ef479bb-8d6d-4a6f-b6cf-4fe05d572864",
+					"material": "a87d4d8c-d57b-4efe-bcf5-369801fdfdb6"
+				}
+			}
+		},
+		{
+			"id": "f0f4bdd102fc0ed6",
+			"name": "Object_58",
+			"parent": "5883fa5cb1355c79",
+			"components": {
+				"Transform": {
+					"local": {
+						"position": [0, 0, -0],
+						"rotation": [0, 0, 0],
+						"scale": [1, 1, 1]
+					}
+				},
+				"MeshRenderer": {
+					"mesh": "9d59462f-bc91-4770-b148-535957dc575e",
+					"material": "fdcf9b01-ee6e-4e7a-96b0-c13fd106a5b5"
+				}
+			}
+		},
+		{
+			"id": "60fe816d0afff826",
+			"name": "Object_60",
+			"parent": "5883fa5cb1355c79",
+			"components": {
+				"Transform": {
+					"local": {
+						"position": [0, 0, -0],
+						"rotation": [0, 0, 0],
+						"scale": [1, 1, 1]
+					}
+				},
+				"MeshRenderer": {
+					"mesh": "230b7fa2-3a56-4c73-9f68-9056b5438138",
+					"material": "a87d4d8c-d57b-4efe-bcf5-369801fdfdb6"
+				}
+			}
+		},
+		{
+			"id": "2b70e62e80aefaec",
+			"name": "Object_62",
+			"parent": "5883fa5cb1355c79",
+			"components": {
+				"Transform": {
+					"local": {
+						"position": [0, 0, -0],
+						"rotation": [0, 0, 0],
+						"scale": [1, 1, 1]
+					}
+				},
+				"MeshRenderer": {
+					"mesh": "c66bfe4b-7895-485c-9f9e-b65186cd3c4c",
+					"material": "fdcf9b01-ee6e-4e7a-96b0-c13fd106a5b5"
+				}
+			}
+		},
+		{
+			"id": "6fadac33d77dd970",
+			"name": "Object_64",
+			"parent": "5883fa5cb1355c79",
+			"components": {
+				"Transform": {
+					"local": {
+						"position": [0, 0, -0],
+						"rotation": [0, 0, 0],
+						"scale": [1, 1, 1]
+					}
+				},
+				"MeshRenderer": {
+					"mesh": "713cd1fd-a438-42e0-8b06-a4bf298f1ae2",
+					"material": "a87d4d8c-d57b-4efe-bcf5-369801fdfdb6"
+				}
+			}
+		},
+		{
+			"id": "2410ef12e3e4e444",
+			"name": "Object_66",
+			"parent": "5883fa5cb1355c79",
+			"components": {
+				"Transform": {
+					"local": {
+						"position": [0, 0, -0],
+						"rotation": [0, 0, 0],
+						"scale": [1, 1, 1]
+					}
+				},
+				"MeshRenderer": {
+					"mesh": "9e4eefb9-6795-4415-8ca0-814aa4460a31",
+					"material": "fdcf9b01-ee6e-4e7a-96b0-c13fd106a5b5"
+				}
+			}
+		},
+		{
+			"id": "6eca348830150a86",
+			"name": "Object_68",
+			"parent": "5883fa5cb1355c79",
+			"components": {
+				"Transform": {
+					"local": {
+						"position": [0, 0, -0],
+						"rotation": [0, 0, 0],
+						"scale": [1, 1, 1]
+					}
+				},
+				"MeshRenderer": {
+					"mesh": "ef431e67-464e-4655-913d-f23dccfff046",
+					"material": "a87d4d8c-d57b-4efe-bcf5-369801fdfdb6"
+				}
+			}
+		},
+		{
+			"id": "1d4f1420f2e8adf6",
+			"name": "Object_70",
+			"parent": "5883fa5cb1355c79",
+			"components": {
+				"Transform": {
+					"local": {
+						"position": [0, 0, -0],
+						"rotation": [0, 0, 0],
+						"scale": [1, 1, 1]
+					}
+				},
+				"MeshRenderer": {
+					"mesh": "024972da-349a-40e0-b359-72846709f7d9",
+					"material": "fdcf9b01-ee6e-4e7a-96b0-c13fd106a5b5"
+				}
+			}
+		},
+		{
+			"id": "2257dadf3b47570a",
+			"name": "Object_72",
+			"parent": "5883fa5cb1355c79",
+			"components": {
+				"Transform": {
+					"local": {
+						"position": [0, 0, -0],
+						"rotation": [0, 0, 0],
+						"scale": [1, 1, 1]
+					}
+				},
+				"MeshRenderer": {
+					"mesh": "d1d6c905-30ac-437c-8744-e93a23cb2e4c",
+					"material": "a87d4d8c-d57b-4efe-bcf5-369801fdfdb6"
+				}
+			}
+		},
+		{
+			"id": "39eeb77f4d666970",
+			"name": "Object_74",
+			"parent": "5883fa5cb1355c79",
+			"components": {
+				"Transform": {
+					"local": {
+						"position": [0, 0, -0],
+						"rotation": [0, 0, 0],
+						"scale": [1, 1, 1]
+					}
+				},
+				"MeshRenderer": {
+					"mesh": "51322aae-7f6a-4e1a-9bbe-c62c697b0dbe",
+					"material": "fdcf9b01-ee6e-4e7a-96b0-c13fd106a5b5"
+				}
+			}
+		},
+		{
+			"id": "62e9d4f0c87bae1c",
+			"name": "Object_76",
+			"parent": "5883fa5cb1355c79",
+			"components": {
+				"Transform": {
+					"local": {
+						"position": [0, 0, -0],
+						"rotation": [0, 0, 0],
+						"scale": [1, 1, 1]
+					}
+				},
+				"MeshRenderer": {
+					"mesh": "61312aa9-71e6-4aab-8f47-9af194865e24",
+					"material": "f2ca6160-798e-43ff-850a-6710a90a0fd4"
+				}
+			}
+		},
+		{
+			"id": "14fa24314b8f3726",
+			"name": "Object_78",
+			"parent": "5883fa5cb1355c79",
+			"components": {
+				"Transform": {
+					"local": {
+						"position": [0, 0, -0],
+						"rotation": [0, 0, 0],
+						"scale": [1, 1, 1]
+					}
+				},
+				"MeshRenderer": {
+					"mesh": "8e8a8618-dedb-412d-a4d7-63c6e12c30db",
+					"material": "fdcf9b01-ee6e-4e7a-96b0-c13fd106a5b5"
+				}
+			}
+		},
+		{
+			"id": "b9fdda72b171dea3",
+			"name": "Object_80",
+			"parent": "5883fa5cb1355c79",
+			"components": {
+				"Transform": {
+					"local": {
+						"position": [0, 0, -0],
+						"rotation": [0, 0, 0],
+						"scale": [1, 1, 1]
+					}
+				},
+				"MeshRenderer": {
+					"mesh": "aec69cad-a00d-4233-8475-922faa845571",
+					"material": "f2ca6160-798e-43ff-850a-6710a90a0fd4"
+				}
+			}
+		},
+		{
+			"id": "f268c6a7cbcaadae",
+			"name": "Object_82",
+			"parent": "5883fa5cb1355c79",
+			"components": {
+				"Transform": {
+					"local": {
+						"position": [0, 0, -0],
+						"rotation": [0, 0, 0],
+						"scale": [1, 1, 1]
+					}
+				},
+				"MeshRenderer": {
+					"mesh": "ca36197f-2fcd-4530-9e2a-aa42802b94b2",
+					"material": "fed4755f-a2f2-4e7d-9013-7e3cc3e118b5"
+				}
+			}
+		},
+		{
+			"id": "4b1a01853c0339e0",
+			"name": "Object_84",
+			"parent": "5883fa5cb1355c79",
+			"components": {
+				"Transform": {
+					"local": {
+						"position": [0, 0, -0],
+						"rotation": [0, 0, 0],
+						"scale": [1, 1, 1]
+					}
+				},
+				"MeshRenderer": {
+					"mesh": "89851552-69a5-414a-99d2-81981ed1c07e",
+					"material": "f2ca6160-798e-43ff-850a-6710a90a0fd4"
+				}
+			}
+		},
+		{
+			"id": "73238bcfa658604c",
+			"name": "Object_86",
+			"parent": "5883fa5cb1355c79",
+			"components": {
+				"Transform": {
+					"local": {
+						"position": [0, 0, -0],
+						"rotation": [0, 0, 0],
+						"scale": [1, 1, 1]
+					}
+				},
+				"MeshRenderer": {
+					"mesh": "41b985eb-d9da-4b51-bc4b-53846a493f4f",
+					"material": "fed4755f-a2f2-4e7d-9013-7e3cc3e118b5"
+				}
+			}
+		},
+		{
+			"id": "4407e89690882dac",
+			"name": "Object_88",
+			"parent": "5883fa5cb1355c79",
+			"components": {
+				"Transform": {
+					"local": {
+						"position": [0, 0, -0],
+						"rotation": [0, 0, 0],
+						"scale": [1, 1, 1]
+					}
+				},
+				"MeshRenderer": {
+					"mesh": "b2ce1c0c-8f4e-43ba-9861-e92164ec0870",
+					"material": "f2ca6160-798e-43ff-850a-6710a90a0fd4"
+				}
+			}
+		},
+		{
+			"id": "848bd3dfdb1476ce",
+			"name": "Object_90",
+			"parent": "5883fa5cb1355c79",
+			"components": {
+				"Transform": {
+					"local": {
+						"position": [0, 0, -0],
+						"rotation": [0, 0, 0],
+						"scale": [1, 1, 1]
+					}
+				},
+				"MeshRenderer": {
+					"mesh": "620c2017-abe2-4a0c-88d5-32f38bc483e4",
+					"material": "fed4755f-a2f2-4e7d-9013-7e3cc3e118b5"
+				}
+			}
+		},
+		{
+			"id": "688ba3853c8ae7a0",
+			"name": "Object_92",
+			"parent": "5883fa5cb1355c79",
+			"components": {
+				"Transform": {
+					"local": {
+						"position": [0, 0, -0],
+						"rotation": [0, 0, 0],
+						"scale": [1, 1, 1]
+					}
+				},
+				"MeshRenderer": {
+					"mesh": "8230b971-e089-41c0-9d8e-add7d745e5ba",
+					"material": "f2ca6160-798e-43ff-850a-6710a90a0fd4"
+				}
+			}
+		},
+		{
+			"id": "52c5ecc560ac0195",
+			"name": "Object_94",
+			"parent": "5883fa5cb1355c79",
+			"components": {
+				"Transform": {
+					"local": {
+						"position": [0, 0, -0],
+						"rotation": [0, 0, 0],
+						"scale": [1, 1, 1]
+					}
+				},
+				"MeshRenderer": {
+					"mesh": "0a4a61ec-bd21-4ab1-8a01-8bce817386df",
+					"material": "55c82aa6-46cd-4055-a005-a7f7b81d4b71"
+				}
+			}
+		},
+		{
+			"id": "1d175b135b404b26",
+			"name": "Object_96",
+			"parent": "5883fa5cb1355c79",
+			"components": {
+				"Transform": {
+					"local": {
+						"position": [0, 0, -0],
+						"rotation": [0, 0, 0],
+						"scale": [1, 1, 1]
+					}
+				},
+				"MeshRenderer": {
+					"mesh": "a6d75c84-d694-4fc0-88cb-7191b30fc130",
+					"material": "f2ca6160-798e-43ff-850a-6710a90a0fd4"
+				}
+			}
+		},
+		{
+			"id": "e224071f65eefe0c",
+			"name": "Object_98",
+			"parent": "5883fa5cb1355c79",
+			"components": {
+				"Transform": {
+					"local": {
+						"position": [0, 0, -0],
+						"rotation": [0, 0, 0],
+						"scale": [1, 1, 1]
+					}
+				},
+				"MeshRenderer": {
+					"mesh": "1bbb070a-fa32-42c1-96ab-6d445cbba3a4",
+					"material": "b6c2acb2-d677-45a2-9466-39b2a280cf5b"
+				}
+			}
+		},
+		{
+			"id": "1a3ed47e09f9b1dc",
+			"name": "Object_100",
+			"parent": "5883fa5cb1355c79",
+			"components": {
+				"Transform": {
+					"local": {
+						"position": [0, 0, -0],
+						"rotation": [0, 0, 0],
+						"scale": [1, 1, 1]
+					}
+				},
+				"MeshRenderer": {
+					"mesh": "f5123972-6cf8-4f14-9c94-0d1a4c797dcd",
+					"material": "b8b6658c-f1c4-4cee-b1f7-e0980cc93a43"
+				}
+			}
+		},
+		{
+			"id": "522bcb3c32796779",
+			"name": "Object_102",
+			"parent": "5883fa5cb1355c79",
+			"components": {
+				"Transform": {
+					"local": {
+						"position": [0, 0, -0],
+						"rotation": [0, 0, 0],
+						"scale": [1, 1, 1]
+					}
+				},
+				"MeshRenderer": {
+					"mesh": "14c8d295-5264-4b69-b690-75eea6bcc801",
+					"material": "fdcf9b01-ee6e-4e7a-96b0-c13fd106a5b5"
+				}
+			}
+		},
+		{
+			"id": "562357132a6b6e35",
+			"name": "Object_104",
+			"parent": "5883fa5cb1355c79",
+			"components": {
+				"Transform": {
+					"local": {
+						"position": [0, 0, -0],
+						"rotation": [0, 0, 0],
+						"scale": [1, 1, 1]
+					}
+				},
+				"MeshRenderer": {
+					"mesh": "ae9d8a64-c323-4cef-aeac-08eb2e71bf3f",
+					"material": "a101133f-70e9-4b1a-b409-cc9baf7534a7"
+				}
+			}
+		},
+		{
+			"id": "7d367b958162b469",
+			"name": "Object_106",
+			"parent": "5883fa5cb1355c79",
+			"components": {
+				"Transform": {
+					"local": {
+						"position": [0, 0, -0],
+						"rotation": [0, 0, 0],
+						"scale": [1, 1, 1]
+					}
+				},
+				"MeshRenderer": {
+					"mesh": "6cfe9d03-a974-42c6-b81a-ec1846da9342",
+					"material": "6e0f1b24-d353-4157-8f43-2ff28bdbb878"
+				}
+			}
+		},
+		{
+			"id": "1a79c65745bbe486",
+			"name": "Object_108",
+			"parent": "5883fa5cb1355c79",
+			"components": {
+				"Transform": {
+					"local": {
+						"position": [0, 0, -0],
+						"rotation": [0, 0, 0],
+						"scale": [1, 1, 1]
+					}
+				},
+				"MeshRenderer": {
+					"mesh": "18239b36-799d-4759-8586-1de39fe5a5a0",
+					"material": "f2ca6160-798e-43ff-850a-6710a90a0fd4"
+				}
+			}
+		},
+		{
+			"id": "318f2cf0ac730ad9",
+			"name": "Object_110",
+			"parent": "5883fa5cb1355c79",
+			"components": {
+				"Transform": {
+					"local": {
+						"position": [0, 0, -0],
+						"rotation": [0, 0, 0],
+						"scale": [1, 1, 1]
+					}
+				},
+				"MeshRenderer": {
+					"mesh": "b04f124f-71a0-4658-b594-0b9d736a7bbd",
+					"material": "438bac2c-f257-4215-8400-9becae077e3f"
+				}
+			}
+		},
+		{
+			"id": "a0c21bb8ccebd1dd",
+			"name": "Object_112",
+			"parent": "5883fa5cb1355c79",
+			"components": {
+				"Transform": {
+					"local": {
+						"position": [0, 0, -0],
+						"rotation": [0, 0, 0],
+						"scale": [1, 1, 1]
+					}
+				},
+				"MeshRenderer": {
+					"mesh": "7fddd87f-329b-4078-800c-b9ee2cb40886",
+					"material": "c4b2762e-b83a-4fed-8718-0daad59f3a0e"
+				}
+			}
+		},
+		{
+			"id": "0799746eb68663f7",
+			"name": "Object_114",
+			"parent": "5883fa5cb1355c79",
+			"components": {
+				"Transform": {
+					"local": {
+						"position": [0, 0, -0],
+						"rotation": [0, 0, 0],
+						"scale": [1, 1, 1]
+					}
+				},
+				"MeshRenderer": {
+					"mesh": "5db39f42-95ed-45e0-a58d-bfb988f3e30b",
+					"material": "2a2b1554-1ebf-4e2c-9133-aa1abc332e8b"
+				}
+			}
+		},
+		{
+			"id": "53ae68a31c2c2aa9",
+			"name": "Object_116",
+			"parent": "5883fa5cb1355c79",
+			"components": {
+				"Transform": {
+					"local": {
+						"position": [0, 0, -0],
+						"rotation": [0, 0, 0],
+						"scale": [1, 1, 1]
+					}
+				},
+				"MeshRenderer": {
+					"mesh": "dcf59538-0555-4ecc-b1b2-7f1808602b99",
+					"material": "367c43f6-868b-4cd7-b301-0504c3bd69be"
+				}
+			}
+		},
+		{
+			"id": "3be999366abffd98",
+			"name": "Object_118",
+			"parent": "5883fa5cb1355c79",
+			"components": {
+				"Transform": {
+					"local": {
+						"position": [0, 0, -0],
+						"rotation": [0, 0, 0],
+						"scale": [1, 1, 1]
+					}
+				},
+				"MeshRenderer": {
+					"mesh": "aff9f12b-81b5-4e8e-90f0-9777983c4aa9",
+					"material": "fba09fec-8eb3-4d69-8277-27a04ac4d6a3"
+				}
+			}
+		},
+		{
+			"id": "3de66ccfe6638541",
+			"name": "Object_120",
+			"parent": "5883fa5cb1355c79",
+			"components": {
+				"Transform": {
+					"local": {
+						"position": [0, 0, -0],
+						"rotation": [0, 0, 0],
+						"scale": [1, 1, 1]
+					}
+				},
+				"MeshRenderer": {
+					"mesh": "ebf9286f-2be5-4e26-8a9a-33beb74223e6",
+					"material": "2a2b1554-1ebf-4e2c-9133-aa1abc332e8b"
+				}
+			}
+		},
+		{
+			"id": "e8df342abd056840",
+			"name": "Object_122",
+			"parent": "5883fa5cb1355c79",
+			"components": {
+				"Transform": {
+					"local": {
+						"position": [0, 0, -0],
+						"rotation": [0, 0, 0],
+						"scale": [1, 1, 1]
+					}
+				},
+				"MeshRenderer": {
+					"mesh": "285e6bfb-2819-40fc-b372-cb717208e159",
+					"material": "367c43f6-868b-4cd7-b301-0504c3bd69be"
+				}
+			}
+		},
+		{
+			"id": "48dab78df3716e54",
+			"name": "Object_124",
+			"parent": "5883fa5cb1355c79",
+			"components": {
+				"Transform": {
+					"local": {
+						"position": [0, 0, -0],
+						"rotation": [0, 0, 0],
+						"scale": [1, 1, 1]
+					}
+				},
+				"MeshRenderer": {
+					"mesh": "2a207dfd-680f-4441-bf03-0d8c8cd9b81a",
+					"material": "2a2b1554-1ebf-4e2c-9133-aa1abc332e8b"
+				}
+			}
+		},
+		{
+			"id": "e178887d11770725",
+			"name": "Object_126",
+			"parent": "5883fa5cb1355c79",
+			"components": {
+				"Transform": {
+					"local": {
+						"position": [0, 0, -0],
+						"rotation": [0, 0, 0],
+						"scale": [1, 1, 1]
+					}
+				},
+				"MeshRenderer": {
+					"mesh": "5a0738fd-5574-4e65-8cea-c48ecb06313b",
+					"material": "fba09fec-8eb3-4d69-8277-27a04ac4d6a3"
+				}
+			}
+		},
+		{
+			"id": "8757477dfe45ac14",
+			"name": "Object_128",
+			"parent": "5883fa5cb1355c79",
+			"components": {
+				"Transform": {
+					"local": {
+						"position": [0, 0, -0],
+						"rotation": [0, 0, 0],
+						"scale": [1, 1, 1]
+					}
+				},
+				"MeshRenderer": {
+					"mesh": "aab480b0-f1b5-4ff5-8ae5-55aac2fddf76",
+					"material": "367c43f6-868b-4cd7-b301-0504c3bd69be"
+				}
+			}
+		},
+		{
+			"id": "554b39c51bc6fb5f",
+			"name": "Object_130",
+			"parent": "5883fa5cb1355c79",
+			"components": {
+				"Transform": {
+					"local": {
+						"position": [0, 0, -0],
+						"rotation": [0, 0, 0],
+						"scale": [1, 1, 1]
+					}
+				},
+				"MeshRenderer": {
+					"mesh": "50f532df-df1a-4fbc-8476-9e5f36da7aa6",
+					"material": "438bac2c-f257-4215-8400-9becae077e3f"
+				}
+			}
+		},
+		{
+			"id": "305057ae351572ee",
+			"name": "Object_132",
+			"parent": "5883fa5cb1355c79",
+			"components": {
+				"Transform": {
+					"local": {
+						"position": [0, 0, -0],
+						"rotation": [0, 0, 0],
+						"scale": [1, 1, 1]
+					}
+				},
+				"MeshRenderer": {
+					"mesh": "737058f5-de28-48ec-93c1-57093f9eef18",
+					"material": "8b5e3c41-a563-4b8c-8449-ed355d5ba589"
+				}
+			}
+		},
+		{
+			"id": "46a904452967e234",
+			"name": "Object_134",
+			"parent": "5883fa5cb1355c79",
+			"components": {
+				"Transform": {
+					"local": {
+						"position": [0, 0, -0],
+						"rotation": [0, 0, 0],
+						"scale": [1, 1, 1]
+					}
+				},
+				"MeshRenderer": {
+					"mesh": "1bf929fc-52e3-479d-83b6-f85c131ed3fa",
+					"material": "380e7835-6a75-44de-b1b3-d5c0a6951d54"
+				}
+			}
+		},
+		{
+			"id": "1af550f74f213802",
+			"name": "Object_136",
+			"parent": "5883fa5cb1355c79",
+			"components": {
+				"Transform": {
+					"local": {
+						"position": [0, 0, -0],
+						"rotation": [0, 0, 0],
+						"scale": [1, 1, 1]
+					}
+				},
+				"MeshRenderer": {
+					"mesh": "07bb0663-77d2-455b-a37e-3703c3b1c737",
+					"material": "6b038f67-7c9d-4b3c-843d-734d8506dc58"
+				}
+			}
+		},
+		{
+			"id": "33ddd93d7b834258",
+			"name": "Object_138",
+			"parent": "5883fa5cb1355c79",
+			"components": {
+				"Transform": {
+					"local": {
+						"position": [0, 0, -0],
+						"rotation": [0, 0, 0],
+						"scale": [1, 1, 1]
+					}
+				},
+				"MeshRenderer": {
+					"mesh": "b2352c75-b3ca-47c0-9b57-10ece37ba8e0",
+					"material": "380e7835-6a75-44de-b1b3-d5c0a6951d54"
+				}
+			}
+		},
+		{
+			"id": "a3ac0bc99f9698a1",
+			"name": "Object_140",
+			"parent": "5883fa5cb1355c79",
+			"components": {
+				"Transform": {
+					"local": {
+						"position": [0, 0, -0],
+						"rotation": [0, 0, 0],
+						"scale": [1, 1, 1]
+					}
+				},
+				"MeshRenderer": {
+					"mesh": "9e8171b1-2cf1-4855-afa6-b8cbfd0bead3",
+					"material": "6b038f67-7c9d-4b3c-843d-734d8506dc58"
+				}
+			}
+		},
+		{
+			"id": "0e031e32ea6fb936",
+			"name": "Object_142",
+			"parent": "5883fa5cb1355c79",
+			"components": {
+				"Transform": {
+					"local": {
+						"position": [0, 0, -0],
+						"rotation": [0, 0, 0],
+						"scale": [1, 1, 1]
+					}
+				},
+				"MeshRenderer": {
+					"mesh": "dafcb271-33eb-4351-bc1d-01a4fd70c10f",
+					"material": "380e7835-6a75-44de-b1b3-d5c0a6951d54"
+				}
+			}
+		},
+		{
+			"id": "e77d139959b9a6ad",
+			"name": "Object_144",
+			"parent": "5883fa5cb1355c79",
+			"components": {
+				"Transform": {
+					"local": {
+						"position": [0, 0, -0],
+						"rotation": [0, 0, 0],
+						"scale": [1, 1, 1]
+					}
+				},
+				"MeshRenderer": {
+					"mesh": "b5bf9b56-9f2c-4ee8-97aa-43635c971311",
+					"material": "8b5e3c41-a563-4b8c-8449-ed355d5ba589"
+				}
+			}
+		},
+		{
+			"id": "a9c8a4b966014019",
+			"name": "Object_146",
+			"parent": "5883fa5cb1355c79",
+			"components": {
+				"Transform": {
+					"local": {
+						"position": [0, 0, -0],
+						"rotation": [0, 0, 0],
+						"scale": [1, 1, 1]
+					}
+				},
+				"MeshRenderer": {
+					"mesh": "6102a875-8767-4a5c-b775-775ed506c9c2",
+					"material": "6b038f67-7c9d-4b3c-843d-734d8506dc58"
+				}
+			}
+		},
+		{
+			"id": "b3c0aafe7920b02e",
+			"name": "Object_148",
+			"parent": "5883fa5cb1355c79",
+			"components": {
+				"Transform": {
+					"local": {
+						"position": [0, 0, -0],
+						"rotation": [0, 0, 0],
+						"scale": [1, 1, 1]
+					}
+				},
+				"MeshRenderer": {
+					"mesh": "96019052-90f7-44ac-857f-240fec4696ba",
+					"material": "380e7835-6a75-44de-b1b3-d5c0a6951d54"
+				}
+			}
+		},
+		{
+			"id": "522a4bc3da600176",
+			"name": "Object_150",
+			"parent": "5883fa5cb1355c79",
+			"components": {
+				"Transform": {
+					"local": {
+						"position": [0, 0, -0],
+						"rotation": [0, 0, 0],
+						"scale": [1, 1, 1]
+					}
+				},
+				"MeshRenderer": {
+					"mesh": "de2df8b4-2193-46b5-ae6e-b4cd3f4e57dd",
+					"material": "8b5e3c41-a563-4b8c-8449-ed355d5ba589"
+				}
+			}
+		},
+		{
+			"id": "72fec3e5fce6f377",
+			"name": "Object_152",
+			"parent": "5883fa5cb1355c79",
+			"components": {
+				"Transform": {
+					"local": {
+						"position": [0, 0, -0],
+						"rotation": [0, 0, 0],
+						"scale": [1, 1, 1]
+					}
+				},
+				"MeshRenderer": {
+					"mesh": "105cd328-d62b-40f5-837f-72cad085774d",
+					"material": "0bb55fcd-f5d9-49c9-9c90-9db2b0ad1edd"
+				}
+			}
+		},
+		{
+			"id": "e3c25ff1dd1d29ae",
+			"name": "Object_154",
+			"parent": "5883fa5cb1355c79",
+			"components": {
+				"Transform": {
+					"local": {
+						"position": [0, 0, -0],
+						"rotation": [0, 0, 0],
+						"scale": [1, 1, 1]
+					}
+				},
+				"MeshRenderer": {
+					"mesh": "8f938e72-37c2-47be-aaa6-388dc4a62f93",
+					"material": "3063d4c4-c376-4edc-8d5f-273be29843e0"
+				}
+			}
+		},
+		{
+			"id": "f40e6eb2581b2b46",
+			"name": "Object_156",
+			"parent": "5883fa5cb1355c79",
+			"components": {
+				"Transform": {
+					"local": {
+						"position": [0, 0, -0],
+						"rotation": [0, 0, 0],
+						"scale": [1, 1, 1]
+					}
+				},
+				"MeshRenderer": {
+					"mesh": "a12c1a78-b58b-4266-9ae1-0349667dd4f4",
+					"material": "0bb55fcd-f5d9-49c9-9c90-9db2b0ad1edd"
+				}
+			}
+		},
+		{
+			"id": "bf9a0ca027cb62f4",
+			"name": "Object_158",
+			"parent": "5883fa5cb1355c79",
+			"components": {
+				"Transform": {
+					"local": {
+						"position": [0, 0, -0],
+						"rotation": [0, 0, 0],
+						"scale": [1, 1, 1]
+					}
+				},
+				"MeshRenderer": {
+					"mesh": "d44878b6-2751-4402-873d-768d3dba0947",
+					"material": "3063d4c4-c376-4edc-8d5f-273be29843e0"
+				}
+			}
+		},
+		{
+			"id": "aac40984424b6910",
+			"name": "Object_160",
+			"parent": "5883fa5cb1355c79",
+			"components": {
+				"Transform": {
+					"local": {
+						"position": [0, 0, -0],
+						"rotation": [0, 0, 0],
+						"scale": [1, 1, 1]
+					}
+				},
+				"MeshRenderer": {
+					"mesh": "415c417a-a05f-40b5-a69d-51eb77caa2fe",
+					"material": "0bb55fcd-f5d9-49c9-9c90-9db2b0ad1edd"
+				}
+			}
+		},
+		{
+			"id": "8e352e89821d70eb",
+			"name": "Object_162",
+			"parent": "5883fa5cb1355c79",
+			"components": {
+				"Transform": {
+					"local": {
+						"position": [0, 0, -0],
+						"rotation": [0, 0, 0],
+						"scale": [1, 1, 1]
+					}
+				},
+				"MeshRenderer": {
+					"mesh": "c1ddc100-d905-49c9-a627-b0624c038c78",
+					"material": "3063d4c4-c376-4edc-8d5f-273be29843e0"
+				}
+			}
+		},
+		{
+			"id": "c9baf2945d66640d",
+			"name": "Object_164",
+			"parent": "5883fa5cb1355c79",
+			"components": {
+				"Transform": {
+					"local": {
+						"position": [0, 0, -0],
+						"rotation": [0, 0, 0],
+						"scale": [1, 1, 1]
+					}
+				},
+				"MeshRenderer": {
+					"mesh": "19798baa-3844-4b47-aac1-f5f1dae96af0",
+					"material": "0bb55fcd-f5d9-49c9-9c90-9db2b0ad1edd"
+				}
+			}
+		},
+		{
+			"id": "03ad66d110a33452",
+			"name": "Object_166",
+			"parent": "5883fa5cb1355c79",
+			"components": {
+				"Transform": {
+					"local": {
+						"position": [0, 0, -0],
+						"rotation": [0, 0, 0],
+						"scale": [1, 1, 1]
+					}
+				},
+				"MeshRenderer": {
+					"mesh": "0ced49cc-db6f-4a25-a3b0-74dc28155ad2",
+					"material": "3063d4c4-c376-4edc-8d5f-273be29843e0"
+				}
+			}
+		},
+		{
+			"id": "061fa4faa70b1449",
+			"name": "Object_168",
+			"parent": "5883fa5cb1355c79",
+			"components": {
+				"Transform": {
+					"local": {
+						"position": [0, 0, -0],
+						"rotation": [0, 0, 0],
+						"scale": [1, 1, 1]
+					}
+				},
+				"MeshRenderer": {
+					"mesh": "c91f860c-7770-4eba-ad3f-273a28af7317",
+					"material": "1e3f99aa-ae38-49aa-8e9f-30634bac2890"
+				}
+			}
+		},
+		{
+			"id": "3e0e1fda2bde8991",
+			"name": "Object_170",
+			"parent": "5883fa5cb1355c79",
+			"components": {
+				"Transform": {
+					"local": {
+						"position": [0, 0, -0],
+						"rotation": [0, 0, 0],
+						"scale": [1, 1, 1]
+					}
+				},
+				"MeshRenderer": {
+					"mesh": "026f8b44-eb80-41d3-a60b-e8988fc8df04",
+					"material": "4105ab08-e67b-4c29-9f0b-940b3f5d76f4"
+				}
+			}
+		},
+		{
+			"id": "f12340dfbcaaeca2",
+			"name": "Object_172",
+			"parent": "5883fa5cb1355c79",
+			"components": {
+				"Transform": {
+					"local": {
+						"position": [0, 0, -0],
+						"rotation": [0, 0, 0],
+						"scale": [1, 1, 1]
+					}
+				},
+				"MeshRenderer": {
+					"mesh": "e5c65ee0-3311-4de9-bb64-5ae8c50a5778",
+					"material": "1e3f99aa-ae38-49aa-8e9f-30634bac2890"
+				}
+			}
+		},
+		{
+			"id": "5696b23cecf8aeb1",
+			"name": "Object_174",
+			"parent": "5883fa5cb1355c79",
+			"components": {
+				"Transform": {
+					"local": {
+						"position": [0, 0, -0],
+						"rotation": [0, 0, 0],
+						"scale": [1, 1, 1]
+					}
+				},
+				"MeshRenderer": {
+					"mesh": "3876c78a-0e13-44cb-bb4a-db521085e95e",
+					"material": "4105ab08-e67b-4c29-9f0b-940b3f5d76f4"
+				}
+			}
+		},
+		{
+			"id": "28c8fdf7dcb8a089",
+			"name": "Object_176",
+			"parent": "5883fa5cb1355c79",
+			"components": {
+				"Transform": {
+					"local": {
+						"position": [0, 0, -0],
+						"rotation": [0, 0, 0],
+						"scale": [1, 1, 1]
+					}
+				},
+				"MeshRenderer": {
+					"mesh": "615d15e1-a192-403c-b5cf-e65f28f2e4f9",
+					"material": "1e3f99aa-ae38-49aa-8e9f-30634bac2890"
+				}
+			}
+		},
+		{
+			"id": "29cbd695efed0ada",
+			"name": "Object_178",
+			"parent": "5883fa5cb1355c79",
+			"components": {
+				"Transform": {
+					"local": {
+						"position": [0, 0, -0],
+						"rotation": [0, 0, 0],
+						"scale": [1, 1, 1]
+					}
+				},
+				"MeshRenderer": {
+					"mesh": "54975654-a0dd-4709-b59e-36856141d9dd",
+					"material": "4105ab08-e67b-4c29-9f0b-940b3f5d76f4"
+				}
+			}
+		},
+		{
+			"id": "19cdfb2d726e4bda",
+			"name": "Object_180",
+			"parent": "5883fa5cb1355c79",
+			"components": {
+				"Transform": {
+					"local": {
+						"position": [0, 0, -0],
+						"rotation": [0, 0, 0],
+						"scale": [1, 1, 1]
+					}
+				},
+				"MeshRenderer": {
+					"mesh": "6490d119-474a-4598-8d4f-f1ff9356c741",
+					"material": "1e3f99aa-ae38-49aa-8e9f-30634bac2890"
+				}
+			}
+		},
+		{
+			"id": "cfa70bcdd8d0258a",
+			"name": "Object_182",
+			"parent": "5883fa5cb1355c79",
+			"components": {
+				"Transform": {
+					"local": {
+						"position": [0, 0, -0],
+						"rotation": [0, 0, 0],
+						"scale": [1, 1, 1]
+					}
+				},
+				"MeshRenderer": {
+					"mesh": "6659e603-3c7a-483b-93f6-f2fe7710e7cd",
+					"material": "4105ab08-e67b-4c29-9f0b-940b3f5d76f4"
+				}
+			}
+		},
+		{
+			"id": "c0ad0031a5d94b99",
+			"name": "Object_184",
+			"parent": "5883fa5cb1355c79",
+			"components": {
+				"Transform": {
+					"local": {
+						"position": [0, 0, -0],
+						"rotation": [0, 0, 0],
+						"scale": [1, 1, 1]
+					}
+				},
+				"MeshRenderer": {
+					"mesh": "5209845c-cbd7-4884-856b-e957ba5f2758",
+					"material": "1e3f99aa-ae38-49aa-8e9f-30634bac2890"
+				}
+			}
+		},
+		{
+			"id": "6e91b6bc3e05ed22",
+			"name": "Object_186",
+			"parent": "5883fa5cb1355c79",
+			"components": {
+				"Transform": {
+					"local": {
+						"position": [0, 0, -0],
+						"rotation": [0, 0, 0],
+						"scale": [1, 1, 1]
+					}
+				},
+				"MeshRenderer": {
+					"mesh": "6f169461-5ddd-4033-a7c0-a50b714b1b6b",
+					"material": "4105ab08-e67b-4c29-9f0b-940b3f5d76f4"
+				}
+			}
+		},
+		{
+			"id": "85930e88dd485f88",
+			"name": "Object_188",
+			"parent": "5883fa5cb1355c79",
+			"components": {
+				"Transform": {
+					"local": {
+						"position": [0, 0, -0],
+						"rotation": [0, 0, 0],
+						"scale": [1, 1, 1]
+					}
+				},
+				"MeshRenderer": {
+					"mesh": "1406ce69-e0be-4363-9b33-d6ad48f7318d",
+					"material": "1e3f99aa-ae38-49aa-8e9f-30634bac2890"
+				}
+			}
+		},
+		{
+			"id": "da4cfc6b9042c5a1",
+			"name": "Object_190",
+			"parent": "5883fa5cb1355c79",
+			"components": {
+				"Transform": {
+					"local": {
+						"position": [0, 0, -0],
+						"rotation": [0, 0, 0],
+						"scale": [1, 1, 1]
+					}
+				},
+				"MeshRenderer": {
+					"mesh": "ccd56e87-492f-44c3-b785-d07f40d7986c",
+					"material": "4105ab08-e67b-4c29-9f0b-940b3f5d76f4"
+				}
+			}
+		},
+		{
+			"id": "42a01440b9fc6a07",
+			"name": "Object_192",
+			"parent": "5883fa5cb1355c79",
+			"components": {
+				"Transform": {
+					"local": {
+						"position": [0, 0, -0],
+						"rotation": [0, 0, 0],
+						"scale": [1, 1, 1]
+					}
+				},
+				"MeshRenderer": {
+					"mesh": "1dff4fc6-e7b6-4301-96ff-daa04d397242",
+					"material": "1e3f99aa-ae38-49aa-8e9f-30634bac2890"
+				}
+			}
+		},
+		{
+			"id": "f5d984ce870c44e8",
+			"name": "Object_194",
+			"parent": "5883fa5cb1355c79",
+			"components": {
+				"Transform": {
+					"local": {
+						"position": [0, 0, -0],
+						"rotation": [0, 0, 0],
+						"scale": [1, 1, 1]
+					}
+				},
+				"MeshRenderer": {
+					"mesh": "8fab5fed-fa99-48a8-964f-d59c6a79f1d6",
+					"material": "4105ab08-e67b-4c29-9f0b-940b3f5d76f4"
+				}
+			}
+		},
+		{
+			"id": "117664a1fa1fe793",
+			"name": "Object_196",
+			"parent": "5883fa5cb1355c79",
+			"components": {
+				"Transform": {
+					"local": {
+						"position": [0, 0, -0],
+						"rotation": [0, 0, 0],
+						"scale": [1, 1, 1]
+					}
+				},
+				"MeshRenderer": {
+					"mesh": "503e5ca2-6574-435d-910d-bf1f665ac6b4",
+					"material": "357290b3-9048-47ba-b059-c32f101dbf50"
+				}
+			}
+		},
+		{
+			"id": "a4e415fa8679ca35",
+			"name": "Object_198",
+			"parent": "5883fa5cb1355c79",
+			"components": {
+				"Transform": {
+					"local": {
+						"position": [0, 0, -0],
+						"rotation": [0, 0, 0],
+						"scale": [1, 1, 1]
+					}
+				},
+				"MeshRenderer": {
+					"mesh": "73a30c9a-51d9-4148-ad84-e4c543010e27",
+					"material": "1132f1f7-c078-437d-99d3-921a204da79b"
+				}
+			}
+		},
+		{
+			"id": "2241194aa6dee799",
+			"name": "Object_200",
+			"parent": "5883fa5cb1355c79",
+			"components": {
+				"Transform": {
+					"local": {
+						"position": [0, 0, -0],
+						"rotation": [0, 0, 0],
+						"scale": [1, 1, 1]
+					}
+				},
+				"MeshRenderer": {
+					"mesh": "c1054f04-45ef-4366-9d02-f8543e26094d",
+					"material": "2ff45cbf-b645-47d1-8d87-401a0259e3f9"
+				}
+			}
+		},
+		{
+			"id": "370cd33826fc3ee4",
+			"name": "Object_202",
+			"parent": "5883fa5cb1355c79",
+			"components": {
+				"Transform": {
+					"local": {
+						"position": [0, 0, -0],
+						"rotation": [0, 0, 0],
+						"scale": [1, 1, 1]
+					}
+				},
+				"MeshRenderer": {
+					"mesh": "39317057-e32f-4ef8-b1a1-3cad7a97a320",
+					"material": "1132f1f7-c078-437d-99d3-921a204da79b"
+				}
+			}
+		},
+		{
+			"id": "a6dff95783fb1132",
+			"name": "Object_204",
+			"parent": "5883fa5cb1355c79",
+			"components": {
+				"Transform": {
+					"local": {
+						"position": [0, 0, -0],
+						"rotation": [0, 0, 0],
+						"scale": [1, 1, 1]
+					}
+				},
+				"MeshRenderer": {
+					"mesh": "9a382fdc-9d6e-4388-a421-e464ec8460ad",
+					"material": "2ff45cbf-b645-47d1-8d87-401a0259e3f9"
+				}
+			}
+		},
+		{
+			"id": "dea717177e9b1b84",
+			"name": "Object_206",
+			"parent": "5883fa5cb1355c79",
+			"components": {
+				"Transform": {
+					"local": {
+						"position": [0, 0, -0],
+						"rotation": [0, 0, 0],
+						"scale": [1, 1, 1]
+					}
+				},
+				"MeshRenderer": {
+					"mesh": "7e6c713c-9676-43f5-9942-a946172b29ac",
+					"material": "f2ca6160-798e-43ff-850a-6710a90a0fd4"
+				}
+			}
+		},
+		{
+			"id": "55b5c7b5150044dd",
+			"name": "Object_208",
+			"parent": "5883fa5cb1355c79",
+			"components": {
+				"Transform": {
+					"local": {
+						"position": [0, 0, -0],
+						"rotation": [0, 0, 0],
+						"scale": [1, 1, 1]
+					}
+				},
+				"MeshRenderer": {
+					"mesh": "6564ad44-b813-420c-9e2d-4aa23102745d",
+					"material": "e5fdd2f7-ac29-4472-bf0f-f74dafb29106"
+				}
+			}
+		},
+		{
+			"id": "6fa91d7ad5eebed7",
+			"name": "Object_210",
+			"parent": "5883fa5cb1355c79",
+			"components": {
+				"Transform": {
+					"local": {
+						"position": [0, 0, -0],
+						"rotation": [0, 0, 0],
+						"scale": [1, 1, 1]
+					}
+				},
+				"MeshRenderer": {
+					"mesh": "b77b3355-f2ea-4d9d-89f4-f3a3be27929b",
+					"material": "f2ca6160-798e-43ff-850a-6710a90a0fd4"
+				}
+			}
+		},
+		{
+			"id": "a232cbb54a3d4689",
+			"name": "Directional Light",
+			"components": {
+				"Transform": {
+					"local": {
+						"position": [0, 0, 0],
+						"rotation": [0, 0, 0],
+						"scale": [1, 1, 1]
+					}
+				},
+				"DirectionalLight": {
+					"intensity": 100,
+					"color": [1, 1, 1]
+				}
+			}
+		},
+		{
+			"id": "d4ccaea10bf3b9db",
+			"name": "Sky",
+			"components": {
+				"Transform": {
+					"local": {
+						"position": [0, 0, 0],
+						"rotation": [0, 0, 0],
+						"scale": [1, 1, 1]
+					}
+				},
+				"Sky": {
+					"panorama": "e1e7a0b6-a0a8-4c2d-9baa-7053ab0ba9f7",
+					"intensity": 1
+				}
+			}
+		}
+	]
+}

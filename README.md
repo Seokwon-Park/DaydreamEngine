@@ -11,7 +11,7 @@
 - **Editor UI:** [ReverieGUI](https://github.com/Seokwon-Park/ReverieGUI)
 - **Window and input:** [Liminal](https://github.com/Seokwon-Park/Liminal)
 
-Not implemented: scene save/load, undo, play mode
+Not implemented: undo, play mode
 
 ## Requirements
 - Windows 64-bit
@@ -61,4 +61,5 @@ cd DaydreamEditor
 | `--api <name>` | `opengl` (default), `d3d11`, `d3d12`, `vulkan` |
 | `--size <WxH>` | Window size (default `1280x720`) |
 | `--frames <count>` | Exit after this many frames |
+| `--scene <path>` | Scene to open, `Asset/Scene/Main.ddscene` by default |
 | `--help` | Show options |

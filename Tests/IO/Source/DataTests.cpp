@@ -336,3 +336,23 @@ TEST(FileSystem, ReplaceKeepsLinkAndPermissions)
 	CHECK(fs::status(folder.native / "a.txt").permissions() == permissions);
 }
 #endif
+
+// 에디터가 저장하지 않은 변경이 있는지 이것으로 안다
+TEST(DataValue, Equality)
+{
+	const auto read = [](const char* _text)
+		{
+			DataValue value;
+			String error;
+			CHECK(ReadJson(_text, value, error));
+			return value;
+		};
+	const DataValue value = read(R"({ "a": [1, "x", null, true], "b": {} })");
+	CHECK(value == read(R"({ "a": [1, "x", null, true], "b": {} })"));
+	CHECK(DataValue() == DataValue());
+	for (const char* other : { R"({ "a": [1, "x", null, true] })", R"({ "a": [1, "x", null, false], "b": {} })", R"({ "a": [1, "y", null, true], "b": {} })",
+		R"({ "a": [2, "x", null, true], "b": {} })", R"({ "a": [1, "x", null, true], "c": {} })", R"({ "a": [1, "x", null, true], "b": [] })", R"({ "b": {}, "a": [1, "x", null, true] })", "null" })
+	{
+		CHECK(value != read(other));
+	}
+}

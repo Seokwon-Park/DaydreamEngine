@@ -2,6 +2,9 @@
 
 #include "ReverieGUI/ReverieGUI.h"
 
+#include "Base/Data/DataFile.h"
+#include "Base/IO/FileSystem.h"
+#include "Daydream/Scene/SceneFile.h"
 #include "Daydream/Scene/Components/LightComponents.h"
 #include "Daydream/Scene/Components/SkyComponent.h"
 
@@ -9,27 +12,25 @@ namespace Daydream
 {
 	namespace
 	{
+		const Path SceneFolder = "Asset/Scene";
 		constexpr Float32 SaveInterval = 1.0f;   // 초. 에디터가 갑자기 꺼져도 배치가 남도록 끌 때만이 아니라 중간에도 저장한다
 	}
 
 	Editor::Editor(Engine& _engine, ConsolePanel& _consolePanel, const ComponentList& _components, const EditorSettings& _settings, bool _keepsSettings)
-		: window(_engine.GetWindow()), renderer(_engine.GetRenderer()), assetManager(_engine.GetAssetManager()), input(_engine.GetWindow()), gui(_engine.GetGuiContext()), requestExit([&_engine]() { _engine.RequestExit(); }), keepsSettings(_keepsSettings), savedSettings(_settings)
+		: window(_engine.GetWindow()), renderer(_engine.GetRenderer()), assetManager(_engine.GetAssetManager()), input(_engine.GetWindow()), gui(_engine.GetGuiContext()), requestExit([&_engine]() { _engine.RequestExit(); }), keepsSettings(_keepsSettings), savedSettings(_settings), components(_components)
 	{
 		editorCamera = MakeUnique<EditorCamera>();
 		editorCamera->SetPosition({ 0.0f,0.0f,-2.0f });
 
 		activeScene = MakeUnique<Scene>();
-		activeScene->name = "MainScene";
 
 		sceneRenderer = MakeUnique<SceneRenderer>(_engine.GetRenderDevice(), renderer.GetFrameResources(), assetManager);
-
-		CreateDefaultScene();
 
 		viewportPanel = MakeUnique<ViewportPanel>(activeScene.Get(), editorCamera.Get(), sceneRenderer.Get(), assetManager);
 		propertyPanel = MakeUnique<PropertyPanel>(activeScene.Get(), _components, assetManager);
 		sceneHierarchyPanel = MakeUnique<SceneHierarchyPanel>();
-		sceneHierarchyPanel->SetCurrentContext(activeScene.Get());
 		assetBrowserPanel = MakeUnique<AssetBrowserPanel>(assetManager);
+		assetBrowserPanel->SetSceneOpener([this](const Path& _path) { DoAfterSaving([this, _path]() { OpenScene(_path); }); });
 		renderGraphPanel = MakeUnique<RenderGraphPanel>(*sceneRenderer->GetRenderGraph());
 
 		editorPanels.Add(&_consolePanel);
@@ -43,6 +44,8 @@ namespace Daydream
 		renderGraphPanel->SetOpen(_settings.isRenderGraphOpen);
 		renderer.SetVSync(window, _settings.isVSync);
 		if (!gui.LoadWindows(_settings.panelLayout)) SetDefaultDockLayout(gui);
+
+		NewScene();
 	}
 
 	Editor::~Editor()
@@ -52,6 +55,13 @@ namespace Daydream
 
 	void Editor::Update(Float32 _deltaTime)
 	{
+		if (nextAction)
+		{
+			const Function<void()> action = Move(nextAction);
+			nextAction = nullptr;
+			action();
+		}
+
 		UpdateScene(_deltaTime);
 		DrawGui();
 
@@ -85,28 +95,87 @@ namespace Daydream
 		savedSettings = Move(settings);   // 저장하지 못했어도 다시 바뀔 때까지 되풀이하지 않는다
 	}
 
-	void Editor::CreateDefaultScene()
+	bool Editor::OpenScene(const Path& _path)
 	{
-		Scene& scene = *activeScene;
-		CreateEntity(scene, "Test");
-		CreateEntity(scene, "Test2");
+		DataValue data;
+		String error;
+		if (!ReadDataFile(_path, data, error))
+		{
+			DAYDREAM_ERROR("Could not open the scene. {0}", error);
+			return false;
+		}
+		Scene scene;
+		if (!ReadScene(data, components, scene, error))
+		{
+			DAYDREAM_ERROR("Could not open the scene {0}. {1}", _path.ToString(), error);
+			return false;
+		}
+		SetScene(Move(scene), _path);
+		DAYDREAM_INFO("Opened {0}", _path.ToString());
+		return true;
+	}
 
-		//Cubemap Mesh
-		//auto meshData = MeshGenerator::CreateCube(5.0f);
+	void Editor::NewScene()
+	{
+		Path path = SceneFolder / "New Scene.ddscene";
+		for (UInt32 i = 2; FileSystem::IsExist(path); i++)
+		{
+			path = SceneFolder / ("New Scene " + ToString(i) + ".ddscene");
+		}
 
-		/////////////////////////////////////////////////////////////////////////////////////
-
-		CreateEntityFromModel(scene, assetManager, assetManager.GetAssetHandleByPath("Asset/Model/scene.gltf"));
-		//CreateEntityFromModel(scene, assetManager, assetManager.GetAssetHandleByPath("Asset/Model/Ceberus/Cerberus_LP.FBX"));
-		//CreateEntityFromModel(scene, assetManager, assetManager.GetAssetHandleByPath("Asset/Model/cerberusgun/scene.gltf"));
-
-		////////////////////////Light////////////////////////////
-		scene.store.Set(CreateEntity(scene, "Directional Light"), DirectionalLightComponent{});
-
+		Scene scene;
+		scene.name = path.GetFileNameWithoutExt();
+		const Entity light = CreateEntity(scene, "Directional Light");
+		scene.store.Set(light, DirectionalLightComponent{});
+		scene.store.Set(light, TransformComponent{ Transform(Vector3(), Vector3(50.0f, 30.0f, 0.0f)) });
 		scene.store.Set(CreateEntity(scene, "Sky"), CreateDefaultSky());
-		//lightBuffer = Daydream::ConstantBuffer::Create(sizeof(LightData));
+		SetScene(Move(scene), path);
+	}
 
-		//material3d->SetConstantBuffer("Lights", lightBuffer);
+	void Editor::SetScene(Scene _scene, const Path& _path)
+	{
+		*activeScene = Move(_scene);   // 패널은 같은 Scene을 계속 가리킨다
+		scenePath = _path;
+		savedScene = WriteScene(*activeScene, components);
+		sceneHierarchyPanel->SetCurrentContext(activeScene.Get());
+	}
+
+	bool Editor::SaveScene()
+	{
+		DataValue data = WriteScene(*activeScene, components);
+		String error;
+		const Path folder = scenePath.GetParentPath();
+		if (!folder.IsEmpty() && !FileSystem::MakeDirectory(folder))
+		{
+			DAYDREAM_ERROR("Could not save the scene. The folder {0} can't be created.", folder.ToString());
+			return false;
+		}
+		if (!WriteDataFile(scenePath, data, error))
+		{
+			DAYDREAM_ERROR("Could not save the scene. {0}", error);
+			return false;
+		}
+		savedScene = Move(data);
+		DAYDREAM_INFO("Saved {0}", scenePath.ToString());
+		return true;
+	}
+
+	bool Editor::HasUnsavedChanges() const
+	{
+		return WriteScene(*activeScene, components) != savedScene;
+	}
+
+	void Editor::DoAfterSaving(Function<void()> _action)
+	{
+		if (HasUnsavedChanges())
+		{
+			askedAction = Move(_action);
+			shouldAsk = true;
+		}
+		else
+		{
+			nextAction = Move(_action);
+		}
 	}
 
 	void Editor::UpdateScene(Float32 _deltaTime)
@@ -150,6 +219,7 @@ namespace Daydream
 			panel->OnGuiRender(gui);
 		}
 		if (isTestOpen) DrawTestWindow(gui);
+		DrawSaveQuestion(gui);
 	}
 
 	void Editor::SetDefaultDockLayout(Reverie::Context& _gui)
@@ -172,12 +242,12 @@ namespace Daydream
 		const Reverie::MenuBarScope bar(_gui);
 		if (const Reverie::MenuScope menu(_gui, "File"); menu)
 		{
-			(void)Reverie::MenuItem(_gui, "New Project", { .shortcut = "Ctrl+N", .enabled = false });
-			(void)Reverie::MenuItem(_gui, "Open Project...", { .shortcut = "Ctrl+O", .enabled = false });
-			(void)Reverie::MenuItem(_gui, "Save Scene", { .shortcut = "Ctrl+S", .enabled = false });
+			if (Reverie::MenuItem(_gui, "New Scene", { .shortcut = "Ctrl+N" })) DoAfterSaving([this]() { NewScene(); });
+			(void)Reverie::MenuItem(_gui, "Open Scene...", { .shortcut = "Ctrl+O", .enabled = false });
+			if (Reverie::MenuItem(_gui, "Save Scene", { .shortcut = "Ctrl+S" })) SaveScene();
 			(void)Reverie::MenuItem(_gui, "Save Scene As...", { .shortcut = "Ctrl+Shift+S", .enabled = false });
 			Reverie::Separator(_gui);
-			if (Reverie::MenuItem(_gui, "Exit")) requestExit();
+			if (Reverie::MenuItem(_gui, "Exit")) DoAfterSaving(requestExit);
 		}
 		if (const Reverie::MenuScope menu(_gui, "Edit"); menu)
 		{
@@ -213,8 +283,34 @@ namespace Daydream
 		Reverie::Image(_gui, sceneRenderer->GetShadowMapView()->GetGuiTextureId(), width, height);
 	}
 
+	void Editor::DrawSaveQuestion(Reverie::Context& _gui)
+	{
+		constexpr float Width = 320.0f;
+
+		if (shouldAsk)
+		{
+			shouldAsk = false;
+			const Reverie::Rect display = _gui.GetDisplayRect();
+			_gui.OpenPopup(_gui.GetId("Save Question"), { display.x + (display.w - Width) * 0.5f, display.y + display.h * 0.35f, Width, 0.0f });
+		}
+
+		// 바깥을 누르거나 Esc를 눌러 닫으면 취소다
+		const Reverie::PopupScope popup(_gui, "Save Question", { .minWidth = Width });
+		if (!popup) return;
+
+		const std::string question = "Save the changes to " + std::string(ToStdView(scenePath.GetFileName())) + "?";
+		Reverie::Text(_gui, question);
+		Reverie::Separator(_gui);
+		if (Reverie::MenuItem(_gui, "Save") && SaveScene()) nextAction = Move(askedAction);
+		if (Reverie::MenuItem(_gui, "Don't Save")) nextAction = Move(askedAction);
+		(void)Reverie::MenuItem(_gui, "Cancel");
+	}
+
 	void Editor::HandleShortcuts(Reverie::Context& _gui)
 	{
+		if (_gui.TakeShortcut("Ctrl+S")) SaveScene();
+		if (_gui.TakeShortcut("Ctrl+N")) DoAfterSaving([this]() { NewScene(); });
+
 		// 카메라를 움직이는 동안 W와 E는 카메라의 키다
 		if (viewportPanel->IsControllingCamera()) return;
 

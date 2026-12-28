@@ -75,6 +75,12 @@ namespace Daydream
 			_outOptions.frameCount = frameCount;
 			return true;
 		}
+
+		bool ParseScene(StringView _value, EngineOptions& _outOptions)
+		{
+			_outOptions.scenePath = _value;
+			return true;
+		}
 	}
 
 	bool ParseArguments(int _count, const char* const* _arguments, EngineOptions& _outOptions)
@@ -98,6 +104,7 @@ namespace Daydream
 			if (name == "--api") parseValue = ParseAPI;
 			else if (name == "--size") parseValue = ParseSize;
 			else if (name == "--frames") parseValue = ParseFrames;
+			else if (name == "--scene") parseValue = ParseScene;
 
 			if (parseValue == nullptr)
 			{
@@ -126,6 +133,7 @@ namespace Daydream
 			"  --api <name>      Graphics API: opengl, d3d11, d3d12 or vulkan\n"
 			"  --size <WxH>      Window size, for example 1280x720\n"
 			"  --frames <count>  Draw this many frames, then exit\n"
+			"  --scene <path>    Scene to open, for example Asset/Scene/Main.ddscene\n"
 			"  --no-render-thread\n"
 			"                    Draw on the main thread, to look for problems\n"
 			"  --help            Show this message\n"

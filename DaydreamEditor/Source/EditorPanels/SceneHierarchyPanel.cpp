@@ -18,6 +18,16 @@ namespace Daydream
 		}
 	}
 
+	void SceneHierarchyPanel::SetCurrentContext(Scene* _scene)
+	{
+		scene = _scene;
+		selectedEntity = Entity{};
+		entityToDelete = Entity{};
+		parentChange.Reset();
+		shouldOpenMenu = false;
+		menuEntity = Entity{};
+	}
+
 	void SceneHierarchyPanel::OnGuiRender(Reverie::Context& _gui)
 	{
 		if (_gui.TakeShortcut("Del"))

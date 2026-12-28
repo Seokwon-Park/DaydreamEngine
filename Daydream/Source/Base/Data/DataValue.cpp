@@ -83,4 +83,9 @@ namespace Daydream
 		}
 		return UINT32_MAX;
 	}
+
+	bool DataValue::operator==(const DataValue& _other) const
+	{
+		return type == _other.type && number == _other.number && string == _other.string && keys == _other.keys && items == _other.items;
+	}
 }

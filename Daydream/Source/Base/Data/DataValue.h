@@ -67,6 +67,9 @@ namespace Daydream
 		UInt32 AsUInt(UInt32 _default = 0) const;
 		const String& AsString() const { return string; }   // Empty if it is not a text
 
+		// Objects are only the same if their keys are in the same order
+		bool operator==(const DataValue& _other) const;
+
 	private:
 		UInt32 FindIndex(StringView _key) const;
 

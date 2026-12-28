@@ -159,6 +159,10 @@ namespace Daydream
 		{
 			currentPath = _entry.path;
 		}
+		if (!_isFolder && _entry.type == AssetType::Scene && openScene && (state.activated || isDoubleClicked))
+		{
+			openScene(_entry.path);
+		}
 	}
 
 	const AssetBrowserPanel::Folder& AssetBrowserPanel::GetFolder(const Path& _path)

@@ -61,4 +61,7 @@
     </ClCompile>
     <ClCompile Include="Source\EditorSettings.cpp" />
   </ItemGroup>
+  <ItemGroup>
+    <None Include="Source\Utf8.manifest" />
+  </ItemGroup>
 </Project>
