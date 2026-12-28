@@ -8,6 +8,7 @@
 #include "DaydreamMath/BaseTypes.h"
 #include "Base/Wrappers.h"
 
+#define DAYDREAM_CORE_INFO(...) ((void)0)
 #define DAYDREAM_CORE_WARN(...) ((void)0)
 #define DAYDREAM_CORE_ERROR(...) ((void)0)
 #define DAYDREAM_CORE_ASSERT(_condition, ...) ((_condition) ? (void)0 : std::abort())

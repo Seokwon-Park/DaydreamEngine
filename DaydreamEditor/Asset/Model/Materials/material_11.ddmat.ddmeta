@@ -1,4 +1,4 @@
-Handle: a101133f-70e9-4b1a-b409-cc9baf7534a7
-Path: Asset/Model/Materials/material_11.ddmat
-Type: Material
-Name: material_11
+{
+	"version": 1,
+	"handle": "a101133f-70e9-4b1a-b409-cc9baf7534a7"
+}

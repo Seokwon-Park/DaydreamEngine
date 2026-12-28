@@ -82,10 +82,4 @@
     <Platform Solution="Debug|x64" Project="x64" />
     <Platform Solution="Release|x64" Project="x64" />
   </Project>
-  <Project Path="Daydream\Vendor\yaml-cpp\yaml-cpp.vcxproj" Id="88F1A057-74BE-FB62-9DD7-E90A890331F1">
-    <BuildType Solution="Debug|x64" Project="Debug" />
-    <BuildType Solution="Release|x64" Project="Release" />
-    <Platform Solution="Debug|x64" Project="x64" />
-    <Platform Solution="Release|x64" Project="x64" />
-  </Project>
 </Solution>

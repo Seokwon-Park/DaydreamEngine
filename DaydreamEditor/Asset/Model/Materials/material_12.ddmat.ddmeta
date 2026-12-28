@@ -1,4 +1,4 @@
-Handle: 6e0f1b24-d353-4157-8f43-2ff28bdbb878
-Path: Asset/Model/Materials/material_12.ddmat
-Type: Material
-Name: material_12
+{
+	"version": 1,
+	"handle": "6e0f1b24-d353-4157-8f43-2ff28bdbb878"
+}

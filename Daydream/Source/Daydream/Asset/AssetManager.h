@@ -1,28 +1,12 @@
 #pragma once
 
-#include "Asset.h"
 #include "AssetDefaults.h"
+#include "AssetMetadata.h"
 
 namespace Daydream
 {
 	class RenderDevice;
 	class ShaderCompileHelper;
-
-	struct AssetMetadata
-	{
-		AssetHandle handle; // 이 에셋의 고유 ID
-		Path filePath; // 디스크 상의 실제 경로 (예: "Assets/Textures/Player.png")
-		AssetType type = AssetType::None; // (enum: Texture, Mesh, Scene, Material...)
-		String name;
-		AssetHandle model;   // Mesh only: the model whose file has it
-
-		HashMap<String, AssetMetadata> subAssets;
-
-		bool IsValid()
-		{
-			return type != AssetType::None && handle.IsValid();
-		}
-	};
 
 	// From the extension of the file. None if it is not an asset.
 	AssetType GetAssetTypeFromPath(const Path& _path);
@@ -70,9 +54,11 @@ namespace Daydream
 			return GetAsset<T>(uuid);
 		}
 
-		void Register(const AssetMetadata& _metadata);   // its sub assets too
+		// Takes the handle from the file next to the asset, or makes both if there is none. Not valid if that file is broken, and the log has the reason
+		AssetHandle RegisterFile(const Path& _filePath, AssetType _type);
+		void Register(const AssetMetadata& _metadata);   // The meshes of a model too
 		void AddLoadedAsset(AssetHandle _handle, SharedPtr<Asset> _asset);
-		void CreateMetaDataFile(const AssetMetadata& _metadata);
+		bool SaveMetadata(const AssetMetadata& _metadata) const;   // To the file next to the asset. If it fails, the log has the reason
 	private:
 		void CreateBuiltinTexture2D();
 		void CreateBuiltinMesh();
@@ -80,8 +66,6 @@ namespace Daydream
 		void CreateBuiltinMaterial();
 
 		void ProcessDirectory(const Path& _directoryPath, bool _isRecursive = true);
-		void ProcessFile(const Path& _filePath, AssetType _assetType);
-		AssetMetadata LoadMetadata(const Path& _path);
 		Asset* FindOrLoad(AssetHandle _handle, AssetType _type);
 		SharedPtr<Asset> Load(AssetHandle _handle);
 

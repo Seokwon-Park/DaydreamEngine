@@ -1,4 +1,4 @@
-Handle: db92df68-6c16-40cc-9c2a-52b6e3bd3c8d
-Path: Asset/Model/Materials/DefaultMaterial.ddmat
-Type: Material
-Name: DefaultMaterial
+{
+	"version": 1,
+	"handle": "db92df68-6c16-40cc-9c2a-52b6e3bd3c8d"
+}

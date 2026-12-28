@@ -44,7 +44,6 @@ workspace "Daydream"
 	IncludeDir["dxcompiler"] = "Daydream/Vendor/dxcompiler/include"
 	IncludeDir["VulkanMemoryAllocator"] = "Daydream/Vendor/VulkanMemoryAllocator"
 	IncludeDir["D3D12MemoryAllocator"] = "Daydream/Vendor/D3D12MemoryAllocator"
-	IncludeDir["yaml"] = "Daydream/Vendor/yaml-cpp/include"
 	IncludeDir["xxHash"] = "Daydream/Vendor/xxHash"
 	IncludeDir["ReverieGUI"] = "Daydream/Vendor/ReverieGUI/Include"
 	IncludeDir["ReverieOpenGL"] = "Daydream/Vendor/ReverieGUI/Backends/Renderer/OpenGL"
@@ -55,7 +54,6 @@ workspace "Daydream"
 
 	include "Daydream/Vendor/Liminal"
 	include "Daydream/Vendor/glad"
-	include "Daydream/Vendor/yaml-cpp"
 
 	-- DreamECS must use the engine's DreamTL, not the folder next to it.
 	DECS_DREAMTL_DIR = path.getabsolute("Daydream/Vendor/DreamTL")
@@ -110,7 +108,6 @@ project "Daydream"
 		"%{IncludeDir.dxcompiler}",
 		"%{IncludeDir.VulkanMemoryAllocator}",
 		"%{IncludeDir.D3D12MemoryAllocator}",
-		"%{IncludeDir.yaml}",
 		"%{IncludeDir.xxHash}",
 		"%{IncludeDir.ReverieGUI}",
 		"%{IncludeDir.ReverieOpenGL}",
@@ -129,7 +126,6 @@ project "Daydream"
 	{
 		"Liminal",
 		"glad",
-		"yaml-cpp",
 		"DreamECS",
 		"ReverieGUI",
 		"ReverieGUI.OpenGL",
@@ -145,7 +141,6 @@ project "Daydream"
 
 	defines
 	{
-		"YAML_CPP_STATIC_DEFINE",
 		"GLM_FORCE_LEFT_HANDED",
 		"GLM_FORCE_DEPTH_ZERO_TO_ONE"
 	}

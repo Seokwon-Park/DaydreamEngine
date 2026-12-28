@@ -1,4 +1,4 @@
-Handle: 2f6ae32c-40cd-4f85-901e-1b93bcebe41d
-Path: Asset/Shader/Sprite.hlsl
-Type: Shader
-Name: Sprite
+{
+	"version": 1,
+	"handle": "2f6ae32c-40cd-4f85-901e-1b93bcebe41d"
+}

@@ -1,4 +1,4 @@
-Handle: 1132f1f7-c078-437d-99d3-921a204da79b
-Path: Asset/Model/Materials/material_23.ddmat
-Type: Material
-Name: material_23
+{
+	"version": 1,
+	"handle": "1132f1f7-c078-437d-99d3-921a204da79b"
+}

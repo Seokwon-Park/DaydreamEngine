@@ -1,4 +1,4 @@
-# Base의 IO, Data, StringID, Threading과 Scene만 따로 빌드해서 모든 플랫폼에서 테스트한다. 엔진 빌드는 premake가 한다.
+# Base의 IO, Data, StringID, Threading, Scene과 에셋 파일만 따로 빌드해서 모든 플랫폼에서 테스트한다. 엔진 빌드는 premake가 한다.
 #   cmake -S Tests/IO -B Build/IOTests
 #   cmake --build Build/IOTests --config Debug
 #   ctest --test-dir Build/IOTests -C Debug --output-on-failure
@@ -42,12 +42,17 @@ set(DREAMECS ${ROOT}/Daydream/Vendor/DreamECS)
 add_executable(SceneTests
 	Source/SceneTests.cpp
 	Source/SceneFileTests.cpp
+	Source/AssetFileTests.cpp
 	${DREAMTL}/Tests/Source/main.cpp
+	${SOURCE}/Base/Unicode.cpp
 	${SOURCE}/Base/Data/DataValue.cpp
 	${SOURCE}/Base/Data/Json.cpp
+	${SOURCE}/Base/IO/Path.cpp
 	${SOURCE}/Base/Math/Transform.cpp
 	${SOURCE}/Daydream/Asset/AssetDefaults.cpp
 	${SOURCE}/Daydream/Asset/AssetHandle.cpp
+	${SOURCE}/Daydream/Asset/AssetMetadata.cpp
+	${SOURCE}/Daydream/Asset/MaterialFile.cpp
 	${SOURCE}/Daydream/Scene/ComponentList.cpp
 	${SOURCE}/Daydream/Scene/EntityId.cpp
 	${SOURCE}/Daydream/Scene/Scene.cpp

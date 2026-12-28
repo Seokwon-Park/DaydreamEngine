@@ -1,4 +1,4 @@
-Handle: fdcf9b01-ee6e-4e7a-96b0-c13fd106a5b5
-Path: Asset/Model/Materials/material_5.ddmat
-Type: Material
-Name: material_5
+{
+	"version": 1,
+	"handle": "fdcf9b01-ee6e-4e7a-96b0-c13fd106a5b5"
+}

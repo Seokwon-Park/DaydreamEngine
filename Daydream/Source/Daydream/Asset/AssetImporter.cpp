@@ -8,7 +8,9 @@
 
 #include "Daydream/Graphics/States/PipelineState/GraphicsPipelineState.h"
 #include "Daydream/Graphics/Resources/Texture/Texture2D.h"
-#include "Base/IO/Yaml.h"
+#include "Base/Data/DataFile.h"
+#include "Base/IO/FileSystem.h"
+#include "MaterialFile.h"
 
 namespace Daydream
 {
@@ -63,20 +65,15 @@ namespace Daydream
 		Path modelPath = _metaData.filePath;
 
 		String pathString = modelPath.ToString();
-		String extension = modelPath.GetExtension();
-		String metafilePathString = pathString + ".ddmeta";
 
 		SharedPtr<ModelData> modelData = ModelLoader::LoadFromFile(modelPath);
 		if (modelData == nullptr) return nullptr;
 		SharedPtr<Model> newModel = Model::Create(modelData);
 
-		YAML::Node metaNode = LoadYamlFile(metafilePathString);
-		bool isGeneratingNewMeta = _metaData.subAssets.IsEmpty();
-
-		if (!metaNode["SubAssets"])
-		{
-			metaNode["SubAssets"] = YAML::Node(YAML::NodeType::Map);
-		}
+		// Meshes the model had before keep their handles
+		AssetMetadata metadata = _metaData;
+		HashMap<String, AssetHandle> meshHandles;
+		for (const AssetMetadata::MeshEntry& entry : metadata.meshes) meshHandles[entry.name] = entry.handle;
 
 		//for normalize
 		//Vector3 vmin(1000, 1000, 1000);
@@ -93,7 +90,7 @@ namespace Daydream
 		//		vmax.z = std::max(vmax.z, v.position.z);
 		//	}
 		//}
-		bool isMetaDirty = false; // 메타데이터 저장 필요 여부
+		bool hasNewMeshes = false;
 
 		for (UInt32 i = 0; i < modelData->meshes.Size(); i++)
 		{
@@ -104,38 +101,25 @@ namespace Daydream
 				meshName = "Unnamed_" + ToString(i);
 			}
 
-
 			AssetHandle meshHandle;
-			//mesh이름과 관련된 데이터가 있으면 메쉬핸들만 가져옴
-			if (metaNode["SubAssets"][meshName])
+			if (const auto itr = meshHandles.Find(meshName); itr != meshHandles.end())
 			{
-				String handleStr = metaNode["SubAssets"][meshName]["Handle"].as<String>();
-				meshHandle = AssetHandle(handleStr); // 기존 핸들 사용
+				meshHandle = itr->GetValue();
 			}
-			else //없으면 
+			else
 			{
-				String pathMapKey = pathString + "#" + meshName; // 파일명이 중복될 수 있으므로
+				meshHandle = AssetHandle::Generate();
+				meshHandles[meshName] = meshHandle;
+				metadata.meshes.Add({ meshName, meshHandle });
+				hasNewMeshes = true;
 
-				//Create Subasset Mesh Metadata
-				meshHandle = AssetHandle::Generate(); // 랜덤 UUID 생성
-
-				//새로운 메쉬정보를 등록
-				AssetMetadata metadata = AssetMetadata();
-				metadata.handle = meshHandle;
-				metadata.filePath = pathMapKey;
-				metadata.type = AssetType::Mesh;
-				metadata.model = _metaData.handle;
-				_assetManager.Register(metadata);
-
-				// 새로운 노드 객체 생성
-				YAML::Node newEntry;
-				newEntry["Handle"] = meshHandle.ToString();
-				newEntry["Path"] = pathMapKey;
-				newEntry["Type"] = "Mesh";
-				newEntry["Name"] = meshName;
-
-				metaNode["SubAssets"][meshName] = newEntry;
-				isMetaDirty = true;
+				AssetMetadata meshMetadata;
+				meshMetadata.handle = meshHandle;
+				meshMetadata.filePath = pathString + "#" + meshName;
+				meshMetadata.type = AssetType::Mesh;
+				meshMetadata.name = meshName;
+				meshMetadata.model = _metaData.handle;
+				_assetManager.Register(meshMetadata);
 			}
 
 			SharedPtr<Mesh> mesh = Mesh::Create(_device, meshData);
@@ -145,10 +129,7 @@ namespace Daydream
 			newModel->AddMesh(meshHandle);
 		}
 
-		if (isMetaDirty)
-		{
-			SaveYamlFile(metafilePathString, metaNode);
-		}
+		if (hasNewMeshes) _assetManager.SaveMetadata(metadata);
 
 		Path matDir = modelPath.GetParentPath() / "Materials";
 		if (!modelData->materials.IsEmpty() && !FileSystem::MakeDirectory(matDir))
@@ -222,44 +203,23 @@ namespace Daydream
 				newMaterial->SetTextureBinding("mat_MetallicMap", _assetManager.GetAsset<Texture2D>(metallic));
 				newMaterial->SetTextureBinding("mat_AOMap", _assetManager.GetAsset<Texture2D>(ao));
 
-				materialHandle = AssetHandle::Generate();
+				// If only the .ddmat file was deleted, the material gets the handle it had
+				materialHandle = _assetManager.RegisterFile(matFilePath, AssetType::Material);
 				newMaterial->SetAssetHandle(materialHandle);
 				newMaterial->SetAssetName(materialName);
+				if (materialHandle.IsValid()) _assetManager.AddLoadedAsset(materialHandle, newMaterial);
 
-				AssetMetadata matMetadata;
-				matMetadata.handle = materialHandle;
-				matMetadata.filePath = materialPathString;
-				matMetadata.type = AssetType::Material;
-				matMetadata.name = materialName;
-				_assetManager.CreateMetaDataFile(matMetadata);
-				_assetManager.Register(matMetadata); // 여기서 .ddmat.ddmeta 파일이 생성
-				_assetManager.AddLoadedAsset(materialHandle, newMaterial);
-
-				YAML::Emitter out;
-				out << YAML::BeginMap;
-				out << YAML::Key << "Material";
-				out << YAML::BeginMap;
-				out << YAML::Key << "ShaderPipeline" << YAML::Value << "GBufferPipeline";
-
-				//// 파라미터 저장
-				//out << YAML::Key << "Parameters";
-				//out << YAML::BeginMap;
-				//out << YAML::Key << "Roughness" << material->GetRoughness();
-				//out << YAML::Key << "AlbedoColor" << material->GetAlbedoColor(); // Vector는 오버로딩 필요
-				//out << YAML::EndMap;
-
-				// 텍스처 저장
-				out << YAML::Key << "Textures";
-				out << YAML::BeginMap;
+				MaterialFile file;
+				file.shaderPipeline = "GBufferPipeline";
 				for (const auto& [name, texture] : newMaterial->GetTextureBindings())
 				{
-					out << YAML::Key << name.ToString() << YAML::Value << texture->GetAssetHandle().ToString();
+					file.textures.Add({ name.ToString(), texture ? texture->GetAssetHandle() : AssetHandle() });
 				}
-				out << YAML::EndMap;
-				out << YAML::EndMap;
-				out << YAML::EndMap;
-
-				FileSystem::MakeTextFile(matFilePath, out.c_str());
+				String error;
+				if (!WriteDataFile(matFilePath, WriteMaterial(file), error))
+				{
+					DAYDREAM_ASSET_ERROR("The material is not saved. {}", error);
+				}
 			}
 			newModel->AddMaterial(materialHandle);
 			//SharedPtr<Material> newMat = Material::Create(ResourceManager::GetResource<PipelineState>("ForwardPSO"));
@@ -293,55 +253,32 @@ namespace Daydream
 
 	SharedPtr<Material> AssetImporter::LoadMaterial(const AssetMetadata& _metaData, AssetManager& _assetManager)
 	{
-		Path materialPath = _metaData.filePath;
-
-		String pathString = materialPath.ToString();
-		String extension = materialPath.GetExtension();
-		String metafilePathString = pathString + ".ddmeta";
-
-		YAML::Node metaNode = LoadYamlFile(materialPath);
-		if (!metaNode["Material"])
+		DataValue data;
+		String error;
+		if (!ReadDataFile(_metaData.filePath, data, error))
 		{
-			//Error : is not material
+			DAYDREAM_ASSET_ERROR("{}", error);
 			return nullptr;
 		}
-		YAML::Node matNode = metaNode["Material"];
-		SharedPtr<Material> newMaterial;
-		if (!matNode["ShaderPipeline"]) // when changed file form, this will rewrite new file
+		MaterialFile file;
+		if (!ReadMaterial(data, file, error))
 		{
-			newMaterial = Material::Create(_assetManager.GetAsset<ShaderPipeline>(AssetDefaults::GBufferPipelineHandle));
-
-			// Only the pipeline entry changes. The textures stay as they are.
-			matNode.remove("PSO");
-			matNode["ShaderPipeline"] = "GBufferPipeline";
-
-			SaveYamlFile(materialPath, metaNode);
+			DAYDREAM_ASSET_ERROR("{}: {}", _metaData.filePath.ToString(), error);
+			return nullptr;
 		}
-		else
+		const ShaderPipeline* pipeline = _assetManager.GetAssetByPath<ShaderPipeline>(file.shaderPipeline);
+		if (pipeline == nullptr)
 		{
-			newMaterial = Material::Create(_assetManager.GetAssetByPath<ShaderPipeline>(matNode["ShaderPipeline"].as<String>()));
-		}
-		YAML::Node textureNode = matNode["Textures"];
-		if (textureNode)
-		{
-			// YAML::const_iterator를 사용하여 Key(슬롯이름)와 Value(UUID)를 쌍으로 가져오기
-			for (auto it = textureNode.begin(); it != textureNode.end(); ++it)
-			{
-				String slotName = it->first.as<String>();      // 예) "AlbedoTexture"
-				String handleStr = it->second.as<String>();    // 예) "de27a743-..."
-
-				// 문자열 UUID를 AssetHandle로 변환
-				AssetHandle handle(handleStr);
-
-				if (handle.IsValid())
-				{
-					newMaterial->SetTextureBinding(slotName, _assetManager.GetAsset<Texture2D>(handle));
-				}
-			}
+			DAYDREAM_ASSET_ERROR("{}: there is no shader pipeline {}", _metaData.filePath.ToString(), file.shaderPipeline);
+			return nullptr;
 		}
 
-		return newMaterial;
-
+		SharedPtr<Material> material = Material::Create(pipeline);
+		for (const auto& [slot, handle] : file.textures)
+		{
+			// A texture that can't be loaded is in the log already. The slot stays empty.
+			if (Texture2D* texture = _assetManager.GetAsset<Texture2D>(handle)) material->SetTextureBinding(slot, texture);
+		}
+		return material;
 	}
 }
-

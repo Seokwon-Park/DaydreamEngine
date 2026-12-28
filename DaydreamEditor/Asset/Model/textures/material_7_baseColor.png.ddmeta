@@ -1,4 +1,4 @@
-Handle: 22472bb2-b566-4505-b758-df519e76cae3
-Path: Asset/Model/textures/material_7_baseColor.png
-Type: Texture2D
-Name: material_7_baseColor
+{
+	"version": 1,
+	"handle": "22472bb2-b566-4505-b758-df519e76cae3"
+}

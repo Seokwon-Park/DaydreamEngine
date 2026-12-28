@@ -198,9 +198,6 @@
     <ClInclude Include="Source\Base\IO\Path.h">
       <Filter>Source\Base\IO</Filter>
     </ClInclude>
-    <ClInclude Include="Source\Base\IO\Yaml.h">
-      <Filter>Source\Base\IO</Filter>
-    </ClInclude>
     <ClInclude Include="Source\Base\Math\Color.h">
       <Filter>Source\Base\Math</Filter>
     </ClInclude>
@@ -250,6 +247,12 @@
       <Filter>Source\Daydream\Asset</Filter>
     </ClInclude>
     <ClInclude Include="Source\Daydream\Asset\AssetManager.h">
+      <Filter>Source\Daydream\Asset</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Daydream\Asset\AssetMetadata.h">
+      <Filter>Source\Daydream\Asset</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Daydream\Asset\MaterialFile.h">
       <Filter>Source\Daydream\Asset</Filter>
     </ClInclude>
     <ClInclude Include="Source\Daydream\Core\Assert.h">
@@ -963,6 +966,12 @@
       <Filter>Source\Daydream\Asset</Filter>
     </ClCompile>
     <ClCompile Include="Source\Daydream\Asset\AssetManager.cpp">
+      <Filter>Source\Daydream\Asset</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Daydream\Asset\AssetMetadata.cpp">
+      <Filter>Source\Daydream\Asset</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Daydream\Asset\MaterialFile.cpp">
       <Filter>Source\Daydream\Asset</Filter>
     </ClCompile>
     <ClCompile Include="Source\Daydream\Core\ConsoleLogSink.cpp">

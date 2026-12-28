@@ -1,4 +1,4 @@
-Handle: fed4755f-a2f2-4e7d-9013-7e3cc3e118b5
-Path: Asset/Model/Materials/material_10.ddmat
-Type: Material
-Name: material_10
+{
+	"version": 1,
+	"handle": "fed4755f-a2f2-4e7d-9013-7e3cc3e118b5"
+}

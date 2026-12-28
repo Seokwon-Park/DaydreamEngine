@@ -1,4 +1,4 @@
-Handle: 0bb55fcd-f5d9-49c9-9c90-9db2b0ad1edd
-Path: Asset/Model/Materials/material_20.ddmat
-Type: Material
-Name: material_20
+{
+	"version": 1,
+	"handle": "0bb55fcd-f5d9-49c9-9c90-9db2b0ad1edd"
+}

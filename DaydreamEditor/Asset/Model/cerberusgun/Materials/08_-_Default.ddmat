@@ -1,8 +1,11 @@
-Material:
-  PSO: GBufferPSO
-  Textures:
-    mat_MetallicMap: f36893ea-f0ea-4a05-bf5e-005eb9013e0e
-    mat_AlbedoMap: 2bf0785c-59a7-4ffd-aea7-33c274857d20
-    mat_NormalMap: b60c98db-820e-430e-8016-f0f631afdaad
-    mat_RoughnessMap: f36893ea-f0ea-4a05-bf5e-005eb9013e0e
-    mat_AOMap: f36893ea-f0ea-4a05-bf5e-005eb9013e0e
+{
+	"version": 1,
+	"shaderPipeline": "GBufferPipeline",
+	"textures": {
+		"mat_MetallicMap": "f36893ea-f0ea-4a05-bf5e-005eb9013e0e",
+		"mat_AlbedoMap": "2bf0785c-59a7-4ffd-aea7-33c274857d20",
+		"mat_NormalMap": "b60c98db-820e-430e-8016-f0f631afdaad",
+		"mat_RoughnessMap": "f36893ea-f0ea-4a05-bf5e-005eb9013e0e",
+		"mat_AOMap": "f36893ea-f0ea-4a05-bf5e-005eb9013e0e"
+	}
+}

@@ -1,6 +1,3 @@
-[submodule "Daydream/Vendor/yaml-cpp"]
-	path = Daydream/Vendor/yaml-cpp
-	url = https://github.com/Seokwon-Park/yaml-cpp
 [submodule "Daydream/Vendor/DaydreamMath"]
 	path = Daydream/Vendor/DaydreamMath
 	url = https://github.com/Seokwon-Park/DaydreamMath

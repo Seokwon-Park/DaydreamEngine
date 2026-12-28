@@ -1,4 +1,4 @@
-Handle: 2a2b1554-1ebf-4e2c-9133-aa1abc332e8b
-Path: Asset/Model/Materials/material_14.ddmat
-Type: Material
-Name: material_14
+{
+	"version": 1,
+	"handle": "2a2b1554-1ebf-4e2c-9133-aa1abc332e8b"
+}

@@ -1,4 +1,4 @@
-Handle: 4537276e-3444-436f-9a19-f431d85953ae
-Path: Asset/Model/cerberusgun/Materials/Unnamed_1.ddmat
-Type: Material
-Name: Unnamed_1
+{
+	"version": 1,
+	"handle": "4537276e-3444-436f-9a19-f431d85953ae"
+}

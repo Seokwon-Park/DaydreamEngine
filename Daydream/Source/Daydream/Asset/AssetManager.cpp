@@ -10,8 +10,8 @@
 #include "Daydream/Graphics/Utility/ShaderCompileHelper.h"
 
 
-#include "Daydream/Asset/AssetHandle.h"
-#include "Base/IO/Yaml.h"
+#include "Base/Data/DataFile.h"
+#include "Base/IO/FileSystem.h"
 
 namespace Daydream
 {
@@ -46,17 +46,6 @@ namespace Daydream
 
 
 			// 스크립트
-		};
-
-		const HashMap<String, AssetType> assetTypeMap =
-		{
-			{"Texture2D", AssetType::Texture2D},
-			{"Model", AssetType::Model},
-			{"Shader", AssetType::Shader},
-			{"ShaderPipeline", AssetType::ShaderPipeline},
-			{"Mesh", AssetType::Mesh},
-			{"Material", AssetType::Material},
-			{"Scene", AssetType::Scene},
 		};
 
 		String AssetTypeToString(AssetType _type)
@@ -94,17 +83,6 @@ namespace Daydream
 			}
 			DAYDREAM_CORE_ERROR("case is not valid");
 			return "";
-		}
-
-		AssetType StringToAssetType(const String& _typeString)
-		{
-			auto itr = assetTypeMap.Find(_typeString);
-			if (itr == assetTypeMap.end())
-			{
-				DAYDREAM_ASSET_ERROR("Unknown asset type: {}", _typeString);
-				return AssetType::None;
-			}
-			return itr->GetValue();
 		}
 
 		AssetType GetAssetTypeFromExtension(const String& _ext)
@@ -187,55 +165,6 @@ namespace Daydream
 			return AssetHandle();
 		}
 		return itr->GetValue();
-	}
-
-	AssetMetadata AssetManager::LoadMetadata(const Path& _metafilePath)
-	{
-		YAML::Node metaNode = LoadYamlFile(_metafilePath);
-		if (!metaNode["Handle"])
-		{
-			return AssetMetadata(); // 유효하지 않음
-		}
-
-		AssetMetadata metadata;
-		metadata.handle = AssetHandle(metaNode["Handle"].as<String>());
-		metadata.filePath = metaNode["Path"].as<String>();
-		metadata.type = StringToAssetType(metaNode["Type"].as<String>());
-		metadata.name = metaNode["Name"].as<String>();
-
-		switch (metadata.type)
-		{
-		case AssetType::Texture2D:
-			break;
-		case AssetType::TextureCube:
-			//loadedAsset = AssetImporter::LoadTextureCube(metadata.filePath);
-			break;
-		case AssetType::Model:
-		{
-			for (auto subAsset : metaNode["SubAssets"])
-			{
-				String meshName = subAsset.first.as<String>();
-				YAML::Node meshNode = subAsset.second;
-
-				AssetMetadata subAssetMetadata;
-				subAssetMetadata.handle = AssetHandle(meshNode["Handle"].as<String>());
-				subAssetMetadata.filePath = meshNode["Path"].as<String>();
-				subAssetMetadata.type = StringToAssetType(meshNode["Type"].as<String>());
-				subAssetMetadata.name = meshNode["Name"].as<String>();
-				subAssetMetadata.model = metadata.handle;
-
-				metadata.subAssets[subAssetMetadata.filePath.ToString()] = subAssetMetadata;
-				DAYDREAM_CORE_INFO("{}", subAsset.first.as<String>());
-			}
-			break;
-		}
-		case AssetType::Shader:
-			break;
-		default:
-			break;
-			// 로드할 수 없는 타입
-		}
-		return metadata;
 	}
 
 	Asset* AssetManager::FindOrLoad(AssetHandle _handle, AssetType _type)
@@ -571,52 +500,67 @@ namespace Daydream
 			{
 				AssetType type = GetAssetTypeFromExtension(ext);
 				if (type == AssetType::None) continue;
-				ProcessFile(dirPath, type);
+				RegisterFile(dirPath, type);
 			}
 		}
 	}
 
-	void AssetManager::ProcessFile(const Path& _filePath, AssetType _assetType)
+	AssetHandle AssetManager::RegisterFile(const Path& _filePath, AssetType _type)
 	{
-		Path metafilePath = _filePath;
-		metafilePath += ".ddmeta";
-		AssetMetadata metadata = AssetMetadata();
-		if (!FileSystem::IsExist(metafilePath))
+		AssetMetadata metadata;
+		metadata.filePath = _filePath;
+		metadata.type = _type;
+		metadata.name = _filePath.GetFileNameWithoutExt();
+
+		const Path metadataPath = GetMetadataPath(_filePath);
+		if (FileSystem::IsExist(metadataPath))
+		{
+			DataValue data;
+			String error;
+			if (!ReadDataFile(metadataPath, data, error))
+			{
+				DAYDREAM_ASSET_ERROR("{} is left out. {}", _filePath.ToString(), error);
+				return AssetHandle();
+			}
+			if (!ReadMetadata(data, metadata, error))
+			{
+				// Not written again with a new handle, because scenes and materials that use the asset would lose it for good
+				DAYDREAM_ASSET_ERROR("{} is left out. {}: {}", _filePath.ToString(), metadataPath.ToString(), error);
+				return AssetHandle();
+			}
+		}
+		else
 		{
 			metadata.handle = AssetHandle::Generate();
-			metadata.filePath = _filePath; // TODO: 상대 경로로 변환해야 함
-			metadata.type = _assetType;
-			metadata.name = _filePath.GetFileNameWithoutExt();
-			//Create metafile
-			CreateMetaDataFile(metadata);
+			SaveMetadata(metadata);
 		}
-
-		//metaFile이 존재한다는 사실이 무조건 보장
-		metadata = LoadMetadata(metafilePath);
 		Register(metadata);
-
-		if (!metadata.IsValid())
-		{
-			// 메타파일이 손상되었거나 유효하지 않음
-			return;
-		}
+		return metadata.handle;
 	}
 
 	void AssetManager::Register(const AssetMetadata& _metadata)
 	{
-		// 레지스트리에 등록
-		if (assetRegistry.Find(_metadata.handle) == assetRegistry.end())
+		if (const auto itr = assetRegistry.Find(_metadata.handle); itr != assetRegistry.end())
 		{
-			assetRegistry[_metadata.handle] = _metadata;
-			failedAssets.Remove(_metadata.handle);
-			assetPathMap[_metadata.filePath.ToString()] = _metadata.handle;
-		}
-		if (!_metadata.subAssets.IsEmpty())
-		{
-			for (auto [key, subMetadata] : _metadata.subAssets)
+			if (itr->GetValue().filePath != _metadata.filePath)
 			{
-				Register(subMetadata);
+				DAYDREAM_ASSET_ERROR("{} is left out. It has the same handle as {}. If it is a copy, delete its .ddmeta file to get a new handle.", _metadata.filePath.ToString(), itr->GetValue().filePath.ToString());
 			}
+			return;
+		}
+		assetRegistry[_metadata.handle] = _metadata;
+		assetPathMap[_metadata.filePath.ToString()] = _metadata.handle;
+		failedAssets.Remove(_metadata.handle);
+
+		for (const AssetMetadata::MeshEntry& entry : _metadata.meshes)
+		{
+			AssetMetadata mesh;
+			mesh.handle = entry.handle;
+			mesh.filePath = _metadata.filePath.ToString() + "#" + entry.name;
+			mesh.type = AssetType::Mesh;
+			mesh.name = entry.name;
+			mesh.model = _metadata.handle;
+			Register(mesh);
 		}
 	}
 
@@ -625,22 +569,12 @@ namespace Daydream
 		loadedAssetCache[_handle] = Move(_asset);
 	}
 
-	void AssetManager::CreateMetaDataFile(const AssetMetadata& _metadata)
+	bool AssetManager::SaveMetadata(const AssetMetadata& _metadata) const
 	{
-		Path metafilePath = _metadata.filePath;
-		metafilePath += ".ddmeta";
+		String error;
+		if (WriteDataFile(GetMetadataPath(_metadata.filePath), WriteMetadata(_metadata), error)) return true;
 
-		YAML::Emitter out;
-		out << YAML::BeginMap;
-		// out << YAML::Key << "Handle" << YAML::Value << _metadata.Handle; (UUID를 문자열로)
-		out << YAML::Key << "Handle" << YAML::Value << _metadata.handle.ToString();
-		out << YAML::Key << "Path" << YAML::Value << _metadata.filePath.ToString();
-		// AssetType을 문자열로 변환하는 함수가 필요함
-		out << YAML::Key << "Type" << YAML::Value << AssetTypeToString(_metadata.type);
-		out << YAML::Key << "Name" << YAML::Value << _metadata.name;
-		out << YAML::EndMap;
-
-		FileSystem::MakeTextFile(metafilePath, out.c_str());
+		DAYDREAM_ASSET_ERROR("The handle of {} is not saved. {}", _metadata.filePath.ToString(), error);
+		return false;
 	}
 }
-

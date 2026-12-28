@@ -1,4 +1,4 @@
-Handle: 367c43f6-868b-4cd7-b301-0504c3bd69be
-Path: Asset/Model/Materials/material_15.ddmat
-Type: Material
-Name: material_15
+{
+	"version": 1,
+	"handle": "367c43f6-868b-4cd7-b301-0504c3bd69be"
+}

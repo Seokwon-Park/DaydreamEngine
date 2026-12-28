@@ -1,4 +1,4 @@
-Handle: b6c2acb2-d677-45a2-9466-39b2a280cf5b
-Path: Asset/Model/Materials/material_8.ddmat
-Type: Material
-Name: material_8
+{
+	"version": 1,
+	"handle": "b6c2acb2-d677-45a2-9466-39b2a280cf5b"
+}
