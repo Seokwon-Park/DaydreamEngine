@@ -687,6 +687,9 @@
     <ClInclude Include="Source\Daydream\Scene\Components\HierarchyComponent.h">
       <Filter>Source\Daydream\Scene\Components</Filter>
     </ClInclude>
+    <ClInclude Include="Source\Daydream\Scene\Components\IdComponent.h">
+      <Filter>Source\Daydream\Scene\Components</Filter>
+    </ClInclude>
     <ClInclude Include="Source\Daydream\Scene\Components\LightComponents.h">
       <Filter>Source\Daydream\Scene\Components</Filter>
     </ClInclude>
@@ -704,6 +707,12 @@
     </ClInclude>
     <ClInclude Include="Source\Daydream\Scene\Components\TransformComponent.h">
       <Filter>Source\Daydream\Scene\Components</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Daydream\Scene\EntityId.h">
+      <Filter>Source\Daydream\Scene</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Daydream\Scene\ModelEntities.h">
+      <Filter>Source\Daydream\Scene</Filter>
     </ClInclude>
     <ClInclude Include="Source\Daydream\Scene\Scene.h">
       <Filter>Source\Daydream\Scene</Filter>
@@ -1324,6 +1333,12 @@
     </ClCompile>
     <ClCompile Include="Source\Daydream\Scene\Components\TransformComponent.cpp">
       <Filter>Source\Daydream\Scene\Components</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Daydream\Scene\EntityId.cpp">
+      <Filter>Source\Daydream\Scene</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Daydream\Scene\ModelEntities.cpp">
+      <Filter>Source\Daydream\Scene</Filter>
     </ClCompile>
     <ClCompile Include="Source\Daydream\Scene\Scene.cpp">
       <Filter>Source\Daydream\Scene</Filter>

@@ -1,4 +1,4 @@
-# Base의 IO, Data, StringID, Threading만 따로 빌드해서 모든 플랫폼에서 테스트한다. 엔진 빌드는 premake가 한다.
+# Base의 IO, Data, StringID, Threading과 Scene만 따로 빌드해서 모든 플랫폼에서 테스트한다. 엔진 빌드는 premake가 한다.
 #   cmake -S Tests/IO -B Build/IOTests
 #   cmake --build Build/IOTests --config Debug
 #   ctest --test-dir Build/IOTests -C Debug --output-on-failure
@@ -32,21 +32,40 @@ add_executable(IOTests
 	${SOURCE}/Platform/OSWindows/WindowsConditionVariable.cpp
 	${SOURCE}/Platform/OSPosix/PosixConditionVariable.cpp)
 
-target_compile_features(IOTests PRIVATE cxx_std_20)
-target_compile_definitions(IOTests PRIVATE $<$<CONFIG:Debug>:DAYDREAM_DEBUG>)
-target_include_directories(IOTests PRIVATE Stub ${SOURCE} ${DREAMTL}/Include ${DREAMTL}/Tests/Source
-	${ROOT}/Daydream/Vendor/DaydreamMath)
+option(SANITIZE "Address, UndefinedBehavior 검사 (Windows 제외)" ON)
 
-if(MSVC)
-	target_compile_options(IOTests PRIVATE /W4 /WX /utf-8 /permissive-)
-else()
-	target_compile_options(IOTests PRIVATE -Wall -Wextra -Werror)
-	option(SANITIZE "Address, UndefinedBehavior 검사" ON)
-	if(SANITIZE)
-		target_compile_options(IOTests PRIVATE -fsanitize=address,undefined -fno-sanitize-recover=all)
-		target_link_options(IOTests PRIVATE -fsanitize=address,undefined)
+set(DREAMECS ${ROOT}/Daydream/Vendor/DreamECS)
+
+add_executable(SceneTests
+	Source/SceneTests.cpp
+	${DREAMTL}/Tests/Source/main.cpp
+	${SOURCE}/Base/Math/Transform.cpp
+	${SOURCE}/Daydream/Scene/EntityId.cpp
+	${SOURCE}/Daydream/Scene/Scene.cpp
+	${SOURCE}/Daydream/Scene/Components/TransformComponent.cpp
+	${DREAMECS}/Source/EntityIdPool.cpp
+	${DREAMECS}/Source/EntitySet.cpp
+	${DREAMECS}/Source/EntityStore.cpp)
+
+foreach(target IOTests SceneTests)
+	target_compile_features(${target} PRIVATE cxx_std_20)
+	target_compile_definitions(${target} PRIVATE $<$<CONFIG:Debug>:DAYDREAM_DEBUG>)
+	target_include_directories(${target} PRIVATE Stub ${SOURCE} ${DREAMTL}/Include ${DREAMTL}/Tests/Source ${DREAMECS}/Include)
+	target_include_directories(${target} SYSTEM PRIVATE ${ROOT}/Daydream/Vendor/DaydreamMath)
+	if(MSVC)
+		target_compile_options(${target} PRIVATE /W4 /WX /utf-8 /permissive-)
+	else()
+		target_compile_options(${target} PRIVATE -Wall -Wextra -Werror)
+		if(SANITIZE)
+			target_compile_options(${target} PRIVATE -fsanitize=address,undefined -fno-sanitize-recover=all)
+			target_link_options(${target} PRIVATE -fsanitize=address,undefined)
+		endif()
 	endif()
+endforeach()
+if(MSVC)
+	target_compile_options(SceneTests PRIVATE /wd4201)   # Color.h의 이름 없는 구조체
 endif()
 
 enable_testing()
 add_test(NAME IOTests COMMAND IOTests)
+add_test(NAME SceneTests COMMAND SceneTests)
