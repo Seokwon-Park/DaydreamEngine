@@ -2,7 +2,7 @@
 #include "GltfLoader.h"
 
 #include "ModelUtility.h"
-#include "Base/IO/Json.h"
+#include "Base/Data/Json.h"
 
 #include <charconv>
 
@@ -45,7 +45,7 @@ namespace Daydream
 				if (!FileSystem::ReadWholeFile(filePath, text)) return Fail("can't open the file");
 
 				String error;
-				if (!JsonValue::Parse(text, json, error)) return Fail(error);
+				if (!ReadJson(text, json, error)) return Fail(error);
 
 				if (!json.Find("asset").Find("version").AsString().StartsWith("2.")) return Fail("only glTF 2.0 is supported");
 				if (json.Find("extensionsRequired").GetSize() > 0)
@@ -74,7 +74,7 @@ namespace Daydream
 
 			bool ReadBuffers()
 			{
-				const JsonValue& jsonBuffers = json.Find("buffers");
+				const DataValue& jsonBuffers = json.Find("buffers");
 				buffers.Resize(jsonBuffers.GetSize());
 				for (UInt32 i = 0; i < buffers.Size(); i++)
 				{
@@ -126,8 +126,8 @@ namespace Daydream
 
 			bool GetView(UInt32 _accessor, AccessorView& _outView)
 			{
-				const JsonValue& accessor = json.Find("accessors").At(_accessor);
-				const JsonValue& bufferView = json.Find("bufferViews").At(accessor.Find("bufferView").AsUInt(UINT32_MAX));
+				const DataValue& accessor = json.Find("accessors").At(_accessor);
+				const DataValue& bufferView = json.Find("bufferViews").At(accessor.Find("bufferView").AsUInt(UINT32_MAX));
 				const UInt32 buffer = bufferView.Find("buffer").AsUInt(UINT32_MAX);
 				if (accessor.Has("sparse") || buffer >= buffers.Size())
 				{
@@ -181,9 +181,9 @@ namespace Daydream
 
 			// Calls _func(vertex, values) for every vertex. Does nothing if the attribute is missing.
 			template<typename Func>
-			bool ForEachVertex(const JsonValue& _attributes, StringView _name, UInt32 _components, MeshData& _mesh, Func&& _func)
+			bool ForEachVertex(const DataValue& _attributes, StringView _name, UInt32 _components, MeshData& _mesh, Func&& _func)
 			{
-				const JsonValue& accessor = _attributes.Find(_name);
+				const DataValue& accessor = _attributes.Find(_name);
 				if (accessor.IsNull()) return true;
 
 				AccessorView view;
@@ -211,12 +211,12 @@ namespace Daydream
 			// A glTF mesh has one primitive per material. Each becomes one MeshData.
 			bool ReadMeshes()
 			{
-				const JsonValue& jsonMeshes = json.Find("meshes");
+				const DataValue& jsonMeshes = json.Find("meshes");
 				meshPrimitives.Resize(jsonMeshes.GetSize());
 
 				for (UInt32 i = 0; i < jsonMeshes.GetSize(); i++)
 				{
-					const JsonValue& primitives = jsonMeshes.At(i).Find("primitives");
+					const DataValue& primitives = jsonMeshes.At(i).Find("primitives");
 					for (UInt32 j = 0; j < primitives.GetSize(); j++)
 					{
 						// .ddmeta files refer to meshes by name, so changing this breaks them.
@@ -235,7 +235,7 @@ namespace Daydream
 						mesh.name = name;
 						if (!ReadPrimitive(primitives.At(j), mesh)) return false;
 
-						const JsonValue& material = primitives.At(j).Find("material");
+						const DataValue& material = primitives.At(j).Find("material");
 						meshPrimitives[i].Add({ static_cast<Int32>(model->meshes.Size()), material.IsNull() ? -1 : static_cast<Int32>(material.AsUInt()) });
 						model->meshes.Add(Move(mesh));
 					}
@@ -243,9 +243,9 @@ namespace Daydream
 				return true;
 			}
 
-			bool ReadPrimitive(const JsonValue& _primitive, MeshData& _mesh)
+			bool ReadPrimitive(const DataValue& _primitive, MeshData& _mesh)
 			{
-				const JsonValue& attributes = _primitive.Find("attributes");
+				const DataValue& attributes = _primitive.Find("attributes");
 
 				AccessorView positions;
 				if (!GetView(attributes.Find("POSITION").AsUInt(UINT32_MAX), positions)) return false;
@@ -262,7 +262,7 @@ namespace Daydream
 				return ReadIndices(_primitive.Find("indices"), _mesh);
 			}
 
-			bool ReadIndices(const JsonValue& _accessor, MeshData& _mesh)
+			bool ReadIndices(const DataValue& _accessor, MeshData& _mesh)
 			{
 				if (_accessor.IsNull())
 				{
@@ -305,11 +305,11 @@ namespace Daydream
 				return true;
 			}
 
-			String GetTexturePath(const JsonValue& _textureInfo)
+			String GetTexturePath(const DataValue& _textureInfo)
 			{
 				if (_textureInfo.IsNull()) return "";
 
-				const JsonValue& texture = json.Find("textures").At(_textureInfo.Find("index").AsUInt(UINT32_MAX));
+				const DataValue& texture = json.Find("textures").At(_textureInfo.Find("index").AsUInt(UINT32_MAX));
 				const String& uri = json.Find("images").At(texture.Find("source").AsUInt(UINT32_MAX)).Find("uri").AsString();
 				if (uri.IsEmpty() || uri.StartsWith("data:"))
 				{
@@ -324,11 +324,11 @@ namespace Daydream
 
 			void ReadMaterials()
 			{
-				const JsonValue& jsonMaterials = json.Find("materials");
+				const DataValue& jsonMaterials = json.Find("materials");
 				for (UInt32 i = 0; i < jsonMaterials.GetSize(); i++)
 				{
-					const JsonValue& jsonMaterial = jsonMaterials.At(i);
-					const JsonValue& pbr = jsonMaterial.Find("pbrMetallicRoughness");
+					const DataValue& jsonMaterial = jsonMaterials.At(i);
+					const DataValue& pbr = jsonMaterial.Find("pbrMetallicRoughness");
 
 					MaterialData material;
 					material.name = jsonMaterial.Find("name").AsString();
@@ -343,7 +343,7 @@ namespace Daydream
 					// Many exporters put occlusion in the red channel without saying so.
 					if (material.AOMapPath.IsEmpty()) material.AOMapPath = material.roughnessMapPath;
 
-					const JsonValue& color = pbr.Find("baseColorFactor");
+					const DataValue& color = pbr.Find("baseColorFactor");
 					material.diffuseColor = Vector3(color.At(0).AsFloat(1.0f), color.At(1).AsFloat(1.0f), color.At(2).AsFloat(1.0f));
 
 					model->materials.Add(Move(material));
@@ -352,7 +352,7 @@ namespace Daydream
 
 			bool ReadScene()
 			{
-				const JsonValue& roots = json.Find("scenes").At(json.Find("scene").AsUInt()).Find("nodes");
+				const DataValue& roots = json.Find("scenes").At(json.Find("scene").AsUInt()).Find("nodes");
 				isNodeRead = Array<bool>(static_cast<UInt32>(json.Find("nodes").GetSize()));
 
 				if (roots.GetSize() == 1) return ReadNode(roots.At(0), model->rootNode);
@@ -365,7 +365,7 @@ namespace Daydream
 				return true;
 			}
 
-			bool ReadNode(const JsonValue& _index, NodeData& _outNode)
+			bool ReadNode(const DataValue& _index, NodeData& _outNode)
 			{
 				// Each node has one parent, so seeing one twice means the file has a loop.
 				const UInt32 index = _index.AsUInt(UINT32_MAX);
@@ -376,8 +376,8 @@ namespace Daydream
 				}
 				isNodeRead[index] = true;
 
-				const JsonValue& node = json.Find("nodes").At(index);
-				const JsonValue& children = node.Find("children");
+				const DataValue& node = json.Find("nodes").At(index);
+				const DataValue& children = node.Find("children");
 				const UInt32 meshIndex = node.Find("mesh").AsUInt(UINT32_MAX);
 				const Matrix4x4 localMatrix = ReadLocalMatrix(node);
 
@@ -418,20 +418,20 @@ namespace Daydream
 				return true;
 			}
 
-			static Matrix4x4 ReadLocalMatrix(const JsonValue& _node)
+			static Matrix4x4 ReadLocalMatrix(const DataValue& _node)
 			{
 				// Columns one after another, for column vectors. In memory that is the same as
 				// the engine's rows for row vectors: the translation is in values[12..14].
 				Float32 values[16] = { 1,0,0,0, 0,1,0,0, 0,0,1,0, 0,0,0,1 };
 
-				const JsonValue& matrix = _node.Find("matrix");
+				const DataValue& matrix = _node.Find("matrix");
 				if (matrix.GetSize() == 16)
 				{
 					for (UInt32 i = 0; i < 16; i++) values[i] = matrix.At(i).AsFloat();
 				}
 				else
 				{
-					const JsonValue& rotation = _node.Find("rotation");
+					const DataValue& rotation = _node.Find("rotation");
 					const Float32 x = rotation.At(0).AsFloat(), y = rotation.At(1).AsFloat(), z = rotation.At(2).AsFloat(), w = rotation.At(3).AsFloat(1.0f);
 					const Float32 axes[3][3] =
 					{
@@ -458,7 +458,7 @@ namespace Daydream
 
 			Path filePath;
 			Path directory;
-			JsonValue json;
+			DataValue json;
 			Array<String> buffers;
 			Array<Array<PrimitiveRef>> meshPrimitives; // per glTF mesh
 			Array<bool> isNodeRead;

@@ -7,6 +7,9 @@
 
 namespace Daydream
 {
+	class CommandRecorder;
+	class FrameResources;
+
 	struct RenderGraphResourceDesc
 	{
 		RenderFormat format;
@@ -44,8 +47,8 @@ namespace Daydream
 	class RenderGraph
 	{
 	public:
-		// _quad covers the screen in passes that have nothing to draw.
-		explicit RenderGraph(const Mesh* _quad);
+		// The device and _frameResources have to outlive this. _quad covers the screen in passes that have nothing to draw.
+		RenderGraph(RenderDevice& _device, FrameResources& _frameResources, const Mesh* _quad);
 		~RenderGraph();
 
 		RenderGraphResourceHandle AddResource(const String& _name, const RenderGraphResourceDesc& _desc);
@@ -75,7 +78,7 @@ namespace Daydream
 
 		// Returns false and logs why if the graph can't run. Execute then does nothing.
 		bool Compile();
-		void Execute();
+		void Execute(CommandRecorder& _recorder);
 		void Reset();
 
 	private:
@@ -91,11 +94,14 @@ namespace Daydream
 		void WarnMissingBindings(const RenderGraphPass& _pass);
 		void CreatePipelineState(RenderGraphPass& _pass) const;
 
-		void DrawItems(const RenderGraphPass& _pass) const;
-		void DrawFullScreen() const;
+		void DrawItems(CommandRecorder& _recorder, const RenderGraphPass& _pass) const;
+		void DrawFullScreen(CommandRecorder& _recorder) const;
 
 		// The graph is rebuilt every frame, so a message is logged only the first time.
 		bool IsFirstReport(const String& _message);
+
+		RenderDevice& device;
+		FrameResources& frameResources;
 
 		RenderGraphBlackboard blackboard;
 		Array<ResourceNode> resources;

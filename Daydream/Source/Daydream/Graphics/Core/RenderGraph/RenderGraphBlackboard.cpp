@@ -1,7 +1,8 @@
 #include "DaydreamPCH.h"
 #include "RenderGraphBlackboard.h"
 
-#include "Daydream/Graphics/Core/Renderer.h"
+#include "Daydream/Graphics/Core/CommandRecorder.h"
+#include "Daydream/Graphics/Core/FrameResources.h"
 
 namespace Daydream
 {
@@ -48,7 +49,7 @@ namespace Daydream
 		textures.Clear();
 	}
 
-	void RenderGraphBlackboard::BindFor(const ShaderPipeline* _pipeline, const RenderGraphBlackboard* _overrides) const
+	void RenderGraphBlackboard::BindFor(CommandRecorder& _recorder, FrameResources& _frameResources, const ShaderPipeline* _pipeline, const RenderGraphBlackboard* _overrides) const
 	{
 		for (const auto& [name, binding] : _pipeline->GetShaderBindingMap())
 		{
@@ -61,11 +62,11 @@ namespace Daydream
 				const Array<UInt8>& bytes = itr->GetValue();
 				const UInt32 size = static_cast<UInt32>(bytes.Size());
 
-				UniquePtr<ConstantBuffer> buffer = Renderer::GetConstantBufferPool()->RequestBuffer(size);
-				Renderer::UpdateConstantBuffer(buffer.Get(), bytes.Data(), size);
-				Renderer::BindConstantBuffer(name, buffer.Get());
+				UniquePtr<ConstantBuffer> buffer = _frameResources.GetConstantBuffers().RequestBuffer(size);
+				_recorder.UpdateConstantBuffer(buffer.Get(), bytes.Data(), size);
+				_recorder.BindConstantBuffer(name, buffer.Get());
 				// The pool keeps it until the frames in flight are done.
-				Renderer::GetConstantBufferPool()->ReturnResource(size, Move(buffer));
+				_frameResources.GetConstantBuffers().ReturnResource(size, Move(buffer));
 			}
 			else if (binding.shaderResourceType == ShaderReflectionDataType::StructuredBuffer)
 			{
@@ -76,11 +77,11 @@ namespace Daydream
 				const Array<UInt8>& bytes = itr->GetValue();
 
 				// An empty one is bound too. The shader still expects a buffer there.
-				UniquePtr<StructuredBuffer> buffer = Renderer::GetStructuredBufferPool()->RequestBuffer(static_cast<UInt32>(bytes.Size()));
-				if (!bytes.IsEmpty()) Renderer::UpdateStructuredBuffer(buffer.Get(), bytes.Data(), static_cast<UInt32>(bytes.Size()));
-				Renderer::BindStructuredBuffer(name, buffer.Get());
+				UniquePtr<StructuredBuffer> buffer = _frameResources.GetStructuredBuffers().RequestBuffer(static_cast<UInt32>(bytes.Size()));
+				if (!bytes.IsEmpty()) _recorder.UpdateStructuredBuffer(buffer.Get(), bytes.Data(), static_cast<UInt32>(bytes.Size()));
+				_recorder.BindStructuredBuffer(name, buffer.Get());
 				const UInt32 size = static_cast<UInt32>(buffer->GetSize());
-				Renderer::GetStructuredBufferPool()->ReturnResource(size, Move(buffer));
+				_frameResources.GetStructuredBuffers().ReturnResource(size, Move(buffer));
 			}
 			else if (binding.shaderResourceType == ShaderReflectionDataType::Texture)
 			{
@@ -89,7 +90,7 @@ namespace Daydream
 				if (itr == source->textures.end()) continue;
 
 				const auto& [srv, sampler] = itr->GetValue();
-				Renderer::BindShaderResourceView(name, srv, sampler);
+				_recorder.BindShaderResourceView(name, srv, sampler);
 			}
 		}
 	}

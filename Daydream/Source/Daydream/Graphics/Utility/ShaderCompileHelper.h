@@ -21,6 +21,8 @@ namespace Daydream
 	class ShaderCompileHelper
 	{
 	public:
+		explicit ShaderCompileHelper(RendererAPIType _API) : API(_API) {}
+
 		bool Init();   // False if the compiler could not be created. The log has the reason.
 		void CompileToDXIL(const Path& _filePath, ShaderType _type, ComPtr<IDxcBlob>& _shaderBlob, Array<ShaderSourceFile>& _outSources);
 		Array<UInt32> CompileHLSLToSPIRV(const Path& _filePath, ShaderType _type, Array<ShaderSourceFile>& _outSources);
@@ -34,11 +36,12 @@ namespace Daydream
 		static bool LoadCache(const Path& _cachePath, ShaderCache& _outCache);
 		static void SaveCache(const Path& _cachePath, const ShaderCache& _cache);
 
-		static String GenerateShaderCacheFileName(const Path& _hlslPath);
+		String GenerateShaderCacheFileName(const Path& _hlslPath) const;
 	private:
 		// The stages whose entry point (VSMain, PSMain, ...) is in the file or in one of its includes.
 		Array<ShaderType> FindStages(const Path& _filePath);
 
+		RendererAPIType API;   // each graphics API needs its own bytecode
 		DxcComPtr<IDxcUtils> utils;
 		DxcComPtr<IDxcCompiler3> compiler;
 	};

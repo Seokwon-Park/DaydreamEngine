@@ -15,6 +15,7 @@ namespace Daydream
 		bool isSizeSpecified = false;                          // --size를 적었다
 		Optional<WindowPlacement> windowPlacement;             // 있으면 크기 대신 이 자리에 연다
 		UInt32 frameCount = 0;                                 // --frames. 이만큼 그리고 끝낸다. 0이면 창을 닫을 때까지 그린다
+		bool useRenderThread = true;                           // --no-render-thread. 끄면 메인 스레드가 그린다. 그리는 순서는 같다
 		bool isHelpRequested = false;                          // --help
 	};
 

@@ -131,6 +131,25 @@ namespace Daydream
 		return true;
 	}
 
+	bool FileSystem::ReplaceWholeFile(const Path& _filePath, StringView _bytes)
+	{
+		// 링크면 링크가 아니라 가리키는 파일을 바꾼다
+		Path target;
+		if (!GetRealPath(_filePath, target)) target = _filePath;
+
+		Path temporary = target;
+		temporary += ".tmp";
+
+		FileHandle file;
+		const bool isWritten = file.OpenForWrite(temporary) && file.Write(_bytes.Data(), _bytes.Size()) && file.FlushToDisk();
+		file.Close();
+		if (isWritten && MoveOver(temporary, target)) return true;
+
+		RemoveFile(temporary);
+		DAYDREAM_CORE_ERROR("Failed to write file: {0}", _filePath.ToString());
+		return false;
+	}
+
 	bool FileSystem::GetRelativePath(const Path& _path, const Path& _base, Path& _outPath)
 	{
 		Path path;

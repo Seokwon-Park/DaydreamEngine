@@ -7,6 +7,8 @@
 
 namespace Daydream
 {
+	class DeletionQueue;
+	class RenderDevice;
 	class TextureView;
 
 	struct Texture2DDesc
@@ -17,6 +19,7 @@ namespace Daydream
 		UInt32 sampleCount = 1;
 		RenderFormat format;
 		TextureUsage textureUsage;
+		SamplerDesc sampler; // 셰이더가 이 텍스처를 읽는 방식
 	};
 
 
@@ -53,10 +56,10 @@ namespace Daydream
 	class Texture : public Asset
 	{
 	public:
-		Texture(UniquePtr<GPUTexture> _texture);
+		Texture(RenderDevice& _device, UniquePtr<GPUTexture> _texture, const SamplerDesc& _sampler);
 		virtual ~Texture();
 
-		// Unique가 삭제할 때 부른다. GPU가 다 쓴 뒤에 삭제
+		// UniquePtr이 삭제할 때 부른다. GPU가 다 쓴 뒤에 삭제
 		static void DeferredDestroy(Texture* _texture);
 
 		inline RenderFormat GetFormat() const { return gpuTexture->GetDesc().format; }
@@ -71,14 +74,13 @@ namespace Daydream
 		inline TextureDesc GetDesc() const { return gpuTexture->GetDesc(); }
 		inline TextureType GetType() const { return gpuTexture->GetDesc().type; }
 
-		void SetSampler(const SamplerDesc& _desc);
-		inline const SamplerDesc& GetSamplerDesc() const { return samplerDesc; }
 		inline const Sampler* GetSampler() const { return sampler; }
 	protected:
 		UniquePtr<GPUTexture> gpuTexture = nullptr;
 		UniquePtr<TextureView> defaultSRV = nullptr;
-		SamplerDesc samplerDesc = SamplerDesc();
 		Sampler* sampler = nullptr;
+	private:
+		DeletionQueue* deletionQueue;
 	};
 
 

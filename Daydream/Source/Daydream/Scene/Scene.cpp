@@ -1,9 +1,6 @@
 #include "DaydreamPCH.h"
 #include "Scene.h"
 
-#include "Daydream/Asset/AssetManager.h"
-#include "Daydream/Graphics/Resources/Model.h"
-#include "Components/MeshRendererComponent.h"
 #include "Components/TransformComponent.h"
 
 namespace Daydream
@@ -15,42 +12,30 @@ namespace Daydream
 			const UInt32 index = _entities.Find(_entity);
 			if (index != Array<Entity>::InvalidIndex) _entities.RemoveAt(index);
 		}
-
-		Entity CreateFromNode(Scene& _scene, const NodeData& _node, const Array<AssetHandle>& _meshes, const Array<AssetHandle>& _materials)
-		{
-			const Entity entity = CreateEntity(_scene, _node.name.IsEmpty() ? String("Node") : _node.name);
-			_scene.store.Set(entity, TransformComponent{ _node.transform });
-			if (_node.meshIndex != -1)
-			{
-				_scene.store.Set(entity, MeshRendererComponent{ .mesh = _meshes[_node.meshIndex], .material = _materials[_node.materialIndex] });
-			}
-
-			for (const NodeData& child : _node.children)
-			{
-				SetParent(_scene, CreateFromNode(_scene, child, _meshes, _materials), entity);
-			}
-			return entity;
-		}
 	}
 
-	Entity CreateEntity(Scene& _scene, const String& _name)
+	Entity CreateEntity(Scene& _scene, const String& _name, EntityId _id)
 	{
+		if (_id.IsNull())
+		{
+			do { _id = EntityId::Generate(); } while (_scene.entitiesById.Contains(_id));
+		}
+		else if (_scene.entitiesById.Contains(_id))
+		{
+			DAYDREAM_CORE_ERROR("[Scene] There is already an entity with the ID {}!", _id.ToString());
+			return Entity{};
+		}
+
 		const Entity entity = _scene.store.Create();
 		DAYDREAM_CORE_ASSERT(!entity.IsNull(), "Too many entities");
 
+		_scene.store.Set(entity, IdComponent{ _id });
+		_scene.entitiesById[_id] = entity;
 		if (!_name.IsEmpty()) _scene.store.Set(entity, NameComponent{ _name });
 		_scene.store.Set(entity, HierarchyComponent{});
 		_scene.store.Set(entity, TransformComponent{});
 		_scene.rootEntities.Add(entity);
 		return entity;
-	}
-
-	Entity CreateEntityFromModel(Scene& _scene, AssetManager& _assetManager, AssetHandle _model)
-	{
-		Model* model = _assetManager.GetAsset<Model>(_model);
-		if (model == nullptr) return Entity{};
-
-		return CreateFromNode(_scene, model->GetRootNode(), model->GetMeshes(), model->GetMaterials());
 	}
 
 	void DestroyEntity(Scene& _scene, Entity _entity)
@@ -67,7 +52,20 @@ namespace Daydream
 			SetParent(_scene, _entity, Entity{});
 			RemoveFrom(_scene.rootEntities, _entity);
 		}
+		_scene.entitiesById.Remove(GetId(_scene, _entity));
 		_scene.store.Destroy(_entity);
+	}
+
+	EntityId GetId(const Scene& _scene, Entity _entity)
+	{
+		const IdComponent* id = _scene.store.Find<IdComponent>(_entity);
+		return id != nullptr ? id->id : EntityId{};
+	}
+
+	Entity FindEntity(const Scene& _scene, EntityId _id)
+	{
+		const auto found = _scene.entitiesById.Find(_id);
+		return found != _scene.entitiesById.end() ? found->GetValue() : Entity{};
 	}
 
 	void SetParent(Scene& _scene, Entity _entity, Entity _parent)

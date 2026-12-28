@@ -1,11 +1,13 @@
 #include "DaydreamPCH.h"
 #include "Texture2DPool.h"
 
+#include "Daydream/Graphics/Core/RenderDevice.h"
 #include "Daydream/Graphics/Utility/GraphicsUtility.h"
 
 namespace Daydream
 {
-	Texture2DPool::Texture2DPool()
+	Texture2DPool::Texture2DPool(RenderDevice& _device)
+		: device(_device)
 	{
 	}
 
@@ -41,12 +43,12 @@ namespace Daydream
 			textureDesc.height = _height;
 			textureDesc.mipLevels = 1;
 			textureDesc.format = _format;
+			textureDesc.sampler = SamplerDesc::ClampToEdge();
 
 			if (!GraphicsUtility::IsDepthFormat(_format))
 			{
 				textureDesc.textureUsage = TextureUsage::ShaderResource | TextureUsage::RenderTarget;
-				resource.texture = Texture2D::Create(textureDesc);
-				resource.texture->SetSampler(SamplerDesc::ClampToEdge());
+				resource.texture = Texture2D::Create(device, textureDesc);
 
 				TextureViewDesc rtvDesc{};
 				rtvDesc.type = TextureViewType::RenderTarget;
@@ -54,7 +56,7 @@ namespace Daydream
 				rtvDesc.mipLevels = 1;
 				rtvDesc.baseLayer = 0;
 				rtvDesc.layerCount = 1;
-				resource.renderTargetView = TextureView::Create(resource.texture.Get(), rtvDesc);
+				resource.renderTargetView = device.CreateTextureView(resource.texture.Get(), rtvDesc);
 
 				//TextureViewDesc srvDesc{};
 				//srvDesc.type = TextureViewType::ShaderResource;
@@ -67,8 +69,7 @@ namespace Daydream
 			else // depth 포멧인 경우
 			{
 				textureDesc.textureUsage = TextureUsage::ShaderResource | TextureUsage::DepthStencil;
-				resource.texture = Texture2D::Create(textureDesc);
-				resource.texture->SetSampler(SamplerDesc::ClampToEdge());
+				resource.texture = Texture2D::Create(device, textureDesc);
 
 				TextureViewDesc dsvDesc{};
 				dsvDesc.type = TextureViewType::DepthStencil;
@@ -77,7 +78,7 @@ namespace Daydream
 				dsvDesc.mipLevels = 1;
 				dsvDesc.baseLayer = 0;
 				dsvDesc.layerCount = 1;
-				resource.depthStencilView = TextureView::Create(resource.texture.Get(), dsvDesc);
+				resource.depthStencilView = device.CreateTextureView(resource.texture.Get(), dsvDesc);
 
 				//TextureViewDesc srvDesc{};
 				//srvDesc.type = TextureViewType::ShaderResource;

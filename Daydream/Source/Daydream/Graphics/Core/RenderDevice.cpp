@@ -3,7 +3,9 @@
 
 #include "Daydream/Core/Window.h"
 
+#include "Daydream/Graphics/Core/DeletionQueue.h"
 #include "Daydream/Graphics/Core/Swapchain.h"
+#include "Daydream/Graphics/Core/UploadQueue.h"
 
 #include "Daydream/Graphics/API/OpenGL/OpenGLRenderDevice.h"
 #include "Daydream/Graphics/API/DirectX11/D3D11RenderDevice.h"
@@ -20,8 +22,10 @@ namespace Daydream
 {
 	RenderDevice::RenderDevice()
 	{
+		deletionQueue = MakeUnique<DeletionQueue>();
 		pipelineStateCache = MakeUnique<PipelineStateCache>(*this);
 		samplerCache = MakeUnique<SamplerCache>(*this);
+		uploadQueue = MakeUnique<UploadQueue>(*this);
 	}
 
 	RenderDevice::~RenderDevice() = default;
@@ -34,6 +38,12 @@ namespace Daydream
 	Sampler* RenderDevice::RequestSampler(const SamplerDesc& _desc)
 	{
 		return samplerCache->Request(_desc);
+	}
+
+	void RenderDevice::SetRecordingFrame(UInt32 _frame)
+	{
+		deletionQueue->SetRecordingFrame(_frame);
+		uploadQueue->SetRecordingFrame(_frame);
 	}
 
 	void RenderDevice::ClearCaches()

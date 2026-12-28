@@ -43,6 +43,8 @@ namespace Daydream
 
 		static bool ReadWholeFile(const Path& _filePath, String& _outBytes);
 		static bool MakeTextFile(const Path& _filePath, StringView _text);
+		// 옆에 임시 파일로 다 쓴 뒤에 바꿔치기한다. 쓰다가 실패하거나 프로그램이 꺼져도 있던 파일은 그대로 남는다
+		static bool ReplaceWholeFile(const Path& _filePath, StringView _bytes);
 
 		static Path GetAbsolutePath(const Path& _path);                      // Platform
 		// 디스크에 있는 이름 그대로의 절대 경로. 링크를 풀고 대소문자를 맞춘다. 없는 경로면 false
@@ -52,5 +54,8 @@ namespace Daydream
 
 	private:
 		static bool MakeSingleDirectory(const Path& _dirPath);               // Platform
+		// _from의 이름을 _to로 바꾼다. 같은 폴더에 있어야 한다. _to가 있으면 없애는데, 쓰기 금지된 파일이면 실패한다
+		static bool MoveOver(const Path& _from, const Path& _to);            // Platform
+		static bool RemoveFile(const Path& _filePath);                       // Platform
 	};
 }

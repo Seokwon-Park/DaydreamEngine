@@ -9,22 +9,34 @@
 
 namespace Daydream
 {
-	struct RendererAssets;
+	class CommandRecorder;
+	class RenderDevice;
+	class ShaderPipeline;
+
+	// What the sky is made with. They have to outlive the Skybox.
+	struct SkyboxAssets
+	{
+		ShaderPipeline* equirectangularPipeline = nullptr;
+		ShaderPipeline* irradiancePipeline = nullptr;
+		ShaderPipeline* prefilterPipeline = nullptr;
+		ShaderPipeline* brdfPipeline = nullptr;
+
+		Mesh* quadMesh = nullptr;
+		Mesh* boxMesh = nullptr;
+
+		Texture2D* defaultPanorama = nullptr;
+	};
 
 	class Skybox
 	{
 	public:
-		Skybox();
+		Skybox(RenderDevice& _device, const SkyboxAssets& _assets);
 		~Skybox();
 
-		void CreateResources(const RendererAssets& _assets);
-		void GenerateDefault();
-		void Update();
-
-		// Changes the sky to a 2:1 panorama texture, together with the light that comes from it.
-		// Can be called anywhere in a frame. The new sky is made at the start of the next frame.
+		// Makes the sky from a 2:1 panorama texture, together with the light that comes from it. nullptr keeps the last one.
 		// Does nothing if it is already the sky, so it can be called every frame.
-		void SetEnvironment(Texture2D* _texture);
+		// It draws, so call it after the data of the panorama is uploaded and before the scene is drawn.
+		void Update(CommandRecorder& _recorder, Texture2D* _panorama);
 
 		inline Texture2D* GetBRDFTexture()
 		{
@@ -43,11 +55,14 @@ namespace Daydream
 			return prefilterTextureCube.Get();
 		}
 	private:
-		void GenerateEnvironment();
-		void GenerateSkyboxCubemap();
-		void GenerateIrradianceCubemap();
-		void GeneratePrefilterCubemap();
-		void GenerateBRDF();
+		void CreateResources(const SkyboxAssets& _assets);
+		void GenerateEnvironment(CommandRecorder& _recorder);
+		void GenerateSkyboxCubemap(CommandRecorder& _recorder);
+		void GenerateIrradianceCubemap(CommandRecorder& _recorder);
+		void GeneratePrefilterCubemap(CommandRecorder& _recorder);
+		void GenerateBRDF(CommandRecorder& _recorder);
+
+		RenderDevice& device;
 
 		UInt32 skyboxMipLevels = 0;
 		UInt32 prefilterMipLevels = 0;
@@ -84,7 +99,7 @@ namespace Daydream
 		SharedPtr<Material> skyboxMaterial;
 
 		Texture2D* equirectangularTexture = nullptr; // 2D->Cube 원본 텍스쳐
-		Texture2D* requestedTexture = nullptr; // the last one given to SetEnvironment
+		bool isGenerated = false;
 		UniquePtr<TextureView> equirectangularSRV; // 2D->Cube 원본 텍스쳐뷰
 
 		Array<UniquePtr<Texture2D>> equirectangularResultTextures;

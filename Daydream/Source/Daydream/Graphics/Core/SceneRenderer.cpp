@@ -1,7 +1,11 @@
 #include "DaydreamPCH.h"
 #include "SceneRenderer.h"
 
-#include "Renderer.h"
+#include "CommandRecorder.h"
+#include "FrameResources.h"
+#include "RenderDevice.h"
+#include "UploadQueue.h"
+#include "Daydream/Graphics/Resources/Skybox.h"
 #include "Daydream/Scene/Components/TransformComponent.h"
 #include "Daydream/Scene/Components/LightComponents.h"
 #include "Daydream/Scene/Components/MeshRendererComponent.h"
@@ -10,19 +14,29 @@
 
 namespace Daydream
 {
-	SceneRenderer::SceneRenderer(AssetManager& _assetManager)
-		: assetManager(_assetManager)
+	SceneRenderer::SceneRenderer(RenderDevice& _device, FrameResources& _frameResources, AssetManager& _assetManager)
+		: device(_device), frameResources(_frameResources), assetManager(_assetManager)
 	{
-		renderGraph = MakeUnique<RenderGraph>(assetManager.GetAsset<Mesh>(AssetDefaults::QuadMeshHandle));
+		renderGraph = MakeUnique<RenderGraph>(device, frameResources, assetManager.GetAsset<Mesh>(AssetDefaults::QuadMeshHandle));
 		skyboxMesh = assetManager.GetAsset<Mesh>(AssetDefaults::SkyboxSphereHandle);
+		skybox = MakeUnique<Skybox>(device, SkyboxAssets
+			{
+				.equirectangularPipeline = assetManager.GetAsset<ShaderPipeline>(AssetDefaults::EquirectangularPipelineHandle),
+				.irradiancePipeline = assetManager.GetAsset<ShaderPipeline>(AssetDefaults::IrradiancePipelineHandle),
+				.prefilterPipeline = assetManager.GetAsset<ShaderPipeline>(AssetDefaults::PrefilterPipelineHandle),
+				.brdfPipeline = assetManager.GetAsset<ShaderPipeline>(AssetDefaults::BRDFPipelineHandle),
+				.quadMesh = assetManager.GetAsset<Mesh>(AssetDefaults::QuadMeshHandle),
+				.boxMesh = assetManager.GetAsset<Mesh>(AssetDefaults::BoxMeshHandle),
+				.defaultPanorama = assetManager.GetAsset<Texture2D>(AssetDefaults::SkyPanoramaHandle),
+			});
 
 		Texture2DDesc desc;
 		desc.width = 1;
 		desc.height = 1;
 		desc.format = RenderFormat::R8G8B8A8_UNORM;
 		desc.textureUsage = TextureUsage::RenderTarget | TextureUsage::ShaderResource;
-		result.texture = Texture2D::Create(desc);
-		result.texture->SetSampler(SamplerDesc::ClampToEdge());
+		desc.sampler = SamplerDesc::ClampToEdge();
+		result.texture = Texture2D::Create(device, desc);
 
 		TextureViewDesc rtvDesc{};
 		rtvDesc.type = TextureViewType::RenderTarget;
@@ -30,7 +44,7 @@ namespace Daydream
 		rtvDesc.mipLevels = 1;
 		rtvDesc.baseLayer = 0;
 		rtvDesc.layerCount = 1;
-		result.renderTargetView = TextureView::Create(result.texture.Get(), rtvDesc);
+		result.renderTargetView = device.CreateTextureView(result.texture.Get(), rtvDesc);
 
 		//TextureViewDesc srvDesc{};
 		//srvDesc.type = TextureViewType::ShaderResource;
@@ -44,8 +58,7 @@ namespace Daydream
 		desc.height = 2048;
 		desc.format = RenderFormat::R24G8_TYPELESS;
 		desc.textureUsage = TextureUsage::DepthStencil | TextureUsage::ShaderResource;
-		shadowMap.texture = Texture2D::Create(desc);
-		shadowMap.texture->SetSampler(SamplerDesc::ClampToEdge());
+		shadowMap.texture = Texture2D::Create(device, desc);
 
 		TextureViewDesc dsvDesc{};
 		dsvDesc.type = TextureViewType::DepthStencil;
@@ -53,7 +66,7 @@ namespace Daydream
 		dsvDesc.mipLevels = 1;
 		dsvDesc.baseLayer = 0;
 		dsvDesc.layerCount = 1;
-		shadowMap.depthStencilView = TextureView::Create(shadowMap.texture.Get(), dsvDesc);
+		shadowMap.depthStencilView = device.CreateTextureView(shadowMap.texture.Get(), dsvDesc);
 
 		//srvDesc.type = TextureViewType::ShaderResource;
 		//srvDesc.format = RenderFormat::R24_UNORM_X8_TYPELESS;
@@ -66,11 +79,11 @@ namespace Daydream
 
 	SceneRenderer::~SceneRenderer()
 	{
-		Renderer::GetTexturePool()->ReturnAllocation(result);
-		Renderer::GetTexturePool()->ReturnAllocation(shadowMap);
+		frameResources.GetTextures().ReturnAllocation(result);
+		frameResources.GetTextures().ReturnAllocation(shadowMap);
 	}
 
-	void SceneRenderer::RenderScene(const SceneData& _sceneData)
+	void SceneRenderer::RenderScene(CommandRecorder& _recorder, const SceneData& _sceneData)
 	{
 		drawWidth = Math::Max(1U, _sceneData.width);
 		drawHeight = Math::Max(1U, _sceneData.height);
@@ -86,10 +99,14 @@ namespace Daydream
 		cameraData.viewProj.projectionMatrix.Transpose();
 		cameraData.viewProj.viewProjectionMatrix.Transpose();
 
-		PrepareSky(scene);
+		Texture2D* panorama = FindPanorama(scene);
 		PrepareLighting(scene, cameraData);
 
 		RenderGraphDrawList opaqueDrawList = CreateDrawListFromScene(_sceneData.scene, cameraData);
+
+		// 위에서 처음 불러온 메시와 텍스처도 이번 프레임에 쓰므로, 그리기 전에 데이터를 올린다
+		device.GetUploadQueue().RecordPending(_recorder);
+		skybox->Update(_recorder, panorama);
 
 		ViewProjectionData skyboxViewProjection = _sceneData.cameraData.viewProj;
 
@@ -106,7 +123,6 @@ namespace Daydream
 		renderGraph->Reset();
 
 		// Values the shaders pick up by name
-		Skybox* skybox = Renderer::GetSkybox();
 		renderGraph->SetConstant("Camera", cameraData.viewProj);
 		renderGraph->SetConstant("LightViewProjection", lightViewProj);
 		renderGraph->SetConstant("Lights", lightData);
@@ -169,11 +185,11 @@ namespace Daydream
 		}
 
 		renderGraph->Compile();
-		renderGraph->Execute();
+		renderGraph->Execute(_recorder);
 
 		// The editor shows both as images.
-		Renderer::TransitionTextureState(result.texture.Get(), ResourceState::ShaderResource);
-		Renderer::TransitionTextureState(shadowMap.texture.Get(), ResourceState::ShaderResource);
+		_recorder.TransitionTextureState(result.texture.Get(), ResourceState::ShaderResource);
+		_recorder.TransitionTextureState(shadowMap.texture.Get(), ResourceState::ShaderResource);
 	}
 	 
 	RenderGraphDrawList SceneRenderer::CreateDrawListFromScene(Scene* _scene, const CameraData& _cameraData)
@@ -192,7 +208,7 @@ namespace Daydream
 		return drawList;
 	}
 
-	void SceneRenderer::PrepareSky(Scene* _scene)
+	Texture2D* SceneRenderer::FindPanorama(Scene* _scene)
 	{
 		const SkyComponent* sky = nullptr;
 		UInt32 skyIndex = 0;
@@ -204,13 +220,9 @@ namespace Daydream
 				skyIndex = _entity.GetIndex();
 			});
 
-		lightData.skyIntensity = 0.0f;
 		Texture2D* panorama = sky ? assetManager.GetAsset<Texture2D>(sky->panorama) : nullptr;
-		if (panorama != nullptr)
-		{
-			Renderer::GetSkybox()->SetEnvironment(panorama);
-			lightData.skyIntensity = sky->intensity;
-		}
+		lightData.skyIntensity = panorama ? sky->intensity : 0.0f;
+		return panorama;
 	}
 
 	void SceneRenderer::PrepareLighting(Scene* _scene, const CameraData& _cameraData)
@@ -279,15 +291,15 @@ namespace Daydream
 			const auto grow = [](UInt32 _old, UInt32 _new) { return _new > _old ? (_new + GrowStep - 1) / GrowStep * GrowStep : _old; };
 
 			// 쓰던 텍스처는 풀에 돌려주면 GPU가 다 쓴 뒤에 지워진다
-			Renderer::GetTexturePool()->ReturnAllocation(result);
+			frameResources.GetTextures().ReturnAllocation(result);
 
 			Texture2DDesc desc;
 			desc.width = grow(oldWidth, _width);
 			desc.height = grow(oldHeight, _height);
 			desc.format = RenderFormat::R8G8B8A8_UNORM;
 			desc.textureUsage = TextureUsage::RenderTarget | TextureUsage::ShaderResource;
-			result.texture = Texture2D::Create(desc);
-			result.texture->SetSampler(SamplerDesc::ClampToEdge());
+			desc.sampler = SamplerDesc::ClampToEdge();
+			result.texture = Texture2D::Create(device, desc);
 
 			TextureViewDesc rtvDesc{};
 			rtvDesc.type = TextureViewType::RenderTarget;
@@ -295,7 +307,7 @@ namespace Daydream
 			rtvDesc.mipLevels = 1;
 			rtvDesc.baseLayer = 0;
 			rtvDesc.layerCount = 1;
-			result.renderTargetView = TextureView::Create(result.texture.Get(), rtvDesc);
+			result.renderTargetView = device.CreateTextureView(result.texture.Get(), rtvDesc);
 		}
 	}
 }

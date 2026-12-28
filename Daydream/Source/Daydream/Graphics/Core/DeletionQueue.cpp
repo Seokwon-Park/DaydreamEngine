@@ -3,20 +3,26 @@
 
 namespace Daydream
 {
-	void DeletionQueue::Init(UInt32 _delayFrames)
+	DeletionQueue::~DeletionQueue()
 	{
-		std::lock_guard<std::mutex> lock(mutex);
+		// 이때는 API별 장치가 이미 없으므로 남은 객체를 삭제할 수 없다
+		DAYDREAM_CORE_ASSERT(pendingObjects.IsEmpty(), "Close must be called before the render device is destroyed!");
+	}
+
+	void DeletionQueue::Open(UInt32 _delayFrames)
+	{
+		ScopedLock lock(mutex);
 		delayFrames = _delayFrames;
 		isOpen = true;
 	}
 
-	void DeletionQueue::Shutdown()
+	void DeletionQueue::Close()
 	{
 		isOpen = false;
 
 		Queue<PendingObject> remaining;
 		{
-			std::lock_guard<std::mutex> lock(mutex);
+			ScopedLock lock(mutex);
 			remaining.Swap(pendingObjects);
 		}
 		// 삭제되는 객체가 들고 있던 다른 객체는 isOpen이 false이므로 바로 삭제된다
@@ -33,7 +39,7 @@ namespace Daydream
 		{
 			PendingObject pending;
 			{
-				std::lock_guard<std::mutex> lock(mutex);
+				ScopedLock lock(mutex);
 				if (pendingObjects.IsEmpty() || pendingObjects.First().frame + delayFrames > _executingFrame)
 				{
 					return;
@@ -49,7 +55,7 @@ namespace Daydream
 	{
 		if (isOpen)
 		{
-			std::lock_guard<std::mutex> lock(mutex);
+			ScopedLock lock(mutex);
 			if (isOpen)
 			{
 				// 잠근 상태에서 번호를 읽으므로 대기열은 항상 프레임 순서대로 정렬된다

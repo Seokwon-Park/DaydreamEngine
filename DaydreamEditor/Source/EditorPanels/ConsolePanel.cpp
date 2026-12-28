@@ -44,7 +44,7 @@ namespace Daydream
 		localtime_s(&local, &seconds);
 		std::string text(ToStdView(DreamTL::Format("[{:02}:{:02}:{:02}] {}: {}", local.tm_hour, local.tm_min, local.tm_sec, _record.category, _record.message)));
 
-		std::lock_guard lock(pendingMutex);
+		ScopedLock lock(pendingMutex);
 		pendingLines.Add({ 0, _record.level, Move(text) });
 	}
 
@@ -72,7 +72,7 @@ namespace Daydream
 	{
 		Array<Line> taken;
 		{
-			std::lock_guard lock(pendingMutex);
+			ScopedLock lock(pendingMutex);
 			taken.Swap(pendingLines);
 		}
 		for (Line& line : taken)

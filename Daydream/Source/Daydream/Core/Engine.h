@@ -12,6 +12,8 @@ namespace Daydream
 {
 	class AssetManager;
 	class Gui;
+	class RenderDevice;
+	class Renderer;
 
 	// 창, 렌더러, 에셋, GUI를 순서대로 만들고 거꾸로 지운다. 프로그램에 하나만 만든다.
 	// 필요한 것만 꺼내서 넘긴다. Engine을 통째로 넘기면 이름만 바뀐 전역이 된다.
@@ -47,11 +49,13 @@ namespace Daydream
 
 		Float32 GetDeltaTime() const { return timeStep.GetDeltaTime(); }
 		DaydreamWindow& GetWindow() { return *window; }
+		RenderDevice& GetRenderDevice() { return *renderDevice; }
+		Renderer& GetRenderer() { return *renderer; }
 		AssetManager& GetAssetManager() { return *assetManager; }
 		Reverie::Context& GetGuiContext();   // BeginFrame과 EndFrame 사이에서만 그린다
 	private:
 		bool CreateMainWindow(const EngineOptions& _options);
-		bool InitRenderer(RendererAPIType _rendererAPI);
+		bool InitRenderer(const EngineOptions& _options);
 
 		void OnEvent(Event& _event);
 		bool OnWindowClosed(WindowCloseEvent& _event);
@@ -59,6 +63,8 @@ namespace Daydream
 		bool OnWindowFocused(WindowFocusEvent& _event);
 
 		UniquePtr<DaydreamWindow> window;
+		UniquePtr<RenderDevice> renderDevice;   // 렌더러와 에셋, GUI가 쓰므로 창 다음으로 오래 남는다
+		UniquePtr<Renderer> renderer;           // 에셋과 GUI의 리소스를 다 쓴 뒤에 지워야 하므로 그 둘보다 오래 남는다
 		UniquePtr<AssetManager> assetManager;
 		UniquePtr<Gui> gui;
 		EventCallback eventCallback;

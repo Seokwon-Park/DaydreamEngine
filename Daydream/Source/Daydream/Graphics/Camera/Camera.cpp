@@ -1,8 +1,6 @@
 #include "DaydreamPCH.h"
 #include "Camera.h"
 
-#include "Daydream/Graphics/Core/Renderer.h"
-
 
 namespace Daydream
 {
@@ -13,8 +11,6 @@ namespace Daydream
 		orthoSize = 5.0f;
 		nearPlane = 0.001f;
 		farPlane = 1000.0f;
-
-		viewProjectionBuffer = ConstantBuffer::Create(sizeof(CameraConstantBufferData));
 
 		UpdateProjectionMatrix();
 	}

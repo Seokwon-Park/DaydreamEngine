@@ -6,6 +6,8 @@
 
 namespace Daydream
 {
+	class RenderDevice;
+
 	struct ShaderLayoutData
 	{
 		String name;          
@@ -180,8 +182,6 @@ namespace Daydream
 		const Array<ShaderLayoutData>& GetShaderInputData() const { return input; }
 		const Array<ShaderLayoutData>& GetShaderOutputData() const { return output; }
 		const Array<ShaderReflectionData>& GetShaderReflectionData() const { return reflection; }
-
-		static SharedPtr<Shader> Create(const ShaderType& _type);
 	protected:
 		virtual bool CreateNativeShader(const Array<UInt8>& _bytecode) = 0;
 
@@ -202,7 +202,7 @@ namespace Daydream
 		const Array<SharedPtr<Shader>>& GetStages() const { return stages; }
 
 		// Returns nullptr if a stage can't be created.
-		static SharedPtr<ShaderFile> Create(const ShaderCache& _cache);
+		static SharedPtr<ShaderFile> Create(RenderDevice& _device, const ShaderCache& _cache);
 	private:
 		Array<SharedPtr<Shader>> stages;
 	};

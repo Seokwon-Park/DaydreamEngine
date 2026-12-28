@@ -2,9 +2,7 @@
 #include "Daydream/Graphics/Resources/Buffer.h"
 #include "Daydream/Graphics/Core/RenderDevice.h"
 #include "Daydream/Graphics/Core/DeletionQueue.h"
-
-#include "Daydream/Graphics/Core/Renderer.h"
-#include "Daydream/Graphics/Core/RenderContext.h"
+#include "Daydream/Graphics/Core/UploadQueue.h"
 
 namespace Daydream
 {
@@ -13,33 +11,38 @@ namespace Daydream
 		desc = _desc;
 	}
 
+	Buffer::Buffer(RenderDevice& _device, UniquePtr<GPUBuffer> _buffer)
+		: buffer(Move(_buffer)), deletionQueue(&_device.GetDeletionQueue())
+	{
+	}
+
 	void Buffer::DeferredDestroy(Buffer* _buffer)
 	{
-		DeletionQueue::Enqueue(_buffer);
+		if (_buffer != nullptr) _buffer->deletionQueue->Enqueue(_buffer);
 	}
 
-	VertexBuffer::VertexBuffer(UniquePtr<GPUBuffer> _buffer, UInt32 _stride)
-		:Buffer(Move(_buffer)), stride(_stride)
+	VertexBuffer::VertexBuffer(RenderDevice& _device, UniquePtr<GPUBuffer> _buffer, UInt32 _stride)
+		:Buffer(_device, Move(_buffer)), stride(_stride)
 	{
 
 	}
 
-	UniquePtr<VertexBuffer> VertexBuffer::CreateDynamic(UInt32 _size, UInt32 _stride, const void* _initialData, UInt32 _initialDataSize)
+	UniquePtr<VertexBuffer> VertexBuffer::CreateDynamic(RenderDevice& _device, UInt32 _size, UInt32 _stride, const void* _initialData, UInt32 _initialDataSize)
 	{
 		BufferDesc desc{};
 		desc.bufferUsage = BufferUsage::Vertex;
 		desc.memoryUsage = MemoryUsage::Dynamic;
 		desc.size = _size;
 
-		UniquePtr<GPUBuffer> gpuBuffer = Renderer::GetRenderDevice()->CreateGPUBuffer(desc);
-		UniquePtr<VertexBuffer> vertexBuffer = MakeUnique<VertexBuffer>(Move(gpuBuffer), _stride);
+		UniquePtr<GPUBuffer> gpuBuffer = _device.CreateGPUBuffer(desc);
+		UniquePtr<VertexBuffer> vertexBuffer = MakeUnique<VertexBuffer>(_device, Move(gpuBuffer), _stride);
 
 		if (_initialData != nullptr && _initialDataSize > 0)
 			vertexBuffer->UpdateData(_initialData, _initialDataSize);
 
 		return vertexBuffer;
 	}
-	UniquePtr<VertexBuffer> VertexBuffer::CreateStatic(UInt32 _size, UInt32 _stride, const void* _initialData)
+	UniquePtr<VertexBuffer> VertexBuffer::CreateStatic(RenderDevice& _device, UInt32 _size, UInt32 _stride, const void* _initialData)
 	{
 		DAYDREAM_CORE_ASSERT(_initialData, "Static Vertex Buffer must have initial data!");
 
@@ -48,88 +51,66 @@ namespace Daydream
 		desc.memoryUsage = MemoryUsage::Static;
 		desc.size = _size;
 
-		UniquePtr<GPUBuffer> gpuBuffer = Renderer::GetRenderDevice()->CreateGPUBuffer(desc);
-		UniquePtr<VertexBuffer> vertexBuffer = MakeUnique<VertexBuffer>(Move(gpuBuffer), _stride);
-		UniquePtr<UploadBuffer> uploadBuffer = Renderer::GetUploadBufferPool()->RequestBuffer(_size);
-		uploadBuffer->UpdateData(_initialData, _size);
-
-		// 명령이 실행되기 전에 둘 다 버려져도 풀과 삭제 대기열이 GPU가 다 쓸 때까지 살려 둔다
-		Renderer::EnqueuePreFrameCommand([source = uploadBuffer.Get(), dest = vertexBuffer.Get(), _size]()
-			{
-				Renderer::TransitionBufferState(dest, ResourceState::CopyDest);
-				Renderer::CopyBuffer(source, dest, _size, 0, 0);
-				Renderer::TransitionBufferState(dest, ResourceState::VertexBuffer);
-			});
-
-		Renderer::GetUploadBufferPool()->ReturnResource(desc.size, Move(uploadBuffer));
-
+		UniquePtr<GPUBuffer> gpuBuffer = _device.CreateGPUBuffer(desc);
+		UniquePtr<VertexBuffer> vertexBuffer = MakeUnique<VertexBuffer>(_device, Move(gpuBuffer), _stride);
+		_device.GetUploadQueue().UploadToBuffer(*vertexBuffer->GetGPUBuffer(), _initialData, _size, ResourceState::VertexBuffer);
 		return vertexBuffer;
 	}
 
-	IndexBuffer::IndexBuffer(UniquePtr<GPUBuffer> _buffer, UInt32 _indexCount)
-		:Buffer(Move(_buffer)), indexCount(_indexCount)
+	IndexBuffer::IndexBuffer(RenderDevice& _device, UniquePtr<GPUBuffer> _buffer, UInt32 _indexCount)
+		:Buffer(_device, Move(_buffer)), indexCount(_indexCount)
 	{
 	}
 
-	UniquePtr<IndexBuffer> IndexBuffer::Create(const UInt32* _indices, UInt32 _count)
+	UniquePtr<IndexBuffer> IndexBuffer::Create(RenderDevice& _device, const UInt32* _indices, UInt32 _count)
 	{
+		const UInt32 size = sizeof(UInt32) * _count;
+
 		BufferDesc desc{};
 		desc.bufferUsage = BufferUsage::Index;
 		desc.memoryUsage = MemoryUsage::Static;
-		desc.size = sizeof(UInt32) * _count;
+		desc.size = size;
 
-		UniquePtr<GPUBuffer> gpuBuffer = Renderer::GetRenderDevice()->CreateGPUBuffer(desc);
-		UniquePtr<IndexBuffer> indexBuffer = MakeUnique<IndexBuffer>(Move(gpuBuffer), _count);
-		UniquePtr<UploadBuffer> uploadBuffer = Renderer::GetUploadBufferPool()->RequestBuffer(desc.size);
-		uploadBuffer->UpdateData(_indices, desc.size);
-
-		Renderer::EnqueuePreFrameCommand([source = uploadBuffer.Get(), dest = indexBuffer.Get(), size = desc.size]()
-			{
-				Renderer::TransitionBufferState(dest, ResourceState::CopyDest);
-				Renderer::CopyBuffer(source, dest, size, 0, 0);
-				Renderer::TransitionBufferState(dest, ResourceState::IndexBuffer);
-			}
-		);
-
-		Renderer::GetUploadBufferPool()->ReturnResource(desc.size, Move(uploadBuffer));
-
+		UniquePtr<GPUBuffer> gpuBuffer = _device.CreateGPUBuffer(desc);
+		UniquePtr<IndexBuffer> indexBuffer = MakeUnique<IndexBuffer>(_device, Move(gpuBuffer), _count);
+		_device.GetUploadQueue().UploadToBuffer(*indexBuffer->GetGPUBuffer(), _indices, size, ResourceState::IndexBuffer);
 		return indexBuffer;
 	}
 
-	ConstantBuffer::ConstantBuffer(UniquePtr<GPUBuffer> _buffer)
-		:Buffer(Move(_buffer))
+	ConstantBuffer::ConstantBuffer(RenderDevice& _device, UniquePtr<GPUBuffer> _buffer)
+		:Buffer(_device, Move(_buffer))
 	{
 	}
 
-	UniquePtr<ConstantBuffer> ConstantBuffer::Create(UInt32 _size)
+	UniquePtr<ConstantBuffer> ConstantBuffer::Create(RenderDevice& _device, UInt32 _size)
 	{
 		BufferDesc desc{};
 		desc.bufferUsage = BufferUsage::Constant;
 		desc.memoryUsage = MemoryUsage::Dynamic;
 		desc.size = _size;
 
-		UniquePtr<GPUBuffer> gpuBuffer = Renderer::GetRenderDevice()->CreateGPUBuffer(desc);
-		UniquePtr<ConstantBuffer> constantBuffer = MakeUnique<ConstantBuffer>(Move(gpuBuffer));
+		UniquePtr<GPUBuffer> gpuBuffer = _device.CreateGPUBuffer(desc);
+		UniquePtr<ConstantBuffer> constantBuffer = MakeUnique<ConstantBuffer>(_device, Move(gpuBuffer));
 		return constantBuffer;
 	}
 
-	StructuredBuffer::StructuredBuffer(UniquePtr<GPUBuffer> _buffer)
-		:Buffer(Move(_buffer))
+	StructuredBuffer::StructuredBuffer(RenderDevice& _device, UniquePtr<GPUBuffer> _buffer)
+		:Buffer(_device, Move(_buffer))
 	{
 	}
 
-	UniquePtr<StructuredBuffer> StructuredBuffer::Create(UInt32 _size)
+	UniquePtr<StructuredBuffer> StructuredBuffer::Create(RenderDevice& _device, UInt32 _size)
 	{
 		BufferDesc desc{};
 		desc.bufferUsage = BufferUsage::ShaderResource;
 		desc.memoryUsage = MemoryUsage::Dynamic;
 		desc.size = _size;
 
-		return MakeUnique<StructuredBuffer>(Renderer::GetRenderDevice()->CreateGPUBuffer(desc));
+		return MakeUnique<StructuredBuffer>(_device, _device.CreateGPUBuffer(desc));
 	}
 
-	UploadBuffer::UploadBuffer(UniquePtr<GPUBuffer> _buffer)
-		:Buffer(Move(_buffer))
+	UploadBuffer::UploadBuffer(RenderDevice& _device, UniquePtr<GPUBuffer> _buffer)
+		:Buffer(_device, Move(_buffer))
 	{
 
 	}
@@ -138,20 +119,20 @@ namespace Daydream
 	{
 	}
 
-	UniquePtr<UploadBuffer> UploadBuffer::Create(UInt32 _size)
+	UniquePtr<UploadBuffer> UploadBuffer::Create(RenderDevice& _device, UInt32 _size)
 	{
 		BufferDesc desc{};
 		desc.bufferUsage = BufferUsage::None;
 		desc.memoryUsage = MemoryUsage::Upload;
 		desc.size = _size;
 
-		UniquePtr<GPUBuffer> gpuBuffer = Renderer::GetRenderDevice()->CreateGPUBuffer(desc);
-		UniquePtr<UploadBuffer> uploadBuffer = MakeUnique<UploadBuffer>(Move(gpuBuffer));
+		UniquePtr<GPUBuffer> gpuBuffer = _device.CreateGPUBuffer(desc);
+		UniquePtr<UploadBuffer> uploadBuffer = MakeUnique<UploadBuffer>(_device, Move(gpuBuffer));
 		return uploadBuffer;
 	}
 
-	ReadbackBuffer::ReadbackBuffer(UniquePtr<GPUBuffer> _buffer)
-		:Buffer(Move(_buffer))
+	ReadbackBuffer::ReadbackBuffer(RenderDevice& _device, UniquePtr<GPUBuffer> _buffer)
+		:Buffer(_device, Move(_buffer))
 	{
 	}
 
@@ -159,15 +140,15 @@ namespace Daydream
 	{
 	}
 
-	UniquePtr<ReadbackBuffer> ReadbackBuffer::Create(UInt32 _size)
+	UniquePtr<ReadbackBuffer> ReadbackBuffer::Create(RenderDevice& _device, UInt32 _size)
 	{
 		BufferDesc desc{};
 		desc.bufferUsage = BufferUsage::None;
 		desc.memoryUsage = MemoryUsage::Dynamic;
 		desc.size = _size;
 
-		UniquePtr<GPUBuffer> gpuBuffer = Renderer::GetRenderDevice()->CreateGPUBuffer(desc);
-		UniquePtr<ReadbackBuffer> constantBuffer = MakeUnique<ReadbackBuffer>(Move(gpuBuffer));
+		UniquePtr<GPUBuffer> gpuBuffer = _device.CreateGPUBuffer(desc);
+		UniquePtr<ReadbackBuffer> constantBuffer = MakeUnique<ReadbackBuffer>(_device, Move(gpuBuffer));
 		return constantBuffer;
 	}
 }

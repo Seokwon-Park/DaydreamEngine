@@ -4,8 +4,6 @@
 #include "Base/Unicode.h"
 #include "Daydream/Enum/RendererEnums.h"
 
-#include "Daydream/Graphics/Core/Renderer.h"
-
 #include <spirv_cross/spirv_glsl.hpp>
 #include <spirv_cross/spirv_hlsl.hpp>
 
@@ -411,7 +409,7 @@ namespace Daydream
 		// Buffers and textures this stage really uses. The file also declares those of its other stages.
 		spirv_cross::ShaderResources used = compiler.get_shader_resources(compiler.get_active_interface_variables());
 
-		switch (Renderer::GetAPI())
+		switch (API)
 		{
 		case RendererAPIType::OpenGL:
 		{
@@ -607,7 +605,7 @@ namespace Daydream
 		}
 
 
-		if (Renderer::GetAPI() != RendererAPIType::DirectX12)
+		if (API != RendererAPIType::DirectX12)
 		{
 			for (const spirv_cross::Resource& resource : used.uniform_buffers)
 			{
@@ -758,9 +756,9 @@ namespace Daydream
 		writer.Close();
 	}
 
-	String ShaderCompileHelper::GenerateShaderCacheFileName(const Path& _hlslPath)
+	String ShaderCompileHelper::GenerateShaderCacheFileName(const Path& _hlslPath) const
 	{
 		String result = _hlslPath.GetFileNameWithoutExt();
-		return result + "_" + GraphicsUtility::GetAPIString(Renderer::GetAPI()) + ".ddshader";
+		return result + "_" + GraphicsUtility::GetAPIString(API) + ".ddshader";
 	}
 }

@@ -6,7 +6,7 @@
 
 namespace Daydream
 {
-	namespace Platform { struct GLSurface; }
+	namespace Platform { struct GLContext; struct GLSurface; }
 	class OpenGLRenderDevice;
 
 	class OpenGLSwapchain : public Swapchain
@@ -32,6 +32,9 @@ namespace Daydream
 
 		OpenGLRenderDevice* device;
 		Platform::GLSurface* surface = nullptr;
+		// BeginFrame 전에 스레드에 붙어 있던 것. EndFrame에서 돌려놓는다
+		Platform::GLContext* previousContext = nullptr;
+		Platform::GLSurface* previousSurface = nullptr;
 
 		UInt32 blitFBO;
 		SharedPtr<OpenGLGPUTexture> backBufferTexture;

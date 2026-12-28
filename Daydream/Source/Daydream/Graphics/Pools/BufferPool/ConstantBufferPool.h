@@ -9,12 +9,11 @@ namespace Daydream
 	class ConstantBufferPool : public ResourcePoolBase<UInt32, UniquePtr<ConstantBuffer>>
 	{
 	public:
-		ConstantBufferPool();
+		explicit ConstantBufferPool(RenderDevice& _device);
 		virtual ~ConstantBufferPool();
 
 		UniquePtr<ConstantBuffer> RequestBuffer(UInt32 _size);
-	protected:
-
 	private:
+		RenderDevice& device;
 	};
 }

@@ -5,6 +5,9 @@
 
 namespace Daydream
 {
+	class DeletionQueue;
+	class RenderDevice;
+
 	struct BufferDesc
 	{
 		UInt64 size = 0;
@@ -32,10 +35,10 @@ namespace Daydream
 	class Buffer
 	{
 	public:
-		Buffer(UniquePtr<GPUBuffer> _buffer) : buffer(Move(_buffer)) {}
+		Buffer(RenderDevice& _device, UniquePtr<GPUBuffer> _buffer);
 		virtual ~Buffer() = default;
 
-		// Unique가 삭제할 때 부른다. GPU가 다 쓴 뒤에 삭제
+		// UniquePtr이 삭제할 때 부른다. GPU가 다 쓴 뒤에 삭제
 		static void DeferredDestroy(Buffer* _buffer);
 
 		inline void UpdateData(const void* _data, UInt32 _size) { buffer->UpdateData(_data, _size); }
@@ -43,19 +46,21 @@ namespace Daydream
 		inline UInt64 GetSize() const { return buffer->GetSize(); }
 	protected:
 		UniquePtr<GPUBuffer> buffer;
+	private:
+		DeletionQueue* deletionQueue;
 	};
 
 
 	class VertexBuffer : public Buffer
 	{
 	public:
-		VertexBuffer(UniquePtr<GPUBuffer> _buffer, UInt32 _stride);
+		VertexBuffer(RenderDevice& _device, UniquePtr<GPUBuffer> _buffer, UInt32 _stride);
 		~VertexBuffer() {}
 
 		inline UInt32 GetStride() const { return stride; };
 
-		static UniquePtr<VertexBuffer> CreateDynamic(UInt32 _size, UInt32 _stride, const void* _initialData = nullptr, UInt32 _initialDataSize = 0);
-		static UniquePtr<VertexBuffer> CreateStatic(UInt32 _size, UInt32 _stride, const void* _initialData);
+		static UniquePtr<VertexBuffer> CreateDynamic(RenderDevice& _device, UInt32 _size, UInt32 _stride, const void* _initialData = nullptr, UInt32 _initialDataSize = 0);
+		static UniquePtr<VertexBuffer> CreateStatic(RenderDevice& _device, UInt32 _size, UInt32 _stride, const void* _initialData);
 	private:
 		UInt32 stride;
 	};
@@ -63,12 +68,12 @@ namespace Daydream
 	class IndexBuffer : public Buffer
 	{
 	public:
-		IndexBuffer(UniquePtr<GPUBuffer> _buffer, UInt32 _indexCount);
+		IndexBuffer(RenderDevice& _device, UniquePtr<GPUBuffer> _buffer, UInt32 _indexCount);
 		~IndexBuffer() {}
 
 		UInt32 GetIndexCount() const { return indexCount; }
 
-		static UniquePtr<IndexBuffer> Create(const UInt32* _indices, UInt32 _count);
+		static UniquePtr<IndexBuffer> Create(RenderDevice& _device, const UInt32* _indices, UInt32 _count);
 	private:
 		UInt32 indexCount;
 
@@ -77,12 +82,12 @@ namespace Daydream
 	class ConstantBuffer : public Buffer
 	{
 	public:
-		ConstantBuffer(UniquePtr<GPUBuffer> _buffer);
+		ConstantBuffer(RenderDevice& _device, UniquePtr<GPUBuffer> _buffer);
 		~ConstantBuffer() {}
 
-		static UniquePtr<ConstantBuffer> Create(UInt32 _size);
+		static UniquePtr<ConstantBuffer> Create(RenderDevice& _device, UInt32 _size);
 		template <typename T>
-		static UniquePtr<ConstantBuffer> Create() { return Create(sizeof(T)); }
+		static UniquePtr<ConstantBuffer> Create(RenderDevice& _device) { return Create(_device, sizeof(T)); }
 	protected:
 	};
 
@@ -90,29 +95,29 @@ namespace Daydream
 	class StructuredBuffer : public Buffer
 	{
 	public:
-		StructuredBuffer(UniquePtr<GPUBuffer> _buffer);
+		StructuredBuffer(RenderDevice& _device, UniquePtr<GPUBuffer> _buffer);
 		~StructuredBuffer() {}
 
-		static UniquePtr<StructuredBuffer> Create(UInt32 _size);
+		static UniquePtr<StructuredBuffer> Create(RenderDevice& _device, UInt32 _size);
 	};
 
 	class UploadBuffer : public Buffer
 	{
 	public:
-		UploadBuffer(UniquePtr<GPUBuffer> _buffer);
+		UploadBuffer(RenderDevice& _device, UniquePtr<GPUBuffer> _buffer);
 		~UploadBuffer();
 
-		static UniquePtr<UploadBuffer> Create(UInt32 _size);
+		static UniquePtr<UploadBuffer> Create(RenderDevice& _device, UInt32 _size);
 	protected:
 	};
 
 	class ReadbackBuffer : public Buffer
 	{
 	public:
-		ReadbackBuffer(UniquePtr<GPUBuffer> _buffer);
+		ReadbackBuffer(RenderDevice& _device, UniquePtr<GPUBuffer> _buffer);
 		~ReadbackBuffer();
 
-		static UniquePtr<ReadbackBuffer> Create(UInt32 _size);
+		static UniquePtr<ReadbackBuffer> Create(RenderDevice& _device, UInt32 _size);
 	protected:
 	};
 

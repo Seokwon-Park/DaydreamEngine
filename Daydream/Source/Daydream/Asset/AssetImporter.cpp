@@ -31,7 +31,7 @@ namespace Daydream
 		}
 	}
 
-	UniquePtr<Texture2D> AssetImporter::LoadTexture2D(const AssetMetadata& _metaData)
+	UniquePtr<Texture2D> AssetImporter::LoadTexture2D(const AssetMetadata& _metaData, RenderDevice& _device)
 	{
 		Path texturePath = _metaData.filePath;
 		String pathString = texturePath.ToString();
@@ -53,12 +53,12 @@ namespace Daydream
 			// 8비트 텍스처 (sRGB 또는 Linear)
 			desc.format = isSRGB ? RenderFormat::R8G8B8A8_UNORM_SRGB : RenderFormat::R8G8B8A8_UNORM;
 		}
-		UniquePtr<Texture2D> newTexture = Texture2D::Create(desc, data.GetRawDataPtr());
+		UniquePtr<Texture2D> newTexture = Texture2D::Create(_device, desc, data.GetRawDataPtr());
 
 		return newTexture;
 	}
 
-	SharedPtr<Model> AssetImporter::LoadModel(const AssetMetadata& _metaData, AssetManager& _assetManager)
+	SharedPtr<Model> AssetImporter::LoadModel(const AssetMetadata& _metaData, RenderDevice& _device, AssetManager& _assetManager)
 	{
 		Path modelPath = _metaData.filePath;
 
@@ -137,7 +137,7 @@ namespace Daydream
 				isMetaDirty = true;
 			}
 
-			SharedPtr<Mesh> mesh = Mesh::Create(meshData);
+			SharedPtr<Mesh> mesh = Mesh::Create(_device, meshData);
 			mesh->SetAssetHandle(meshHandle);
 			mesh->SetAssetName(meshName);
 			_assetManager.AddLoadedAsset(meshHandle, mesh);
@@ -268,7 +268,7 @@ namespace Daydream
 		return newModel;
 	}
 
-	SharedPtr<ShaderFile> AssetImporter::LoadShader(const AssetMetadata& _metaData, ShaderCompileHelper& _shaderCompiler)
+	SharedPtr<ShaderFile> AssetImporter::LoadShader(const AssetMetadata& _metaData, RenderDevice& _device, ShaderCompileHelper& _shaderCompiler)
 	{
 		const Path& shaderPath = _metaData.filePath;
 		Path shaderCacheDir = shaderPath.GetParentPath() / "Cache";
@@ -276,7 +276,7 @@ namespace Daydream
 		{
 			FileSystem::MakeDirectory(shaderCacheDir);
 		}
-		Path shaderCachePath = shaderCacheDir / ShaderCompileHelper::GenerateShaderCacheFileName(shaderPath);
+		Path shaderCachePath = shaderCacheDir / _shaderCompiler.GenerateShaderCacheFileName(shaderPath);
 
 		ShaderCache cache;
 		if (!ShaderCompileHelper::LoadCache(shaderCachePath, cache))
@@ -287,7 +287,7 @@ namespace Daydream
 
 			ShaderCompileHelper::SaveCache(shaderCachePath, cache);
 		}
-		return ShaderFile::Create(cache);
+		return ShaderFile::Create(_device, cache);
 	}
 
 	SharedPtr<Material> AssetImporter::LoadMaterial(const AssetMetadata& _metaData, AssetManager& _assetManager)

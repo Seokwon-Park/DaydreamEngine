@@ -62,7 +62,7 @@
       <PrecompiledHeaderFile>DaydreamPCH.h</PrecompiledHeaderFile>
       <WarningLevel>Level3</WarningLevel>
       <PreprocessorDefinitions>YAML_CPP_STATIC_DEFINE;GLM_FORCE_LEFT_HANDED;GLM_FORCE_DEPTH_ZERO_TO_ONE;DAYDREAM_PLATFORM_WINDOWS;DAYDREAM_DEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions>
-      <AdditionalIncludeDirectories>Source;Vendor\Liminal\Include;Vendor\glad\include;Vendor\DaydreamMath;Vendor\DreamTL\Include;Vendor\DreamECS\Include;Vendor\stb;Vendor\dxcompiler\include;Vendor\VulkanMemoryAllocator;Vendor\D3D12MemoryAllocator;Vendor\stduuid\include;Vendor\yaml-cpp\include;Vendor\nfd-extended\src\include;Vendor\xxHash;Vendor\ReverieGUI\Include;Vendor\ReverieGUI\Backends\Renderer\OpenGL;Vendor\ReverieGUI\Backends\Renderer\DX11;Vendor\ReverieGUI\Backends\Renderer\DX12;Vendor\ReverieGUI\Backends\Renderer\Vulkan;Vendor\ReverieGUI\Backends\Platform\Liminal;$(VULKAN_SDK)\Include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>Source;Vendor\Liminal\Include;Vendor\glad\include;Vendor\DaydreamMath;Vendor\DreamTL\Include;Vendor\DreamECS\Include;Vendor\stb;Vendor\dxcompiler\include;Vendor\VulkanMemoryAllocator;Vendor\D3D12MemoryAllocator;Vendor\stduuid\include;Vendor\yaml-cpp\include;Vendor\xxHash;Vendor\ReverieGUI\Include;Vendor\ReverieGUI\Backends\Renderer\OpenGL;Vendor\ReverieGUI\Backends\Renderer\DX11;Vendor\ReverieGUI\Backends\Renderer\DX12;Vendor\ReverieGUI\Backends\Renderer\Vulkan;Vendor\ReverieGUI\Backends\Platform\Liminal;$(VULKAN_SDK)\Include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
       <DebugInformationFormat>EditAndContinue</DebugInformationFormat>
       <Optimization>Disabled</Optimization>
       <MinimalRebuild>false</MinimalRebuild>
@@ -89,7 +89,7 @@
       <PrecompiledHeaderFile>DaydreamPCH.h</PrecompiledHeaderFile>
       <WarningLevel>Level3</WarningLevel>
       <PreprocessorDefinitions>YAML_CPP_STATIC_DEFINE;GLM_FORCE_LEFT_HANDED;GLM_FORCE_DEPTH_ZERO_TO_ONE;DAYDREAM_PLATFORM_WINDOWS;DAYDREAM_RELEASE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
-      <AdditionalIncludeDirectories>Source;Vendor\Liminal\Include;Vendor\glad\include;Vendor\DaydreamMath;Vendor\DreamTL\Include;Vendor\DreamECS\Include;Vendor\stb;Vendor\dxcompiler\include;Vendor\VulkanMemoryAllocator;Vendor\D3D12MemoryAllocator;Vendor\stduuid\include;Vendor\yaml-cpp\include;Vendor\nfd-extended\src\include;Vendor\xxHash;Vendor\ReverieGUI\Include;Vendor\ReverieGUI\Backends\Renderer\OpenGL;Vendor\ReverieGUI\Backends\Renderer\DX11;Vendor\ReverieGUI\Backends\Renderer\DX12;Vendor\ReverieGUI\Backends\Renderer\Vulkan;Vendor\ReverieGUI\Backends\Platform\Liminal;$(VULKAN_SDK)\Include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>Source;Vendor\Liminal\Include;Vendor\glad\include;Vendor\DaydreamMath;Vendor\DreamTL\Include;Vendor\DreamECS\Include;Vendor\stb;Vendor\dxcompiler\include;Vendor\VulkanMemoryAllocator;Vendor\D3D12MemoryAllocator;Vendor\stduuid\include;Vendor\yaml-cpp\include;Vendor\xxHash;Vendor\ReverieGUI\Include;Vendor\ReverieGUI\Backends\Renderer\OpenGL;Vendor\ReverieGUI\Backends\Renderer\DX11;Vendor\ReverieGUI\Backends\Renderer\DX12;Vendor\ReverieGUI\Backends\Renderer\Vulkan;Vendor\ReverieGUI\Backends\Platform\Liminal;$(VULKAN_SDK)\Include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
       <DebugInformationFormat>ProgramDatabase</DebugInformationFormat>
       <Optimization>MaxSpeed</Optimization>
       <FunctionLevelLinking>true</FunctionLevelLinking>
@@ -122,15 +122,20 @@
     <ClInclude Include="Source\Base\Container\HashSet.h" />
     <ClInclude Include="Source\Base\Container\Queue.h" />
     <ClInclude Include="Source\Base\Container\SortedMap.h" />
+    <ClInclude Include="Source\Base\Data\DataFile.h" />
+    <ClInclude Include="Source\Base\Data\DataValue.h" />
+    <ClInclude Include="Source\Base\Data\Json.h" />
+    <ClInclude Include="Source\Base\Data\ParseNumber.h" />
     <ClInclude Include="Source\Base\IO\File.h" />
     <ClInclude Include="Source\Base\IO\FileSystem.h" />
-    <ClInclude Include="Source\Base\IO\Json.h" />
     <ClInclude Include="Source\Base\IO\Path.h" />
     <ClInclude Include="Source\Base\IO\Yaml.h" />
     <ClInclude Include="Source\Base\Math\Color.h" />
     <ClInclude Include="Source\Base\Math\Transform.h" />
     <ClInclude Include="Source\Base\Math\TypeTraits.h" />
     <ClInclude Include="Source\Base\StringID.h" />
+    <ClInclude Include="Source\Base\Threading\ConditionVariable.h" />
+    <ClInclude Include="Source\Base\Threading\Mutex.h" />
     <ClInclude Include="Source\Base\Time\TimeStep.h" />
     <ClInclude Include="Source\Base\TypeCast.h" />
     <ClInclude Include="Source\Base\Unicode.h" />
@@ -145,7 +150,6 @@
     <ClInclude Include="Source\Daydream\Core\Core.h" />
     <ClInclude Include="Source\Daydream\Core\Engine.h" />
     <ClInclude Include="Source\Daydream\Core\EngineOptions.h" />
-    <ClInclude Include="Source\Daydream\Core\FileDialog.h" />
     <ClInclude Include="Source\Daydream\Core\Input.h" />
     <ClInclude Include="Source\Daydream\Core\KeyCodes.h" />
     <ClInclude Include="Source\Daydream\Core\Logger.h" />
@@ -223,7 +227,9 @@
     <ClInclude Include="Source\Daydream\Graphics\Cache\PipelineStateCache.h" />
     <ClInclude Include="Source\Daydream\Graphics\Cache\SamplerCache.h" />
     <ClInclude Include="Source\Daydream\Graphics\Camera\Camera.h" />
+    <ClInclude Include="Source\Daydream\Graphics\Core\CommandRecorder.h" />
     <ClInclude Include="Source\Daydream\Graphics\Core\DeletionQueue.h" />
+    <ClInclude Include="Source\Daydream\Graphics\Core\FrameResources.h" />
     <ClInclude Include="Source\Daydream\Graphics\Core\RenderCommandList.h" />
     <ClInclude Include="Source\Daydream\Graphics\Core\RenderCommandQueue.h" />
     <ClInclude Include="Source\Daydream\Graphics\Core\RenderContext.h" />
@@ -236,10 +242,10 @@
     <ClInclude Include="Source\Daydream\Graphics\Core\RenderGraph\RenderGraphTypes.h" />
     <ClInclude Include="Source\Daydream\Graphics\Core\RenderThread.h" />
     <ClInclude Include="Source\Daydream\Graphics\Core\Renderer.h" />
-    <ClInclude Include="Source\Daydream\Graphics\Core\RendererAssets.h" />
     <ClInclude Include="Source\Daydream\Graphics\Core\RenderingInfo.h" />
     <ClInclude Include="Source\Daydream\Graphics\Core\SceneRenderer.h" />
     <ClInclude Include="Source\Daydream\Graphics\Core\Swapchain.h" />
+    <ClInclude Include="Source\Daydream\Graphics\Core\UploadQueue.h" />
     <ClInclude Include="Source\Daydream\Graphics\Pools\BufferPool\BufferPoolHandle.h" />
     <ClInclude Include="Source\Daydream\Graphics\Pools\BufferPool\ConstantBufferPool.h" />
     <ClInclude Include="Source\Daydream\Graphics\Pools\BufferPool\StructuredBufferPool.h" />
@@ -287,12 +293,15 @@
     <ClInclude Include="Source\Daydream\Scene\ComponentList.h" />
     <ClInclude Include="Source\Daydream\Scene\Components\CameraComponent.h" />
     <ClInclude Include="Source\Daydream\Scene\Components\HierarchyComponent.h" />
+    <ClInclude Include="Source\Daydream\Scene\Components\IdComponent.h" />
     <ClInclude Include="Source\Daydream\Scene\Components\LightComponents.h" />
     <ClInclude Include="Source\Daydream\Scene\Components\MeshRendererComponent.h" />
     <ClInclude Include="Source\Daydream\Scene\Components\NameComponent.h" />
     <ClInclude Include="Source\Daydream\Scene\Components\PropertyType.h" />
     <ClInclude Include="Source\Daydream\Scene\Components\SkyComponent.h" />
     <ClInclude Include="Source\Daydream\Scene\Components\TransformComponent.h" />
+    <ClInclude Include="Source\Daydream\Scene\EntityId.h" />
+    <ClInclude Include="Source\Daydream\Scene\ModelEntities.h" />
     <ClInclude Include="Source\Daydream\Scene\Scene.h" />
     <ClInclude Include="Source\DaydreamPCH.h" />
     <ClInclude Include="Source\Platform\Liminal\LiminalWindow.h" />
@@ -358,9 +367,11 @@
     <ClInclude Include="Vendor\xxHash\xxhash.h" />
   </ItemGroup>
   <ItemGroup>
+    <ClCompile Include="Source\Base\Data\DataFile.cpp" />
+    <ClCompile Include="Source\Base\Data\DataValue.cpp" />
+    <ClCompile Include="Source\Base\Data\Json.cpp" />
     <ClCompile Include="Source\Base\IO\File.cpp" />
     <ClCompile Include="Source\Base\IO\FileSystem.cpp" />
-    <ClCompile Include="Source\Base\IO\Json.cpp" />
     <ClCompile Include="Source\Base\IO\Path.cpp" />
     <ClCompile Include="Source\Base\Math\Color.cpp" />
     <ClCompile Include="Source\Base\Math\Transform.cpp" />
@@ -374,7 +385,6 @@
     <ClCompile Include="Source\Daydream\Core\ConsoleLogSink.cpp" />
     <ClCompile Include="Source\Daydream\Core\Engine.cpp" />
     <ClCompile Include="Source\Daydream\Core\EngineOptions.cpp" />
-    <ClCompile Include="Source\Daydream\Core\FileDialog.cpp" />
     <ClCompile Include="Source\Daydream\Core\Input.cpp" />
     <ClCompile Include="Source\Daydream\Core\Logger.cpp" />
     <ClCompile Include="Source\Daydream\Core\UUID.cpp" />
@@ -441,7 +451,9 @@
     <ClCompile Include="Source\Daydream\Graphics\Cache\PipelineStateCache.cpp" />
     <ClCompile Include="Source\Daydream\Graphics\Cache\SamplerCache.cpp" />
     <ClCompile Include="Source\Daydream\Graphics\Camera\Camera.cpp" />
+    <ClCompile Include="Source\Daydream\Graphics\Core\CommandRecorder.cpp" />
     <ClCompile Include="Source\Daydream\Graphics\Core\DeletionQueue.cpp" />
+    <ClCompile Include="Source\Daydream\Graphics\Core\FrameResources.cpp" />
     <ClCompile Include="Source\Daydream\Graphics\Core\RenderCommandList.cpp" />
     <ClCompile Include="Source\Daydream\Graphics\Core\RenderCommandQueue.cpp" />
     <ClCompile Include="Source\Daydream\Graphics\Core\RenderContext.cpp" />
@@ -456,6 +468,7 @@
     <ClCompile Include="Source\Daydream\Graphics\Core\RenderingInfo.cpp" />
     <ClCompile Include="Source\Daydream\Graphics\Core\SceneRenderer.cpp" />
     <ClCompile Include="Source\Daydream\Graphics\Core\Swapchain.cpp" />
+    <ClCompile Include="Source\Daydream\Graphics\Core\UploadQueue.cpp" />
     <ClCompile Include="Source\Daydream\Graphics\Pools\BufferPool\BufferPoolHandle.cpp" />
     <ClCompile Include="Source\Daydream\Graphics\Pools\BufferPool\ConstantBufferPool.cpp" />
     <ClCompile Include="Source\Daydream\Graphics\Pools\BufferPool\StructuredBufferPool.cpp" />
@@ -497,14 +510,20 @@
     <ClCompile Include="Source\Daydream\Scene\Components\MeshRendererComponent.cpp" />
     <ClCompile Include="Source\Daydream\Scene\Components\SkyComponent.cpp" />
     <ClCompile Include="Source\Daydream\Scene\Components\TransformComponent.cpp" />
+    <ClCompile Include="Source\Daydream\Scene\EntityId.cpp" />
+    <ClCompile Include="Source\Daydream\Scene\ModelEntities.cpp" />
     <ClCompile Include="Source\Daydream\Scene\Scene.cpp" />
     <ClCompile Include="Source\DaydreamPCH.cpp">
       <PrecompiledHeader>Create</PrecompiledHeader>
     </ClCompile>
     <ClCompile Include="Source\Platform\Liminal\LiminalWindow.cpp" />
+    <ClCompile Include="Source\Platform\OSPosix\PosixConditionVariable.cpp" />
     <ClCompile Include="Source\Platform\OSPosix\PosixFileSystem.cpp" />
+    <ClCompile Include="Source\Platform\OSPosix\PosixMutex.cpp" />
     <ClCompile Include="Source\Platform\OSWindows\WGLContext.cpp" />
+    <ClCompile Include="Source\Platform\OSWindows\WindowsConditionVariable.cpp" />
     <ClCompile Include="Source\Platform\OSWindows\WindowsFileSystem.cpp" />
+    <ClCompile Include="Source\Platform\OSWindows\WindowsMutex.cpp" />
     <ClCompile Include="Source\Platform\OSWindows\WindowsPlatform.cpp" />
     <ClCompile Include="Vendor\D3D12MemoryAllocator\D3D12MemAlloc.cpp" />
     <ClCompile Include="Vendor\VulkanMemoryAllocator\vk_mem_alloc.cpp" />
@@ -522,9 +541,6 @@
     </ProjectReference>
     <ProjectReference Include="Vendor\yaml-cpp\yaml-cpp.vcxproj">
       <Project>{88F1A057-74BE-FB62-9DD7-E90A890331F1}</Project>
-    </ProjectReference>
-    <ProjectReference Include="Vendor\nfd-extended\nfd-extended.vcxproj">
-      <Project>{BB3D63F3-A7A0-F297-5026-2B4E3C68BE1A}</Project>
     </ProjectReference>
     <ProjectReference Include="Vendor\DreamECS\DreamECS.vcxproj">
       <Project>{E9275077-D5F4-AA82-FE0D-992AEA39E010}</Project>

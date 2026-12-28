@@ -36,6 +36,8 @@ namespace Daydream
 	class Material;
 	class PipelineStateCache;
 	class SamplerCache;
+	class DeletionQueue;
+	class UploadQueue;
 
 	struct RendererAPIInfo
 	{
@@ -64,7 +66,7 @@ namespace Daydream
 		virtual UniquePtr<TextureView> CreateTextureView(Texture* _texture, const TextureViewDesc& _desc) = 0;
 		virtual UniquePtr<GraphicsPipelineState> CreatePipelineState(const GraphicsPipelineStateDesc& _desc) = 0;
 		virtual SharedPtr<Shader> CreateShader(const ShaderType& _type) = 0;
-		// _osWindow는 OS의 창 핸들 (Windows에서는 HWND)
+		// _osWindow는 OS의 창 핸들 (Windows에서는 HWND). 렌더 스레드가 켜져 있으면 Renderer::WaitForRenderThread 뒤에 부른다
 		// 실패하면 이유를 로그에 남기고 nullptr을 돌려준다
 		virtual UniquePtr<Swapchain> CreateSwapchain(void* _osWindow, const SwapchainDesc& _desc) = 0;
 		//virtual SharedPtr<Texture2D> CreateEmptyTexture2D(const TextureDesc& _desc) = 0;
@@ -78,6 +80,14 @@ namespace Daydream
 		// 같은 설정으로 만든 것이 있으면 그것을 돌려주고, 없으면 만들어서 보관한다. 돌려준 것은 장치의 것이므로 지우지 않는다
 		GraphicsPipelineState* RequestPipelineState(const GraphicsPipelineStateDesc& _desc);
 		Sampler* RequestSampler(const SamplerDesc& _desc);
+
+		// 버퍼와 텍스처를 만들 때 넣은 데이터를 모아 두는 곳
+		UploadQueue& GetUploadQueue() { return *uploadQueue; }
+		// GPU가 다 쓸 때까지 삭제를 미뤄 두는 곳
+		DeletionQueue& GetDeletionQueue() { return *deletionQueue; }
+
+		// 메인 스레드가 지금부터 기록할 프레임 번호. 다 쓴 것을 언제 지우거나 다시 쓸지 정하는 데 쓴다
+		void SetRecordingFrame(UInt32 _frame);
 
 		// 보관한 것을 모두 지운다. API별 장치가 살아 있어야 지울 수 있으므로 장치를 지우기 전에 부른다
 		void ClearCaches();
@@ -93,7 +103,9 @@ namespace Daydream
 		RendererAPIType API = RendererAPIType::None;
 		RendererAPIInfo info;
 	private:
+		UniquePtr<DeletionQueue> deletionQueue; // 아래의 것들이 가진 버퍼가 여기로 오므로 가장 오래 남는다
 		UniquePtr<PipelineStateCache> pipelineStateCache;
 		UniquePtr<SamplerCache> samplerCache;
+		UniquePtr<UploadQueue> uploadQueue;
 	};
 }

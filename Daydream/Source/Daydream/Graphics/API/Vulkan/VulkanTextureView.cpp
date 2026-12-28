@@ -6,7 +6,7 @@
 namespace Daydream
 {
 	VulkanTextureView::VulkanTextureView(VulkanRenderDevice* _device, VulkanGPUTexture* _texture, const TextureViewDesc& _desc)
-		:TextureView(_texture, _desc)
+		:TextureView(*_device, _texture, _desc)
 	{
 		vk::Device device = _device->GetDevice();
 		RenderFormat format = (_desc.format == RenderFormat::UNKNOWN) ? _texture->GetDesc().format : _desc.format;

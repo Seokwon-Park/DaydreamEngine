@@ -46,7 +46,6 @@ workspace "Daydream"
 	IncludeDir["D3D12MemoryAllocator"] = "Daydream/Vendor/D3D12MemoryAllocator"
 	IncludeDir["stduuid"] = "Daydream/Vendor/stduuid/include"
 	IncludeDir["yaml"] = "Daydream/Vendor/yaml-cpp/include"
-	IncludeDir["nfd"] = "Daydream/Vendor/nfd-extended/src/include"
 	IncludeDir["xxHash"] = "Daydream/Vendor/xxHash"
 	IncludeDir["ReverieGUI"] = "Daydream/Vendor/ReverieGUI/Include"
 	IncludeDir["ReverieOpenGL"] = "Daydream/Vendor/ReverieGUI/Backends/Renderer/OpenGL"
@@ -58,7 +57,6 @@ workspace "Daydream"
 	include "Daydream/Vendor/Liminal"
 	include "Daydream/Vendor/glad"
 	include "Daydream/Vendor/yaml-cpp"
-	include "Daydream/Vendor/nfd-extended"
 
 	-- DreamECS must use the engine's DreamTL, not the folder next to it.
 	DECS_DREAMTL_DIR = path.getabsolute("Daydream/Vendor/DreamTL")
@@ -115,7 +113,6 @@ project "Daydream"
 		"%{IncludeDir.D3D12MemoryAllocator}",
 		"%{IncludeDir.stduuid}",
 		"%{IncludeDir.yaml}",
-		"%{IncludeDir.nfd}",
 		"%{IncludeDir.xxHash}",
 		"%{IncludeDir.ReverieGUI}",
 		"%{IncludeDir.ReverieOpenGL}",
@@ -135,7 +132,6 @@ project "Daydream"
 		"Liminal",
 		"glad",
 		"yaml-cpp",
-		"nfd-extended",
 		"DreamECS",
 		"ReverieGUI",
 		"ReverieGUI.OpenGL",

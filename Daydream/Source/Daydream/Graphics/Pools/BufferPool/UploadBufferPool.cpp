@@ -3,7 +3,8 @@
 
 namespace Daydream
 {
-	UploadBufferPool::UploadBufferPool()
+	UploadBufferPool::UploadBufferPool(RenderDevice& _device)
+		: device(_device)
 	{
 	}
 
@@ -15,7 +16,7 @@ namespace Daydream
 		UniquePtr<UploadBuffer> buffer;
 		if (!TakeFree(_size, buffer))
 		{
-			buffer = UploadBuffer::Create(_size);
+			buffer = UploadBuffer::Create(device, _size);
 		}
 
 		return buffer;

@@ -55,6 +55,8 @@ namespace Daydream
 
 	void OpenGLSwapchain::BeginFrame()
 	{
+		previousContext = Platform::GetCurrentGLContext();
+		previousSurface = Platform::GetCurrentGLSurface();
 		if (Platform::GetCurrentGLContext() != device->GetGLContext() || Platform::GetCurrentGLSurface() != surface)
 		{
 			Platform::MakeGLContextCurrent(device->GetGLContext(), surface);
@@ -83,7 +85,8 @@ namespace Daydream
 			GL_NEAREST
 		);
 
-		Platform::MakeGLContextCurrent(nullptr);
+		// 렌더 스레드에는 원래 없었으므로 떼어 낸다. 렌더 스레드를 끄면 메인 스레드가 다음 프레임의 리소스를 만들 수 있게 남는다
+		Platform::MakeGLContextCurrent(previousContext, previousSurface);
 	}
 
 	void OpenGLSwapchain::CreateBackBufferView()
@@ -103,7 +106,7 @@ namespace Daydream
 		viewDesc.format = desc.format;
 		viewDesc.type = TextureViewType::RenderTarget;
 
-		backBufferRTV = MakeShared<OpenGLTextureView>(backBufferTexture.Get(), viewDesc);
+		backBufferRTV = MakeShared<OpenGLTextureView>(device, backBufferTexture.Get(), viewDesc);
 
 		glNamedFramebufferTexture(blitFBO, GL_COLOR_ATTACHMENT0, backBufferRTV->GetTextureViewID(), 0);
 	}

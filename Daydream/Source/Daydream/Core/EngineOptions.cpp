@@ -88,6 +88,11 @@ namespace Daydream
 				_outOptions.isHelpRequested = true;
 				continue;
 			}
+			if (name == "--no-render-thread")
+			{
+				_outOptions.useRenderThread = false;
+				continue;
+			}
 
 			bool (*parseValue)(StringView, EngineOptions&) = nullptr;
 			if (name == "--api") parseValue = ParseAPI;
@@ -121,6 +126,8 @@ namespace Daydream
 			"  --api <name>      Graphics API: opengl, d3d11, d3d12 or vulkan\n"
 			"  --size <WxH>      Window size, for example 1280x720\n"
 			"  --frames <count>  Draw this many frames, then exit\n"
+			"  --no-render-thread\n"
+			"                    Draw on the main thread, to look for problems\n"
 			"  --help            Show this message\n"
 			"\n"
 			"Exit codes: 0 = finished, 1 = failed to start, 2 = bad option\n");

@@ -27,8 +27,8 @@ namespace Daydream
 		}
 	}
 
-	Gui::Gui(DaydreamWindow& _window)
-		: window(_window), context(MakeUnique<Reverie::Context>())
+	Gui::Gui(DaydreamWindow& _window, RenderDevice& _device)
+		: window(_window), device(_device), guiRenderer(_device.CreateGuiRenderer()), context(MakeUnique<Reverie::Context>())
 	{
 		if (context->AddFont(ReadBinaryFile("Asset/Font/NotoSansKR-Regular.ttf"), 18.0f) == nullptr)
 		{
@@ -50,33 +50,33 @@ namespace Daydream
 		context->BeginFrame(_deltaTime, { static_cast<Float32>(window.GetWidth()), static_cast<Float32>(window.GetHeight()) });
 	}
 
-	void Gui::EndGui()
+	void Gui::EndGui(CommandRecorder& _recorder, const Swapchain& _swapchain)
 	{
 		context->EndFrame();
 		platform->Update();
 
 		// 다음 프레임을 만드는 동안 렌더 스레드가 그릴 수 있게 복사해서 넘긴다
-		const Swapchain* swapchain = Renderer::GetSwapchain(&window);
 		snapshot = MakeUnique<Reverie::DrawDataSnapshot>(context->GetDrawData());
-		Renderer::EnqueueCommand([drawing = snapshot.Get(), swapchain]()
+		_recorder.Record([renderer = guiRenderer.Get(), drawing = snapshot.Get(), swapchain = &_swapchain](RenderContext& _context)
 			{
 				// UI를 만든 뒤에 창의 크기가 바뀌었으면 실제로 그릴 화면에 맞춘다
 				drawing->SetDisplaySize({ static_cast<Float32>(swapchain->GetWidth()), static_cast<Float32>(swapchain->GetHeight()) });
-				Renderer::GetGuiRenderer()->Prepare(Renderer::GetActiveCommandList(), drawing->Get(), 0);
+				renderer->Prepare(_context.GetActiveCommandList(), drawing->Get(), 0);
 			});
 	}
 
-	void Gui::RenderGui()
+	void Gui::RenderGui(CommandRecorder& _recorder)
 	{
 		// 앞에서 보낸 Prepare가 같은 그림을 쓰므로, 다 그린 뒤에 지워지도록 여기서 넘긴다
-		Renderer::EnqueueCommand([drawing = Move(snapshot)]()
+		_recorder.Record([renderer = guiRenderer.Get(), drawing = Move(snapshot)](RenderContext& _context)
 			{
-				Renderer::GetGuiRenderer()->Render(Renderer::GetActiveCommandList(), drawing->Get(), 0);
+				renderer->Render(_context.GetActiveCommandList(), drawing->Get(), 0);
 			});
 	}
 
-	void Gui::RenderDetachedWindows()
+	void Gui::RenderDetachedWindows(Renderer& _renderer)
 	{
+		CommandRecorder& recorder = _renderer.GetRecorder();
 		const std::span<const Reverie::LiminalDetachedWindow> windows = platform->GetDetachedWindows();
 		detachedTargets.Resize(static_cast<UInt32>(windows.size()));
 		for (UInt32 i = 0; i < windows.size(); i++)
@@ -88,7 +88,7 @@ namespace Daydream
 				// 메인 창에 다시 그린 뒤에 사라지게 해서, 메인 창으로 돌아가는 패널이 깜빡이지 않게 한다
 				if (target.isRevealed)
 				{
-					Renderer::EnqueueCommand([window]() { window->SetCloaked(true); });
+					recorder.Record([window](RenderContext&) { window->SetCloaked(true); });
 					target.isRevealed = false;
 				}
 				target.isFailed = false;
@@ -107,8 +107,8 @@ namespace Daydream
 				desc.imageCount = Renderer::MaxFramesInFlight;
 				desc.format = RenderFormat::R8G8B8A8_UNORM;
 				desc.isVSync = false; // 메인 창이 이미 기다린다. 창마다 기다리면 창의 수만큼 느려진다
-				Renderer::WaitForRenderThread();
-				target.swapchain = Swapchain::Create(LiminalWindow::GetOSHandle(*window), desc);
+				_renderer.WaitForRenderThread();
+				target.swapchain = device.CreateSwapchain(LiminalWindow::GetOSHandle(*window), desc);
 				if (target.swapchain == nullptr)
 				{
 					target.isFailed = true; // 이 창이 메인 창으로 돌아갈 때까지 다시 만들지 않는다
@@ -120,7 +120,7 @@ namespace Daydream
 			{
 				if (target.width != 0) // 방금 만든 것은 이미 이 크기다
 				{
-					Renderer::EnqueueCommand([swapchain, width, height]() { swapchain->ResizeSwapchain(width, height); });
+					recorder.Record([swapchain, width, height](RenderContext&) { swapchain->ResizeSwapchain(width, height); });
 				}
 				target.width = width;
 				target.height = height;
@@ -128,24 +128,24 @@ namespace Daydream
 
 			const UInt32 index = i + 1; // 0은 메인 창이다
 			UniquePtr<Reverie::DrawDataSnapshot> drawing = MakeUnique<Reverie::DrawDataSnapshot>(content.drawData);
-			Renderer::BeginFrame(swapchain);
-			Renderer::EnqueueCommand([drawing = drawing.Get(), swapchain, index]()
+			_renderer.BeginFrame(*swapchain);
+			recorder.Record([renderer = guiRenderer.Get(), drawing = drawing.Get(), swapchain, index](RenderContext& _context)
 				{
 					drawing->SetDisplaySize({ static_cast<Float32>(swapchain->GetWidth()), static_cast<Float32>(swapchain->GetHeight()) });
-					Renderer::GetGuiRenderer()->Prepare(Renderer::GetActiveCommandList(), drawing->Get(), index);
+					renderer->Prepare(_context.GetActiveCommandList(), drawing->Get(), index);
 				});
 			const UInt32 background = content.background.rgba;
-			Renderer::BeginRendering(swapchain, Color((background & 0xFF) / 255.0f, (background >> 8 & 0xFF) / 255.0f, (background >> 16 & 0xFF) / 255.0f, 1.0f));
-			Renderer::EnqueueCommand([drawing = Move(drawing), index]()
+			recorder.BeginRendering(*swapchain, Color((background & 0xFF) / 255.0f, (background >> 8 & 0xFF) / 255.0f, (background >> 16 & 0xFF) / 255.0f, 1.0f));
+			recorder.Record([renderer = guiRenderer.Get(), drawing = Move(drawing), index](RenderContext& _context)
 				{
-					Renderer::GetGuiRenderer()->Render(Renderer::GetActiveCommandList(), drawing->Get(), index);
+					renderer->Render(_context.GetActiveCommandList(), drawing->Get(), index);
 				});
-			Renderer::EndRendering(RenderingInfo());
-			Renderer::EndFrame(swapchain);
+			recorder.EndRendering(RenderingInfo());
+			_renderer.EndFrame(*swapchain);
 
 			if (!target.isRevealed)
 			{
-				Renderer::EnqueueCommand([window]() { window->SetCloaked(false); });
+				recorder.Record([window](RenderContext&) { window->SetCloaked(false); });
 				target.isRevealed = true;
 			}
 		}

@@ -38,9 +38,6 @@ namespace Daydream
 
 		inline const SwapchainDesc& GetDesc() const { return desc; };
 		void ResizeSwapchain(UInt32 _width, UInt32 _height);
-
-		// _osWindow는 OS의 창 핸들 (Windows에서는 HWND). 렌더 스레드가 켜져 있으면 Renderer::WaitForRenderThread 뒤에 부른다
-		static UniquePtr<Swapchain> Create(void* _osWindow, const SwapchainDesc& _desc);
 	protected:
 		bool isSwapchainResized = false;
 

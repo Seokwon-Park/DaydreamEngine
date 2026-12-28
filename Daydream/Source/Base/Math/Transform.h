@@ -1,5 +1,7 @@
 #pragma once
 
+#include "DaydreamMath/DaydreamMath.h"
+
 namespace Daydream
 {
 	class Transform

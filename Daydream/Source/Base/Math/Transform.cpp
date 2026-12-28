@@ -11,9 +11,11 @@ namespace Daydream
 		position = _position;
 	}
 	Transform::Transform(const Vector3& _position, const Vector3& _rotation)
+		: position(_position), rotation(_rotation)
 	{
 	}
 	Transform::Transform(const Vector3& _position, const Vector3& _rotation, const Vector3& _scale)
+		: position(_position), rotation(_rotation), scale(_scale)
 	{
 	}
 

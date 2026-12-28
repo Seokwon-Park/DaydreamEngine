@@ -9,15 +9,12 @@
 #include <algorithm>
 #include <functional>
 #include <thread>
-#include <mutex>
 #include <shared_mutex>
-#include <condition_variable>
 
 #include <bit>
 #include <string>
 #include <vector>
 #include <string_view>
-#include <variant>
 #include <typeindex>
 #include "DaydreamMath/DaydreamMath.h"
 //#include <glm/glm.hpp>

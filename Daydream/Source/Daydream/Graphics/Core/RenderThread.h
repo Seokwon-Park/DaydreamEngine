@@ -1,8 +1,11 @@
 #pragma once
 
+#include "Base/Threading/ConditionVariable.h"
+
 namespace Daydream
 {
 	class RenderCommandQueue;
+	class RenderContext;
 
 	class RenderThread
 	{
@@ -13,7 +16,7 @@ namespace Daydream
 		void Start();
 		void Stop();
 
-		void Submit(RenderCommandQueue* _queue, UniqueFunction<void()> _onComplete);
+		void Submit(RenderCommandQueue* _queue, RenderContext* _context, UniqueFunction<void()> _onComplete);
 		void WaitIdle();
 
 		bool IsRunning() const { return isRunning; }
@@ -27,15 +30,16 @@ namespace Daydream
 		struct SubmittedQueue
 		{
 			RenderCommandQueue* queue = nullptr;
+			RenderContext* context = nullptr;
 			UniqueFunction<void()> onComplete = nullptr;
 		};
 
-		std::mutex queueMutex;
-		std::condition_variable queueCV;
+		Mutex queueMutex;
+		ConditionVariable queueCV;
 		Queue<SubmittedQueue> submitQueue;
 
-		std::mutex idleMutex;
-		std::condition_variable idleCV;
+		Mutex idleMutex;
+		ConditionVariable idleCV;
 		std::atomic<UInt32> inFlightCount = 0;
 
 		std::atomic<bool> isRunning = false;

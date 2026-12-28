@@ -10,11 +10,17 @@
     <Filter Include="Source\Base\Container">
       <UniqueIdentifier>{721D6B63-DE89-265E-A77D-BEBB13A948C6}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Source\Base\Data">
+      <UniqueIdentifier>{09C7CF45-F5BF-EE97-1EF2-D31C0A4ACEA3}</UniqueIdentifier>
+    </Filter>
     <Filter Include="Source\Base\IO">
       <UniqueIdentifier>{473B5617-3309-4A1D-1C9D-BA43080A2682}</UniqueIdentifier>
     </Filter>
     <Filter Include="Source\Base\Math">
       <UniqueIdentifier>{79B6D445-65AF-F397-8EE1-D81C7A39D3A3}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source\Base\Threading">
+      <UniqueIdentifier>{E58BCABA-51F8-85B5-1AEC-1D138617A81D}</UniqueIdentifier>
     </Filter>
     <Filter Include="Source\Base\Time">
       <UniqueIdentifier>{3EAED845-2AA7-F797-53D9-DC1C3F31D7A3}</UniqueIdentifier>
@@ -171,13 +177,22 @@
     <ClInclude Include="Source\Base\Container\SortedMap.h">
       <Filter>Source\Base\Container</Filter>
     </ClInclude>
+    <ClInclude Include="Source\Base\Data\DataFile.h">
+      <Filter>Source\Base\Data</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Base\Data\DataValue.h">
+      <Filter>Source\Base\Data</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Base\Data\Json.h">
+      <Filter>Source\Base\Data</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Base\Data\ParseNumber.h">
+      <Filter>Source\Base\Data</Filter>
+    </ClInclude>
     <ClInclude Include="Source\Base\IO\File.h">
       <Filter>Source\Base\IO</Filter>
     </ClInclude>
     <ClInclude Include="Source\Base\IO\FileSystem.h">
-      <Filter>Source\Base\IO</Filter>
-    </ClInclude>
-    <ClInclude Include="Source\Base\IO\Json.h">
       <Filter>Source\Base\IO</Filter>
     </ClInclude>
     <ClInclude Include="Source\Base\IO\Path.h">
@@ -197,6 +212,12 @@
     </ClInclude>
     <ClInclude Include="Source\Base\StringID.h">
       <Filter>Source\Base</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Base\Threading\ConditionVariable.h">
+      <Filter>Source\Base\Threading</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Base\Threading\Mutex.h">
+      <Filter>Source\Base\Threading</Filter>
     </ClInclude>
     <ClInclude Include="Source\Base\Time\TimeStep.h">
       <Filter>Source\Base\Time</Filter>
@@ -238,9 +259,6 @@
       <Filter>Source\Daydream\Core</Filter>
     </ClInclude>
     <ClInclude Include="Source\Daydream\Core\EngineOptions.h">
-      <Filter>Source\Daydream\Core</Filter>
-    </ClInclude>
-    <ClInclude Include="Source\Daydream\Core\FileDialog.h">
       <Filter>Source\Daydream\Core</Filter>
     </ClInclude>
     <ClInclude Include="Source\Daydream\Core\Input.h">
@@ -474,7 +492,13 @@
     <ClInclude Include="Source\Daydream\Graphics\Camera\Camera.h">
       <Filter>Source\Daydream\Graphics\Camera</Filter>
     </ClInclude>
+    <ClInclude Include="Source\Daydream\Graphics\Core\CommandRecorder.h">
+      <Filter>Source\Daydream\Graphics\Core</Filter>
+    </ClInclude>
     <ClInclude Include="Source\Daydream\Graphics\Core\DeletionQueue.h">
+      <Filter>Source\Daydream\Graphics\Core</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Daydream\Graphics\Core\FrameResources.h">
       <Filter>Source\Daydream\Graphics\Core</Filter>
     </ClInclude>
     <ClInclude Include="Source\Daydream\Graphics\Core\RenderCommandList.h">
@@ -513,9 +537,6 @@
     <ClInclude Include="Source\Daydream\Graphics\Core\Renderer.h">
       <Filter>Source\Daydream\Graphics\Core</Filter>
     </ClInclude>
-    <ClInclude Include="Source\Daydream\Graphics\Core\RendererAssets.h">
-      <Filter>Source\Daydream\Graphics\Core</Filter>
-    </ClInclude>
     <ClInclude Include="Source\Daydream\Graphics\Core\RenderingInfo.h">
       <Filter>Source\Daydream\Graphics\Core</Filter>
     </ClInclude>
@@ -523,6 +544,9 @@
       <Filter>Source\Daydream\Graphics\Core</Filter>
     </ClInclude>
     <ClInclude Include="Source\Daydream\Graphics\Core\Swapchain.h">
+      <Filter>Source\Daydream\Graphics\Core</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Daydream\Graphics\Core\UploadQueue.h">
       <Filter>Source\Daydream\Graphics\Core</Filter>
     </ClInclude>
     <ClInclude Include="Source\Daydream\Graphics\Pools\BufferPool\BufferPoolHandle.h">
@@ -666,6 +690,9 @@
     <ClInclude Include="Source\Daydream\Scene\Components\HierarchyComponent.h">
       <Filter>Source\Daydream\Scene\Components</Filter>
     </ClInclude>
+    <ClInclude Include="Source\Daydream\Scene\Components\IdComponent.h">
+      <Filter>Source\Daydream\Scene\Components</Filter>
+    </ClInclude>
     <ClInclude Include="Source\Daydream\Scene\Components\LightComponents.h">
       <Filter>Source\Daydream\Scene\Components</Filter>
     </ClInclude>
@@ -683,6 +710,12 @@
     </ClInclude>
     <ClInclude Include="Source\Daydream\Scene\Components\TransformComponent.h">
       <Filter>Source\Daydream\Scene\Components</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Daydream\Scene\EntityId.h">
+      <Filter>Source\Daydream\Scene</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Daydream\Scene\ModelEntities.h">
+      <Filter>Source\Daydream\Scene</Filter>
     </ClInclude>
     <ClInclude Include="Source\Daydream\Scene\Scene.h">
       <Filter>Source\Daydream\Scene</Filter>
@@ -875,13 +908,19 @@
     </ClInclude>
   </ItemGroup>
   <ItemGroup>
+    <ClCompile Include="Source\Base\Data\DataFile.cpp">
+      <Filter>Source\Base\Data</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Base\Data\DataValue.cpp">
+      <Filter>Source\Base\Data</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Base\Data\Json.cpp">
+      <Filter>Source\Base\Data</Filter>
+    </ClCompile>
     <ClCompile Include="Source\Base\IO\File.cpp">
       <Filter>Source\Base\IO</Filter>
     </ClCompile>
     <ClCompile Include="Source\Base\IO\FileSystem.cpp">
-      <Filter>Source\Base\IO</Filter>
-    </ClCompile>
-    <ClCompile Include="Source\Base\IO\Json.cpp">
       <Filter>Source\Base\IO</Filter>
     </ClCompile>
     <ClCompile Include="Source\Base\IO\Path.cpp">
@@ -921,9 +960,6 @@
       <Filter>Source\Daydream\Core</Filter>
     </ClCompile>
     <ClCompile Include="Source\Daydream\Core\EngineOptions.cpp">
-      <Filter>Source\Daydream\Core</Filter>
-    </ClCompile>
-    <ClCompile Include="Source\Daydream\Core\FileDialog.cpp">
       <Filter>Source\Daydream\Core</Filter>
     </ClCompile>
     <ClCompile Include="Source\Daydream\Core\Input.cpp">
@@ -1124,7 +1160,13 @@
     <ClCompile Include="Source\Daydream\Graphics\Camera\Camera.cpp">
       <Filter>Source\Daydream\Graphics\Camera</Filter>
     </ClCompile>
+    <ClCompile Include="Source\Daydream\Graphics\Core\CommandRecorder.cpp">
+      <Filter>Source\Daydream\Graphics\Core</Filter>
+    </ClCompile>
     <ClCompile Include="Source\Daydream\Graphics\Core\DeletionQueue.cpp">
+      <Filter>Source\Daydream\Graphics\Core</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Daydream\Graphics\Core\FrameResources.cpp">
       <Filter>Source\Daydream\Graphics\Core</Filter>
     </ClCompile>
     <ClCompile Include="Source\Daydream\Graphics\Core\RenderCommandList.cpp">
@@ -1167,6 +1209,9 @@
       <Filter>Source\Daydream\Graphics\Core</Filter>
     </ClCompile>
     <ClCompile Include="Source\Daydream\Graphics\Core\Swapchain.cpp">
+      <Filter>Source\Daydream\Graphics\Core</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Daydream\Graphics\Core\UploadQueue.cpp">
       <Filter>Source\Daydream\Graphics\Core</Filter>
     </ClCompile>
     <ClCompile Include="Source\Daydream\Graphics\Pools\BufferPool\BufferPoolHandle.cpp">
@@ -1292,6 +1337,12 @@
     <ClCompile Include="Source\Daydream\Scene\Components\TransformComponent.cpp">
       <Filter>Source\Daydream\Scene\Components</Filter>
     </ClCompile>
+    <ClCompile Include="Source\Daydream\Scene\EntityId.cpp">
+      <Filter>Source\Daydream\Scene</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Daydream\Scene\ModelEntities.cpp">
+      <Filter>Source\Daydream\Scene</Filter>
+    </ClCompile>
     <ClCompile Include="Source\Daydream\Scene\Scene.cpp">
       <Filter>Source\Daydream\Scene</Filter>
     </ClCompile>
@@ -1301,13 +1352,25 @@
     <ClCompile Include="Source\Platform\Liminal\LiminalWindow.cpp">
       <Filter>Source\Platform\Liminal</Filter>
     </ClCompile>
+    <ClCompile Include="Source\Platform\OSPosix\PosixConditionVariable.cpp">
+      <Filter>Source\Platform\OSPosix</Filter>
+    </ClCompile>
     <ClCompile Include="Source\Platform\OSPosix\PosixFileSystem.cpp">
+      <Filter>Source\Platform\OSPosix</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Platform\OSPosix\PosixMutex.cpp">
       <Filter>Source\Platform\OSPosix</Filter>
     </ClCompile>
     <ClCompile Include="Source\Platform\OSWindows\WGLContext.cpp">
       <Filter>Source\Platform\OSWindows</Filter>
     </ClCompile>
+    <ClCompile Include="Source\Platform\OSWindows\WindowsConditionVariable.cpp">
+      <Filter>Source\Platform\OSWindows</Filter>
+    </ClCompile>
     <ClCompile Include="Source\Platform\OSWindows\WindowsFileSystem.cpp">
+      <Filter>Source\Platform\OSWindows</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Platform\OSWindows\WindowsMutex.cpp">
       <Filter>Source\Platform\OSWindows</Filter>
     </ClCompile>
     <ClCompile Include="Source\Platform\OSWindows\WindowsPlatform.cpp">
