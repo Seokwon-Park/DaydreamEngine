@@ -9,7 +9,6 @@
 #include "EditorPanels/RenderGraphPanel.h"
 #include "EditorCamera.h"
 
-#include "Daydream/Event/KeyEvent.h"
 
 
 namespace Daydream
@@ -35,9 +34,7 @@ namespace Daydream
 		void CreateDefaultScene();
 		void UpdateScene(Float32 _deltaTime);
 		void DrawGui();
-
-		void OnEvent(Event& _event);
-		bool OnKeyPressed(KeyPressedEvent& _e);
+		void HandleShortcuts(Reverie::Context& _gui);
 
 		void SetDefaultDockLayout(Reverie::Context& _gui);
 		void DrawMenuBar(Reverie::Context& _gui);

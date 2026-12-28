@@ -94,11 +94,12 @@ namespace Daydream
 		const int columns = Math::Max(1, static_cast<int>(width / (CellWidth + CellGap)));
 		const int rows = (count + columns - 1) / columns;
 
-		// 보이는 줄만 만들고 나머지는 빈칸으로 자리만 잡는다
+		// 보이는 줄만 만들고 나머지는 빈칸으로 자리만 잡는다. 키보드로 넘어갈 수 있게 위아래로 한 줄씩 더 만든다
 		const float maxScroll = Math::Max(0.0f, static_cast<float>(rows) * rowHeight + CellGap - area.h);
 		const float scroll = Math::Min(_gui.GetScroll(listId), maxScroll);
-		const int first = Math::Clamp(static_cast<int>(scroll / rowHeight), 0, rows);
-		const int end = Math::Min(rows, first + static_cast<int>(std::ceil(area.h / rowHeight)) + 1);
+		const int firstVisible = Math::Clamp(static_cast<int>(scroll / rowHeight), 0, rows);
+		const int first = Math::Max(0, firstVisible - 1);
+		const int end = Math::Min(rows, firstVisible + static_cast<int>(std::ceil(area.h / rowHeight)) + 2);
 
 		const Reverie::ScrollScope list(_gui, listName, { .padding = { CellGap, CellGap, 0.0f, 0.0f }, .style = { .background = theme.field, .border = theme.border, .rounding = theme.rounding } });
 		const auto addSpace = [&](int _rows)
@@ -123,7 +124,7 @@ namespace Daydream
 	{
 		const Reverie::Theme& theme = _gui.GetTheme();
 		const Reverie::WidgetId id = _gui.GetId(_entry.name);
-		const Reverie::ButtonState state = _gui.ButtonBehavior(id);
+		const Reverie::ButtonState state = _gui.ControlBehavior(id, { .row = true });
 		{
 			const Reverie::BoxScope cell(_gui,
 				{
@@ -153,7 +154,8 @@ namespace Daydream
 		{
 			Reverie::DragSource(_gui, AssetDrag{ _entry.handle, _entry.type }, _entry.name);
 		}
-		if (_isFolder && state.clicked && _gui.GetInput().mouseClickCount == 2)
+		const bool isDoubleClicked = state.clicked && !state.activated && _gui.GetInput().mouseClickCount == 2;
+		if (_isFolder && (state.activated || isDoubleClicked))
 		{
 			currentPath = _entry.path;
 		}
