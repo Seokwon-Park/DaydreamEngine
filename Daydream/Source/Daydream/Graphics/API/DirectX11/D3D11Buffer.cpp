@@ -62,6 +62,15 @@ namespace Daydream
 		device->GetContext()->Unmap(buffer.Get(), 0);
 	}
 
+	bool D3D11GPUBuffer::ReadData(void* _outData, UInt32 _size)
+	{
+		D3D11_MAPPED_SUBRESOURCE data;
+		if (FAILED(device->GetContext()->Map(buffer.Get(), 0, D3D11_MAP_READ, 0, &data))) return false;
+		memcpy(_outData, data.pData, _size);
+		device->GetContext()->Unmap(buffer.Get(), 0);
+		return true;
+	}
+
 	//D3D11VertexBuffer::D3D11VertexBuffer(D3D11RenderDevice* _device, MemoryUsage _usage, UInt32 _size, UInt32 _stride, const void* _initialData)
 	//{
 	//	device = _device;

@@ -31,6 +31,9 @@ namespace Daydream
 		virtual void EndFrame() = 0;
 
 		virtual TextureView* GetCurrentRenderTargetView() const = 0;
+		// 이번 프레임을 그리는 텍스처. BeginFrame과 EndFrame 사이에는 ResourceState::RenderTarget이다. 복사할 수 없는 장치면 nullptr
+		virtual GPUTexture* GetCurrentTexture() const = 0;
+		virtual bool IsBottomUp() const { return false; }   // 텍스처의 첫 줄이 화면의 맨 아래다
 		virtual RenderCommandList* GetCurrentCommandList() const = 0;
 
 		inline const UInt32 GetWidth() const { return desc.width; }

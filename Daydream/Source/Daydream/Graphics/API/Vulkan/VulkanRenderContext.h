@@ -34,6 +34,7 @@ namespace Daydream
 
 		virtual void CopyBuffer(const GPUBuffer* _src, const GPUBuffer* _dst, UInt32 _copySize, UInt32 _srcOffset, UInt32 _dstOffset) override;
 		virtual void CopyBufferToTexture(const GPUBuffer* _src, const GPUTexture* _dst) override;
+		virtual void CopyTextureToBuffer(const GPUTexture* _src, UInt32 _width, UInt32 _height, const GPUBuffer* _dst) override;
 
 		virtual void CopyTexture(const GPUTexture* _src, const GPUTexture* _dst, const TextureCopyRegion& _region) override;
 

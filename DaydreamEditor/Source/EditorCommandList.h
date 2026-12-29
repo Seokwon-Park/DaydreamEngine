@@ -1,6 +1,7 @@
 #pragma once
 
 #include "ReverieGUI/Shortcut.h"
+#include "DaydreamMath/DaydreamMath.h"
 
 #include "Base/Data/DataValue.h"
 #include "Daydream/Asset/AssetHandle.h"
@@ -15,6 +16,7 @@ namespace Daydream
 		String,
 		Bool,
 		Count,    // 1 이상의 정수
+		Vector3,  // 숫자 셋의 목록
 		Value,    // null까지 무엇이든 된다. 명령이 검사한다
 	};
 
@@ -32,7 +34,10 @@ namespace Daydream
 		DataValue arguments;   // { "entity": "5f0c1d9ab37e4821", "name": "Sun" }
 		DataValue result;      // 돌려줄 것이 없으면 null
 		String error;          // 실패한 이유
-		UInt32 framesToWait = 0;   // 스크립트는 이만큼 그린 뒤에 다음 명령을 부른다
+		UInt32 framesToWait = 0;   // 스크립트는 이만큼 그린 뒤에 finish나 다음 명령을 부른다
+		// 그림을 그려야 끝나는 명령이 나머지 일을 여기에 넣는다. run처럼 결과나 이유를 쓰고, framesToWait와 finish를 다시 정하면 또 기다린다.
+		// 스크립트만 부르므로 메뉴나 단축키가 있는 명령은 쓰지 않는다
+		Function<bool(CommandCall&)> finish;
 
 		// 부르기 전에 종류를 검사하므로 그대로 써도 된다. 적지 않은 인자면 null, 빈 글자, false, 0이다
 		EntityId GetEntity(StringView _name) const;
@@ -40,6 +45,7 @@ namespace Daydream
 		const String& GetString(StringView _name) const { return arguments.Find(_name).AsString(); }
 		bool GetBool(StringView _name) const { return arguments.Find(_name).AsBool(); }
 		UInt32 GetCount(StringView _name) const { return arguments.Find(_name).AsUInt(); }
+		Vector3 GetVector3(StringView _name) const;
 		const DataValue& GetValue(StringView _name) const { return arguments.Find(_name); }
 	};
 

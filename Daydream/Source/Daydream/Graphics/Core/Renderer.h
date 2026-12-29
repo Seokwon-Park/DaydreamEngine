@@ -4,6 +4,7 @@
 #include "FrameResources.h"
 #include "RenderCommandQueue.h"
 #include "RenderThread.h"
+#include "TextureReadback.h"
 
 #include "Daydream/Core/Window.h"
 #include "Daydream/Graphics/Core/RenderContext.h"
@@ -19,6 +20,7 @@ namespace Daydream
 	public:
 		static constexpr UInt32 MaxFramesInFlight = 3;
 		static constexpr UInt32 MaxCommandListsInFlight = 3;
+		static constexpr UInt32 ReadbackDelay = 2;   // 이만큼 프레임을 더 그리면 ReadTexture와 ReadWindow의 그림이 채워진다
 
 		// 장치는 이것보다 오래 살아야 한다. 렌더 스레드를 쓰지 않으면 Submit을 부른 스레드가 명령을 실행한다
 		Renderer(RenderDevice& _device, bool _useRenderThread);
@@ -45,6 +47,12 @@ namespace Daydream
 
 		void Submit();
 
+		// 그림을 CPU로 가져온다. BeginFrame과 EndFrame 사이에서 부른다. GPU를 기다리느라 한 프레임이 느려진다.
+		// 지금까지 적은 명령이 _texture의 왼쪽 위 _width x _height에 그린 것. R8G8B8A8_UNORM만 된다
+		SharedPtr<TextureReadback> ReadTexture(const Texture2D& _texture, UInt32 _width, UInt32 _height);
+		// 이번 프레임에 창에 그릴 것 전체
+		SharedPtr<TextureReadback> ReadWindow(DaydreamWindow& _window);
+
 		CommandRecorder& GetRecorder() { return recorder; }
 		FrameResources& GetFrameResources() { return *frameResources; }
 
@@ -54,12 +62,21 @@ namespace Daydream
 		// 제출한 명령을 모두 실행한 뒤 렌더 스레드를 끝낸다. 그리는 데 쓰던 것을 지우기 전에 부른다
 		void StopRenderThread();
 	private:
+		struct WindowReadback
+		{
+			DaydreamWindow* window;
+			SharedPtr<TextureReadback> readback;
+		};
+
 		Swapchain& FindSwapchain(DaydreamWindow& _window) { return *swapchains[&_window]; }
 
 		RenderDevice& device;
 		UniquePtr<RenderContext> context;
 		UniquePtr<FrameResources> frameResources;
 		HashMap<DaydreamWindow*, UniquePtr<Swapchain>> swapchains;
+
+		Array<WindowReadback> windowReadbacks;         // 이번 프레임의 EndFrame에서 복사한다
+		Array<SharedPtr<TextureReadback>> readbacks;   // 복사는 적었고, 다음 프레임에 GPU가 끝내면 읽는다
 
 		CommandRecorder recorder; // 지금 적고 있는 큐를 가리킨다
 		Array<UniquePtr<RenderCommandQueue>> commandQueues;

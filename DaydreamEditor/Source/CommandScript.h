@@ -2,11 +2,10 @@
 
 #include "Base/Data/DataValue.h"
 #include "Daydream/Scene/EntityId.h"
+#include "EditorCommandList.h"
 
 namespace Daydream
 {
-	class EditorCommandList;
-
 	// 한 줄에 명령 하나를 JSON으로 적은 스크립트. 위에서부터 실행하고, 하나가 실패하면 거기서 멈춘다.
 	//
 	//	{ "do": "CreateEntity", "name": "Box", "as": "box" }
@@ -45,7 +44,9 @@ namespace Daydream
 		};
 
 		bool ReadStep(const DataValue& _data, Step& _outStep, String& _outError) const;
-		bool Run(const EditorCommandList& _commands, const Step& _step, UInt32 _frame);
+		bool Run(const EditorCommandList& _commands, const Step& _step);   // 기다리던 명령이면 마저 한다
+		bool NameResult(const Step& _step);
+		void AddResult(const Step& _step, bool _isOk);
 		bool ReplaceNames(const EditorCommandList& _commands, const Step& _step, DataValue& _arguments, String& _outError) const;
 		const NamedEntity* FindNamed(StringView _name) const;
 
@@ -53,6 +54,8 @@ namespace Daydream
 		Array<Step> steps;
 		UInt32 nextStep = 0;
 		UInt32 nextFrame = 0;   // 이 프레임까지 기다린다
+		CommandCall call;       // steps[nextStep]을 부른 것. finish가 있으면 아직 끝나지 않았다
+		UInt32 callFrame = 0;   // 부른 프레임
 		bool isDone = false;
 		String error;
 		DataValue results = DataValue::MakeList();

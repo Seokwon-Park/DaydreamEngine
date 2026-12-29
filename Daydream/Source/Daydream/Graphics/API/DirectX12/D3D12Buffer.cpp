@@ -41,6 +41,17 @@ namespace Daydream
 		memcpy(mappedData, _data, _size);
 	}
 
+	bool D3D12GPUBuffer::ReadData(void* _outData, UInt32 _size)
+	{
+		const D3D12_RANGE readRange{ 0, _size };
+		void* data = nullptr;
+		if (FAILED(buffer->Map(0, &readRange, &data))) return false;
+		memcpy(_outData, data, _size);
+		const D3D12_RANGE writtenRange{ 0, 0 };
+		buffer->Unmap(0, &writtenRange);
+		return true;
+	}
+
 	//D3D12VertexBuffer::D3D12VertexBuffer(D3D12RenderDevice* _device, MemoryUsage _usage, UInt32 _size, UInt32 _stride)
 	//{
 	//	device = _device;

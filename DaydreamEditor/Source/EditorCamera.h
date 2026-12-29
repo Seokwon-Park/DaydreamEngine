@@ -27,6 +27,7 @@ namespace Daydream
 
 		void SetPosition(Vector3 _position);
 		void SetRotation(Vector3 _rotation);   // 도
+		bool LookAt(Vector3 _position, Vector3 _target);   // _position에서 _target을 본다. 두 곳이 같으면 그대로 두고 false
 		inline Vector3 GetPosition() const { return transform.position; }
 		inline Vector3 GetRotation() const { return transform.rotation; }
 

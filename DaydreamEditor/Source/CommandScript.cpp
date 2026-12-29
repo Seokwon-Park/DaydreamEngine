@@ -66,44 +66,67 @@ namespace Daydream
 				isDone = true;
 				return;
 			}
-			if (Run(_commands, steps[nextStep], _frame)) nextStep++;
+			const Step& step = steps[nextStep];
+			if (!call.finish) callFrame = _frame;
+			bool isOk = Run(_commands, step);
+			nextFrame = _frame + call.framesToWait;
+			if (isOk && call.finish) continue;
+
+			isOk = isOk && NameResult(step);
+			AddResult(step, isOk);
+			call = CommandCall();
+			if (isOk) nextStep++;
 			else isDone = true;
 		}
 	}
 
-	bool CommandScript::Run(const EditorCommandList& _commands, const Step& _step, UInt32 _frame)
+	bool CommandScript::Run(const EditorCommandList& _commands, const Step& _step)
 	{
-		CommandCall call;
-		call.arguments = _step.arguments;
-		bool isOk = false;
-		if (!_step.resultName.IsEmpty() && FindNamed(_step.resultName) != nullptr) call.error = "there is an @" + _step.resultName + " already";
-		else isOk = ReplaceNames(_commands, _step, call.arguments, call.error) && _commands.Run(_step.command, call);
-
-		if (isOk && !_step.resultName.IsEmpty())
+		if (call.finish)
 		{
-			entities.Add({ _step.resultName, call.result.Find("entity").AsString() });
-			if (entities[entities.Size() - 1].id.IsEmpty())
-			{
-				call.error = _step.command + " doesn't return an entity to name with \"as\"";
-				isOk = false;
-			}
+			const Function<bool(CommandCall&)> finish = Move(call.finish);
+			call.finish = nullptr;
+			call.framesToWait = 0;
+			return finish(call);
 		}
 
+		if (!_step.resultName.IsEmpty() && FindNamed(_step.resultName) != nullptr)
+		{
+			call.error = "there is an @" + _step.resultName + " already";
+			return false;
+		}
+		call.arguments = _step.arguments;
+		return ReplaceNames(_commands, _step, call.arguments, call.error) && _commands.Run(_step.command, call);
+	}
+
+	bool CommandScript::NameResult(const Step& _step)
+	{
+		if (_step.resultName.IsEmpty()) return true;
+
+		const String id = call.result.Find("entity").AsString();
+		if (id.IsEmpty())
+		{
+			call.error = _step.command + " doesn't return an entity to name with \"as\"";
+			return false;
+		}
+		entities.Add({ _step.resultName, id });
+		return true;
+	}
+
+	void CommandScript::AddResult(const Step& _step, bool _isOk)
+	{
 		DataValue result;
 		result.Set("line", _step.line);
 		result.Set("do", _step.command);
-		result.Set("ok", isOk);
-		result.Set("frame", _frame);
-		if (!isOk)
+		result.Set("ok", _isOk);
+		result.Set("frame", callFrame);
+		if (!_isOk)
 		{
 			result.Set("error", call.error);
 			error = name + ":" + ToString(_step.line) + ": " + call.error;
 		}
 		else if (!call.result.IsNull()) result.Set("result", call.result);
 		results.Add(Move(result));
-
-		nextFrame = _frame + call.framesToWait;
-		return isOk;
 	}
 
 	// 엔티티를 받는 인자의 "@box"를 ID로 바꾼다. 다른 인자의 글자는 그대로 둔다

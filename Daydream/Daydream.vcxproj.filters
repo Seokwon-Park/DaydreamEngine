@@ -189,6 +189,9 @@
     <ClInclude Include="Source\Base\Data\ParseNumber.h">
       <Filter>Source\Base\Data</Filter>
     </ClInclude>
+    <ClInclude Include="Source\Base\Data\Png.h">
+      <Filter>Source\Base\Data</Filter>
+    </ClInclude>
     <ClInclude Include="Source\Base\IO\File.h">
       <Filter>Source\Base\IO</Filter>
     </ClInclude>
@@ -556,6 +559,9 @@
       <Filter>Source\Daydream\Graphics\Core</Filter>
     </ClInclude>
     <ClInclude Include="Source\Daydream\Graphics\Core\Swapchain.h">
+      <Filter>Source\Daydream\Graphics\Core</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Daydream\Graphics\Core\TextureReadback.h">
       <Filter>Source\Daydream\Graphics\Core</Filter>
     </ClInclude>
     <ClInclude Include="Source\Daydream\Graphics\Core\UploadQueue.h">
@@ -935,6 +941,9 @@
     <ClCompile Include="Source\Base\Data\Json.cpp">
       <Filter>Source\Base\Data</Filter>
     </ClCompile>
+    <ClCompile Include="Source\Base\Data\Png.cpp">
+      <Filter>Source\Base\Data</Filter>
+    </ClCompile>
     <ClCompile Include="Source\Base\IO\File.cpp">
       <Filter>Source\Base\IO</Filter>
     </ClCompile>
@@ -1236,6 +1245,9 @@
       <Filter>Source\Daydream\Graphics\Core</Filter>
     </ClCompile>
     <ClCompile Include="Source\Daydream\Graphics\Core\Swapchain.cpp">
+      <Filter>Source\Daydream\Graphics\Core</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Daydream\Graphics\Core\TextureReadback.cpp">
       <Filter>Source\Daydream\Graphics\Core</Filter>
     </ClCompile>
     <ClCompile Include="Source\Daydream\Graphics\Core\UploadQueue.cpp">

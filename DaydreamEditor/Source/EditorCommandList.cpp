@@ -20,8 +20,19 @@ namespace Daydream
 			case ParameterType::String: return { "String", "a text" };
 			case ParameterType::Bool:   return { "Bool", "true or false" };
 			case ParameterType::Count:  return { "Count", "a whole number of 1 or more" };
+			case ParameterType::Vector3: return { "Vector3", "a list of 3 numbers, like [0, 2, -5]" };
 			default:                    return { "Value", "" };
 			}
+		}
+
+		bool IsVector3(const DataValue& _value)
+		{
+			if (_value.GetType() != DataValue::Type::List || _value.GetSize() != 3) return false;
+			for (UInt32 i = 0; i < 3; i++)
+			{
+				if (_value.At(i).GetType() != DataValue::Type::Number) return false;
+			}
+			return true;
 		}
 
 		bool IsOfType(const DataValue& _value, ParameterType _type)
@@ -35,6 +46,7 @@ namespace Daydream
 			case ParameterType::String: return _value.GetType() == DataValue::Type::String;
 			case ParameterType::Bool:   return _value.GetType() == DataValue::Type::Bool;
 			case ParameterType::Count:  return _value.AsUInt() > 0;
+			case ParameterType::Vector3: return IsVector3(_value);
 			default:                    return true;
 			}
 		}
@@ -94,6 +106,12 @@ namespace Daydream
 	AssetHandle CommandCall::GetAsset(StringView _name) const
 	{
 		return AssetHandle(GetString(_name));
+	}
+
+	Vector3 CommandCall::GetVector3(StringView _name) const
+	{
+		const DataValue& value = arguments.Find(_name);
+		return { value.At(0).AsFloat(), value.At(1).AsFloat(), value.At(2).AsFloat() };
 	}
 
 	EditorCommand& EditorCommand::Parameter(const String& _name, ParameterType _type, const String& _description)

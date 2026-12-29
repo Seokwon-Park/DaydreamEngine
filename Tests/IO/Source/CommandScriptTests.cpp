@@ -103,6 +103,68 @@ TEST(CommandScript, WaitFrames)
 	CHECK(test.script.GetError().IsEmpty());
 }
 
+// 그림이 나온 뒤에야 끝나는 명령. 두 번 기다린다
+TEST(CommandScript, Finish)
+{
+	Fixture test;
+	test.commands.Add("Draw", [](CommandCall& _call)
+		{
+			_call.framesToWait = 3;
+			_call.finish = [](CommandCall& _call)
+				{
+					_call.framesToWait = 2;
+					_call.finish = [](CommandCall& _call)
+						{
+							_call.result.Set("name", _call.GetString("name"));
+							_call.error = "no picture";
+							return _call.GetString("name") != "bad";
+						};
+					return true;
+				};
+			return true;
+		}).Parameter("name", ParameterType::String);
+
+	String error;
+	CHECK(test.script.Read("a.jsonl", R"({ "do": "Draw", "name": "good" }
+{ "do": "Draw", "name": "bad" }
+{ "do": "CreateCamera" })", error));
+	for (UInt32 frame = 0; frame < 5; frame++) test.script.Update(test.commands, frame);
+	CHECK(test.script.GetResults().GetSize() == 0u);
+	CHECK(test.script.GetPosition() == "a.jsonl:1");
+
+	test.script.Update(test.commands, 5);
+	CHECK(test.script.GetResults().GetSize() == 1u);
+	CHECK(test.Result(0).Find("result").Find("name").AsString() == "good");
+	CHECK(test.Result(0).Find("frame").AsUInt(9) == 0u);
+	CHECK(!test.script.IsDone());
+
+	for (UInt32 frame = 6; frame < 11; frame++) test.script.Update(test.commands, frame);
+	CHECK(test.script.IsDone());
+	CHECK(test.script.GetError() == "a.jsonl:2: no picture");
+	CHECK(test.Result(1).Find("frame").AsUInt() == 5u);
+	CHECK(test.workspace.GetScene().rootEntities.IsEmpty());
+}
+
+TEST(CommandScript, Vector3)
+{
+	Fixture test;
+	Vector3 place;
+	test.commands.Add("Go", [&place](CommandCall& _call)
+		{
+			place = _call.GetVector3("to");
+			return true;
+		}).Parameter("to", ParameterType::Vector3);
+	CHECK(test.Run(R"({ "do": "Go", "to": [1, -2.5, 3] })") == "");
+	CHECK(place.x == 1.0f && place.y == -2.5f && place.z == 3.0f);
+
+	for (const char* value : { "[1, 2]", "[1, 2, 3, 4]", "[1, 2, \"3\"]", "1", "null" })
+	{
+		Fixture bad;
+		bad.commands.Add("Go", [] {}).Parameter("to", ParameterType::Vector3);
+		CHECK(bad.Run(String("{ \"do\": \"Go\", \"to\": ") + value + " }") == "a.jsonl:1: the argument to of Go must be a list of 3 numbers, like [0, 2, -5]");
+	}
+}
+
 TEST(CommandScript, Failure)
 {
 	Fixture test;

@@ -1,5 +1,8 @@
 #include "Editor.h"
 
+#include "Base/Data/Png.h"
+#include "Base/IO/FileSystem.h"
+
 #include "Commands.h"
 #include "EditorIcons.h"
 #include "SceneCommands.h"
@@ -20,6 +23,7 @@ namespace Daydream
 		AddAssetCommands();
 		AddGizmoCommands();
 		AddViewCommands();
+		AddCaptureCommands();
 		commands.CheckShortcuts();
 	}
 
@@ -144,5 +148,71 @@ namespace Daydream
 			.Description("Turn vertical sync on or off.");
 		commands.Add("ResetLayout", [this] { SetDefaultDockLayout(gui); })
 			.Description("Put the windows back in their default places.");
+	}
+
+	void Editor::AddCaptureCommands()
+	{
+		commands.Add("SetCamera", [this](CommandCall& _call)
+			{
+				if (editorCamera->LookAt(_call.GetVector3("position"), _call.GetVector3("target"))) return true;
+				_call.error = "position and target are the same place";
+				return false;
+			})
+			.Parameter("position", ParameterType::Vector3)
+			.Parameter("target", ParameterType::Vector3, "The place to look at.")
+			.Description("Move the camera of the Viewport window.");
+
+		commands.Add("Capture", [this](CommandCall& _call)
+			{
+				const String& target = _call.GetString("target");
+				if (Path(_call.GetString("path")).GetExtension() != ".png") _call.error = "the path must end with .png";
+				else if (!target.IsEmpty() && target != "viewport" && target != "window") _call.error = "target must be \"viewport\" or \"window\"";
+				if (!_call.error.IsEmpty()) return false;
+
+				_call.framesToWait = 4;   // 앞의 명령이 패널의 배치를 바꿨으면 패널의 크기, 씬의 크기가 한 프레임씩 늦게 따라온다
+				_call.finish = [this](CommandCall& _call) { return ReadCapture(_call); };
+				return true;
+			})
+			.Parameter("path", ParameterType::String, "Like \"box.png\". It replaces the file.")
+			.OptionalParameter("target", ParameterType::String, "\"viewport\" for only the scene or \"window\" for the whole editor. Without it, \"viewport\".")
+			.Description("Save a picture of what the editor shows as a PNG file.");
+	}
+
+	bool Editor::ReadCapture(CommandCall& _call)
+	{
+		SharedPtr<TextureReadback> picture;
+		if (_call.GetString("target") == "window") picture = renderer.ReadWindow(window);
+		else
+		{
+			if (viewportPanel->GetSize().x < 1.0f || viewportPanel->GetSize().y < 1.0f)
+			{
+				_call.error = "the Viewport window has not been shown";
+				return false;
+			}
+			picture = renderer.ReadTexture(*sceneRenderer->GetResult(), sceneRenderer->GetDrawWidth(), sceneRenderer->GetDrawHeight());
+		}
+		_call.framesToWait = Renderer::ReadbackDelay;
+		_call.finish = [this, picture](CommandCall& _call) { return SaveCapture(_call, *picture); };
+		return true;
+	}
+
+	bool Editor::SaveCapture(CommandCall& _call, const TextureReadback& _picture)
+	{
+		renderer.WaitForRenderThread();
+		if (_picture.GetPixels().IsEmpty())
+		{
+			_call.error = "could not read the picture from the GPU";
+			return false;
+		}
+		const String& path = _call.GetString("path");
+		if (!FileSystem::ReplaceWholeFile(path, EncodePng(_picture.GetPixels().Data(), _picture.GetWidth(), _picture.GetHeight())))
+		{
+			_call.error = path + ": cannot write the file";
+			return false;
+		}
+		_call.result.Set("path", path);
+		_call.result.Set("width", _picture.GetWidth());
+		_call.result.Set("height", _picture.GetHeight());
+		return true;
 	}
 }

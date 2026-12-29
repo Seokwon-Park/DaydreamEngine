@@ -144,12 +144,12 @@ namespace Daydream
 	{
 		BufferDesc desc{};
 		desc.bufferUsage = BufferUsage::None;
-		desc.memoryUsage = MemoryUsage::Dynamic;
+		desc.memoryUsage = MemoryUsage::Readback;
 		desc.size = _size;
 
 		UniquePtr<GPUBuffer> gpuBuffer = _device.CreateGPUBuffer(desc);
-		UniquePtr<ReadbackBuffer> constantBuffer = MakeUnique<ReadbackBuffer>(_device, Move(gpuBuffer));
-		return constantBuffer;
+		UniquePtr<ReadbackBuffer> readbackBuffer = MakeUnique<ReadbackBuffer>(_device, Move(gpuBuffer));
+		return readbackBuffer;
 	}
 }
 

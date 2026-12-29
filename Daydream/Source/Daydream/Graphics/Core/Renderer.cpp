@@ -3,6 +3,7 @@
 
 #include "Daydream/Graphics/Core/DeletionQueue.h"
 #include "Daydream/Graphics/Core/UploadQueue.h"
+#include "Daydream/Graphics/Resources/Buffer.h"
 
 namespace Daydream
 {
@@ -34,6 +35,7 @@ namespace Daydream
 	{
 		StopRenderThread();
 
+		for (const SharedPtr<TextureReadback>& readback : readbacks) readback->buffer = nullptr;   // 받아 간 쪽이 장치보다 오래 가질 수 있다
 		frameResources.Reset();
 		device.GetUploadQueue().Clear();
 		// 실행되지 못한 명령이 리소스를 붙잡고 있을 수 있으므로 먼저 버린다
@@ -103,10 +105,52 @@ namespace Daydream
 				deletionQueue->Flush(frame);
 				_context.SetActiveCommandList(swapchain->GetCurrentCommandList());
 			});
+
+		// OpenGL은 프레임을 시작한 뒤에만 쓸 수 있으므로, 앞 프레임에서 복사한 것을 여기서 읽는다
+		if (!readbacks.IsEmpty())
+		{
+			recorder.Record([&device = device, readbacks = Move(readbacks)](RenderContext&)
+				{
+					device.WaitIdle();
+					for (const SharedPtr<TextureReadback>& readback : readbacks) readback->Read();
+				});
+			readbacks.Clear();
+		}
+	}
+
+	SharedPtr<TextureReadback> Renderer::ReadTexture(const Texture2D& _texture, UInt32 _width, UInt32 _height)
+	{
+		SharedPtr<TextureReadback> readback = MakeShared<TextureReadback>(device);
+		recorder.Record([readback, texture = _texture.GetGPUTexture(), _width, _height](RenderContext& _context)
+			{
+				readback->Copy(_context, *texture, _width, _height, false);
+			});
+		readbacks.Add(readback);
+		return readback;
+	}
+
+	SharedPtr<TextureReadback> Renderer::ReadWindow(DaydreamWindow& _window)
+	{
+		SharedPtr<TextureReadback> readback = MakeShared<TextureReadback>(device);
+		windowReadbacks.Add({ &_window, readback });
+		return readback;
 	}
 
 	void Renderer::EndFrame(DaydreamWindow& _window)
 	{
+		for (UInt32 i = 0; i < windowReadbacks.Size(); i++)
+		{
+			if (windowReadbacks[i].window != &_window) continue;
+
+			const SharedPtr<TextureReadback> readback = windowReadbacks[i].readback;
+			recorder.Record([readback, swapchain = &FindSwapchain(_window)](RenderContext& _context)
+				{
+					GPUTexture* texture = swapchain->GetCurrentTexture();
+					if (texture != nullptr) readback->Copy(_context, *texture, texture->GetWidth(), texture->GetHeight(), swapchain->IsBottomUp());
+				});
+			readbacks.Add(readback);
+			windowReadbacks.RemoveAt(i--);
+		}
 		EndFrame(FindSwapchain(_window));
 	}
 

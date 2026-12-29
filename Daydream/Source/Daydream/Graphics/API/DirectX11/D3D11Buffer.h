@@ -13,6 +13,7 @@ namespace Daydream
 		virtual ~D3D11GPUBuffer();
 
 		virtual void UpdateData(const void* _data, UInt32 _size) override;
+		virtual bool ReadData(void* _outData, UInt32 _size) override;
 
 		ID3D11Buffer* GetID3D11Buffer() const { return buffer.Get(); }
 		ID3D11ShaderResourceView* GetSRV() const { return srv.Get(); }   // only with BufferUsage::ShaderResource

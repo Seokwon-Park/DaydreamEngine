@@ -89,6 +89,18 @@ namespace Daydream
 		UpdateViewMatrix();
 	}
 
+	bool EditorCamera::LookAt(Vector3 _position, Vector3 _target)
+	{
+		const Vector3 direction = _target - _position;
+		const Float32 distance = std::sqrt(direction.x * direction.x + direction.z * direction.z);   // 위에서 본 거리
+		if (distance == 0.0f && direction.y == 0.0f) return false;
+
+		transform.position = _position;
+		transform.rotation = { Math::RadianToDegree(std::atan2(-direction.y, distance)), Math::RadianToDegree(std::atan2(direction.x, direction.z)), 0.0f };
+		UpdateViewMatrix();
+		return true;
+	}
+
 	void EditorCamera::UpdateAspectRatio(UInt32 _width, UInt32 _height)
 	{
 		aspectRatio = static_cast<Float32>(_width) / _height;

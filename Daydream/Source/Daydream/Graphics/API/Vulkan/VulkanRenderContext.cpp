@@ -369,6 +369,27 @@ namespace Daydream
 		GetActiveCommandBuffer().copyBufferToImage(src->GetVkBuffer(), dst->GetVkImage(), vk::ImageLayout::eTransferDstOptimal, 1, &region);
 	}
 
+	void VulkanRenderContext::CopyTextureToBuffer(const GPUTexture* _src, UInt32 _width, UInt32 _height, const GPUBuffer* _dst)
+	{
+		const vk::Buffer dst = Cast<const VulkanGPUBuffer*>(_dst)->GetVkBuffer();
+
+		vk::BufferImageCopy region{};   // 줄의 간격을 0으로 두면 빈틈없이 쓴다
+		region.imageSubresource.aspectMask = vk::ImageAspectFlagBits::eColor;
+		region.imageSubresource.layerCount = 1;
+		region.imageExtent = vk::Extent3D(_width, _height, 1);
+		GetActiveCommandBuffer().copyImageToBuffer(Cast<const VulkanGPUTexture*>(_src)->GetVkImage(), vk::ImageLayout::eTransferSrcOptimal, dst, 1, &region);
+
+		// 펜스를 기다리는 것만으로는 CPU가 읽을 수 있게 되지 않는다
+		vk::BufferMemoryBarrier barrier{};
+		barrier.srcAccessMask = vk::AccessFlagBits::eTransferWrite;
+		barrier.dstAccessMask = vk::AccessFlagBits::eHostRead;
+		barrier.srcQueueFamilyIndex = VK_QUEUE_FAMILY_IGNORED;
+		barrier.dstQueueFamilyIndex = VK_QUEUE_FAMILY_IGNORED;
+		barrier.buffer = dst;
+		barrier.size = VK_WHOLE_SIZE;
+		GetActiveCommandBuffer().pipelineBarrier(vk::PipelineStageFlagBits::eTransfer, vk::PipelineStageFlagBits::eHost, {}, 0, nullptr, 1, &barrier, 0, nullptr);
+	}
+
 	void VulkanRenderContext::CopyTexture(const GPUTexture* _src, const GPUTexture* _dst, const TextureCopyRegion& _region)
 	{
 		const VulkanGPUTexture* dst = Cast<const VulkanGPUTexture*>(_dst);

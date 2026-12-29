@@ -75,6 +75,8 @@ namespace Daydream
 		createInfo.imageExtent = extent;
 		createInfo.imageArrayLayers = 1;
 		createInfo.imageUsage = vk::ImageUsageFlagBits::eColorAttachment;
+		canCopy = static_cast<bool>(SwapchainSupport.capabilities.supportedUsageFlags & vk::ImageUsageFlagBits::eTransferSrc);
+		if (canCopy) createInfo.imageUsage |= vk::ImageUsageFlagBits::eTransferSrc;
 		createInfo.imageSharingMode = vk::SharingMode::eExclusive;
 		createInfo.preTransform = SwapchainSupport.capabilities.currentTransform;
 		createInfo.compositeAlpha = vk::CompositeAlphaFlagBitsKHR::eOpaque;
@@ -346,6 +348,7 @@ namespace Daydream
 		if (!canPresent)
 		{
 			backBufferTextures.Add(MakeShared<VulkanGPUTexture>(device, textureDesc));
+			backBufferTextures[0]->SetState(ResourceState::RenderTarget);
 			backBufferRTVs.Add(MakeShared<VulkanTextureView>(device, backBufferTextures[0].Get(), viewDesc));
 			return;
 		}
@@ -355,6 +358,7 @@ namespace Daydream
 		for (UInt32 i = 0; i < backBufferCount; i++)
 		{
 			backBufferTextures[i] = MakeShared<VulkanGPUTexture>(device, textureDesc, swapchainImages[i]);
+			backBufferTextures[i]->SetState(ResourceState::RenderTarget);
 			backBufferRTVs[i] = MakeShared<VulkanTextureView>(device, backBufferTextures[i].Get(), viewDesc);
 		}
 	}

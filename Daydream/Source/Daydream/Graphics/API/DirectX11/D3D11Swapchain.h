@@ -22,6 +22,7 @@ namespace Daydream
 		virtual void EndFrame() override;
 
 		virtual TextureView* GetCurrentRenderTargetView() const { return backBufferRTV.Get(); };
+		virtual GPUTexture* GetCurrentTexture() const override { return backBufferTexture.Get(); }
 		virtual RenderCommandList* GetCurrentCommandList() const { return nullptr; };
 
 		inline IDXGISwapChain* GetDXGISwapchain() { return swapchain.Get(); }

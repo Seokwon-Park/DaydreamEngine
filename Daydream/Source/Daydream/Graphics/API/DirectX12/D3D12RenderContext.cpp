@@ -244,6 +244,26 @@ namespace Daydream
 		GetD3D12ActiveCommandList()->CopyTextureRegion(&dstLocation, 0, 0, 0, &srcLocation, nullptr);
 	}
 
+	void D3D12RenderContext::CopyTextureToBuffer(const GPUTexture* _src, UInt32 _width, UInt32 _height, const GPUBuffer* _dst)
+	{
+		D3D12_TEXTURE_COPY_LOCATION srcLocation{};
+		srcLocation.pResource = Cast<const D3D12GPUTexture*>(_src)->GetID3D12Resource();
+		srcLocation.Type = D3D12_TEXTURE_COPY_TYPE_SUBRESOURCE_INDEX;
+		srcLocation.SubresourceIndex = 0;
+
+		D3D12_TEXTURE_COPY_LOCATION dstLocation{};
+		dstLocation.pResource = Cast<const D3D12GPUBuffer*>(_dst)->GetID3D12Resource();
+		dstLocation.Type = D3D12_TEXTURE_COPY_TYPE_PLACED_FOOTPRINT;
+		dstLocation.PlacedFootprint.Footprint.Format = srcLocation.pResource->GetDesc().Format;
+		dstLocation.PlacedFootprint.Footprint.Width = _width;
+		dstLocation.PlacedFootprint.Footprint.Height = _height;
+		dstLocation.PlacedFootprint.Footprint.Depth = 1;
+		dstLocation.PlacedFootprint.Footprint.RowPitch = device->GetAlignedRowPitch(_width, _src->GetFormat());
+
+		const D3D12_BOX box{ 0, 0, 0, _width, _height, 1 };
+		GetD3D12ActiveCommandList()->CopyTextureRegion(&dstLocation, 0, 0, 0, &srcLocation, &box);
+	}
+
 	void D3D12RenderContext::CopyDataToTexture(const GPUTexture* _dst, const void* _data)
 	{
 		TextureDesc desc = _dst->GetDesc();
