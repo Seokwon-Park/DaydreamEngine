@@ -26,6 +26,7 @@ namespace Daydream
 		static void* GetOSHandle(const Liminal::Window& _window);
 
 		void OnUpdate() override;
+		void BringToFront() override;
 
 		UInt32 GetWidth() const override { return width; }
 		UInt32 GetHeight() const override { return height; }

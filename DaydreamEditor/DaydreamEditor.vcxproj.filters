@@ -6,6 +6,7 @@
     </Filter>
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="Source\DialogQueue.h" />
     <ClInclude Include="Source\Editor.h" />
     <ClInclude Include="Source\EditorCamera.h" />
     <ClInclude Include="Source\EditorPanels\AssetBrowserPanel.h">
@@ -35,6 +36,7 @@
     <ClInclude Include="Source\EditorSettings.h" />
   </ItemGroup>
   <ItemGroup>
+    <ClCompile Include="Source\DialogQueue.cpp" />
     <ClCompile Include="Source\Editor.cpp" />
     <ClCompile Include="Source\EditorApp.cpp" />
     <ClCompile Include="Source\EditorCamera.cpp" />

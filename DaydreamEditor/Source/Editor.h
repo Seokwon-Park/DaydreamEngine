@@ -2,6 +2,7 @@
 
 #include <Daydream.h>
 #include "Base/Data/DataValue.h"
+#include "DialogQueue.h"
 #include "EditorPanels/SceneHierarchyPanel.h"
 #include "EditorPanels/ViewportPanel.h"
 #include "EditorPanels/ConsolePanel.h"
@@ -30,9 +31,10 @@ namespace Daydream
 		Editor(const Editor&) = delete;
 		Editor& operator=(const Editor&) = delete;
 
-		// 실패하면 이유를 로그에 남기고 false를 돌려준다. 열려 있던 씬은 그대로다. 저장하지 않은 변경은 묻지 않고 버린다
-		bool OpenScene(const Path& _path);
+		// 실패하면 이유를 _error에 넣고 false를 돌려준다. 열려 있던 씬은 그대로다. 저장하지 않은 변경은 묻지 않고 버린다
+		bool OpenScene(const Path& _path, String& _error);
 		void NewScene();   // 빛과 하늘만 있는 씬
+		void Exit();       // 저장하지 않은 변경이 있으면 먼저 묻는다
 
 		// 씬을 갱신하고 그린 뒤 패널을 그린다. Engine의 BeginFrame과 EndFrame 사이에서 부른다
 		void Update(Float32 _deltaTime);
@@ -41,7 +43,6 @@ namespace Daydream
 		bool SaveScene();
 		bool HasUnsavedChanges() const;
 		void DoAfterSaving(Function<void()> _action);   // 저장하지 않은 변경이 있으면 먼저 묻는다. 다음 프레임이 시작할 때 한다
-		void DrawSaveQuestion(Reverie::Context& _gui);
 		void UpdateScene(Float32 _deltaTime);
 		void DrawGui();
 		void HandleShortcuts(Reverie::Context& _gui);
@@ -58,7 +59,7 @@ namespace Daydream
 		AssetManager& assetManager;
 		Input input;
 		Reverie::Context& gui;
-		Function<void()> requestExit;   // 메뉴에서 끝내기를 골랐을 때 부른다
+		Function<void()> requestExit;   // 물을 것을 다 물은 뒤에 부른다
 
 		bool isTestOpen = true;
 		bool keepsSettings = false;
@@ -91,8 +92,7 @@ namespace Daydream
 		DataValue savedScene;    // 마지막으로 열거나 저장했을 때의 내용
 
 		Function<void()> nextAction;      // 패널을 그리는 도중에 씬이 바뀌지 않게 미룬 일
-		Function<void()> askedAction;     // 저장할지 답하면 할 일
-		bool shouldAsk = false;
+		DialogQueue dialogs;
 
 		UniquePtr<EditorCamera> editorCamera;
 		SharedPtr<Project> currentProject;

@@ -35,7 +35,13 @@ int main(int argc, char** argv)
 
 	Editor editor(engine, consolePanel, components, settings, keepsSettings);
 	// 기본 씬을 열 수 없으면 새 씬으로 시작한다. 명령줄에서 고른 씬이면 엉뚱한 화면으로 계속하지 않고 끝낸다
-	if (!editor.OpenScene(options.scenePath.IsEmpty() ? Path("Asset/Scene/Main.ddscene") : Path(options.scenePath)) && !options.scenePath.IsEmpty()) return 1;
+	String error;
+	if (!editor.OpenScene(options.scenePath.IsEmpty() ? Path("Asset/Scene/Main.ddscene") : Path(options.scenePath), error))
+	{
+		DAYDREAM_ERROR("Could not open the scene. {0}", error);
+		if (!options.scenePath.IsEmpty()) return 1;
+	}
+	engine.SetCloseHandler([&editor]() { editor.Exit(); });
 
 	while (engine.BeginFrame())
 	{

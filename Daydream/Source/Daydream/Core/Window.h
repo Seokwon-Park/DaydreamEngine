@@ -37,6 +37,7 @@ namespace Daydream
 		virtual ~DaydreamWindow() {}
 
 		virtual void OnUpdate() = 0;
+		virtual void BringToFront() = 0;   // 최소화했으면 되돌린다. 다른 프로그램을 쓰는 중이면 작업 표시줄만 깜빡일 수 있다
 
 		virtual UInt32 GetWidth() const = 0;
 		virtual UInt32 GetHeight() const = 0;

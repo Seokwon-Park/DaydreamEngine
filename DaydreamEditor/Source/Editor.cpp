@@ -30,7 +30,14 @@ namespace Daydream
 		propertyPanel = MakeUnique<PropertyPanel>(activeScene.Get(), _components, assetManager);
 		sceneHierarchyPanel = MakeUnique<SceneHierarchyPanel>();
 		assetBrowserPanel = MakeUnique<AssetBrowserPanel>(assetManager);
-		assetBrowserPanel->SetSceneOpener([this](const Path& _path) { DoAfterSaving([this, _path]() { OpenScene(_path); }); });
+		assetBrowserPanel->SetSceneOpener([this](const Path& _path)
+			{
+				DoAfterSaving([this, _path]()
+					{
+						String error;
+						if (!OpenScene(_path, error)) dialogs.ShowError("Could not open the scene", error);
+					});
+			});
 		renderGraphPanel = MakeUnique<RenderGraphPanel>(*sceneRenderer->GetRenderGraph());
 
 		editorPanels.Add(&_consolePanel);
@@ -95,19 +102,14 @@ namespace Daydream
 		savedSettings = Move(settings);   // 저장하지 못했어도 다시 바뀔 때까지 되풀이하지 않는다
 	}
 
-	bool Editor::OpenScene(const Path& _path)
+	bool Editor::OpenScene(const Path& _path, String& _error)
 	{
 		DataValue data;
-		String error;
-		if (!ReadDataFile(_path, data, error))
-		{
-			DAYDREAM_ERROR("Could not open the scene. {0}", error);
-			return false;
-		}
+		if (!ReadDataFile(_path, data, _error)) return false;
 		Scene scene;
-		if (!ReadScene(data, components, scene, error))
+		if (!ReadScene(data, components, scene, _error))
 		{
-			DAYDREAM_ERROR("Could not open the scene {0}. {1}", _path.ToString(), error);
+			_error = _path.ToString() + ": " + _error;
 			return false;
 		}
 		SetScene(Move(scene), _path);
@@ -147,12 +149,12 @@ namespace Daydream
 		const Path folder = scenePath.GetParentPath();
 		if (!folder.IsEmpty() && !FileSystem::MakeDirectory(folder))
 		{
-			DAYDREAM_ERROR("Could not save the scene. The folder {0} can't be created.", folder.ToString());
+			dialogs.ShowError("Could not save the scene", "The folder " + folder.ToString() + " can't be created.");
 			return false;
 		}
 		if (!WriteDataFile(scenePath, data, error))
 		{
-			DAYDREAM_ERROR("Could not save the scene. {0}", error);
+			dialogs.ShowError("Could not save the scene", error);
 			return false;
 		}
 		savedScene = Move(data);
@@ -167,15 +169,23 @@ namespace Daydream
 
 	void Editor::DoAfterSaving(Function<void()> _action)
 	{
-		if (HasUnsavedChanges())
-		{
-			askedAction = Move(_action);
-			shouldAsk = true;
-		}
-		else
+		if (!HasUnsavedChanges())
 		{
 			nextAction = Move(_action);
+			return;
 		}
+		dialogs.Show({ .title = "Unsaved Changes", .message = "Save the changes to " + String(scenePath.GetFileName()) + "?", .buttons =
+		{
+			{ "Save", Reverie::ModalKey::Enter, [this, _action]() { if (SaveScene()) nextAction = _action; } },
+			{ "Don't Save", Reverie::ModalKey::None, [this, _action]() { nextAction = _action; } },
+			{ "Cancel", Reverie::ModalKey::Escape },
+		} });
+	}
+
+	void Editor::Exit()
+	{
+		if (HasUnsavedChanges()) window.BringToFront();   // 최소화한 채로 닫으면 묻는 창이 보이지 않는다
+		DoAfterSaving(requestExit);
 	}
 
 	void Editor::UpdateScene(Float32 _deltaTime)
@@ -219,7 +229,7 @@ namespace Daydream
 			panel->OnGuiRender(gui);
 		}
 		if (isTestOpen) DrawTestWindow(gui);
-		DrawSaveQuestion(gui);
+		dialogs.Draw(gui);
 	}
 
 	void Editor::SetDefaultDockLayout(Reverie::Context& _gui)
@@ -247,7 +257,7 @@ namespace Daydream
 			if (Reverie::MenuItem(_gui, "Save Scene", { .shortcut = "Ctrl+S" })) SaveScene();
 			(void)Reverie::MenuItem(_gui, "Save Scene As...", { .shortcut = "Ctrl+Shift+S", .enabled = false });
 			Reverie::Separator(_gui);
-			if (Reverie::MenuItem(_gui, "Exit")) DoAfterSaving(requestExit);
+			if (Reverie::MenuItem(_gui, "Exit")) Exit();
 		}
 		if (const Reverie::MenuScope menu(_gui, "Edit"); menu)
 		{
@@ -281,29 +291,6 @@ namespace Daydream
 		const Reverie::Size height = Reverie::Size::Fixed(viewportPanel->GetSize().y / _gui.GetScale() / 3.0f);
 		Reverie::Image(_gui, assetManager.GetAssetByPath<Texture2D>("Resource/skybox.hdr")->GetDefaultSRV()->GetGuiTextureId(), width, height);
 		Reverie::Image(_gui, sceneRenderer->GetShadowMapView()->GetGuiTextureId(), width, height);
-	}
-
-	void Editor::DrawSaveQuestion(Reverie::Context& _gui)
-	{
-		constexpr float Width = 320.0f;
-
-		if (shouldAsk)
-		{
-			shouldAsk = false;
-			const Reverie::Rect display = _gui.GetDisplayRect();
-			_gui.OpenPopup(_gui.GetId("Save Question"), { display.x + (display.w - Width) * 0.5f, display.y + display.h * 0.35f, Width, 0.0f });
-		}
-
-		// 바깥을 누르거나 Esc를 눌러 닫으면 취소다
-		const Reverie::PopupScope popup(_gui, "Save Question", { .minWidth = Width });
-		if (!popup) return;
-
-		const std::string question = "Save the changes to " + std::string(ToStdView(scenePath.GetFileName())) + "?";
-		Reverie::Text(_gui, question);
-		Reverie::Separator(_gui);
-		if (Reverie::MenuItem(_gui, "Save") && SaveScene()) nextAction = Move(askedAction);
-		if (Reverie::MenuItem(_gui, "Don't Save")) nextAction = Move(askedAction);
-		(void)Reverie::MenuItem(_gui, "Cancel");
 	}
 
 	void Editor::HandleShortcuts(Reverie::Context& _gui)

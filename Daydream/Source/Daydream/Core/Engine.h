@@ -43,6 +43,8 @@ namespace Daydream
 		void EndFrame();
 
 		void RequestExit() { isRunning = false; }   // 이번 프레임을 마치고 끝낸다
+		// 창의 닫기 버튼을 눌렀을 때 부른다. 정하지 않으면 바로 끝낸다. 끝내려면 여기서나 나중에 RequestExit을 부른다
+		void SetCloseHandler(Function<void()> _handler) { closeHandler = Move(_handler); }
 
 		// 엔진이 처리하고 남은 이벤트를 받는다. 창 메시지를 처리하는 동안 불린다
 		void SetEventCallback(EventCallback _callback) { eventCallback = Move(_callback); }
@@ -68,6 +70,7 @@ namespace Daydream
 		UniquePtr<AssetManager> assetManager;
 		UniquePtr<Gui> gui;
 		EventCallback eventCallback;
+		Function<void()> closeHandler;
 
 		TimeStep timeStep;
 		UInt32 frameLimit = 0;   // 이만큼 그리고 끝낸다. 0이면 창을 닫을 때까지 그린다

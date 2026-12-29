@@ -175,7 +175,8 @@ namespace Daydream
 
 	bool Engine::OnWindowClosed(WindowCloseEvent& _event)
 	{
-		RequestExit();
+		if (closeHandler) closeHandler();
+		else RequestExit();
 		return true;
 	}
 

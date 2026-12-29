@@ -229,6 +229,12 @@ namespace Daydream
 		}
 	}
 
+	void LiminalWindow::BringToFront()
+	{
+		if (window->IsMinimized()) window->Restore();
+		window->Focus();
+	}
+
 	void LiminalWindow::HandleEvent(const Liminal::Event& _event)
 	{
 		switch (_event.type)
