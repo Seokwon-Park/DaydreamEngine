@@ -1,0 +1,40 @@
+{
+	"version": 1,
+	"name": "New Scene",
+	"entities": [
+		{
+			"id": "3a07a7a48a30f060",
+			"name": "Directional Light",
+			"components": {
+				"Transform": {
+					"local": {
+						"position": [0, 0, 0],
+						"rotation": [50, 30, 0],
+						"scale": [1, 1, 1]
+					}
+				},
+				"DirectionalLight": {
+					"intensity": 100,
+					"color": [1, 1, 1]
+				}
+			}
+		},
+		{
+			"id": "a59711dcb3e03e6f",
+			"name": "Sky",
+			"components": {
+				"Transform": {
+					"local": {
+						"position": [0, 0, 0],
+						"rotation": [0, 0, 0],
+						"scale": [1, 1, 1]
+					}
+				},
+				"Sky": {
+					"panorama": "e1e7a0b6-a0a8-4c2d-9baa-7053ab0ba9f7",
+					"intensity": 1
+				}
+			}
+		}
+	]
+}

@@ -3,6 +3,7 @@
 #include <Daydream.h>
 #include "Base/Data/DataValue.h"
 #include "DialogQueue.h"
+#include "FileDialog.h"
 #include "EditorPanels/SceneHierarchyPanel.h"
 #include "EditorPanels/ViewportPanel.h"
 #include "EditorPanels/ConsolePanel.h"
@@ -41,6 +42,10 @@ namespace Daydream
 	private:
 		void SetScene(Scene _scene, const Path& _path);
 		bool SaveScene();
+		bool SaveSceneTo(const Path& _path);   // 성공하면 그 뒤로는 _path에 저장한다
+		void ChooseSceneToOpen();
+		void ChooseWhereToSaveScene();
+		void OpenSceneAfterSaving(const Path& _path);   // 저장하지 않은 변경이 있으면 먼저 묻는다. 실패하면 알린다
 		bool HasUnsavedChanges() const;
 		void DoAfterSaving(Function<void()> _action);   // 저장하지 않은 변경이 있으면 먼저 묻는다. 다음 프레임이 시작할 때 한다
 		void UpdateScene(Float32 _deltaTime);
@@ -93,6 +98,7 @@ namespace Daydream
 
 		Function<void()> nextAction;      // 패널을 그리는 도중에 씬이 바뀌지 않게 미룬 일
 		DialogQueue dialogs;
+		UniquePtr<FileDialog> fileDialog;
 
 		UniquePtr<EditorCamera> editorCamera;
 		SharedPtr<Project> currentProject;

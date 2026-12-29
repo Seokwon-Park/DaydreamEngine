@@ -87,6 +87,7 @@ namespace Daydream
 		settings.isVSync = data.Find("vsync").AsBool(settings.isVSync);
 		settings.isRenderGraphOpen = data.Find("renderGraph").AsBool(settings.isRenderGraphOpen);
 		settings.isTestOpen = data.Find("test").AsBool(settings.isTestOpen);
+		settings.lastFolder = Path(data.Find("lastFolder").AsString());
 		settings.panelLayout = JoinLines(data.Find("panels"));
 		return settings;
 	}
@@ -98,6 +99,7 @@ namespace Daydream
 		data.Set("vsync", _settings.isVSync);
 		data.Set("renderGraph", _settings.isRenderGraphOpen);
 		data.Set("test", _settings.isTestOpen);
+		data.Set("lastFolder", _settings.lastFolder.ToString());
 		data.Set("panels", SplitLines(_settings.panelLayout));
 
 		String error;

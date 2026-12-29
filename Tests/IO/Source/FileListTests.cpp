@@ -181,6 +181,14 @@ TEST(FileList, Read)
 	CHECK_EQ(Join(items), "Folder.x|가방|a.png|Main.ddscene|Main.ddscene.ddmeta");
 
 	CHECK(!ReadFileList(folder / "none", AllFiles, items) && items.IsEmpty());
+
+	CHECK(MakeRelativeIfInside(folder / "Folder.x/new.ddscene", folder) == "Folder.x/new.ddscene");
+	CHECK(MakeRelativeIfInside(folder / "Main.ddscene", folder) == "Main.ddscene");
+	CHECK(MakeRelativeIfInside(folder / "Folder.x", folder) == "Folder.x");
+	CHECK(MakeRelativeIfInside(folder, folder) == ".");
+	CHECK(MakeRelativeIfInside(folder / "Main.ddscene", folder / "Folder.x") == folder / "Main.ddscene");
+	CHECK(MakeRelativeIfInside(folder, folder / "Folder.x") == folder);
+	CHECK(MakeRelativeIfInside(folder / "none/a.txt", folder) == folder / "none/a.txt");   // 없는 폴더
 	std::error_code error;
 	fs::remove_all(native, error);
 }

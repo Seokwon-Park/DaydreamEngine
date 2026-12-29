@@ -9,6 +9,7 @@
     <ClInclude Include="Source\DialogQueue.h" />
     <ClInclude Include="Source\Editor.h" />
     <ClInclude Include="Source\EditorCamera.h" />
+    <ClInclude Include="Source\EditorIcons.h" />
     <ClInclude Include="Source\EditorPanels\AssetBrowserPanel.h">
       <Filter>EditorPanels</Filter>
     </ClInclude>
@@ -34,6 +35,7 @@
       <Filter>EditorPanels</Filter>
     </ClInclude>
     <ClInclude Include="Source\EditorSettings.h" />
+    <ClInclude Include="Source\FileDialog.h" />
     <ClInclude Include="Source\FileList.h" />
   </ItemGroup>
   <ItemGroup>
@@ -41,6 +43,7 @@
     <ClCompile Include="Source\Editor.cpp" />
     <ClCompile Include="Source\EditorApp.cpp" />
     <ClCompile Include="Source\EditorCamera.cpp" />
+    <ClCompile Include="Source\EditorIcons.cpp" />
     <ClCompile Include="Source\EditorPanels\AssetBrowserPanel.cpp">
       <Filter>EditorPanels</Filter>
     </ClCompile>
@@ -63,6 +66,7 @@
       <Filter>EditorPanels</Filter>
     </ClCompile>
     <ClCompile Include="Source\EditorSettings.cpp" />
+    <ClCompile Include="Source\FileDialog.cpp" />
     <ClCompile Include="Source\FileList.cpp" />
   </ItemGroup>
   <ItemGroup>

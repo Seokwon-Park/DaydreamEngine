@@ -38,7 +38,7 @@ namespace Daydream
 		};
 
 		const Folder& GetFolder(const Path& _path);
-		Texture2D* GetThumbnail(const Entry& _entry, bool _isFolder);
+		Texture2D* GetThumbnail(const Entry& _entry);   // 텍스처가 아니거나 아직 읽지 않았으면 nullptr
 
 		void DrawFolderTree(Reverie::Context& _gui, const Path& _path, std::string_view _name);
 		void DrawGrid(Reverie::Context& _gui);

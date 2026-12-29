@@ -45,6 +45,9 @@ namespace Daydream
 	// 어느 플랫폼에서나 만들 수 있는 이름인가. 프로젝트를 다른 플랫폼으로 옮길 수 있어야 하므로 모두 Windows의 규칙을 따른다
 	bool IsValidFileName(StringView _name);
 
+	// _folder 안에 있으면 _folder에서 시작하는 상대 경로, 아니면 _path 그대로. 파일은 아직 없어도 된다
+	Path MakeRelativeIfInside(const Path& _path, const Path& _folder);
+
 	// _filter에 맞지 않으면 첫 확장자를 붙인다. "Level 1.5" -> "Level 1.5.ddscene"
 	Path AddMissingExtension(const Path& _path, const FileFilter& _filter);
 
