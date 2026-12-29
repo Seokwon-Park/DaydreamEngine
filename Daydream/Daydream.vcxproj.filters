@@ -198,6 +198,12 @@
     <ClInclude Include="Source\Base\IO\FileSystem.h">
       <Filter>Source\Base\IO</Filter>
     </ClInclude>
+    <ClInclude Include="Source\Base\IO\LocalConnection.h">
+      <Filter>Source\Base\IO</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Base\IO\LocalServer.h">
+      <Filter>Source\Base\IO</Filter>
+    </ClInclude>
     <ClInclude Include="Source\Base\IO\Path.h">
       <Filter>Source\Base\IO</Filter>
     </ClInclude>
@@ -229,9 +235,6 @@
       <Filter>Source\Base</Filter>
     </ClInclude>
     <ClInclude Include="Source\Base\Unicode.h">
-      <Filter>Source\Base</Filter>
-    </ClInclude>
-    <ClInclude Include="Source\Base\WideString.h">
       <Filter>Source\Base</Filter>
     </ClInclude>
     <ClInclude Include="Source\Base\Wrappers.h">
@@ -956,6 +959,9 @@
     <ClCompile Include="Source\Base\IO\FileSystem.cpp">
       <Filter>Source\Base\IO</Filter>
     </ClCompile>
+    <ClCompile Include="Source\Base\IO\LocalConnection.cpp">
+      <Filter>Source\Base\IO</Filter>
+    </ClCompile>
     <ClCompile Include="Source\Base\IO\Path.cpp">
       <Filter>Source\Base\IO</Filter>
     </ClCompile>
@@ -1412,6 +1418,9 @@
     <ClCompile Include="Source\Platform\OSPosix\PosixFileSystem.cpp">
       <Filter>Source\Platform\OSPosix</Filter>
     </ClCompile>
+    <ClCompile Include="Source\Platform\OSPosix\PosixLocalConnection.cpp">
+      <Filter>Source\Platform\OSPosix</Filter>
+    </ClCompile>
     <ClCompile Include="Source\Platform\OSPosix\PosixMutex.cpp">
       <Filter>Source\Platform\OSPosix</Filter>
     </ClCompile>
@@ -1428,6 +1437,9 @@
       <Filter>Source\Platform\OSWindows</Filter>
     </ClCompile>
     <ClCompile Include="Source\Platform\OSWindows\WindowsFileSystem.cpp">
+      <Filter>Source\Platform\OSWindows</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Platform\OSWindows\WindowsLocalConnection.cpp">
       <Filter>Source\Platform\OSWindows</Filter>
     </ClCompile>
     <ClCompile Include="Source\Platform\OSWindows\WindowsMutex.cpp">

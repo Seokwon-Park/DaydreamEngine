@@ -19,6 +19,7 @@ add_executable(IOTests
 	Source/DataTests.cpp
 	Source/FileListTests.cpp
 	Source/PngTests.cpp
+	Source/LocalConnectionTests.cpp
 	${DREAMTL}/Tests/Source/main.cpp
 	${ROOT}/DaydreamEditor/Source/FileList.cpp
 	${SOURCE}/Base/StringID.cpp
@@ -30,8 +31,11 @@ add_executable(IOTests
 	${SOURCE}/Base/IO/Path.cpp
 	${SOURCE}/Base/IO/File.cpp
 	${SOURCE}/Base/IO/FileSystem.cpp
+	${SOURCE}/Base/IO/LocalConnection.cpp
 	${SOURCE}/Platform/OSWindows/WindowsFileSystem.cpp
 	${SOURCE}/Platform/OSPosix/PosixFileSystem.cpp
+	${SOURCE}/Platform/OSWindows/WindowsLocalConnection.cpp
+	${SOURCE}/Platform/OSPosix/PosixLocalConnection.cpp
 	${SOURCE}/Platform/OSWindows/WindowsMutex.cpp
 	${SOURCE}/Platform/OSPosix/PosixMutex.cpp
 	${SOURCE}/Platform/OSWindows/WindowsConditionVariable.cpp

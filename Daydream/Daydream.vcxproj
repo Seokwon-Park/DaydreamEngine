@@ -129,6 +129,8 @@
     <ClInclude Include="Source\Base\Data\Png.h" />
     <ClInclude Include="Source\Base\IO\File.h" />
     <ClInclude Include="Source\Base\IO\FileSystem.h" />
+    <ClInclude Include="Source\Base\IO\LocalConnection.h" />
+    <ClInclude Include="Source\Base\IO\LocalServer.h" />
     <ClInclude Include="Source\Base\IO\Path.h" />
     <ClInclude Include="Source\Base\Math\Color.h" />
     <ClInclude Include="Source\Base\Math\Transform.h" />
@@ -140,7 +142,6 @@
     <ClInclude Include="Source\Base\Time\TimeStep.h" />
     <ClInclude Include="Source\Base\TypeCast.h" />
     <ClInclude Include="Source\Base\Unicode.h" />
-    <ClInclude Include="Source\Base\WideString.h" />
     <ClInclude Include="Source\Base\Wrappers.h" />
     <ClInclude Include="Source\Daydream.h" />
     <ClInclude Include="Source\Daydream\Asset\Asset.h" />
@@ -383,6 +384,7 @@
     <ClCompile Include="Source\Base\Data\Png.cpp" />
     <ClCompile Include="Source\Base\IO\File.cpp" />
     <ClCompile Include="Source\Base\IO\FileSystem.cpp" />
+    <ClCompile Include="Source\Base\IO\LocalConnection.cpp" />
     <ClCompile Include="Source\Base\IO\Path.cpp" />
     <ClCompile Include="Source\Base\Math\Color.cpp" />
     <ClCompile Include="Source\Base\Math\Transform.cpp" />
@@ -537,12 +539,14 @@
     <ClCompile Include="Source\Platform\OSPosix\PosixConditionVariable.cpp" />
     <ClCompile Include="Source\Platform\OSPosix\PosixCrashHandler.cpp" />
     <ClCompile Include="Source\Platform\OSPosix\PosixFileSystem.cpp" />
+    <ClCompile Include="Source\Platform\OSPosix\PosixLocalConnection.cpp" />
     <ClCompile Include="Source\Platform\OSPosix\PosixMutex.cpp" />
     <ClCompile Include="Source\Platform\OSPosix\PosixThread.cpp" />
     <ClCompile Include="Source\Platform\OSWindows\WGLContext.cpp" />
     <ClCompile Include="Source\Platform\OSWindows\WindowsConditionVariable.cpp" />
     <ClCompile Include="Source\Platform\OSWindows\WindowsCrashHandler.cpp" />
     <ClCompile Include="Source\Platform\OSWindows\WindowsFileSystem.cpp" />
+    <ClCompile Include="Source\Platform\OSWindows\WindowsLocalConnection.cpp" />
     <ClCompile Include="Source\Platform\OSWindows\WindowsMutex.cpp" />
     <ClCompile Include="Source\Platform\OSWindows\WindowsPlatform.cpp" />
     <ClCompile Include="Source\Platform\OSWindows\WindowsThread.cpp" />
