@@ -1,7 +1,5 @@
 #pragma once
 
-#include <string>
-
 #include "Base/Threading/Mutex.h"
 #include "Daydream.h"
 #include "UIPanel.h"
@@ -22,7 +20,7 @@ namespace Daydream
 		{
 			UInt64 id;   // 오래된 줄을 지워도 바뀌지 않는다
 			LogLevel level;
-			std::string text;
+			String text;
 		};
 
 		void Write(const LogRecord& _record) override;   // 아무 스레드에서나 불린다
@@ -40,6 +38,6 @@ namespace Daydream
 		int minimumLevel = 0;
 
 		bool shouldOpenMenu = false;
-		std::string menuText;       // 우클릭한 줄
+		String menuText;            // 우클릭한 줄
 	};
 }

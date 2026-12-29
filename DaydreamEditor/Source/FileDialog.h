@@ -61,7 +61,7 @@ namespace Daydream
 
 		struct Place
 		{
-			std::string name;
+			String name;
 			Path path;
 		};
 
@@ -72,7 +72,7 @@ namespace Daydream
 		bool isFirstFrame = false;
 		FileDialogDesc desc;
 		Array<Place> places;
-		Array<std::string> filterNames;
+		Array<String> filterNames;
 		int filterIndex = 0;
 
 		Path folder;   // 보고 있는 폴더. 늘 절대 경로다

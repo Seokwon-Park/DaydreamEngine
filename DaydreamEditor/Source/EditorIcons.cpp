@@ -170,7 +170,7 @@ namespace Daydream
 		}
 	}
 
-	std::string_view GetAssetTypeName(AssetType _type)
+	StringView GetAssetTypeName(AssetType _type)
 	{
 		switch (_type)
 		{

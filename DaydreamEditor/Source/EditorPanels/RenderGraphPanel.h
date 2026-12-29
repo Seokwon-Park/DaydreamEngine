@@ -1,7 +1,5 @@
 #pragma once
 
-#include <string>
-
 #include "Daydream.h"
 #include "UIPanel.h"
 #include "ReverieGUI/ReverieGUI.h"
@@ -27,7 +25,7 @@ namespace Daydream
 			bool isDepth;
 			bool isLinked = false;
 			Reverie::Rect row;   // 핀과 이름
-			std::string_view name;   // 이번 프레임에만 유효하다
+			StringView name;   // 이번 프레임에만 유효하다
 		};
 
 		struct Node
@@ -35,8 +33,8 @@ namespace Daydream
 			UInt32 pass;
 			UInt32 column = 0;   // 앞서 끝나야 하는 패스들보다 오른쪽에 온다
 			Reverie::Rect rect;
-			std::string title;
-			std::string detail;
+			String title;
+			String detail;
 			Array<Pin> pins;
 		};
 
@@ -52,7 +50,7 @@ namespace Daydream
 		void BuildLinks();
 		void Arrange(const Reverie::Theme& _theme, Reverie::Font& _font);
 		void HandleMouse(Reverie::Context& _gui, Reverie::WidgetId _canvas);
-		std::string DescribeResource(UInt32 _resource) const;
+		String DescribeResource(UInt32 _resource) const;
 
 		void Draw(Reverie::DrawList& _draw, const Reverie::Rect& _canvas, const Reverie::Theme& _theme, Reverie::Font& _font) const;
 		void DrawLink(Reverie::DrawList& _draw, const Link& _link, Reverie::Vec2 _origin, const Reverie::Theme& _theme) const;
