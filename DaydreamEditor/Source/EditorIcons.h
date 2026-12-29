@@ -22,7 +22,7 @@ namespace Daydream
 
 	EditorIcon GetAssetIcon(AssetType _type);
 	std::string_view GetAssetTypeName(AssetType _type);   // 화면에 보이는 이름. 에셋이 아니면 "File"
-	// 종류마다 다른 색. 에셋이 아니면 회색이다. 어두운 테마의 칸 위에서 글자로 써도 읽히는 밝기로 골랐다
+	// 종류마다 다른 색. 에셋이 아니면 회색이다
 	Reverie::Color GetAssetColor(AssetType _type);
 
 	// _size는 16의 배수여야 선이 픽셀에 맞는다

@@ -18,35 +18,27 @@ namespace Daydream
 		constexpr Float32 ThumbnailSize = 80.0f;
 		constexpr Float32 IconSize = 48.0f;   // 미리 보기가 없는 폴더와 파일
 
-		// 칸은 카드 한 장이다. 위에 미리 보기, 아래에 종류와 이름이 있다
-		constexpr Float32 PreviewWidth = 96.0f;   // 이름이 들어갈 폭도 되므로 그림보다 넓다
-		constexpr Float32 CellPadding = 4.0f;
+		// 칸은 카드 한 장이다. 위부터 미리 보기, 종류 색의 띠, 종류와 이름이 있다
 		constexpr Float32 CellGap = 8.0f;
-		constexpr Float32 CellWidth = PreviewWidth + CellPadding * 2.0f;
+		constexpr Float32 CellWidth = 104.0f;   // 이름이 들어갈 폭도 되므로 그림보다 넓다
+		constexpr Float32 CellBorder = 1.0f;
 		constexpr Float32 CellRounding = 6.0f;
-		constexpr Float32 PreviewRounding = 3.0f;
-		constexpr Float32 BorderOpacity = 0.8f;   // 마우스를 올리면 불투명해진다
-		constexpr Float32 CardTint = 0.26f;         // 카드 바탕에 섞는 종류 색의 비율
-		constexpr Float32 CardTintHovered = 0.38f;
-		constexpr Float32 LabelLightness = 0.4f;    // 종류 이름은 색을 섞은 바탕 위에 있으므로 흰색을 섞어 밝게 한다
-		constexpr Reverie::Padding LabelPadding = Reverie::Padding::Symmetric(3.0f, 3.0f);
+		constexpr Float32 PreviewHeight = ThumbnailSize + 8.0f;
+		constexpr Float32 StripHeight = 3.0f;
+		constexpr Float32 StripFade = 0.75f;    // 띠는 오른쪽으로 갈수록 바탕에 섞인다. 끝에서 섞이는 비율
+		constexpr Reverie::Padding LabelPadding = Reverie::Padding::Symmetric(6.0f, 4.0f);
 
 		// 종류 한 줄, 이름 두 줄
 		float GetCellHeight(const Reverie::Context& _gui)
 		{
 			const Reverie::Font* font = _gui.GetDefaultFont();
-			return ThumbnailSize + CellPadding * 2.0f + LabelPadding.top + LabelPadding.bottom + (font != nullptr ? font->GetHeight() : 14.0f) * 3.0f;
+			return CellBorder * 2.0f + PreviewHeight + StripHeight + LabelPadding.top + LabelPadding.bottom + (font != nullptr ? font->GetHeight() : 14.0f) * 3.0f;
 		}
 
 		Reverie::Color Mix(Reverie::Color _from, Reverie::Color _to, Float32 _ratio)
 		{
 			const auto mix = [_ratio](UInt8 _a, UInt8 _b) { return static_cast<UInt8>(std::lround(std::lerp(static_cast<Float32>(_a), static_cast<Float32>(_b), _ratio))); };
 			return Reverie::Color::FromBytes(mix(_from.R(), _to.R()), mix(_from.G(), _to.G()), mix(_from.B(), _to.B()), _from.A());
-		}
-
-		Reverie::Color WithOpacity(Reverie::Color _color, Float32 _opacity)
-		{
-			return Reverie::Color::FromBytes(_color.R(), _color.G(), _color.B(), static_cast<UInt8>(static_cast<Float32>(_color.A()) * _opacity));
 		}
 	}
 
@@ -149,29 +141,31 @@ namespace Daydream
 		const Reverie::WidgetId id = _gui.GetId(_entry.name);
 		const Reverie::ButtonState state = _gui.ControlBehavior(id, { .row = true });
 		const bool isLit = state.hovered || state.held;
-		// 폴더와 에셋이 아닌 파일은 색 없이 회색으로 둔다
 		const bool isAsset = !_isFolder && _entry.type != AssetType::None;
-		const Reverie::Color typeColor = isAsset ? GetAssetColor(_entry.type) : theme.textDim;
-		const Reverie::Color restingBorder = isAsset ? WithOpacity(typeColor, BorderOpacity) : theme.control;
-		Reverie::Color background = isLit ? theme.rowHovered : theme.panel;
-		if (isAsset) background = Mix(theme.panel, typeColor, isLit ? CardTintHovered : CardTint);
+		const Reverie::Color background = isLit ? theme.rowHovered : theme.panel;
 		{
 			const Reverie::BoxScope card(_gui,
 				{
 					.width = Reverie::Size::Fixed(CellWidth),
 					.height = Reverie::Size::Fixed(GetCellHeight(_gui)),
 					.direction = Reverie::Direction::Column,
-					.padding = Reverie::Padding::All(CellPadding),
-					.style = { .background = background, .border = isLit ? typeColor : restingBorder, .rounding = CellRounding, .clip = true },
+					.padding = Reverie::Padding::All(CellBorder),
+					.style = { .background = background, .border = isLit ? theme.textDim : theme.control, .borderThickness = CellBorder, .rounding = CellRounding, .clip = true },
 				}, id);
 			{
 				const Reverie::BoxScope preview(_gui,
 					{
-						.width = Reverie::Size::Fixed(PreviewWidth),
-						.height = Reverie::Size::Fixed(ThumbnailSize),
+						.width = Reverie::Size::Grow(),
+						.height = Reverie::Size::Fixed(PreviewHeight),
 						.alignX = Reverie::Align::Center,
 						.alignY = Reverie::Align::Center,
-						.style = { .background = theme.background, .rounding = PreviewRounding },
+					});
+				_gui.SetBoxDrawing([color = theme.background](Reverie::DrawList& _draw, const Reverie::Rect& _rect)
+					{
+						// 카드의 모서리를 따라 위쪽만 둥글다. 아래로 더 길게 그리고 잘라 낸다
+						_draw.PushClipRect(_rect);
+						_draw.AddRectFilled({ _rect.x, _rect.y, _rect.w, _rect.h + CellRounding }, color, CellRounding - CellBorder);
+						_draw.PopClipRect();
 					});
 				if (const Texture2D* thumbnail = GetThumbnail(_entry))
 				{
@@ -187,8 +181,18 @@ namespace Daydream
 					DrawIcon(_gui, _isFolder ? EditorIcon::Folder : GetAssetIcon(_entry.type), IconSize, theme.textDim);
 				}
 			}
-			const Reverie::BoxScope label(_gui, { .width = Reverie::Size::Fixed(PreviewWidth), .direction = Reverie::Direction::Column, .padding = LabelPadding });
-			Reverie::Text(_gui, _isFolder ? "Folder" : GetAssetTypeName(_entry.type), isAsset ? Mix(typeColor, Reverie::White, LabelLightness) : typeColor);
+			{
+				// 폴더와 에셋이 아닌 파일은 색 없이 자리만 둔다
+				const Reverie::BoxScope strip(_gui, { .width = Reverie::Size::Grow(), .height = Reverie::Size::Fixed(StripHeight) });
+				const Reverie::Color from = isAsset ? GetAssetColor(_entry.type) : theme.control;
+				const Reverie::Color to = isAsset ? Mix(from, background, StripFade) : theme.control;
+				_gui.SetBoxDrawing([from, to](Reverie::DrawList& _draw, const Reverie::Rect& _rect)
+					{
+						_draw.AddRectGradient(_rect, from, to, Reverie::Direction::Row);
+					});
+			}
+			const Reverie::BoxScope label(_gui, { .width = Reverie::Size::Grow(), .direction = Reverie::Direction::Column, .padding = LabelPadding });
+			Reverie::Text(_gui, _isFolder ? "Folder" : GetAssetTypeName(_entry.type), theme.textDim);
 			Reverie::TextWrapped(_gui, _entry.name);
 		}
 		Reverie::Tooltip(_gui, _entry.name);
