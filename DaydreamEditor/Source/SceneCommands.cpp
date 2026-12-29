@@ -165,20 +165,32 @@ namespace Daydream
 
 		void AddEditCommands(EditorCommandList& _commands, Workspace& _workspace)
 		{
-			_commands.Add("Undo", [&_workspace] { _workspace.Undo(); })
+			_commands.Add("Undo", [&_workspace](CommandCall& _call)
+				{
+					_workspace.EndMerging();   // 처음 값으로 돌아온 편집은 여기서 없어진다. 그 앞의 것을 되돌린다
+					const String name = _workspace.GetUndoName();
+					if (_workspace.Undo()) _call.result.Set("undone", name);
+					return true;
+				})
 				.Shortcut("Ctrl+Z")
 				.Repeats()
 				.EnabledIf([&_workspace] { return _workspace.CanUndo(); })
 				.Detail([&_workspace] { return String(_workspace.GetUndoName()); })
-				.Description("Undo the last edit of the scene.");
+				.Description("Undo the last edit of the scene, even if a person made it. Returns its name.");
 
-			_commands.Add("Redo", [&_workspace] { _workspace.Redo(); })
+			_commands.Add("Redo", [&_workspace](CommandCall& _call)
+				{
+					_workspace.EndMerging();
+					const String name = _workspace.GetRedoName();
+					if (_workspace.Redo()) _call.result.Set("redone", name);
+					return true;
+				})
 				.Shortcut("Ctrl+Y")
 				.Shortcut("Ctrl+Shift+Z")
 				.Repeats()
 				.EnabledIf([&_workspace] { return _workspace.CanRedo(); })
 				.Detail([&_workspace] { return String(_workspace.GetRedoName()); })
-				.Description("Do the last undone edit again.");
+				.Description("Do the last undone edit again. Returns its name.");
 
 			_commands.Add("Group", [&_commands, &_workspace](CommandCall& _call) { return RunGroup(_commands, _workspace, _call); })
 				.Parameter("name", ParameterType::String, "What Undo shows, like \"Build a room\".")

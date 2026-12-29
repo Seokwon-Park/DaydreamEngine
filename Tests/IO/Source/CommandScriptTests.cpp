@@ -4,6 +4,7 @@
 #include "EditorCommandList.h"
 #include "SceneCommands.h"
 #include "Workspace.h"
+#include "Base/Data/Json.h"
 #include "TestFramework.h"
 
 using namespace Daydream;
@@ -143,6 +144,46 @@ TEST(CommandScript, Finish)
 	CHECK(test.script.GetError() == "a.jsonl:2: no picture");
 	CHECK(test.Result(1).Find("frame").AsUInt() == 5u);
 	CHECK(test.workspace.GetScene().rootEntities.IsEmpty());
+}
+
+// 연결에서는 실패한 뒤에도 다음 명령을 받는다. 앞의 것이 남으면 안 된다
+TEST(CommandRunner, AfterFailure)
+{
+	Fixture test;
+	test.commands.Add("Fail", [](CommandCall& _call)
+		{
+			_call.finish = [](CommandCall&) { return true; };
+			_call.framesToWait = 2;
+			_call.result.Set("entity", "0000000000000001");
+			_call.error = "no";
+			return false;
+		});
+	CommandRunner runner;
+	const auto run = [&](const char* _json, UInt32 _frame)
+		{
+			DataValue data;
+			CommandStep step;
+			String error;
+			CHECK(ReadJson(_json, data, error) && step.Read(data, error));
+			CHECK(!runner.IsWaiting(_frame));
+			CHECK(runner.Run(test.commands, step, _frame));
+			DataValue result;
+			runner.WriteResult(result);
+			return result;
+		};
+
+	const DataValue failed = run(R"({ "do": "Fail", "as": "a" })", 3);
+	CHECK(!runner.IsOk());
+	CHECK(failed.Find("error").AsString() == "no");
+	CHECK(failed.Find("frame").AsUInt() == 3u);
+	CHECK(!failed.Contains("result"));
+	CHECK(runner.IsWaiting(4));
+
+	const String id = run(R"({ "do": "CreateEntity", "name": "A", "as": "a" })", 5).Find("result").Find("entity").AsString();
+	CHECK(runner.IsOk());
+	CHECK(runner.GetError().IsEmpty());
+	CHECK(run(R"({ "do": "GetEntity", "entity": "@a" })", 5).Find("result").Find("id").AsString() == id);
+	CHECK(!run(R"({ "do": "Select", "entity": "@a" })", 6).Contains("result"));   // 앞의 결과가 남지 않는다
 }
 
 TEST(CommandScript, Vector3)

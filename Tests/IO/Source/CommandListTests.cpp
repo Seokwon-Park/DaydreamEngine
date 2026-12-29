@@ -205,9 +205,11 @@ TEST(SceneCommands, Undo)
 	CHECK(test.RunOn(a, "RenameEntity", R"({ "name": "B" })"));
 	CHECK(test.RunOn(a, "RenameEntity", R"({ "name": "C" })"));
 	CHECK(test.Run("Undo"));
+	CHECK(test.result == Parse(R"({ "undone": "Rename Entity" })"));
 	CHECK(test.RunOn(a, "GetEntity"));
 	CHECK(test.result.Find("name").AsString() == "B");
 	CHECK(test.Run("Redo"));
+	CHECK(test.result == Parse(R"({ "redone": "Rename Entity" })"));
 	test.CheckFails("Redo can't be used now", "Redo");
 
 	CHECK(test.Run("CreateCamera"));

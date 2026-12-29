@@ -123,6 +123,7 @@ copy /B /Y "..\Daydream\Vendor\dxcompiler\dxil.dll" "..\Build\Bin\Release\$(Proj
   </ItemDefinitionGroup>
   <ItemGroup>
     <ClInclude Include="Source\CommandMenu.h" />
+    <ClInclude Include="Source\CommandRunner.h" />
     <ClInclude Include="Source\CommandScript.h" />
     <ClInclude Include="Source\CommandStep.h" />
     <ClInclude Include="Source\Commands.h" />
@@ -149,6 +150,7 @@ copy /B /Y "..\Daydream\Vendor\dxcompiler\dxil.dll" "..\Build\Bin\Release\$(Proj
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="Source\CommandMenu.cpp" />
+    <ClCompile Include="Source\CommandRunner.cpp" />
     <ClCompile Include="Source\CommandScript.cpp" />
     <ClCompile Include="Source\CommandStep.cpp" />
     <ClCompile Include="Source\Commands.cpp" />

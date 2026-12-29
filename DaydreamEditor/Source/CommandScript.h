@@ -1,6 +1,6 @@
 #pragma once
 
-#include "CommandStep.h"
+#include "CommandRunner.h"
 
 namespace Daydream
 {
@@ -33,18 +33,12 @@ namespace Daydream
 			CommandStep step;
 		};
 
-		bool Run(const EditorCommandList& _commands, const CommandStep& _step);   // 기다리던 명령이면 마저 한다
-		void AddResult(const Line& _line, bool _isOk);
-
 		String name;
 		Array<Line> lines;      // 빈 줄은 없다
 		UInt32 nextLine = 0;
-		UInt32 nextFrame = 0;   // 이 프레임까지 기다린다
-		CommandCall call;       // lines[nextLine]을 부른 것. finish가 있으면 아직 끝나지 않았다
-		UInt32 callFrame = 0;   // 부른 프레임
+		CommandRunner runner;   // lines[nextLine]을 실행한다
 		bool isDone = false;
 		String error;
 		DataValue results = DataValue::MakeList();
-		EntityNames names;
 	};
 }

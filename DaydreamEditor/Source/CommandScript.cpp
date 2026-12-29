@@ -40,7 +40,7 @@ namespace Daydream
 
 	void CommandScript::Update(const EditorCommandList& _commands, UInt32 _frame)
 	{
-		while (!isDone && _frame >= nextFrame)
+		while (!isDone && !runner.IsWaiting(_frame))
 		{
 			if (nextLine == lines.Size())
 			{
@@ -48,46 +48,21 @@ namespace Daydream
 				return;
 			}
 			const Line& line = lines[nextLine];
-			if (!call.finish) callFrame = _frame;
-			bool isOk = Run(_commands, line.step);
-			nextFrame = _frame + call.framesToWait;
-			if (isOk && call.finish) continue;
+			if (!runner.Run(_commands, line.step, _frame)) continue;
 
-			isOk = isOk && line.step.NameResult(names, call);
-			AddResult(line, isOk);
-			call = CommandCall();
-			if (isOk) nextLine++;
-			else isDone = true;
+			DataValue result;
+			result.Set("line", line.number);
+			result.Set("do", line.step.command);
+			runner.WriteResult(result);
+			results.Add(Move(result));
+
+			if (runner.IsOk()) nextLine++;
+			else
+			{
+				error = GetPosition() + ": " + runner.GetError();
+				isDone = true;
+			}
 		}
-	}
-
-	bool CommandScript::Run(const EditorCommandList& _commands, const CommandStep& _step)
-	{
-		if (call.finish)
-		{
-			const Function<bool(CommandCall&)> finish = Move(call.finish);
-			call.finish = nullptr;
-			call.framesToWait = 0;
-			return finish(call);
-		}
-
-		return _step.Run(_commands, names, call);
-	}
-
-	void CommandScript::AddResult(const Line& _line, bool _isOk)
-	{
-		DataValue result;
-		result.Set("line", _line.number);
-		result.Set("do", _line.step.command);
-		result.Set("ok", _isOk);
-		result.Set("frame", callFrame);
-		if (!_isOk)
-		{
-			result.Set("error", call.error);
-			error = name + ":" + ToString(_line.number) + ": " + call.error;
-		}
-		else if (!call.result.IsNull()) result.Set("result", call.result);
-		results.Add(Move(result));
 	}
 
 	String CommandScript::GetPosition() const
