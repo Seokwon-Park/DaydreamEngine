@@ -127,13 +127,14 @@ namespace Daydream
 	{
 		WindowDesc desc(_options.windowTitle, _options.width, _options.height);
 		desc.placement = _options.windowPlacement;
+		desc.isVisible = !_options.isHidden;
 		window = DaydreamWindow::Create(desc);
 		if (window == nullptr)
 		{
 			return false;
 		}
 		window->SetEventCallback(BIND_EVENT_FN(OnEvent));
-		window->SetVSync(true);
+		window->SetVSync(!_options.isHidden);   // 볼 사람이 없으면 화면에 맞춰 기다릴 이유가 없다
 		return true;
 	}
 

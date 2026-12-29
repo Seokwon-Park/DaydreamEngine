@@ -106,6 +106,11 @@ namespace Daydream
 				_outOptions.isHelpRequested = true;
 				continue;
 			}
+			if (name == "--hidden")
+			{
+				_outOptions.isHidden = true;
+				continue;
+			}
 			if (name == "--no-render-thread")
 			{
 				_outOptions.useRenderThread = false;
@@ -137,6 +142,12 @@ namespace Daydream
 				return false;
 			}
 		}
+
+		if (_outOptions.isHidden && !_outOptions.IsAutomatic())
+		{
+			DAYDREAM_CORE_ERROR("--hidden needs --frames or --script. Nobody could close a window that can't be seen");
+			return false;
+		}
 		return true;
 	}
 
@@ -151,12 +162,14 @@ namespace Daydream
 			"  --script <path>   Run the commands in this file, one JSON object per line, then exit.\n"
 			"                    { \"do\": \"ListCommands\" } lists them in the report\n"
 			"  --report <path>   Write the result to this JSON file\n"
+			"  --hidden          Don't show the window. Needs --frames or --script\n"
 			"  --no-render-thread\n"
 			"                    Draw on the main thread, to look for problems\n"
 			"  --help            Show this message\n"
 			"\n"
 			"Exit codes: 0 = finished, 1 = failed to start, 2 = bad option,\n"
-			"            3 = a command of the script failed\n");
+			"            3 = a command of the script failed,\n"
+			"            4 = crashed, with --frames or --script. The reason is in the last lines\n");
 	}
 
 	StringView GetAPIName(RendererAPIType _type)

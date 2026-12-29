@@ -19,6 +19,8 @@ namespace Daydream
 		bool Start(const Path& _path);
 		bool Finish(int _exitCode);   // Start를 부르지 않았으면 아무것도 하지 않는다
 
+		String GetErrors() const;   // 지금까지의 오류를 한 줄에 하나씩. 많으면 앞의 것만. 다른 스레드가 로그를 남기지 않을 때 부른다
+
 		String reason;         // 끝까지 실행하지 못한 이유
 		String api;
 		UInt32 frameCount = 0;

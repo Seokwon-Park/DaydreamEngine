@@ -14,6 +14,7 @@ namespace Daydream
 		String title;
 		UInt32 width;	// 테두리를 뺀 안쪽 크기, 픽셀
 		UInt32 height;
+		bool isVisible = true;
 		Optional<WindowPlacement> placement;	// 있으면 크기 대신 쓴다. 모니터가 없어져서 잡을 수 없는 자리면 크기만 쓴다
 
 		WindowDesc(const String& _title = "Daydream Engine",

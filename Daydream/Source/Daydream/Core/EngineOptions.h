@@ -18,8 +18,12 @@ namespace Daydream
 		String scenePath;                                      // --scene. 앱이 연다. 비어 있으면 앱이 정한다
 		String scriptPath;                                     // --script. 앱이 실행하고 끝낸다
 		String reportPath;                                     // --report. 앱이 결과를 적는다
+		bool isHidden = false;                                 // --hidden. 창을 보이지 않게 연다. 저절로 끝나는 실행에서만 쓸 수 있다
 		bool useRenderThread = true;                           // --no-render-thread. 끄면 메인 스레드가 그린다. 그리는 순서는 같다
 		bool isHelpRequested = false;                          // --help
+
+		// 사람 없이 켜서 저절로 끝나는 실행인지. 멈춰서 답을 기다리는 창을 띄우면 안 된다
+		bool IsAutomatic() const { return frameCount > 0 || !scriptPath.IsEmpty(); }
 	};
 
 	// 모르는 옵션이나 잘못된 값이 있으면 이유를 로그에 남기고 false를 돌려준다
