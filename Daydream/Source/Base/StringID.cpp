@@ -1,11 +1,9 @@
 #include "DaydreamPCH.h"
 #include "StringID.h"
 
-#include <mutex>
-#include <shared_mutex>
-
 #include "Base/Container/Array.h"
 #include "Base/Container/HashMap.h"
+#include "Base/Threading/Mutex.h"
 
 namespace Daydream
 {
@@ -21,22 +19,14 @@ namespace Daydream
 
 			UInt32 FindOrAdd(StringView _text)
 			{
-				// 대부분은 이미 있는 문자열이다. 읽기만 할 때는 여러 스레드가 동시에 들어올 수 있다
-				{
-					std::shared_lock lock(mutex);
-					auto itr = indices.Find(_text);
-					if (itr != indices.end()) return itr->GetValue();
-				}
-
-				std::unique_lock lock(mutex);
-				// 잠금을 바꾸는 사이에 다른 스레드가 넣었을 수 있다
+				ScopedLock lock(mutex);
 				auto itr = indices.Find(_text);
 				return itr != indices.end() ? itr->GetValue() : Add(_text);
 			}
 
 			const String& GetString(UInt32 _index)
 			{
-				std::shared_lock lock(mutex);
+				ScopedLock lock(mutex);
 				return *strings[_index];
 			}
 
@@ -49,7 +39,7 @@ namespace Daydream
 				return index;
 			}
 
-			std::shared_mutex mutex;
+			Mutex mutex;    // 찾는 시간이 짧아서 읽기/쓰기 잠금보다 빠르다
 			Array<UniquePtr<String>> strings;       // 배열이 커져도 String의 주소는 그대로다
 			HashMap<StringView, UInt32> indices;    // 키는 strings 안의 글자를 가리킨다
 		};
