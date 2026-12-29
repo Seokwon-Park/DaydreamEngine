@@ -140,6 +140,7 @@
     <ClInclude Include="Source\Base\Time\TimeStep.h" />
     <ClInclude Include="Source\Base\TypeCast.h" />
     <ClInclude Include="Source\Base\Unicode.h" />
+    <ClInclude Include="Source\Base\WideString.h" />
     <ClInclude Include="Source\Base\Wrappers.h" />
     <ClInclude Include="Source\Daydream.h" />
     <ClInclude Include="Source\Daydream\Asset\Asset.h" />

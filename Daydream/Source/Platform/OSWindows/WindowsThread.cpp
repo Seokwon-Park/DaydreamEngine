@@ -41,7 +41,7 @@ namespace Daydream
 
 	void Thread::Run()
 	{
-		SetThreadDescription(GetCurrentThread(), StringToWide(name).c_str());
+		SetThreadDescription(GetCurrentThread(), StringToWide(name).CStr());
 		function();
 	}
 }

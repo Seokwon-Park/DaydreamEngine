@@ -216,18 +216,18 @@ namespace Daydream
 		// 3. 컴파일 인자 구성
 		Array<LPCWSTR> args;
 
-		WideString target = GraphicsUtility::GetShaderTargetNameW(_type, L"6_0");
-		WideString entryPoint = GraphicsUtility::GetShaderEntryPointNameW(_type);
+		WideString target = StringToWide(GraphicsUtility::GetShaderTargetName(_type, "6_0"));
+		WideString entryPoint = StringToWide(GraphicsUtility::GetShaderEntryPointName(_type));
 		WideString fileName = _filePath.ToWString();
 
 		// 파일 이름을 알아야 #include를 그 파일 위치 기준으로 찾고, 에러에도 이름이 나온다
-		args.Add(fileName.c_str());
+		args.Add(fileName.CStr());
 
 		// 기본 옵션
 		args.Add(L"-T");
-		args.Add(target.c_str());
+		args.Add(target.CStr());
 		args.Add(L"-E");
-		args.Add(entryPoint.c_str());
+		args.Add(entryPoint.CStr());
 		args.Add(L"-O3");
 		args.Add(L"-Wno-ignored-attributes");
 
@@ -279,18 +279,18 @@ namespace Daydream
 		// 3. 컴파일 인자 구성
 		Array<const wchar_t*> args;
 
-		WideString target = GraphicsUtility::GetShaderTargetNameW(_type, L"6_0");
-		WideString entryPoint = GraphicsUtility::GetShaderEntryPointNameW(_type);
+		WideString target = StringToWide(GraphicsUtility::GetShaderTargetName(_type, "6_0"));
+		WideString entryPoint = StringToWide(GraphicsUtility::GetShaderEntryPointName(_type));
 		WideString fileName = _filePath.ToWString();
 
 		// 파일 이름을 알아야 #include를 그 파일 위치 기준으로 찾고, 에러에도 이름이 나온다
-		args.Add(fileName.c_str());
+		args.Add(fileName.CStr());
 
 		// 기본 옵션
 		args.Add(L"-T");
-		args.Add(target.c_str());
+		args.Add(target.CStr());
 		args.Add(L"-E");
-		args.Add(entryPoint.c_str());
+		args.Add(entryPoint.CStr());
 		args.Add(L"-spirv");
 		args.Add(L"-fspv-reflect");
 		// vulkan이랑 뷰포트 y축 반대라서 뒤집기
@@ -696,7 +696,7 @@ namespace Daydream
 
 		// Preprocess only: this pulls in the includes and removes comments and disabled code.
 		WideString fileName = _filePath.ToWString();
-		LPCWSTR args[] = { fileName.c_str(), L"-P" };
+		LPCWSTR args[] = { fileName.CStr(), L"-P" };
 		Array<ShaderSourceFile> sources;
 		IncludeHandler includeHandler(utils.Get(), sources);
 

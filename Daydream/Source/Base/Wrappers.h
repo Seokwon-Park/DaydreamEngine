@@ -29,7 +29,6 @@ namespace Daydream
 	using DreamTL::String;
 	using DreamTL::StringView;
 	using DreamTL::ToString; // 숫자를 문자열로
-	using WideString = std::wstring;
 
 	// 라이브러리와 주고받는 곳에서만 쓴다. 엔진 안에서는 String과 StringView를 쓸 것
 	inline String ToString(std::string_view _view) { return String(_view.data(), static_cast<String::SizeType>(_view.size())); }

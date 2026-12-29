@@ -19,6 +19,12 @@ static bool Is(const Path& _path, StringView _expected)
 	return isSame;
 }
 
+// 길이까지 비교한다
+static bool IsSame(const WideString& _text, std::wstring_view _expected)
+{
+	return std::wstring_view(_text.CStr(), _text.Size()) == _expected;
+}
+
 TEST(Path, Separators)
 {
 	CHECK(Is("Asset\\Model\\a.fbx", "Asset/Model/a.fbx"));
@@ -124,21 +130,21 @@ TEST(Path, Unicode)
 {
 	const Path path = "Asset/한글/😀.png";
 	CHECK(path.GetFileName() == "😀.png");
-	CHECK(path.ToWString() == L"Asset/한글/😀.png");
+	CHECK(IsSame(path.ToWString(), L"Asset/한글/😀.png"));
 
-	const WideString wide = L"é한😀";
-	const String text = WideToString(wide.c_str(), wide.size());
+	const std::wstring_view wide = L"é한😀";
+	const String text = WideToString(wide.data(), wide.size());
 	CHECK(text == "é한😀");
-	CHECK(StringToWide(text) == wide);
+	CHECK(IsSame(StringToWide(text), wide));
 }
 
 TEST(Path, BrokenUnicode)
 {
 	// 잘못된 바이트가 있어도 예외나 범위 밖 읽기가 없어야 한다
-	CHECK(StringToWide("\xC7\xD1.png").ends_with(L".png")); // CP949로 쓴 "한.png"
-	CHECK(StringToWide("a\xED\x95") == L"a\xFFFD\xFFFD");    // 중간에 끊긴 글자
-	CHECK(StringToWide("\xC0\xAF") == L"\xFFFD\xFFFD");      // 길게 쓴 '/'
-	CHECK(StringToWide("\xF8\x88\x80\x80") == L"\xFFFD\xFFFD\xFFFD\xFFFD");
+	CHECK(IsSame(StringToWide("\xC7\xD1.png"), L"\xFFFD\xFFFD.png")); // CP949로 쓴 "한.png"
+	CHECK(IsSame(StringToWide("a\xED\x95"), L"a\xFFFD\xFFFD"));    // 중간에 끊긴 글자
+	CHECK(IsSame(StringToWide("\xC0\xAF"), L"\xFFFD\xFFFD"));      // 길게 쓴 '/'
+	CHECK(IsSame(StringToWide("\xF8\x88\x80\x80"), L"\xFFFD\xFFFD\xFFFD\xFFFD"));
 
 	CHECK(IsValidUtf8("") && IsValidUtf8("Asset/한글/😀.png"));
 	CHECK(!IsValidUtf8("\xC7\xD1.png") && !IsValidUtf8("a\xED\x95") && !IsValidUtf8("\xC0\xAF"));
@@ -149,6 +155,36 @@ TEST(Path, BrokenUnicode)
 	{
 		const wchar_t lone[] = { L'a', static_cast<wchar_t>(0xD83D), L'b' };
 		const String text = WideToString(lone, 3);
-		CHECK(StringToWide(text) == WideString(lone, 3));
+		CHECK(IsSame(StringToWide(text), std::wstring_view(lone, 3)));
 	}
+}
+
+TEST(WideString, Buffer)
+{
+	WideString text;
+	CHECK(text.Size() == 0 && text.CStr()[0] == L'\0');
+	CHECK(IsSame(WideString(0), L""));
+	CHECK(IsSame(StringToWide(""), L""));
+
+	text.Append(L'a');
+	text.Append(L'b');
+	CHECK(IsSame(text, L"ab") && text.CStr()[2] == L'\0');
+
+	// 운영체제에 넘기는 버퍼처럼 넉넉하게 만들고, 쓴 만큼으로 줄인다
+	WideString buffer(5);
+	CHECK(buffer.Size() == 5 && buffer.CStr()[0] == L'\0' && buffer.CStr()[5] == L'\0');
+	for (UInt32 i = 0; i < 5; i++) buffer.Data()[i] = L'x';
+	buffer.Resize(2);
+	CHECK(IsSame(buffer, L"xx") && buffer.CStr()[2] == L'\0');
+	buffer.Resize(4);
+	CHECK(IsSame(buffer, std::wstring_view(L"xx\0\0", 4)) && buffer.CStr()[4] == L'\0');
+	buffer.Resize(0);
+	CHECK(IsSame(buffer, L""));
+	buffer.Append(L'y');
+	CHECK(IsSame(buffer, L"y"));
+
+	const WideString copy = text;
+	const WideString moved = Move(text);
+	CHECK(IsSame(copy, L"ab") && IsSame(moved, L"ab"));
+	CHECK(IsSame(text, L""));
 }

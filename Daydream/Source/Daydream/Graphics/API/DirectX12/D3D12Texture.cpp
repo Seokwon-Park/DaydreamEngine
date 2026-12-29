@@ -1,6 +1,7 @@
 #include "DaydreamPCH.h"
 #include "D3D12Texture.h"
 
+#include "Base/Unicode.h"
 #include "D3D12Utility.h"
 
 namespace Daydream
@@ -41,8 +42,6 @@ namespace Daydream
 			allocation.GetAddressOf(),
 			IID_PPV_ARGS(texture.GetAddressOf()));
 
-		std::wstring tmp = L"Texture2D" + std::to_wstring(_desc.width);
-
 		if (_desc.type == TextureType::TextureCube)
 			texture->SetName(L"TextureCube");
 		else if (_desc.type == TextureType::TextureCubeArray)
@@ -50,7 +49,7 @@ namespace Daydream
 		else if (_desc.type == TextureType::Texture2DArray)
 			texture->SetName(L"Texture2DArray");
 		else
-			texture->SetName(tmp.c_str());
+			texture->SetName(StringToWide("Texture2D" + ToString(_desc.width)).CStr());
 		
 
 

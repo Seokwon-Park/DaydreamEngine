@@ -402,28 +402,6 @@ namespace Daydream
 			return nullptr;
 		}
 
-		WideString GraphicsUtility::GetShaderEntryPointNameW(ShaderType _type)
-		{
-			switch (_type)
-			{
-			case ShaderType::None:
-			{
-				DAYDREAM_CORE_ASSERT(false, "Invalid type");
-				return nullptr;
-			}
-			case ShaderType::Vertex:	return L"VSMain";
-			case ShaderType::Hull:		return L"HSMain";
-			case ShaderType::Domain:	return L"DSMain";
-			case ShaderType::Geometry:	return L"GSMain";
-			case ShaderType::Pixel:		return L"PSMain";
-			case ShaderType::Compute:	return L"CSMain";
-			default:
-				break;
-			}
-			DAYDREAM_CORE_ASSERT(false, "Invalid type");
-			return nullptr;
-		}
-
 		String GetShaderTargetName(ShaderType _type, String _version)
 		{
 			switch (_type)
@@ -439,28 +417,6 @@ namespace Daydream
 			case ShaderType::Geometry:	return "gs_" + _version;
 			case ShaderType::Pixel:		return "ps_" + _version;
 			case ShaderType::Compute:	return "cs_" + _version;
-			default:
-				break;
-			}
-			DAYDREAM_CORE_ASSERT(false, "Invalid type");
-			return nullptr;
-		}
-
-		WideString GetShaderTargetNameW(ShaderType _type, WideString _version)
-		{
-			switch (_type)
-			{
-			case ShaderType::None:
-			{
-				DAYDREAM_CORE_ASSERT(false, "Invalid type");
-				return nullptr;
-			}
-			case ShaderType::Vertex:	return L"vs_" + _version;
-			case ShaderType::Hull:		return L"hs_" + _version;
-			case ShaderType::Domain:	return L"ds_" + _version;
-			case ShaderType::Geometry:	return L"gs_" + _version;
-			case ShaderType::Pixel:		return L"ps_" + _version;
-			case ShaderType::Compute:	return L"cs_" + _version;
 			default:
 				break;
 			}

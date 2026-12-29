@@ -83,7 +83,7 @@ namespace Daydream
 	WideString StringToWide(StringView _text)
 	{
 		WideString result;
-		result.reserve(_text.Size());
+		result.Reserve(_text.Size());
 		for (UInt32 i = 0; i < _text.Size();)
 		{
 			bool isValid = false;
@@ -92,12 +92,12 @@ namespace Daydream
 			{
 				if (ch >= 0x10000)
 				{
-					result.push_back(static_cast<wchar_t>(0xD800 + ((ch - 0x10000) >> 10)));
-					result.push_back(static_cast<wchar_t>(0xDC00 + ((ch - 0x10000) & 0x3FF)));
+					result.Append(static_cast<wchar_t>(0xD800 + ((ch - 0x10000) >> 10)));
+					result.Append(static_cast<wchar_t>(0xDC00 + ((ch - 0x10000) & 0x3FF)));
 					continue;
 				}
 			}
-			result.push_back(static_cast<wchar_t>(ch));
+			result.Append(static_cast<wchar_t>(ch));
 		}
 		return result;
 	}
@@ -120,9 +120,9 @@ namespace Daydream
 		const int length = MultiByteToWideChar(CP_ACP, MB_ERR_INVALID_CHARS, _text.Data(), size, nullptr, 0);
 		if (length <= 0) return String();
 
-		WideString wide(static_cast<size_t>(length), L'\0');
-		MultiByteToWideChar(CP_ACP, MB_ERR_INVALID_CHARS, _text.Data(), size, wide.data(), length);
-		return WideToString(wide.c_str(), wide.size());
+		WideString wide(static_cast<UInt32>(length));
+		MultiByteToWideChar(CP_ACP, MB_ERR_INVALID_CHARS, _text.Data(), size, wide.Data(), length);
+		return WideToString(wide.CStr(), wide.Size());
 #else
 		return String();
 #endif

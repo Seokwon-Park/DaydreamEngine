@@ -1,5 +1,6 @@
 #pragma once
 
+#include "Base/WideString.h"
 #include "Base/Wrappers.h"
 
 namespace Daydream
