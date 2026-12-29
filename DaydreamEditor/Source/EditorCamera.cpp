@@ -83,6 +83,12 @@ namespace Daydream
 		UpdateViewMatrix();
 	}
 
+	void EditorCamera::SetRotation(Vector3 _rotation)
+	{
+		transform.rotation = _rotation;
+		UpdateViewMatrix();
+	}
+
 	void EditorCamera::UpdateAspectRatio(UInt32 _width, UInt32 _height)
 	{
 		aspectRatio = static_cast<Float32>(_width) / _height;

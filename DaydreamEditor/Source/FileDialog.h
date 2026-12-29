@@ -41,6 +41,10 @@ namespace Daydream
 
 		const Path& GetLastFolder() const { return lastFolder; }   // 마지막으로 파일을 고른 폴더
 		void SetLastFolder(const Path& _folder) { lastFolder = _folder; }
+
+		FileOrder GetOrder() const { return static_cast<FileOrder>(sort.column); }
+		bool IsOrderDescending() const { return sort.descending; }
+		void SetOrder(FileOrder _order, bool _isDescending) { sort = { static_cast<int>(_order), _isDescending }; }   // 다음에 띄울 때부터 적용된다
 	private:
 		bool OpenFolder(const Path& _folder);   // 읽지 못하면 보던 폴더에 남는다
 		void ReadItems();

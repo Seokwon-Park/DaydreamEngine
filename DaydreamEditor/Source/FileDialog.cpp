@@ -101,7 +101,7 @@ namespace Daydream
 			}
 			items = Move(folders);
 		}
-		SortFileList(items, static_cast<FileOrder>(sort.column), sort.descending);
+		SortFileList(items, GetOrder(), IsOrderDescending());
 	}
 
 	void FileDialog::RefreshIfChanged(Float32 _deltaTime)
@@ -292,7 +292,7 @@ namespace Daydream
 			.sort = &sort,
 			.page = ToStdView(page),
 		});
-		if (table.IsSortChanged()) SortFileList(items, static_cast<FileOrder>(sort.column), sort.descending);
+		if (table.IsSortChanged()) SortFileList(items, GetOrder(), IsOrderDescending());
 
 		const int count = static_cast<int>(items.Size());
 		int selectedRow = -1;

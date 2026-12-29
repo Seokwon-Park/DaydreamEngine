@@ -75,11 +75,13 @@ namespace Daydream
 		AssetManager& assetManager;
 		Input input;
 		Reverie::Context& gui;
+		ConsolePanel& consolePanel;
 		Function<void()> requestExit;   // 물을 것을 다 물은 뒤에 부른다
 
 		bool isTestOpen = true;
 		bool keepsSettings = false;
 		EditorSettings savedSettings;       // 파일에 있는 것
+		Optional<SavedCamera> startCamera;  // 지난번에 보던 자리. 처음 여는 씬이 그때의 씬이면 쓴다
 		Float32 timeUntilSave = 0.0f;
 		Float32 smoothedFrameTime = 0.0f;
 

@@ -19,7 +19,7 @@ namespace Daydream
 	}
 
 	Editor::Editor(Engine& _engine, ConsolePanel& _consolePanel, const ComponentList& _components, const EditorSettings& _settings, bool _keepsSettings)
-		: window(_engine.GetWindow()), renderer(_engine.GetRenderer()), assetManager(_engine.GetAssetManager()), input(_engine.GetWindow()), gui(_engine.GetGuiContext()), requestExit([&_engine]() { _engine.RequestExit(); }), keepsSettings(_keepsSettings), savedSettings(_settings), workspace(_components)
+		: window(_engine.GetWindow()), renderer(_engine.GetRenderer()), assetManager(_engine.GetAssetManager()), input(_engine.GetWindow()), gui(_engine.GetGuiContext()), consolePanel(_consolePanel), requestExit([&_engine]() { _engine.RequestExit(); }), keepsSettings(_keepsSettings), savedSettings(_settings), startCamera(_settings.camera), workspace(_components)
 	{
 		editorCamera = MakeUnique<EditorCamera>();
 		editorCamera->SetPosition({ 0.0f,0.0f,-2.0f });
@@ -31,8 +31,11 @@ namespace Daydream
 		sceneHierarchyPanel = MakeUnique<SceneHierarchyPanel>(workspace, commandMenu);
 		assetBrowserPanel = MakeUnique<AssetBrowserPanel>(assetManager);
 		assetBrowserPanel->SetSceneOpener([this](const Path& _path) { OpenSceneAfterSaving(_path); });
+		if (!_settings.assetFolder.IsEmpty()) assetBrowserPanel->SetCurrentFolder(_settings.assetFolder);
+		consolePanel.SetMinimumLevel(_settings.consoleLevel);
 		fileDialog = MakeUnique<FileDialog>(dialogs);
 		if (!_settings.lastFolder.IsEmpty()) fileDialog->SetLastFolder(_settings.lastFolder);
+		fileDialog->SetOrder(_settings.fileOrder, _settings.isFileOrderDescending);
 		renderGraphPanel = MakeUnique<RenderGraphPanel>(*sceneRenderer->GetRenderGraph());
 
 		editorPanels.Add(&_consolePanel);
@@ -70,7 +73,8 @@ namespace Daydream
 		DrawGui();
 
 		timeUntilSave -= _deltaTime;
-		if (timeUntilSave <= 0.0f && gui.GetActiveId() == Reverie::InvalidWidgetId)   // 창을 끄는 중이면 놓을 때까지 기다린다
+		// 창이나 카메라를 움직이는 중이면 놓을 때까지 기다린다
+		if (timeUntilSave <= 0.0f && gui.GetActiveId() == Reverie::InvalidWidgetId && !viewportPanel->IsControllingCamera())
 		{
 			SaveSettingsIfChanged();
 			timeUntilSave = SaveInterval;
@@ -87,6 +91,11 @@ namespace Daydream
 			.isRenderGraphOpen = renderGraphPanel->IsOpen(),
 			.isTestOpen = isTestOpen,
 			.lastFolder = fileDialog->GetLastFolder(),
+			.fileOrder = fileDialog->GetOrder(),
+			.isFileOrderDescending = fileDialog->IsOrderDescending(),
+			.assetFolder = assetBrowserPanel->GetCurrentFolder(),
+			.consoleLevel = consolePanel.GetMinimumLevel(),
+			.camera = SavedCamera{ scenePath, editorCamera->GetPosition(), editorCamera->GetRotation() },
 		};
 	}
 
@@ -111,6 +120,12 @@ namespace Daydream
 			return false;
 		}
 		SetScene(Move(scene), _path);
+		if (startCamera && startCamera->scene == _path)
+		{
+			editorCamera->SetPosition(startCamera->position);
+			editorCamera->SetRotation(startCamera->rotation);
+		}
+		startCamera = {};
 		DAYDREAM_INFO("Opened {0}", _path.ToString());
 		return true;
 	}
