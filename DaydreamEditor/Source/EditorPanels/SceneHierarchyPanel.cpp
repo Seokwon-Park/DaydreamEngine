@@ -12,9 +12,14 @@ namespace Daydream
 		};
 
 		// 이름은 겹칠 수 있고 바뀌기도 하므로 핸들을 ID로 쓴다
+		std::string GetIdLabel(Entity _entity)
+		{
+			return "###" + std::to_string(_entity.value);
+		}
+
 		std::string GetLabel(const Scene& _scene, Entity _entity)
 		{
-			return std::string(GetDisplayName(_scene, _entity).CStr()) + "###" + std::to_string(_entity.value);
+			return GetDisplayName(_scene, _entity).CStr() + GetIdLabel(_entity);
 		}
 	}
 
@@ -71,74 +76,90 @@ namespace Daydream
 			parentChange = ParentChange{ dropped->entity, Entity{} };
 		}
 
-		if (!searchQuery.empty())
+		rows.Clear();
+		selectedRow = -1;
+		if (searchQuery.empty())
 		{
-			DrawSearchResult(_gui, scene->rootEntities);
+			CollectRows(_gui, scene->rootEntities, 0, -1);
 		}
 		else
 		{
-			for (const Entity entity : scene->rootEntities)
-			{
-				DrawEntity(_gui, entity);
-			}
+			CollectSearchResult(scene->rootEntities);
+		}
+		for (const int i : Reverie::ListRows(_gui, static_cast<int>(rows.Size()), { .selected = selectedRow }))
+		{
+			DrawRow(_gui, rows[i]);
 		}
 
 		// 줄이 가득 차도 빈 곳을 누르거나 거기에 놓을 수 있게 남겨 둔다
 		const Reverie::BoxScope space(_gui, { .width = Reverie::Size::Grow(), .height = Reverie::Size::Fixed(24.0f) });
 	}
 
-	void SceneHierarchyPanel::DrawEntity(Reverie::Context& _gui, Entity _entity)
+	void SceneHierarchyPanel::CollectRows(const Reverie::Context& _gui, const Array<Entity>& _entities, int _depth, int _parent)
 	{
-		const Array<Entity>& children = scene->store.Find<HierarchyComponent>(_entity)->children;
-		const bool isLeaf = children.IsEmpty() || !searchQuery.empty();
-
-		const std::string label = GetLabel(*scene, _entity);
-		const Reverie::TreeScope node(_gui, label, { .selected = _entity == selectedEntity, .leaf = isLeaf });
-		Reverie::DragSource(_gui, EntityDrag{ _entity }, label);
-
-		const auto canBeChild = [this, _entity](const EntityDrag& _drag)
+		for (const Entity entity : _entities)
+		{
+			const Array<Entity>& children = scene->store.Find<HierarchyComponent>(entity)->children;
+			const int row = static_cast<int>(rows.Size());
+			AddRow({ entity, _depth, _parent, children.IsEmpty() });
+			if (!children.IsEmpty() && _gui.IsExpanded(_gui.GetId(GetIdLabel(entity))))
 			{
-				return scene->store.IsAlive(_drag.entity) && GetParent(*scene, _drag.entity) != _entity && !IsInside(*scene, _entity, _drag.entity);
-			};
-		if (const auto dropped = Reverie::DropTarget<EntityDrag>(_gui, canBeChild))
-		{
-			parentChange = ParentChange{ dropped->entity, _entity };
-			_gui.SetExpanded(node.GetId(), true); // 접힌 줄에 놓아도 어디로 갔는지 보인다
-		}
-
-		if (node.IsClicked())
-		{
-			selectedEntity = _entity;
-		}
-		if (node.IsDoubleClicked() && !isLeaf)
-		{
-			_gui.SetExpanded(node.GetId(), !_gui.IsExpanded(node.GetId()));
-		}
-		if (_gui.IsRightClicked(node.GetId()))
-		{
-			selectedEntity = _entity;
-			OpenMenu(_entity, node.GetId());
-		}
-
-		if (node)
-		{
-			for (const Entity child : children)
-			{
-				DrawEntity(_gui, child);
+				CollectRows(_gui, children, _depth + 1, row);
 			}
 		}
 	}
 
 	// 접힌 부모 안에 있어도 보이도록 찾은 것만 계층 없이 늘어놓는다
-	void SceneHierarchyPanel::DrawSearchResult(Reverie::Context& _gui, const Array<Entity>& _entities)
+	void SceneHierarchyPanel::CollectSearchResult(const Array<Entity>& _entities)
 	{
 		for (const Entity entity : _entities)
 		{
 			if (GetDisplayName(*scene, entity).Contains(searchQuery.c_str()))
 			{
-				DrawEntity(_gui, entity);
+				AddRow({ entity, 0, -1, true });
 			}
-			DrawSearchResult(_gui, scene->store.Find<HierarchyComponent>(entity)->children);
+			CollectSearchResult(scene->store.Find<HierarchyComponent>(entity)->children);
+		}
+	}
+
+	void SceneHierarchyPanel::AddRow(const Row& _row)
+	{
+		if (_row.entity == selectedEntity)
+		{
+			selectedRow = static_cast<int>(rows.Size());
+		}
+		rows.Add(_row);
+	}
+
+	void SceneHierarchyPanel::DrawRow(Reverie::Context& _gui, const Row& _row)
+	{
+		const Entity entity = _row.entity;
+		const std::string label = GetLabel(*scene, entity);
+		const Reverie::TreeScope node(_gui, label, { .selected = entity == selectedEntity, .leaf = _row.isLeaf, .depth = _row.depth, .parentRow = _row.parent });
+		Reverie::DragSource(_gui, EntityDrag{ entity }, label);
+
+		const auto canBeChild = [this, entity](const EntityDrag& _drag)
+			{
+				return scene->store.IsAlive(_drag.entity) && GetParent(*scene, _drag.entity) != entity && !IsInside(*scene, entity, _drag.entity);
+			};
+		if (const auto dropped = Reverie::DropTarget<EntityDrag>(_gui, canBeChild))
+		{
+			parentChange = ParentChange{ dropped->entity, entity };
+			_gui.SetExpanded(node.GetId(), true); // 접힌 줄에 놓아도 어디로 갔는지 보인다
+		}
+
+		if (node.IsClicked())
+		{
+			selectedEntity = entity;
+		}
+		if (node.IsDoubleClicked() && !_row.isLeaf)
+		{
+			_gui.SetExpanded(node.GetId(), !_gui.IsExpanded(node.GetId()));
+		}
+		if (_gui.IsRightClicked(node.GetId()))
+		{
+			selectedEntity = entity;
+			OpenMenu(entity, node.GetId());
 		}
 	}
 

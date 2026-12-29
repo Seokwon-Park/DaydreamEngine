@@ -95,12 +95,9 @@ namespace Daydream
 		const int count = folderCount + static_cast<int>(folder.files.Size());
 
 		const Reverie::Theme& theme = _gui.GetTheme();
-		const float rowHeight = _gui.GetPixelGrid().SnapLength(GetCellHeight(_gui) + CellGap);   // 화면에서 정수 픽셀이어야 줄 수를 곱해도 어긋나지 않는다
-
 		const std::string listName = "Files/" + std::string(ToStdView(currentPath.ToString()));   // 폴더마다 스크롤한 곳을 따로 기억한다
-		const Reverie::WidgetId listId = _gui.GetId(listName);
 
-		// 목록은 폴더를 바꾸면 새로 생겨서 첫 프레임의 크기를 모른다. 늘 있는 바깥 상자의 크기를 쓴다
+		// 목록은 폴더를 바꾸면 새로 생겨서 첫 프레임의 폭을 모른다. 늘 있는 바깥 상자의 폭을 쓴다
 		const Reverie::WidgetId areaId = _gui.GetId("FileArea");
 		const Reverie::Rect area = _gui.GetLayoutRect(areaId).value_or(Reverie::LayoutRect{}).rect;
 		const Reverie::BoxScope areaBox(_gui, { .width = Reverie::Size::Grow(), .height = Reverie::Size::Grow(), .style = { .clip = true } }, areaId);
@@ -109,30 +106,16 @@ namespace Daydream
 		const int columns = Math::Max(1, static_cast<int>(width / (CellWidth + CellGap)));
 		const int rows = (count + columns - 1) / columns;
 
-		// 보이는 줄만 만들고 나머지는 빈칸으로 자리만 잡는다. 키보드로 넘어갈 수 있게 위아래로 한 줄씩 더 만든다
-		const float maxScroll = Math::Max(0.0f, static_cast<float>(rows) * rowHeight + CellGap - area.h);
-		const float scroll = Math::Min(_gui.GetScroll(listId), maxScroll);
-		const int firstVisible = Math::Clamp(static_cast<int>(scroll / rowHeight), 0, rows);
-		const int first = Math::Max(0, firstVisible - 1);
-		const int end = Math::Min(rows, firstVisible + static_cast<int>(std::ceil(area.h / rowHeight)) + 2);
-
 		const Reverie::ScrollScope list(_gui, listName, { .padding = { CellGap, CellGap, 0.0f, 0.0f }, .style = { .background = theme.field, .border = theme.border, .rounding = theme.rounding } });
-		const auto addSpace = [&](int _rows)
-			{
-				const Reverie::BoxScope space(_gui, { .height = Reverie::Size::Fixed(static_cast<float>(_rows) * rowHeight) });
-			};
-
-		addSpace(first);
-		for (int row = first; row < end; ++row)
+		for (const int row : Reverie::ListRows(_gui, rows, { .rowHeight = GetCellHeight(_gui) + CellGap }))
 		{
-			const Reverie::BoxScope line(_gui, { .height = Reverie::Size::Fixed(rowHeight), .gap = CellGap });
+			const Reverie::BoxScope line(_gui, { .gap = CellGap });
 			for (int i = row * columns; i < Math::Min(count, (row + 1) * columns); ++i)
 			{
 				const bool isFolder = i < folderCount;
 				DrawEntry(_gui, isFolder ? folder.folders[i] : folder.files[i - folderCount], isFolder);
 			}
 		}
-		addSpace(rows - end);
 	}
 
 	void AssetBrowserPanel::DrawEntry(Reverie::Context& _gui, const Entry& _entry, bool _isFolder)

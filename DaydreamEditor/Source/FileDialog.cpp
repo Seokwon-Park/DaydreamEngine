@@ -1,7 +1,5 @@
 #include "FileDialog.h"
 
-#include <cmath>
-
 #include "EditorIcons.h"
 #include "ReverieGUI/ReverieGUI.h"
 
@@ -337,7 +335,6 @@ namespace Daydream
 
 		const Float32 rowHeight = GetRowHeight(_gui);
 		const std::string listName = "Files/" + ToStd(folder.ToString());   // 폴더마다 스크롤한 곳을 따로 기억한다
-		const Reverie::WidgetId listId = _gui.GetId(listName);
 		const Reverie::WidgetId areaId = _gui.GetId("FileArea");   // 목록은 폴더마다 새로 생기므로, 크기는 늘 있는 바깥 상자에서 얻는다
 		const Float32 areaHeight = _gui.GetLayoutRect(areaId).value_or(Reverie::LayoutRect{}).rect.h;
 		const int count = static_cast<int>(items.Size());
@@ -345,26 +342,20 @@ namespace Daydream
 		DrawListHeader(_gui, maxScroll > 0.0f);
 		const Reverie::BoxScope area(_gui, { .width = Reverie::Size::Grow(), .height = Reverie::Size::Grow(), .style = { .clip = true } }, areaId);
 
-		// 파일이 많아도 느려지지 않게 보이는 줄만 만들고 나머지는 빈칸으로 둔다. 방향키로 넘어갈 수 있게 위아래로 한 줄씩 더 만든다
-		const Float32 scroll = Math::Min(_gui.GetScroll(listId), maxScroll);
-		const int firstVisible = Math::Clamp(static_cast<int>(scroll / rowHeight), 0, count);
-		const int first = Math::Max(0, firstVisible - 1);
-		const int end = Math::Min(count, firstVisible + static_cast<int>(std::ceil(areaHeight / rowHeight)) + 2);
+		int selectedRow = -1;
+		for (int i = 0; i < count && selectedRow < 0; i++)
+		{
+			if (items[static_cast<UInt32>(i)].path == selected) selectedRow = i;
+		}
 
 		const FileListItem* activated = nullptr;
 		{
 			const Reverie::ScrollScope list(_gui, listName);
-			const auto addSpace = [&](int _rows)
-				{
-					const Reverie::BoxScope space(_gui, { .height = Reverie::Size::Fixed(static_cast<Float32>(_rows) * rowHeight) });
-				};
-			addSpace(first);
-			for (int i = first; i < end; i++)
+			for (const int i : Reverie::ListRows(_gui, count, { .rowHeight = rowHeight, .selected = selectedRow }))
 			{
 				const FileListItem& item = items[static_cast<UInt32>(i)];
 				if (DrawItem(_gui, item, rowHeight)) activated = &item;
 			}
-			addSpace(count - end);
 		}
 		if (activated == nullptr) return;
 

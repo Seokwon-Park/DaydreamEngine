@@ -26,9 +26,20 @@ namespace Daydream
 			Entity parent;   // 비어 있으면 루트로 옮긴다
 		};
 
+		// 펼쳐져서 목록에 나오는 엔티티 하나
+		struct Row
+		{
+			Entity entity;
+			int depth;
+			int parent;   // 부모가 있는 줄. 없으면 -1
+			bool isLeaf;
+		};
+
+		void CollectRows(const Reverie::Context& _gui, const Array<Entity>& _entities, int _depth, int _parent);
+		void CollectSearchResult(const Array<Entity>& _entities);
+		void AddRow(const Row& _row);
 		void DrawTree(Reverie::Context& _gui);
-		void DrawEntity(Reverie::Context& _gui, Entity _entity);
-		void DrawSearchResult(Reverie::Context& _gui, const Array<Entity>& _entities);
+		void DrawRow(Reverie::Context& _gui, const Row& _row);
 		void DrawMenu(Reverie::Context& _gui);
 		void OpenMenu(Entity _entity, Reverie::WidgetId _node);
 
@@ -44,5 +55,7 @@ namespace Daydream
 		Reverie::WidgetId menuNode = Reverie::InvalidWidgetId;   // 그 엔티티의 줄
 
 		std::string searchQuery;
+		Array<Row> rows;        // 매 프레임 다시 모은다. 위젯은 이 가운데 보이는 것만 만든다
+		int selectedRow = -1;   // 고른 엔티티가 접힌 부모 안에 있으면 -1
 	};
 }
