@@ -72,12 +72,26 @@ namespace Daydream
 			}
 			entry.isLink = type == DT_LNK;
 			entry.isDirectory = entry.isLink ? IsDirectory(entry.path) : type == DT_DIR;
+			entry.isHidden = name.StartsWith(".");
 			_outEntries.Add(Move(entry));
 		}
 
 		const bool isFinished = errno == 0;
 		closedir(directory);
 		return isFinished;
+	}
+
+	Array<Path> FileSystem::GetRootDirectories()
+	{
+		Array<Path> roots;
+		roots.Add("/");
+		return roots;
+	}
+
+	Path FileSystem::GetHomeDirectory()
+	{
+		const char* home = std::getenv("HOME");
+		return home != nullptr ? Path(home) : Path();
 	}
 
 	bool FileSystem::MakeSingleDirectory(const Path& _dirPath)

@@ -1,4 +1,4 @@
-# Base의 IO, Data, StringID, Threading, Scene과 에셋 파일만 따로 빌드해서 모든 플랫폼에서 테스트한다. 엔진 빌드는 premake가 한다.
+# Base의 IO, Data, StringID, Threading, Scene과 에셋 파일, 에디터의 파일 목록만 따로 빌드해서 모든 플랫폼에서 테스트한다. 엔진 빌드는 premake가 한다.
 #   cmake -S Tests/IO -B Build/IOTests
 #   cmake --build Build/IOTests --config Debug
 #   ctest --test-dir Build/IOTests -C Debug --output-on-failure
@@ -17,7 +17,9 @@ add_executable(IOTests
 	Source/ConditionVariableTests.cpp
 	Source/ThreadTests.cpp
 	Source/DataTests.cpp
+	Source/FileListTests.cpp
 	${DREAMTL}/Tests/Source/main.cpp
+	${ROOT}/DaydreamEditor/Source/FileList.cpp
 	${SOURCE}/Base/StringID.cpp
 	${SOURCE}/Base/Unicode.cpp
 	${SOURCE}/Base/Data/DataValue.cpp
@@ -71,6 +73,7 @@ foreach(target IOTests SceneTests)
 	target_compile_definitions(${target} PRIVATE $<$<CONFIG:Debug>:DAYDREAM_DEBUG>)
 	target_include_directories(${target} PRIVATE Stub ${SOURCE} ${DREAMTL}/Include ${DREAMTL}/Tests/Source ${DREAMECS}/Include)
 	target_include_directories(${target} SYSTEM PRIVATE ${ROOT}/Daydream/Vendor/DaydreamMath)
+	target_include_directories(${target} PRIVATE ${ROOT}/DaydreamEditor/Source)
 	if(MSVC)
 		target_compile_options(${target} PRIVATE /W4 /WX /utf-8 /permissive-)
 	else()

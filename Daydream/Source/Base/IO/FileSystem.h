@@ -17,6 +17,7 @@ namespace Daydream
 		Path path;
 		bool isDirectory = false;   // 폴더를 가리키는 심볼릭 링크도 true
 		bool isLink = false;
+		bool isHidden = false;      // Windows는 숨김 속성, 나머지는 이름이 '.'으로 시작하는 것
 	};
 
 	// 경로로 디스크를 다룬다. 예외를 던지지 않고, 실패하면 false나 빈 값을 돌려준다.
@@ -37,6 +38,10 @@ namespace Daydream
 		static Array<Path> GetDirectoryEntries(const Path& _dirPath);
 		// 링크로 연결된 폴더 안으로는 들어가지 않는다
 		static Array<Path> GetDirectoryEntriesRecursive(const Path& _dirPath);
+
+		// 폴더를 고르는 화면이 시작할 곳. Windows는 드라이브마다 하나("C:/")이고 나머지는 "/" 하나다
+		static Array<Path> GetRootDirectories();                             // Platform
+		static Path GetHomeDirectory();                                      // Platform. 알 수 없으면 빈 경로
 
 		// 없는 부모 폴더도 만든다. 끝났을 때 폴더가 있으면 true
 		static bool MakeDirectory(const Path& _dirPath);

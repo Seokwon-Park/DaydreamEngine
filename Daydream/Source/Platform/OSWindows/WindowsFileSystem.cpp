@@ -108,12 +108,34 @@ namespace Daydream
 			// 클라우드에만 있는 파일도 REPARSE_POINT라서 종류까지 확인한다
 			entry.isLink = (data.dwFileAttributes & FILE_ATTRIBUTE_REPARSE_POINT) != 0
 				&& (data.dwReserved0 == IO_REPARSE_TAG_SYMLINK || data.dwReserved0 == IO_REPARSE_TAG_MOUNT_POINT);
+			entry.isHidden = (data.dwFileAttributes & FILE_ATTRIBUTE_HIDDEN) != 0;
 			_outEntries.Add(Move(entry));
 		} while (FindNextFileW(find, &data));
 
 		const bool isFinished = GetLastError() == ERROR_NO_MORE_FILES;
 		FindClose(find);
 		return isFinished;
+	}
+
+	Array<Path> FileSystem::GetRootDirectories()
+	{
+		Array<Path> roots;
+		const DWORD drives = GetLogicalDrives();
+		for (UInt32 i = 0; i < 26; i++)
+		{
+			const char root[] = { static_cast<char>('A' + i), ':', '/', '\0' };
+			if (drives & (1u << i)) roots.Add(Path(root));
+		}
+		return roots;
+	}
+
+	Path FileSystem::GetHomeDirectory()
+	{
+		const DWORD needed = GetEnvironmentVariableW(L"USERPROFILE", nullptr, 0);
+		WideString home(needed, L'\0');
+		const DWORD length = needed > 0 ? GetEnvironmentVariableW(L"USERPROFILE", home.data(), needed) : 0;
+		if (length == 0 || length >= needed) return Path();
+		return Path(WideToString(home.c_str(), length));
 	}
 
 	bool FileSystem::MakeSingleDirectory(const Path& _dirPath)
