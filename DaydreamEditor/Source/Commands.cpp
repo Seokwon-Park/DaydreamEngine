@@ -53,6 +53,16 @@ namespace Daydream
 		return id;
 	}
 
+	EntityId CreateCamera(Workspace& _workspace, String& _outError)
+	{
+		SceneEdit edit(_workspace, "Create Camera");
+		const EntityId camera = CreateEntity(_workspace, "Camera", {}, _outError);
+		if (camera.IsNull() || !AddComponent(_workspace, camera, "Camera", _outError)) return {};
+
+		edit.Finish();
+		return camera;
+	}
+
 	bool DeleteEntity(Workspace& _workspace, EntityId _entity, String& _outError)
 	{
 		const Entity entity = Find(_workspace, _entity, _outError);

@@ -3,6 +3,7 @@
 #include <Daydream.h>
 #include "Base/Data/DataValue.h"
 #include "DialogQueue.h"
+#include "CommandMenu.h"
 #include "EditorCommandList.h"
 #include "FileDialog.h"
 #include "EditorPanels/SceneHierarchyPanel.h"
@@ -39,18 +40,26 @@ namespace Daydream
 		void NewScene();   // 빛과 하늘만 있는 씬
 		void Exit();       // 저장하지 않은 변경이 있으면 먼저 묻는다
 
+		const EditorCommandList& GetCommands() const { return commands; }
+
 		// 씬을 갱신하고 그린 뒤 패널을 그린다. Engine의 BeginFrame과 EndFrame 사이에서 부른다
 		void Update(Float32 _deltaTime);
 	private:
 		void SetScene(Scene _scene, const Path& _path);
-		bool SaveScene();
-		bool SaveSceneTo(const Path& _path);   // 성공하면 그 뒤로는 _path에 저장한다
+		bool SaveScene(const Path& _path, String& _error);   // 성공하면 그 뒤로는 _path에 저장한다
+		void ShowSaveError(const String& _error);
 		void ChooseSceneToOpen();
 		void ChooseWhereToSaveScene();
 		void OpenSceneAfterSaving(const Path& _path);   // 저장하지 않은 변경이 있으면 먼저 묻는다. 실패하면 알린다
 		bool HasUnsavedChanges() const;
 		void DoAfterSaving(Function<void()> _action);   // 저장하지 않은 변경이 있으면 먼저 묻는다. 다음 프레임이 시작할 때 한다
+		// EditorCommands.cpp
 		void AddCommands();
+		void AddFileCommands();
+		void AddAssetCommands();
+		void AddGizmoCommands();
+		void AddViewCommands();
+
 		void UpdateScene(Float32 _deltaTime);
 		void DrawGui();
 
@@ -96,12 +105,13 @@ namespace Daydream
 		SharedPtr<Mesh> cubeMesh;
 				
 		Workspace workspace;
-		EditorCommandList commands;   // 메뉴와 단축키로 할 수 있는 것
+		EditorCommandList commands;
 		Path scenePath;          // 저장할 곳. 새 씬이면 아직 파일이 없다
 		DataValue savedScene;    // 마지막으로 열거나 저장했을 때의 내용
 
 		Function<void()> nextAction;      // 패널을 그리는 도중에 씬이 바뀌지 않게 미룬 일
 		DialogQueue dialogs;
+		CommandMenu commandMenu{ commands, workspace, dialogs };
 		UniquePtr<FileDialog> fileDialog;
 
 		UniquePtr<EditorCamera> editorCamera;

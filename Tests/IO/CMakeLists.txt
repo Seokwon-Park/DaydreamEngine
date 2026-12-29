@@ -47,8 +47,13 @@ add_executable(SceneTests
 	Source/AssetFileTests.cpp
 	Source/UndoTests.cpp
 	Source/CommandTests.cpp
+	Source/CommandListTests.cpp
+	Source/CommandScriptTests.cpp
 	${DREAMTL}/Tests/Source/main.cpp
 	${ROOT}/DaydreamEditor/Source/Commands.cpp
+	${ROOT}/DaydreamEditor/Source/CommandScript.cpp
+	${ROOT}/DaydreamEditor/Source/EditorCommandList.cpp
+	${ROOT}/DaydreamEditor/Source/SceneCommands.cpp
 	${ROOT}/DaydreamEditor/Source/SceneEdit.cpp
 	${ROOT}/DaydreamEditor/Source/Workspace.cpp
 	${SOURCE}/Base/Unicode.cpp
@@ -89,6 +94,7 @@ foreach(target IOTests SceneTests)
 		endif()
 	endif()
 endforeach()
+target_include_directories(SceneTests PRIVATE ${ROOT}/Daydream/Vendor/ReverieGUI/Include)   # 단축키의 헤더만 쓴다
 if(MSVC)
 	target_compile_options(SceneTests PRIVATE /wd4201)   # Color.h의 이름 없는 구조체
 endif()

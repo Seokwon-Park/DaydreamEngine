@@ -1,0 +1,148 @@
+#include "Editor.h"
+
+#include "Commands.h"
+#include "EditorIcons.h"
+#include "SceneCommands.h"
+
+namespace Daydream
+{
+	void Editor::AddCommands()
+	{
+		commands.Add("ListCommands", [this](CommandCall& _call)
+			{
+				_call.result = commands.Describe();
+				return true;
+			})
+			.Description("List the commands and their arguments.");
+
+		AddFileCommands();
+		AddSceneCommands(commands, workspace);
+		AddAssetCommands();
+		AddGizmoCommands();
+		AddViewCommands();
+		commands.CheckShortcuts();
+	}
+
+	void Editor::AddFileCommands()
+	{
+		commands.Add("NewSceneAfterSaving", [this] { DoAfterSaving([this] { NewScene(); }); })
+			.Label("New Scene")
+			.Shortcut("Ctrl+N")
+			.WaitsForUser();
+		commands.Add("ChooseSceneToOpen", [this] { ChooseSceneToOpen(); })
+			.Label("Open Scene...")
+			.Shortcut("Ctrl+O")
+			.WaitsForUser();
+		commands.Add("ChooseWhereToSaveScene", [this] { ChooseWhereToSaveScene(); })
+			.Label("Save Scene As...")
+			.Shortcut("Ctrl+Shift+S")
+			.WaitsForUser();
+		commands.Add("ExitAfterSaving", [this] { Exit(); })
+			.Label("Exit")
+			.WaitsForUser();
+
+		commands.Add("SaveScene", [this](CommandCall& _call)
+			{
+				const String& path = _call.GetString("path");
+				return SaveScene(path.IsEmpty() ? scenePath : Path(path), _call.error);
+			})
+			.Shortcut("Ctrl+S")
+			.OptionalParameter("path", ParameterType::String, "Without it the scene is saved to the file it is from.")
+			.Description("Save the scene to a file, like \"Asset/Scene/Room.ddscene\". It replaces the file.");
+
+		// 열려 있던 씬을 버리므로 패널을 그리는 동안에는 부르지 않는다
+		const auto canDiscard = [this](CommandCall& _call)
+			{
+				if (_call.GetBool("discardChanges") || !HasUnsavedChanges()) return true;
+				_call.error = "the scene has unsaved changes. Save it or set discardChanges to true";
+				return false;
+			};
+		commands.Add("NewScene", [this, canDiscard](CommandCall& _call)
+			{
+				if (!canDiscard(_call)) return false;
+				NewScene();
+				return true;
+			})
+			.OptionalParameter("discardChanges", ParameterType::Bool, "Without it the command fails if there are unsaved changes.")
+			.Description("Start a scene with only a light and a sky.");
+		commands.Add("OpenScene", [this, canDiscard](CommandCall& _call)
+			{
+				return canDiscard(_call) && OpenScene(_call.GetString("path"), _call.error);
+			})
+			.Parameter("path", ParameterType::String)
+			.OptionalParameter("discardChanges", ParameterType::Bool, "Without it the command fails if there are unsaved changes.")
+			.Description("Open a scene file.");
+	}
+
+	void Editor::AddAssetCommands()
+	{
+		commands.Add("ListAssets", [this](CommandCall& _call)
+			{
+				_call.result = DataValue::MakeList();
+				for (const AssetType type : { AssetType::Model, AssetType::Mesh, AssetType::Material, AssetType::Texture2D, AssetType::Scene })
+				{
+					for (const AssetMetadata& asset : assetManager.GetAssetsByType(type))
+					{
+						DataValue item;
+						item.Set("type", GetAssetTypeName(type));
+						item.Set("path", asset.filePath.ToString());
+						item.Set("handle", asset.handle.ToString());
+						_call.result.Add(Move(item));
+					}
+				}
+				return true;
+			})
+			.Description("List the models, meshes, materials, textures and scenes with their paths and handles. Fields and commands take the handle.");
+
+		commands.Add("CreateEntityFromModel", [this](CommandCall& _call)
+			{
+				const EntityId entity = CreateEntityFromModel(workspace, assetManager, _call.GetAsset("model"), _call.error);
+				if (entity.IsNull()) return false;
+				_call.result.Set("entity", entity.ToString());
+				return true;
+			})
+			.Parameter("model", ParameterType::Asset)
+			.Description("Create the entities of a model at the top level and select the topmost one.");
+	}
+
+	void Editor::AddGizmoCommands()
+	{
+		const auto add = [this](const char* _name, GizmoMode _mode, Reverie::Shortcut _shortcut, const char* _description)
+			{
+				commands.Add(_name, [this, _mode] { viewportPanel->SetGizmoMode(_mode); })
+					.Shortcut(_shortcut)
+					.EnabledIf([this] { return !viewportPanel->IsControllingCamera(); })   // 카메라를 움직이는 동안 W와 E는 카메라의 키다
+					.Description(_description);
+			};
+		add("HideGizmo", GizmoMode::None, "Q", "Show no gizmo on the selected entity.");
+		add("MoveGizmo", GizmoMode::Translate, "W", "Show the gizmo that moves the selected entity.");
+		add("RotateGizmo", GizmoMode::Rotate, "E", "Show the gizmo that rotates the selected entity.");
+		add("ScaleGizmo", GizmoMode::Scale, "R", "Show the gizmo that scales the selected entity.");
+	}
+
+	void Editor::AddViewCommands()
+	{
+		commands.Add("WaitFrames", [](CommandCall& _call)
+			{
+				_call.framesToWait = _call.GetCount("count");
+				return true;
+			})
+			.Parameter("count", ParameterType::Count)
+			.Description("Draw this many frames before the next command.");
+
+		commands.Add("ShowRenderGraph", [this] { renderGraphPanel->SetOpen(!renderGraphPanel->IsOpen()); })
+			.Label("Render Graph")
+			.CheckedIf([this] { return renderGraphPanel->IsOpen(); })
+			.Description("Show or hide the Render Graph window.");
+		commands.Add("ShowTest", [this] { isTestOpen = !isTestOpen; })
+			.Label("Test")
+			.CheckedIf([this] { return isTestOpen; })
+			.Description("Show or hide the Test window with the frame rate and the shadow map.");
+		commands.Add("ToggleVSync", [this] { renderer.SetVSync(window, !window.IsVSync()); })
+			.Label("VSync")
+			.CheckedIf([this] { return window.IsVSync(); })
+			.Description("Turn vertical sync on or off.");
+		commands.Add("ResetLayout", [this] { SetDefaultDockLayout(gui); })
+			.Description("Put the windows back in their default places.");
+	}
+}

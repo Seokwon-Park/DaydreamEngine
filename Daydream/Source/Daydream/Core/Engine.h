@@ -49,6 +49,7 @@ namespace Daydream
 		// 엔진이 처리하고 남은 이벤트를 받는다. 창 메시지를 처리하는 동안 불린다
 		void SetEventCallback(EventCallback _callback) { eventCallback = Move(_callback); }
 
+		UInt32 GetFrameCount() const { return drawnFrameCount; }   // 지금까지 그린 프레임
 		Float32 GetDeltaTime() const { return timeStep.GetDeltaTime(); }
 		DaydreamWindow& GetWindow() { return *window; }
 		RenderDevice& GetRenderDevice() { return *renderDevice; }

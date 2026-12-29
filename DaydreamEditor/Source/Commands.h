@@ -13,6 +13,8 @@ namespace Daydream
 
 	// 만든 엔티티를 선택한다. _parent가 null이면 맨 위에 만든다. 실패하면 null
 	EntityId CreateEntity(Workspace& _workspace, const String& _name, EntityId _parent, String& _outError);
+	// Camera 컴포넌트가 있는 엔티티를 맨 위에 만들고 선택한다
+	EntityId CreateCamera(Workspace& _workspace, String& _outError);
 	// 모델의 노드마다 엔티티를 만들고 맨 위의 것을 선택한다
 	EntityId CreateEntityFromModel(Workspace& _workspace, AssetManager& _assetManager, AssetHandle _model, String& _outError);
 	// 자식까지
