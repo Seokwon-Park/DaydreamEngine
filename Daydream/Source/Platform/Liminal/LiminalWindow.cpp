@@ -161,9 +161,9 @@ namespace Daydream
 			const UInt32 wantedHeight = desc.placement ? desc.placement->height : desc.height;
 			window->SetFramebufferSize({ static_cast<Int32>(wantedWidth), static_cast<Int32>(wantedHeight) });
 		}
-		window->Show();
+		if (desc.isVisible) window->Show();
 		placement = ReadPlacement();
-		if (desc.placement && desc.placement->isMaximized)
+		if (desc.isVisible && desc.placement && desc.placement->isMaximized)
 		{
 			window->Maximize();
 		}

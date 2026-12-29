@@ -1,5 +1,7 @@
 #include <Daydream.h>
 
+#include "Daydream/Core/CrashHandler.h"
+
 #include "Sandbox2D.h"
 
 int main(int argc, char** argv)
@@ -19,6 +21,7 @@ int main(int argc, char** argv)
 		PrintUsage();
 		return 0;
 	}
+	if (options.IsAutomatic()) ExitOnCrash();
 
 	Engine engine;
 	if (!engine.Start(options)) return 1;

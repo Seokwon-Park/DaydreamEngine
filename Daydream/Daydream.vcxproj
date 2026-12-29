@@ -151,8 +151,10 @@
     <ClInclude Include="Source\Daydream\Core\Assert.h" />
     <ClInclude Include="Source\Daydream\Core\ConsoleLogSink.h" />
     <ClInclude Include="Source\Daydream\Core\Core.h" />
+    <ClInclude Include="Source\Daydream\Core\CrashHandler.h" />
     <ClInclude Include="Source\Daydream\Core\Engine.h" />
     <ClInclude Include="Source\Daydream\Core\EngineOptions.h" />
+    <ClInclude Include="Source\Daydream\Core\ErrorBox.h" />
     <ClInclude Include="Source\Daydream\Core\Input.h" />
     <ClInclude Include="Source\Daydream\Core\KeyCodes.h" />
     <ClInclude Include="Source\Daydream\Core\Logger.h" />
@@ -393,6 +395,7 @@
     <ClCompile Include="Source\Daydream\Core\ConsoleLogSink.cpp" />
     <ClCompile Include="Source\Daydream\Core\Engine.cpp" />
     <ClCompile Include="Source\Daydream\Core\EngineOptions.cpp" />
+    <ClCompile Include="Source\Daydream\Core\ErrorBox.cpp" />
     <ClCompile Include="Source\Daydream\Core\Input.cpp" />
     <ClCompile Include="Source\Daydream\Core\Logger.cpp" />
     <ClCompile Include="Source\Daydream\Core\Window.cpp" />
@@ -527,11 +530,13 @@
     </ClCompile>
     <ClCompile Include="Source\Platform\Liminal\LiminalWindow.cpp" />
     <ClCompile Include="Source\Platform\OSPosix\PosixConditionVariable.cpp" />
+    <ClCompile Include="Source\Platform\OSPosix\PosixCrashHandler.cpp" />
     <ClCompile Include="Source\Platform\OSPosix\PosixFileSystem.cpp" />
     <ClCompile Include="Source\Platform\OSPosix\PosixMutex.cpp" />
     <ClCompile Include="Source\Platform\OSPosix\PosixThread.cpp" />
     <ClCompile Include="Source\Platform\OSWindows\WGLContext.cpp" />
     <ClCompile Include="Source\Platform\OSWindows\WindowsConditionVariable.cpp" />
+    <ClCompile Include="Source\Platform\OSWindows\WindowsCrashHandler.cpp" />
     <ClCompile Include="Source\Platform\OSWindows\WindowsFileSystem.cpp" />
     <ClCompile Include="Source\Platform\OSWindows\WindowsMutex.cpp" />
     <ClCompile Include="Source\Platform\OSWindows\WindowsPlatform.cpp" />

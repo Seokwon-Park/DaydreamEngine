@@ -1,6 +1,8 @@
 #include <Daydream.h>
 
 #include "Base/IO/FileSystem.h"
+#include "Daydream/Core/CrashHandler.h"
+#include "Daydream/Core/ErrorBox.h"
 
 #include "CommandScript.h"
 #include "Editor.h"
@@ -38,7 +40,7 @@ namespace Daydream
 			}
 
 			// 저절로 끝나는 자동 실행은 언제나 같은 화면이어야 하므로 설정을 읽지도 쓰지도 않는다
-			const bool keepsSettings = _options.frameCount == 0 && !hasScript;
+			const bool keepsSettings = !_options.IsAutomatic();
 			const EditorSettings settings = keepsSettings ? LoadEditorSettings() : EditorSettings();
 			if (!_options.isSizeSpecified) _options.windowPlacement = settings.window;
 
@@ -111,12 +113,14 @@ int main(int argc, char** argv)
 		PrintUsage();
 		return 0;
 	}
+	if (options.IsAutomatic()) ExitOnCrash();
 
 	RunReport report;
 	if (!options.reportPath.IsEmpty() && !report.Start(options.reportPath)) return BadOption;
 
 	// 엔진과 에디터가 모두 지워진 뒤에 적는다. 끄다가 난 오류도 들어간다
 	const int exitCode = Run(options, report);
+	if (exitCode == StartFailed && !options.IsAutomatic()) ShowErrorBox("Daydream Engine could not start", report.GetErrors());
 	if (!report.Finish(exitCode) && exitCode == 0) return StartFailed;
 	return exitCode;
 }

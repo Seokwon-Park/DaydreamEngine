@@ -105,5 +105,13 @@ if(CMAKE_CXX_COMPILER_ID STREQUAL "GNU")
 endif()
 
 enable_testing()
+if(WIN32)
+	add_executable(CrashTests Source/CrashTests.cpp ${SOURCE}/Platform/OSWindows/WindowsCrashHandler.cpp)
+	target_compile_features(CrashTests PRIVATE cxx_std_20)
+	target_include_directories(CrashTests PRIVATE Stub ${SOURCE} ${DREAMTL}/Include)
+	target_include_directories(CrashTests SYSTEM PRIVATE ${ROOT}/Daydream/Vendor/DaydreamMath)
+	target_compile_options(CrashTests PRIVATE /W4 /WX /utf-8 /permissive- /wd4297 /wd4702 /wd4717)   # 일부러 죽는 코드라서
+	add_test(NAME CrashTests COMMAND CrashTests)
+endif()
 add_test(NAME IOTests COMMAND IOTests)
 add_test(NAME SceneTests COMMAND SceneTests)

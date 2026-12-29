@@ -45,6 +45,20 @@ namespace Daydream
 		return WriteFile(data);
 	}
 
+	String RunReport::GetErrors() const
+	{
+		constexpr UInt32 MaxLineCount = 8;   // 대개 첫 줄이 원인이고 나머지는 그 때문에 난 것이다
+		String errors;
+		UInt32 lineCount = 0;
+		for (UInt32 i = 0; i < log.GetSize() && lineCount < MaxLineCount; i++)
+		{
+			if (log.At(i).Find("level").AsString() == "Warn") continue;
+			errors += log.At(i).Find("message").AsString() + "\n";
+			lineCount++;
+		}
+		return errors;
+	}
+
 	void RunReport::Write(const LogRecord& _record)
 	{
 		if (_record.level < LogLevel::Warn) return;

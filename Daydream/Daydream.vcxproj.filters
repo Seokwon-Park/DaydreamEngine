@@ -264,10 +264,16 @@
     <ClInclude Include="Source\Daydream\Core\Core.h">
       <Filter>Source\Daydream\Core</Filter>
     </ClInclude>
+    <ClInclude Include="Source\Daydream\Core\CrashHandler.h">
+      <Filter>Source\Daydream\Core</Filter>
+    </ClInclude>
     <ClInclude Include="Source\Daydream\Core\Engine.h">
       <Filter>Source\Daydream\Core</Filter>
     </ClInclude>
     <ClInclude Include="Source\Daydream\Core\EngineOptions.h">
+      <Filter>Source\Daydream\Core</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Daydream\Core\ErrorBox.h">
       <Filter>Source\Daydream\Core</Filter>
     </ClInclude>
     <ClInclude Include="Source\Daydream\Core\Input.h">
@@ -986,6 +992,9 @@
     <ClCompile Include="Source\Daydream\Core\EngineOptions.cpp">
       <Filter>Source\Daydream\Core</Filter>
     </ClCompile>
+    <ClCompile Include="Source\Daydream\Core\ErrorBox.cpp">
+      <Filter>Source\Daydream\Core</Filter>
+    </ClCompile>
     <ClCompile Include="Source\Daydream\Core\Input.cpp">
       <Filter>Source\Daydream\Core</Filter>
     </ClCompile>
@@ -1382,6 +1391,9 @@
     <ClCompile Include="Source\Platform\OSPosix\PosixConditionVariable.cpp">
       <Filter>Source\Platform\OSPosix</Filter>
     </ClCompile>
+    <ClCompile Include="Source\Platform\OSPosix\PosixCrashHandler.cpp">
+      <Filter>Source\Platform\OSPosix</Filter>
+    </ClCompile>
     <ClCompile Include="Source\Platform\OSPosix\PosixFileSystem.cpp">
       <Filter>Source\Platform\OSPosix</Filter>
     </ClCompile>
@@ -1395,6 +1407,9 @@
       <Filter>Source\Platform\OSWindows</Filter>
     </ClCompile>
     <ClCompile Include="Source\Platform\OSWindows\WindowsConditionVariable.cpp">
+      <Filter>Source\Platform\OSWindows</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Platform\OSWindows\WindowsCrashHandler.cpp">
       <Filter>Source\Platform\OSWindows</Filter>
     </ClCompile>
     <ClCompile Include="Source\Platform\OSWindows\WindowsFileSystem.cpp">
