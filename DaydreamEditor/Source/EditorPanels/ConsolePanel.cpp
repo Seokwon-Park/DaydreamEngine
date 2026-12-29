@@ -1,6 +1,5 @@
 #include "ConsolePanel.h"
 
-#include <cmath>
 #include <chrono>
 #include <ctime>
 
@@ -105,28 +104,8 @@ namespace Daydream
 		}
 
 		const Reverie::Theme& theme = _gui.GetTheme();
-		const Reverie::Font* font = _gui.GetDefaultFont();
-		const float rowHeight = (font != nullptr ? font->GetHeight() : 14.0f) + _gui.GetPixelGrid().SnapLength(theme.paddingY * 0.5f) * 2.0f;   // 화면에서 정수 픽셀이어야 줄 수를 곱해도 어긋나지 않는다
-		const int count = static_cast<int>(shownLines.Size());
-
-		// 보이는 줄만 만들고 나머지는 빈칸으로 자리만 잡는다. 줄의 높이가 모두 같아서 계산할 수 있다
-		const Reverie::WidgetId listId = _gui.GetId("Lines");
-		const Reverie::LayoutRect last = _gui.GetLayoutRect(listId).value_or(Reverie::LayoutRect{});
-		const float maxScroll = Math::Max(0.0f, last.content.y - last.rect.h);
-		const float scroll = Math::Min(_gui.GetScroll(listId), maxScroll);
-		const int visibleCount = static_cast<int>(std::ceil(last.rect.h / rowHeight)) + 2;
-		const bool isAtEnd = scroll >= maxScroll - 0.5f;   // 새 줄이 오면 따라 내려간다
-		const int first = Math::Clamp(isAtEnd ? count - visibleCount : static_cast<int>(scroll / rowHeight), 0, count);
-		const int end = Math::Min(count, first + visibleCount);
-
 		const Reverie::ScrollScope list(_gui, "Lines", { .padding = Reverie::Padding::All(1.0f), .style = { .background = theme.field, .border = theme.border, .rounding = theme.rounding }, .stickToEnd = true });
-		const auto addSpace = [&](int _rows)
-			{
-				const Reverie::BoxScope space(_gui, { .height = Reverie::Size::Fixed(static_cast<float>(_rows) * rowHeight) });
-			};
-
-		addSpace(first);
-		for (int i = first; i < end; ++i)
+		for (const int i : Reverie::ListRows(_gui, static_cast<int>(shownLines.Size())))
 		{
 			const Line& line = lines[shownLines[i]];
 			const Reverie::WidgetId id = _gui.GetId(line.id);
@@ -136,7 +115,7 @@ namespace Daydream
 				const Reverie::BoxScope row(_gui,
 					{
 						.width = Reverie::Size::Grow(),
-						.height = Reverie::Size::Fixed(rowHeight),
+						.height = Reverie::Size::Grow(),
 						.padding = Reverie::Padding::Symmetric(theme.paddingX, theme.paddingY * 0.5f),
 						.style = { .background = state.hovered ? theme.rowHovered : Reverie::Transparent, .clip = true },
 					}, id);
@@ -150,7 +129,6 @@ namespace Daydream
 				menuText = line.text;
 			}
 		}
-		addSpace(count - end);
 	}
 
 	void ConsolePanel::DrawMenu(Reverie::Context& _gui)
