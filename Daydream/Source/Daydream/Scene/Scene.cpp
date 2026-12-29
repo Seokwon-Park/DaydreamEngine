@@ -70,6 +70,14 @@ namespace Daydream
 
 	void SetParent(Scene& _scene, Entity _entity, Entity _parent)
 	{
+		const HierarchyComponent* hierarchy = _scene.store.Find<HierarchyComponent>(_entity);
+		if (hierarchy != nullptr && hierarchy->parent == _parent) return;
+
+		SetParent(_scene, _entity, _parent, UINT32_MAX);
+	}
+
+	void SetParent(Scene& _scene, Entity _entity, Entity _parent, UInt32 _index)
+	{
 		HierarchyComponent* hierarchy = _scene.store.Find<HierarchyComponent>(_entity);
 		HierarchyComponent* newParent = _scene.store.Find<HierarchyComponent>(_parent);
 		if (hierarchy == nullptr || (newParent == nullptr && !_parent.IsNull()))
@@ -77,7 +85,6 @@ namespace Daydream
 			DAYDREAM_CORE_ERROR("[Scene] Cannot set the parent - entity not found!");
 			return;
 		}
-		if (hierarchy->parent == _parent) return;
 
 		if (IsInside(_scene, _parent, _entity))
 		{
@@ -87,8 +94,19 @@ namespace Daydream
 
 		HierarchyComponent* oldParent = _scene.store.Find<HierarchyComponent>(hierarchy->parent);
 		RemoveFrom(oldParent != nullptr ? oldParent->children : _scene.rootEntities, _entity);
-		(newParent != nullptr ? newParent->children : _scene.rootEntities).Add(_entity);
+		Array<Entity>& siblings = newParent != nullptr ? newParent->children : _scene.rootEntities;
+		if (_index < siblings.Size()) siblings.Insert(_index, _entity);
+		else siblings.Add(_entity);
 		hierarchy->parent = _parent;
+	}
+
+	UInt32 GetSiblingIndex(const Scene& _scene, Entity _entity)
+	{
+		const HierarchyComponent* hierarchy = _scene.store.Find<HierarchyComponent>(_entity);
+		if (hierarchy == nullptr) return 0;
+
+		const HierarchyComponent* parent = _scene.store.Find<HierarchyComponent>(hierarchy->parent);
+		return static_cast<UInt32>((parent != nullptr ? parent->children : _scene.rootEntities).Find(_entity));
 	}
 
 	Entity GetParent(const Scene& _scene, Entity _entity)
