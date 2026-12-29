@@ -237,6 +237,9 @@
     <ClInclude Include="Source\Base\Unicode.h">
       <Filter>Source\Base</Filter>
     </ClInclude>
+    <ClInclude Include="Source\Base\WideString.h">
+      <Filter>Source\Base</Filter>
+    </ClInclude>
     <ClInclude Include="Source\Base\Wrappers.h">
       <Filter>Source\Base</Filter>
     </ClInclude>
