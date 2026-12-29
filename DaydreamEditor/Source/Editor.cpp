@@ -50,7 +50,7 @@ namespace Daydream
 		isTestOpen = _settings.isTestOpen;
 		renderGraphPanel->SetOpen(_settings.isRenderGraphOpen);
 		renderer.SetVSync(window, _settings.isVSync);
-		if (!gui.LoadWindows(_settings.panelLayout)) SetDefaultDockLayout(gui);
+		if (!gui.LoadWindows(ToStdView(_settings.panelLayout))) SetDefaultDockLayout(gui);
 
 		NewScene();
 	}
@@ -86,7 +86,7 @@ namespace Daydream
 		return
 		{
 			.window = window.GetPlacement(),
-			.panelLayout = gui.SaveWindows(),
+			.panelLayout = ToString(gui.SaveWindows()),
 			.isVSync = window.IsVSync(),
 			.isRenderGraphOpen = renderGraphPanel->IsOpen(),
 			.isTestOpen = isTestOpen,

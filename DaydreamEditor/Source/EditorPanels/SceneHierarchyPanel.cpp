@@ -14,14 +14,14 @@ namespace Daydream
 		};
 
 		// 이름은 겹칠 수 있고 바뀌기도 한다. 지운 것을 되돌려도 펼친 채로 있도록 EntityId로 구분한다
-		std::string GetIdLabel(EntityId _entity)
+		String GetIdLabel(EntityId _entity)
 		{
-			return "###" + std::to_string(_entity.value);
+			return "###" + ToString(_entity.value);
 		}
 
-		std::string GetLabel(const Scene& _scene, Entity _entity)
+		String GetLabel(const Scene& _scene, Entity _entity)
 		{
-			return GetDisplayName(_scene, _entity).CStr() + GetIdLabel(GetId(_scene, _entity));
+			return GetDisplayName(_scene, _entity) + GetIdLabel(GetId(_scene, _entity));
 		}
 	}
 
@@ -91,7 +91,7 @@ namespace Daydream
 			const Array<Entity>& children = workspace.GetScene().store.Find<HierarchyComponent>(entity)->children;
 			const int row = static_cast<int>(rows.Size());
 			AddRow({ entity, _depth, _parent, children.IsEmpty() });
-			if (!children.IsEmpty() && _gui.IsExpanded(_gui.GetId(GetIdLabel(GetId(workspace.GetScene(), entity)))))
+			if (!children.IsEmpty() && _gui.IsExpanded(_gui.GetId(ToStdView(GetIdLabel(GetId(workspace.GetScene(), entity))))))
 			{
 				CollectRows(_gui, children, _depth + 1, row);
 			}
@@ -125,9 +125,9 @@ namespace Daydream
 		const Scene& scene = workspace.GetScene();
 		const Entity entity = _row.entity;
 		const EntityId id = GetId(scene, entity);
-		const std::string label = GetLabel(scene, entity);
-		const Reverie::TreeScope node(_gui, label, { .selected = id == workspace.GetSelection(), .leaf = _row.isLeaf, .depth = _row.depth, .parentRow = _row.parent });
-		Reverie::DragSource(_gui, EntityDrag{ id }, label);
+		const String label = GetLabel(scene, entity);
+		const Reverie::TreeScope node(_gui, ToStdView(label), { .selected = id == workspace.GetSelection(), .leaf = _row.isLeaf, .depth = _row.depth, .parentRow = _row.parent });
+		Reverie::DragSource(_gui, EntityDrag{ id }, ToStdView(label));
 
 		const auto canBeChild = [&scene, entity](const EntityDrag& _drag)
 			{

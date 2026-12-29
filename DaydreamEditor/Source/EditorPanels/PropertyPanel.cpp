@@ -12,22 +12,17 @@ namespace Daydream
 	{
 		constexpr float RowGap = 4.0f;
 
-		std::string_view ToView(const String& _text)
-		{
-			return { _text.CStr(), _text.Size() };
-		}
-
 		// innerAngle은 Inner Angle로 보여 준다
-		std::string ToLabel(const String& _name)
+		String ToLabel(StringView _name)
 		{
-			std::string label;
-			for (char letter : ToView(_name))
+			String label;
+			for (char letter : _name)
 			{
-				if (label.empty() && letter >= 'a' && letter <= 'z')
+				if (label.IsEmpty() && letter >= 'a' && letter <= 'z')
 				{
 					letter -= 'a' - 'A';
 				}
-				else if (!label.empty() && letter >= 'A' && letter <= 'Z')
+				else if (!label.IsEmpty() && letter >= 'A' && letter <= 'Z')
 				{
 					label += ' ';
 				}
@@ -36,19 +31,19 @@ namespace Daydream
 			return label;
 		}
 
-		void DrawLabel(Reverie::Context& _gui, std::string_view _label)
+		void DrawLabel(Reverie::Context& _gui, StringView _label)
 		{
 			const Reverie::BoxScope box(_gui, { .width = Reverie::Size::Fixed(_gui.GetTheme().labelWidth), .style = { .clip = true } });
-			Reverie::Text(_gui, _label);
+			Reverie::Text(_gui, ToStdView(_label));
 		}
 
 		// [라벨 | X 숫자 | Y 숫자 | Z 숫자]. 축의 이름을 누르면 _resetValue가 된다
-		bool DrawVector3(Reverie::Context& _gui, std::string_view _label, Vector3& _value, Float32 _resetValue = 0.0f)
+		bool DrawVector3(Reverie::Context& _gui, StringView _label, Vector3& _value, Float32 _resetValue = 0.0f)
 		{
 			struct Axis
 			{
-				std::string_view name;
-				std::string_view field;
+				const char* name;
+				const char* field;
 				Float32& value;
 				Reverie::Color color;
 				Reverie::Color hovered;
@@ -63,7 +58,7 @@ namespace Daydream
 			bool isChanged = false;
 			const Reverie::BoxScope row(_gui, { .width = Reverie::Size::Grow(), .gap = _gui.GetTheme().gap, .alignY = Reverie::Align::Center });
 			DrawLabel(_gui, _label);
-			_gui.PushId(_label);
+			_gui.PushId(ToStdView(_label));
 			for (const Axis& axis : axes)
 			{
 				const Reverie::BoxScope cell(_gui, { .width = Reverie::Size::Grow() });
@@ -84,10 +79,10 @@ namespace Daydream
 			return isChanged;
 		}
 
-		bool DrawColor(Reverie::Context& _gui, std::string_view _label, Vector3& _color)
+		bool DrawColor(Reverie::Context& _gui, StringView _label, Vector3& _color)
 		{
 			float rgb[3] = { _color.x, _color.y, _color.z };
-			if (!Reverie::ColorEdit(_gui, _label, rgb)) return false;
+			if (!Reverie::ColorEdit(_gui, ToStdView(_label), rgb)) return false;
 
 			_color = Vector3(rgb[0], rgb[1], rgb[2]);
 			return true;
@@ -101,7 +96,7 @@ namespace Daydream
 			return isChanged;
 		}
 
-		bool DrawAsset(Reverie::Context& _gui, std::string_view _label, AssetHandle& _handle, const Array<AssetMetadata>& _assets, AssetType _type)
+		bool DrawAsset(Reverie::Context& _gui, StringView _label, AssetHandle& _handle, const Array<AssetMetadata>& _assets, AssetType _type)
 		{
 			int index = -1;
 			for (UInt32 i = 0; i < _assets.Size() && index < 0; ++i)
@@ -115,9 +110,9 @@ namespace Daydream
 			const auto getName = [&_assets](int _index)
 				{
 					const String& name = _assets[static_cast<UInt32>(_index)].name;
-					return name.IsEmpty() ? std::string_view("(Unnamed)") : ToView(name);
+					return ToStdView(name.IsEmpty() ? "(Unnamed)" : StringView(name));
 				};
-			const bool isChosen = Reverie::Combo(_gui, _label, index, static_cast<int>(_assets.Size()), getName, { .hint = "None" });
+			const bool isChosen = Reverie::Combo(_gui, ToStdView(_label), index, static_cast<int>(_assets.Size()), getName, { .hint = "None" });
 			if (isChosen)
 			{
 				_handle = _assets[static_cast<UInt32>(index)].handle;
@@ -168,9 +163,9 @@ namespace Daydream
 	{
 		_gui.PushId(selectedId.value);
 		const NameComponent* component = workspace.GetScene().store.Find<NameComponent>(selectedEntity);
-		std::string name(component != nullptr ? ToView(component->name) : std::string_view());
+		std::string name(ToStdView(component != nullptr ? StringView(component->name) : StringView()));
 		const String hint = GetDisplayName(workspace.GetScene(), selectedEntity);
-		if (Reverie::InputText(_gui, "Name", name, { .hint = ToView(hint) }))
+		if (Reverie::InputText(_gui, "Name", name, { .hint = ToStdView(hint) }))
 		{
 			workspace.SetEditSource(GetEditingWidget(_gui));
 			String error;
@@ -188,7 +183,7 @@ namespace Daydream
 			if (!type.has(workspace.GetScene().store, selectedEntity)) continue;
 
 			// 다른 엔티티를 골라도 접은 것은 접힌 채로 있다
-			const Reverie::SectionScope section(_gui, ToView(type.name), { .gap = RowGap });
+			const Reverie::SectionScope section(_gui, ToStdView(type.name), { .gap = RowGap });
 			if (!section) continue;
 
 			if (const ComponentType* chosen = DrawGroup(_gui, type))
@@ -227,7 +222,7 @@ namespace Daydream
 		}
 
 		_gui.PushId(selectedId.value);
-		const auto getName = [&choices](int _index) { return ToView(choices[static_cast<UInt32>(_index)]->name); };
+		const auto getName = [&choices](int _index) { return ToStdView(choices[static_cast<UInt32>(_index)]->name); };
 		const bool isChosen = Reverie::Combo(_gui, "Type", index, static_cast<int>(choices.Size()), getName);
 		_gui.PopId();
 		return isChosen ? choices[static_cast<UInt32>(index)] : nullptr;
@@ -256,14 +251,14 @@ namespace Daydream
 
 	Optional<DataValue> PropertyPanel::DrawField(Reverie::Context& _gui, const Field& _field)
 	{
-		const std::string label = ToLabel(_field.name);
-		const auto drawAsset = [&](std::string_view _label, const Array<AssetMetadata>& _assets, AssetType _type)
+		const String label = ToLabel(_field.name);
+		const auto drawAsset = [&](StringView _label, const Array<AssetMetadata>& _assets, AssetType _type)
 			{
 				return EditCopy<AssetHandle>(_field, [&](AssetHandle& _value) { return DrawAsset(_gui, _label, _value, _assets, _type); });
 			};
 		switch (_field.type)
 		{
-		case FieldType::Float:     return EditCopy<Float32>(_field, [&](Float32& _value) { return Reverie::DragFloat(_gui, label, _value, { .min = _field.min, .max = _field.max }); });
+		case FieldType::Float:     return EditCopy<Float32>(_field, [&](Float32& _value) { return Reverie::DragFloat(_gui, ToStdView(label), _value, { .min = _field.min, .max = _field.max }); });
 		case FieldType::Vector3:   return EditCopy<Vector3>(_field, [&](Vector3& _value) { return DrawVector3(_gui, label, _value); });
 		case FieldType::Transform: return EditCopy<Transform>(_field, [&](Transform& _value) { return DrawTransform(_gui, _value); });
 		case FieldType::Color:     return EditCopy<Vector3>(_field, [&](Vector3& _value) { return DrawColor(_gui, label, _value); });
@@ -309,7 +304,7 @@ namespace Daydream
 		{
 			if (!isFound(type.name) || !CanAddComponent(workspace, selectedId, type.name, error)) continue;
 
-			if (Reverie::MenuItem(_gui, ToView(type.name)))
+			if (Reverie::MenuItem(_gui, ToStdView(type.name)))
 			{
 				if (!AddComponent(workspace, selectedId, type.name, error)) DAYDREAM_ERROR("Could not add the component: {}", error);
 			}
@@ -318,7 +313,7 @@ namespace Daydream
 
 	void PropertyPanel::RefreshAssets()
 	{
-		const auto isBefore = [](const AssetMetadata& _a, const AssetMetadata& _b) { return ToView(_a.name) < ToView(_b.name); };
+		const auto isBefore = [](const AssetMetadata& _a, const AssetMetadata& _b) { return _a.name < _b.name; };
 		meshes = assetManager.GetAssetsByType(AssetType::Mesh);
 		DreamTL::Sort(meshes.begin(), meshes.end(), isBefore);
 		materials = assetManager.GetAssetsByType(AssetType::Material);

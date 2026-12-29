@@ -1,7 +1,5 @@
 #pragma once
 
-#include <string>
-
 #include "Base/IO/Path.h"
 #include "Daydream/Core/Logger.h"
 #include "Daydream/Core/WindowPlacement.h"
@@ -23,7 +21,7 @@ namespace Daydream
 	struct EditorSettings
 	{
 		Optional<WindowPlacement> window;
-		std::string panelLayout;   // Reverie::Context::SaveWindows의 결과. 표의 열 폭도 들어 있다
+		String panelLayout;        // Reverie::Context::SaveWindows의 결과. 표의 열 폭도 들어 있다
 		bool isVSync = true;
 		bool isRenderGraphOpen = false;
 		bool isTestOpen = true;

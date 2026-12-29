@@ -93,24 +93,24 @@ namespace Daydream
 		}
 
 		// 파일에서 읽기 쉽게 한 줄을 값 하나로 적는다
-		DataValue SplitLines(std::string_view _text)
+		DataValue SplitLines(StringView _text)
 		{
 			DataValue lines = DataValue::MakeList();
-			while (!_text.empty())
+			while (!_text.IsEmpty())
 			{
-				const std::string_view line = _text.substr(0, _text.find('\n'));
-				lines.Add(StringView(line.data(), line.size()));
-				_text.remove_prefix(Math::Min(line.size() + 1, _text.size()));
+				const StringView line = _text.Left(_text.Find("\n"));
+				lines.Add(line);
+				_text = _text.Substring(Math::Min(line.Size() + 1, _text.Size()));
 			}
 			return lines;
 		}
 
-		std::string JoinLines(const DataValue& _lines)
+		String JoinLines(const DataValue& _lines)
 		{
-			std::string text;
+			String text;
 			for (UInt32 i = 0; i < _lines.GetSize(); i++)
 			{
-				text += ToStdView(_lines.At(i).AsString());
+				text += _lines.At(i).AsString();
 				text += '\n';
 			}
 			return text;
