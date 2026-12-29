@@ -5,6 +5,7 @@
 #include <Daydream.h>
 #include "DialogQueue.h"
 #include "FileList.h"
+#include "ReverieGUI/Table.h"
 
 namespace Daydream
 {
@@ -44,7 +45,6 @@ namespace Daydream
 		bool OpenFolder(const Path& _folder);   // 읽지 못하면 보던 폴더에 남는다
 		void ReadItems();
 		void RefreshIfChanged(Float32 _deltaTime);
-		void SortBy(FileOrder _order);
 
 		void Submit();                          // 고른 폴더로 들어가거나, 이름 칸의 파일로 끝낸다
 		void SubmitFile(const Path& _path);
@@ -53,8 +53,7 @@ namespace Daydream
 		void DrawPathRow(Reverie::Context& _gui);
 		void DrawPlaces(Reverie::Context& _gui);
 		void DrawList(Reverie::Context& _gui);
-		void DrawListHeader(Reverie::Context& _gui, bool _hasScrollbar);
-		bool DrawItem(Reverie::Context& _gui, const FileListItem& _item, Float32 _height);   // 두 번 눌렀거나 Enter를 눌렀으면 true
+		bool DrawItem(Reverie::Context& _gui, const Reverie::TableScope& _table, const FileListItem& _item);   // 두 번 눌렀거나 Enter를 눌렀으면 true
 		void DrawNewFolder(Reverie::Context& _gui);
 
 		const FileFilter& GetFilter() const;
@@ -79,8 +78,7 @@ namespace Daydream
 		UInt64 folderWriteTime = 0;
 		Float32 timeUntilCheck = 0.0f;
 		Array<FileListItem> items;
-		FileOrder order = FileOrder::Name;
-		bool isDescending = false;
+		Reverie::TableSort sort;   // column은 FileOrder의 번호다
 
 		Path selected;              // 목록에서 고른 줄
 		std::string pathText;       // 경로 칸. 입력하지 않는 동안에는 folder와 같다
