@@ -10,22 +10,21 @@ namespace Daydream
 		constexpr Float32 DialogWidth = 760.0f;
 		constexpr Float32 DialogHeight = 520.0f;
 		constexpr Float32 PlacesWidth = 120.0f;
-		constexpr Float32 DateWidth = 140.0f;
-		constexpr Float32 SizeWidth = 70.0f;
 		constexpr Float32 FilterWidth = 200.0f;
 		constexpr Float32 IconSize = 16.0f;
 		constexpr Float32 CheckInterval = 1.0f;   // 초. 다른 프로그램이 폴더를 바꿨는지 본다
 
+		// FileOrder와 순서가 같다. 날짜와 크기는 최근 것과 큰 것을 먼저 보려고 누른다
+		constexpr Reverie::TableColumn ListColumns[] =
+		{
+			{ .name = "Name" },
+			{ .name = "Date", .width = Reverie::Size::Fixed(140.0f), .descendingFirst = true },
+			{ .name = "Size", .width = Reverie::Size::Fixed(70.0f), .align = Reverie::Align::End, .descendingFirst = true },
+		};
 		constexpr Reverie::Color ErrorColor = Reverie::Color::FromBytes(232, 108, 98);
 
 		std::string ToStd(StringView _text) { return std::string(ToStdView(_text)); }
 		StringView FromStd(const std::string& _text) { return StringView(_text.data(), static_cast<UInt32>(_text.size())); }
-
-		Float32 GetRowHeight(const Reverie::Context& _gui)
-		{
-			const Reverie::Font* font = _gui.GetDefaultFont();
-			return _gui.GetPixelGrid().SnapLength((font != nullptr ? font->GetHeight() : IconSize) + _gui.GetTheme().paddingY);
-		}
 
 		// "Scene (*.ddscene)"
 		String MakeFilterName(const FileFilter& _filter)
@@ -102,7 +101,7 @@ namespace Daydream
 			}
 			items = Move(folders);
 		}
-		SortFileList(items, order, isDescending);
+		SortFileList(items, static_cast<FileOrder>(sort.column), sort.descending);
 	}
 
 	void FileDialog::RefreshIfChanged(Float32 _deltaTime)
@@ -121,14 +120,6 @@ namespace Daydream
 			return;
 		}
 		if (info.lastWriteTime != folderWriteTime) ReadItems();
-	}
-
-	void FileDialog::SortBy(FileOrder _order)
-	{
-		// 날짜와 크기는 최근 것과 큰 것을 먼저 보려고 누른다
-		isDescending = order == _order ? !isDescending : _order != FileOrder::Name;
-		order = _order;
-		SortFileList(items, order, isDescending);
 	}
 
 	void FileDialog::Submit()
@@ -291,57 +282,19 @@ namespace Daydream
 		}
 	}
 
-	void FileDialog::DrawListHeader(Reverie::Context& _gui, bool _hasScrollbar)
-	{
-		const Reverie::Theme& theme = _gui.GetTheme();
-		const auto addColumn = [&](const char* _name, FileOrder _order, Reverie::Size _width, Reverie::Align _align)
-			{
-				const Reverie::WidgetId id = _gui.GetId(_name);
-				const Reverie::ButtonState state = _gui.ControlBehavior(id);
-				if (state.clicked) SortBy(_order);
-				const Reverie::BoxScope column(_gui,
-				{
-					.width = _width,
-					.height = Reverie::Size::Grow(),
-					.padding = Reverie::Padding::Symmetric(theme.paddingX, 0.0f),
-					.gap = theme.gap,
-					.alignX = _align,
-					.alignY = Reverie::Align::Center,
-					.style = { .background = state.hovered || state.held ? theme.rowHovered : Reverie::Transparent, .clip = true },
-				}, id);
-				Reverie::Text(_gui, _name);
-				if (order == _order) Reverie::Text(_gui, isDescending ? "\u25BC" : "\u25B2", theme.textDim);
-			};
-
-		const Reverie::BoxScope header(_gui, { .width = Reverie::Size::Grow(), .height = Reverie::Size::Fixed(GetRowHeight(_gui)), .style = { .background = theme.header } });
-		addColumn("Name", FileOrder::Name, Reverie::Size::Grow(), Reverie::Align::Start);
-		addColumn("Date", FileOrder::Date, Reverie::Size::Fixed(DateWidth), Reverie::Align::Start);
-		addColumn("Size", FileOrder::Size, Reverie::Size::Fixed(SizeWidth), Reverie::Align::End);
-		// 스크롤바가 생기면 그만큼 비워서 줄과 칸을 맞춘다
-		const Reverie::BoxScope space(_gui, { .width = Reverie::Size::Fixed(_hasScrollbar ? theme.scrollbarWidth : 0.0f) });
-	}
-
 	void FileDialog::DrawList(Reverie::Context& _gui)
 	{
 		const Reverie::Theme& theme = _gui.GetTheme();
-		const Reverie::BoxScope frame(_gui,
+		const String page = folder.ToString();   // 폴더마다 스크롤한 곳을 따로 기억한다
+		const Reverie::TableScope table(_gui, "Files", ListColumns,
 		{
-			.width = Reverie::Size::Grow(),
-			.height = Reverie::Size::Grow(),
-			.direction = Reverie::Direction::Column,
-			.padding = Reverie::Padding::All(theme.borderThickness),
-			.style = { .background = theme.field, .border = theme.border, .rounding = theme.rounding, .clip = true },
+			.style = { .background = theme.field, .border = theme.border, .rounding = theme.rounding },
+			.sort = &sort,
+			.page = ToStdView(page),
 		});
+		if (table.IsSortChanged()) SortFileList(items, static_cast<FileOrder>(sort.column), sort.descending);
 
-		const Float32 rowHeight = GetRowHeight(_gui);
-		const String listName = "Files/" + folder.ToString();   // 폴더마다 스크롤한 곳을 따로 기억한다
-		const Reverie::WidgetId areaId = _gui.GetId("FileArea");   // 목록은 폴더마다 새로 생기므로, 크기는 늘 있는 바깥 상자에서 얻는다
-		const Float32 areaHeight = _gui.GetLayoutRect(areaId).value_or(Reverie::LayoutRect{}).rect.h;
 		const int count = static_cast<int>(items.Size());
-		const Float32 maxScroll = Math::Max(0.0f, static_cast<Float32>(count) * rowHeight - areaHeight);
-		DrawListHeader(_gui, maxScroll > 0.0f);
-		const Reverie::BoxScope area(_gui, { .width = Reverie::Size::Grow(), .height = Reverie::Size::Grow(), .style = { .clip = true } }, areaId);
-
 		int selectedRow = -1;
 		for (int i = 0; i < count && selectedRow < 0; i++)
 		{
@@ -349,13 +302,10 @@ namespace Daydream
 		}
 
 		const FileListItem* activated = nullptr;
+		for (const int i : Reverie::ListRows(_gui, count, { .selected = selectedRow }))
 		{
-			const Reverie::ScrollScope list(_gui, ToStdView(listName));
-			for (const int i : Reverie::ListRows(_gui, count, { .rowHeight = rowHeight, .selected = selectedRow }))
-			{
-				const FileListItem& item = items[static_cast<UInt32>(i)];
-				if (DrawItem(_gui, item, rowHeight)) activated = &item;
-			}
+			const FileListItem& item = items[static_cast<UInt32>(i)];
+			if (DrawItem(_gui, table, item)) activated = &item;
 		}
 		if (activated == nullptr) return;
 
@@ -364,52 +314,27 @@ namespace Daydream
 		else SubmitFile(item.path);
 	}
 
-	bool FileDialog::DrawItem(Reverie::Context& _gui, const FileListItem& _item, Float32 _height)
+	bool FileDialog::DrawItem(Reverie::Context& _gui, const Reverie::TableScope& _table, const FileListItem& _item)
 	{
 		const Reverie::Theme& theme = _gui.GetTheme();
 		const String name = _item.path.GetFileName();
 		const bool isSelected = _item.path == selected;
-		const Reverie::WidgetId id = _gui.GetId(ToStdView(name));
-		const Reverie::ButtonState state = _gui.ControlBehavior(id, { .row = true, .selected = isSelected });
-		if ((state.clicked || state.focused) && !isSelected)   // 방향키로 옮겨 간 줄도 고른다
+		Reverie::TableRowScope row(_table, ToStdView(name), { .selected = isSelected });
+		if (row.IsClicked() && !isSelected)
 		{
 			selected = _item.path;
 			error.Clear();
 			if (!_item.isDirectory) nameText = ToStd(name);
 		}
 
-		const Reverie::BoxScope row(_gui,
-		{
-			.width = Reverie::Size::Grow(),
-			.height = Reverie::Size::Fixed(_height),
-			.style = { .background = isSelected ? theme.selection : state.hovered || state.held ? theme.rowHovered : Reverie::Transparent, .rounding = theme.rowRounding, .clip = true },
-		}, id);
-		const auto addColumn = [&](Reverie::Size _width, Reverie::Align _align, const auto& _draw)
-			{
-				const Reverie::BoxScope column(_gui,
-				{
-					.width = _width,
-					.height = Reverie::Size::Grow(),
-					.padding = Reverie::Padding::Symmetric(theme.paddingX, 0.0f),
-					.gap = theme.gap,
-					.alignX = _align,
-					.alignY = Reverie::Align::Center,
-					.style = { .clip = true },
-				});
-				_draw();
-			};
-		addColumn(Reverie::Size::Grow(), Reverie::Align::Start, [&]()
-			{
-				DrawIcon(_gui, _item.isDirectory ? EditorIcon::Folder : GetAssetIcon(GetAssetTypeFromPath(_item.path)), IconSize, theme.textDim);
-				Reverie::Text(_gui, ToStdView(name));
-			});
-		addColumn(Reverie::Size::Fixed(DateWidth), Reverie::Align::Start, [&]() { Reverie::Text(_gui, ToStdView(FormatFileTime(_item.lastWriteTime)), theme.textDim); });
-		addColumn(Reverie::Size::Fixed(SizeWidth), Reverie::Align::End, [&]()
-			{
-				if (!_item.isDirectory) Reverie::Text(_gui, ToStdView(FormatFileSize(_item.size)), theme.textDim);
-			});
-
-		return state.activated || (state.clicked && _gui.GetInput().mouseClickCount == 2);
+		row.NextColumn();
+		DrawIcon(_gui, _item.isDirectory ? EditorIcon::Folder : GetAssetIcon(GetAssetTypeFromPath(_item.path)), IconSize, theme.textDim);
+		Reverie::Text(_gui, ToStdView(name));
+		row.NextColumn();
+		Reverie::Text(_gui, ToStdView(FormatFileTime(_item.lastWriteTime)), theme.textDim);
+		row.NextColumn();
+		if (!_item.isDirectory) Reverie::Text(_gui, ToStdView(FormatFileSize(_item.size)), theme.textDim);
+		return row.IsActivated();
 	}
 
 	void FileDialog::DrawNewFolder(Reverie::Context& _gui)
