@@ -26,7 +26,9 @@ namespace Daydream
 		Vector3 GetRight() const{return Vector3::Cross(GetUp(), GetForward());}
 
 		void SetPosition(Vector3 _position);
+		void SetRotation(Vector3 _rotation);   // 도
 		inline Vector3 GetPosition() const { return transform.position; }
+		inline Vector3 GetRotation() const { return transform.rotation; }
 
 		void UpdateAspectRatio(UInt32 _width, UInt32 _height);
 		void SetProjectionType(ProjectionType _type) { projectionType = _type; }

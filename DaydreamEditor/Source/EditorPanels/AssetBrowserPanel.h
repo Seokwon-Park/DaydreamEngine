@@ -19,6 +19,9 @@ namespace Daydream
 
 		void SetSceneOpener(Function<void(const Path&)> _open) { openScene = Move(_open); }   // 씬을 두 번 눌렀을 때 부른다
 
+		const Path& GetCurrentFolder() const { return currentPath; }
+		void SetCurrentFolder(const Path& _path) { currentPath = _path; }   // 없는 폴더면 Asset으로 돌아간다
+
 		void OnGuiRender(Reverie::Context& _gui) override;
 	private:
 		struct Entry
