@@ -4,7 +4,7 @@
 
 #include "Daydream.h"
 #include "UIPanel.h"
-#include "../EditorCommandList.h"
+#include "../CommandMenu.h"
 #include "../Workspace.h"
 
 #include "ReverieGUI/WidgetId.h"
@@ -16,7 +16,7 @@ namespace Daydream
 	{
 	public:
 		// 둘 다 이 패널보다 오래 살아야 한다
-		SceneHierarchyPanel(Workspace& _workspace, const EditorCommandList& _commands) : workspace(_workspace), commands(_commands) {}
+		SceneHierarchyPanel(Workspace& _workspace, CommandMenu& _commandMenu) : workspace(_workspace), commandMenu(_commandMenu) {}
 
 		void OnGuiRender(Reverie::Context& _gui) override;
 	private:
@@ -44,7 +44,7 @@ namespace Daydream
 		void OpenMenu(EntityId _entity, Reverie::WidgetId _node);
 
 		Workspace& workspace;
-		const EditorCommandList& commands;
+		CommandMenu& commandMenu;
 		Optional<ParentChange> parentChange;   // 트리를 그리는 동안에는 계층을 바꿀 수 없어서 모아 둔다
 
 		bool shouldOpenMenu = false;

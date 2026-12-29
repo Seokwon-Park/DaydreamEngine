@@ -14,7 +14,9 @@ on:
       - "Daydream/Source/Daydream/Asset/**"
       - "Daydream/Vendor/DreamECS"
       - "DaydreamEditor/Source/Commands.*"
+      - "DaydreamEditor/Source/EditorCommandList.*"
       - "DaydreamEditor/Source/FileList.*"
+      - "DaydreamEditor/Source/SceneCommands.*"
       - "DaydreamEditor/Source/SceneEdit.*"
       - "DaydreamEditor/Source/Workspace.*"
       - "Tests/IO/**"
@@ -32,7 +34,9 @@ on:
       - "Daydream/Source/Daydream/Asset/**"
       - "Daydream/Vendor/DreamECS"
       - "DaydreamEditor/Source/Commands.*"
+      - "DaydreamEditor/Source/EditorCommandList.*"
       - "DaydreamEditor/Source/FileList.*"
+      - "DaydreamEditor/Source/SceneCommands.*"
       - "DaydreamEditor/Source/SceneEdit.*"
       - "DaydreamEditor/Source/Workspace.*"
       - "Tests/IO/**"
@@ -53,7 +57,7 @@ jobs:
     steps:
       - uses: actions/checkout@v5
       # 테스트에 필요한 서브모듈만 받는다
-      - run: git submodule update --init --depth 1 Daydream/Vendor/DreamTL Daydream/Vendor/DaydreamMath Daydream/Vendor/DreamECS
+      - run: git submodule update --init --depth 1 Daydream/Vendor/DreamTL Daydream/Vendor/DaydreamMath Daydream/Vendor/DreamECS Daydream/Vendor/ReverieGUI
       - run: cmake -S Tests/IO -B Build/IOTests -DCMAKE_BUILD_TYPE=${{ matrix.config }}
       - run: cmake --build Build/IOTests --config ${{ matrix.config }} 2>&1 | tee build.log
         shell: bash

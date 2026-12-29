@@ -1,0 +1,271 @@
+#include "DaydreamPCH.h"
+
+#include "EditorCommandList.h"
+#include "SceneCommands.h"
+#include "Workspace.h"
+#include "Base/Data/Json.h"
+#include "Daydream/Scene/Components/CameraComponent.h"
+#include "Daydream/Scene/Components/LightComponents.h"
+#include "TestFramework.h"
+
+using namespace Daydream;
+
+namespace
+{
+	DataValue Parse(const char* _json)
+	{
+		DataValue data;
+		String error;
+		CHECK(ReadJson(_json, data, error));
+		return data;
+	}
+
+	// 목록에서 이름이 _name인 것
+	const DataValue& FindNamed(const DataValue& _list, StringView _name)
+	{
+		for (UInt32 i = 0; i < _list.GetSize(); i++)
+		{
+			if (_list.At(i).Find("name").AsString() == _name) return _list.At(i);
+		}
+		return _list.At(_list.GetSize());
+	}
+
+	struct Fixture
+	{
+		ComponentList components = MakeComponents();
+		Workspace workspace{ components };
+		EditorCommandList commands;
+		DataValue result;   // 마지막으로 부른 명령의 것
+		String error;
+
+		Fixture() { AddSceneCommands(commands, workspace); }
+
+		static ComponentList MakeComponents()
+		{
+			ComponentList components;
+			AddEngineComponents(components);
+			return components;
+		}
+
+		bool Run(StringView _name, DataValue _arguments = {})
+		{
+			CommandCall call;
+			call.arguments = Move(_arguments);
+			const bool isDone = commands.Run(_name, call);
+			CHECK(isDone == call.error.IsEmpty());
+			result = call.result;
+			error = call.error;
+			return isDone;
+		}
+
+		void CheckFails(StringView _expected, StringView _name, DataValue _arguments = {})
+		{
+			CHECK(!Run(_name, Move(_arguments)));
+			CHECK(error == _expected);
+			if (error != _expected) std::printf("    got %s\n", error.CStr());
+		}
+
+		String Create(const char* _name, const String& _parent = "")
+		{
+			DataValue arguments;
+			arguments.Set("name", _name);
+			if (!_parent.IsEmpty()) arguments.Set("parent", _parent);
+			CHECK(Run("CreateEntity", arguments));
+			return result.Find("entity").AsString();
+		}
+
+		// "entity"를 더해서 부른다
+		bool RunOn(const String& _entity, StringView _name, const char* _json = "{}")
+		{
+			DataValue arguments = Parse(_json);
+			arguments.Set("entity", _entity);
+			return Run(_name, arguments);
+		}
+	};
+}
+
+TEST(CommandList, Arguments)
+{
+	EditorCommandList commands;
+	UInt32 runCount = 0;
+	commands.Add("Test", [&runCount](CommandCall& _call)
+		{
+			runCount++;
+			_call.result = _call.GetString("text");
+			CHECK(_call.GetEntity("entity").IsNull());
+			CHECK(!_call.GetAsset("asset").IsValid());
+			CHECK(!_call.GetBool("flag"));
+			return true;
+		})
+		.Parameter("text", ParameterType::String)
+		.OptionalParameter("entity", ParameterType::Entity, "")
+		.OptionalParameter("asset", ParameterType::Asset, "")
+		.OptionalParameter("flag", ParameterType::Bool, "");
+
+	const auto run = [&commands](const char* _json)
+		{
+			CommandCall call;
+			call.arguments = Parse(_json);
+			return commands.Run("Test", call) ? "ok " + call.result.AsString() : call.error;
+		};
+	CHECK(run(R"({ "text": "hi" })") == "ok hi");
+	CHECK(run(R"({ "text": "" })") == "ok ");
+	CHECK(run(R"({ "text": "hi", "flag": false })") == "ok hi");
+	CHECK(runCount == 3u);
+
+	CHECK(run("{}") == "Test needs the argument text");
+	CHECK(run(R"([ "hi" ])") == "the arguments must be an object");
+	CHECK(run(R"({ "text": "hi", "Flag": true })") == "Test has no argument Flag");
+	CHECK(run(R"({ "text": 1 })") == "the argument text of Test must be a text");
+	CHECK(run(R"({ "text": null })") == "the argument text of Test must be a text");
+	CHECK(run(R"({ "text": "hi", "flag": 1 })") == "the argument flag of Test must be true or false");
+	CHECK(run(R"({ "text": "hi", "entity": "Sun" })") == "the argument entity of Test must be the ID of an entity, like \"5f0c1d9ab37e4821\"");
+	CHECK(run(R"({ "text": "hi", "asset": "wood.png" })") == "the argument asset of Test must be the handle of an asset, like \"e1e7a0b6-a0a8-4c2d-9baa-7053ab0ba9f7\"");
+	CHECK(runCount == 3u);   // 틀렸으면 부르지 않는다
+}
+
+TEST(CommandList, WhatCannotRun)
+{
+	EditorCommandList commands;
+	bool isEnabled = false;
+	UInt32 runCount = 0;
+	commands.Add("ChooseFile", [&runCount] { runCount++; }).WaitsForUser();
+	commands.Add("Save", [&runCount] { runCount++; }).EnabledIf([&isEnabled] { return isEnabled; });
+
+	const auto run = [&commands](StringView _name)
+		{
+			CommandCall call;
+			return commands.Run(_name, call) ? String("ok") : call.error;
+		};
+	CHECK(run("Load") == "there is no command Load");
+	CHECK(run("save") == "there is no command save");
+	CHECK(run("ChooseFile") == "ChooseFile waits for a person to answer");
+	CHECK(run("Save") == "Save can't be used now");
+	CHECK(runCount == 0u);
+	isEnabled = true;
+	CHECK(run("Save") == "ok");
+	CHECK(runCount == 1u);
+}
+
+TEST(CommandList, Describe)
+{
+	EditorCommandList commands;
+	commands.Add("ChooseFile", [] {}).WaitsForUser();
+	commands.Add("OpenScene", [] {}).Parameter("path", ParameterType::String).OptionalParameter("force", ParameterType::Bool, "Without it, it asks.").Description("Open a file.");
+	CHECK(commands.Find("OpenScene")->label == "Open Scene");
+	CHECK(commands.Describe() == Parse(R"([ { "name": "OpenScene", "description": "Open a file.", "parameters": [
+		{ "name": "path", "type": "String", "isRequired": true },
+		{ "name": "force", "type": "Bool", "isRequired": false, "description": "Without it, it asks." } ] } ])"));
+
+	const Fixture test;
+	for (const EditorCommand& command : test.commands.GetCommands()) CHECK(!command.description.IsEmpty());
+	test.commands.CheckShortcuts();
+}
+
+TEST(SceneCommands, Edit)
+{
+	Fixture test;
+	const String parent = test.Create("Parent");
+	const String child = test.Create("Child", parent);
+	CHECK(test.workspace.GetSelection().ToString() == child);
+	CHECK(test.RunOn(child, "AddComponent", R"({ "component": "PointLight" })"));
+	CHECK(test.RunOn(child, "SetField", R"({ "component": "PointLight", "field": "intensity", "value": 3 })"));
+	CHECK(test.RunOn(child, "SetField", R"({ "component": "Transform", "field": "local", "value": { "position": [0, 2, 0] } })"));
+	CHECK(test.RunOn(child, "RenameEntity", R"({ "name": "Lamp" })"));
+
+	CHECK(test.RunOn(child, "GetEntity"));
+	CHECK(test.result.Find("name").AsString() == "Lamp");
+	CHECK(test.result.Find("parent").AsString() == parent);
+	CHECK(test.result.Find("children").GetType() == DataValue::Type::List);
+	CHECK(test.result.Find("components").Find("PointLight").Find("intensity").AsNumber() == 3.0);
+	CHECK(test.result.Find("components").Find("Transform").Find("local").Find("position").At(1).AsNumber() == 2.0);
+
+	CHECK(test.RunOn(child, "ReplaceComponent", R"({ "from": "PointLight", "to": "SpotLight" })"));
+	CHECK(test.RunOn(child, "SetParent"));
+	CHECK(test.RunOn(child, "GetEntity"));
+	CHECK(!test.result.Contains("parent"));
+	CHECK(test.result.Find("components").Has("SpotLight"));
+
+	CHECK(test.RunOn(parent, "Select"));
+	CHECK(test.workspace.GetSelection().ToString() == parent);
+	CHECK(test.Run("Select"));
+	CHECK(test.workspace.GetSelection().IsNull());
+	CHECK(test.RunOn(parent, "DeleteEntity"));
+	test.CheckFails("there is no entity " + parent, "GetEntity", Parse(("{ \"entity\": \"" + parent + "\" }").CStr()));
+	test.CheckFails("there is no entity " + parent, "Select", Parse(("{ \"entity\": \"" + parent + "\" }").CStr()));
+}
+
+// 이어서 부르면 합쳐지는 편집도 명령으로 부르면 하나씩 되돌아간다
+TEST(SceneCommands, Undo)
+{
+	Fixture test;
+	test.CheckFails("Undo can't be used now", "Undo");
+	const String a = test.Create("A");
+	CHECK(test.RunOn(a, "RenameEntity", R"({ "name": "B" })"));
+	CHECK(test.RunOn(a, "RenameEntity", R"({ "name": "C" })"));
+	CHECK(test.Run("Undo"));
+	CHECK(test.RunOn(a, "GetEntity"));
+	CHECK(test.result.Find("name").AsString() == "B");
+	CHECK(test.Run("Redo"));
+	test.CheckFails("Redo can't be used now", "Redo");
+
+	CHECK(test.Run("CreateCamera"));
+	const DataValue camera = test.result;
+	CHECK(test.Run("GetEntity", camera));
+	CHECK(test.result.Find("components").Has("Camera"));
+	CHECK(test.workspace.GetUndoName() == "Create Camera");
+	CHECK(test.Run("Undo"));   // 엔티티와 컴포넌트가 함께 없어진다
+	CHECK(!test.Run("GetEntity", camera));
+}
+
+TEST(SceneCommands, GetScene)
+{
+	Fixture test;
+	CHECK(test.Run("GetScene"));
+	CHECK(!test.result.Contains("selection"));
+	CHECK(test.result.Find("entities").GetType() == DataValue::Type::List);
+
+	const String a = test.Create("A");
+	const String b = test.Create("B", a);
+	CHECK(test.RunOn(b, "AddComponent", R"({ "component": "Camera" })"));
+	CHECK(test.Run("GetScene"));
+	CHECK(test.result.Find("selection").AsString() == b);
+	CHECK(test.result.Find("entities").GetSize() == 2u);
+	const DataValue& child = test.result.Find("entities").At(1);
+	CHECK(child.Find("id").AsString() == b);
+	CHECK(child.Find("name").AsString() == "B");
+	CHECK(child.Find("parent").AsString() == a);
+	CHECK(child.Find("components") == Parse(R"([ "Transform", "Camera" ])"));
+}
+
+TEST(SceneCommands, ListComponents)
+{
+	Fixture test;
+	CHECK(test.Run("ListComponents"));
+	const DataValue light = FindNamed(test.result, "PointLight");
+	CHECK(light.Find("group").AsString() == "Light");
+	CHECK(FindNamed(light.Find("fields"), "intensity").Find("type").AsString() == "Float");
+	CHECK(FindNamed(light.Find("fields"), "intensity").Has("min"));
+	CHECK(!FindNamed(light.Find("fields"), "color").Has("min"));
+
+	// 알려 준 기본값을 그대로 다시 넣을 수 있다
+	const DataValue components = test.result;
+	for (UInt32 i = 0; i < components.GetSize(); i++)
+	{
+		const DataValue& component = components.At(i);
+		const String entity = test.Create("A");
+		DataValue arguments;
+		arguments.Set("entity", entity);
+		arguments.Set("component", component.Find("name"));
+		if (component.Find("name").AsString() != "Transform") CHECK(test.Run("AddComponent", arguments));
+		for (UInt32 j = 0; j < component.Find("fields").GetSize(); j++)
+		{
+			const DataValue& field = component.Find("fields").At(j);
+			CHECK(!field.Find("type").AsString().IsEmpty());
+			arguments.Set("field", field.Find("name"));
+			arguments.Set("value", field.Find("default"));
+			CHECK(test.Run("SetField", arguments));
+			if (!test.error.IsEmpty()) std::printf("    got %s\n", test.error.CStr());
+		}
+	}
+}

@@ -1,7 +1,5 @@
 #include "Editor.h"
 
-#include "Commands.h"
-#include "SceneEdit.h"
 
 #include "ReverieGUI/ReverieGUI.h"
 
@@ -30,7 +28,7 @@ namespace Daydream
 
 		viewportPanel = MakeUnique<ViewportPanel>(workspace, editorCamera.Get(), sceneRenderer.Get(), assetManager);
 		propertyPanel = MakeUnique<PropertyPanel>(workspace, assetManager);
-		sceneHierarchyPanel = MakeUnique<SceneHierarchyPanel>(workspace, commands);
+		sceneHierarchyPanel = MakeUnique<SceneHierarchyPanel>(workspace, commandMenu);
 		assetBrowserPanel = MakeUnique<AssetBrowserPanel>(assetManager);
 		assetBrowserPanel->SetSceneOpener([this](const Path& _path) { OpenSceneAfterSaving(_path); });
 		fileDialog = MakeUnique<FileDialog>(dialogs);
@@ -135,7 +133,11 @@ namespace Daydream
 	void Editor::ChooseWhereToSaveScene()
 	{
 		fileDialog->Show({ .kind = FileDialogKind::Save, .title = "Save Scene As", .folder = scenePath.GetParentPath(), .fileName = scenePath.GetFileName(), .filters = { SceneFilter },
-			.action = [this](const Path& _path) { SaveSceneTo(_path); } });
+			.action = [this](const Path& _path)
+			{
+				String error;
+				if (!SaveScene(_path, error)) ShowSaveError(error);
+			} });
 	}
 
 	void Editor::NewScene()
@@ -162,29 +164,27 @@ namespace Daydream
 		savedScene = WriteScene(workspace.GetScene(), workspace.GetComponents());
 	}
 
-	bool Editor::SaveScene()
+	void Editor::ShowSaveError(const String& _error)
 	{
-		return SaveSceneTo(scenePath);
+		dialogs.ShowError("Could not save the scene", _error);
 	}
 
-	bool Editor::SaveSceneTo(const Path& _path)
+	bool Editor::SaveScene(const Path& _path, String& _error)
 	{
 		const String nameBefore = workspace.GetScene().name;
 		if (_path != scenePath) workspace.SetSceneName(_path.GetFileNameWithoutExt());
 
 		DataValue data = WriteScene(workspace.GetScene(), workspace.GetComponents());
-		String error;
 		const Path folder = _path.GetParentPath();
 		if (!folder.IsEmpty() && !FileSystem::MakeDirectory(folder))
 		{
 			workspace.SetSceneName(nameBefore);
-			dialogs.ShowError("Could not save the scene", "The folder " + folder.ToString() + " can't be created.");
+			_error = "The folder " + folder.ToString() + " can't be created.";
 			return false;
 		}
-		if (!WriteDataFile(_path, data, error))
+		if (!WriteDataFile(_path, data, _error))
 		{
 			workspace.SetSceneName(nameBefore);
-			dialogs.ShowError("Could not save the scene", error);
 			return false;
 		}
 		scenePath = _path;
@@ -207,7 +207,12 @@ namespace Daydream
 		}
 		dialogs.Show({ .title = "Unsaved Changes", .message = "Save the changes to " + String(scenePath.GetFileName()) + "?", .buttons =
 		{
-			{ "Save", Reverie::ModalKey::Enter, [this, _action]() { if (SaveScene()) nextAction = _action; } },
+			{ "Save", Reverie::ModalKey::Enter, [this, _action]()
+				{
+					String error;
+					if (SaveScene(scenePath, error)) nextAction = _action;
+					else ShowSaveError(error);
+				} },
 			{ "Don't Save", Reverie::ModalKey::None, [this, _action]() { nextAction = _action; } },
 			{ "Cancel", Reverie::ModalKey::Escape },
 		} });
@@ -244,7 +249,7 @@ namespace Daydream
 
 	void Editor::DrawGui()
 	{
-		commands.HandleShortcuts(gui);
+		commandMenu.HandleShortcuts(gui);
 
 		gui.BeginLayout("Main", gui.GetDisplayRect(), { .direction = Reverie::Direction::Column, .style = { .background = gui.GetTheme().background } });
 		DrawMenuBar(gui);
@@ -275,105 +280,31 @@ namespace Daydream
 		}));
 	}
 
-	void Editor::AddCommands()
-	{
-		commands.Add({ .name = "NewScene", .label = "New Scene", .description = "Start a scene with only a light and a sky.", .shortcuts = { "Ctrl+N" },
-			.run = [this]() { DoAfterSaving([this]() { NewScene(); }); } });
-		commands.Add({ .name = "OpenScene", .label = "Open Scene...", .description = "Choose a scene file and open it.", .shortcuts = { "Ctrl+O" },
-			.run = [this]() { ChooseSceneToOpen(); } });
-		commands.Add({ .name = "SaveScene", .label = "Save Scene", .description = "Save the scene to its file.", .shortcuts = { "Ctrl+S" },
-			.run = [this]() { SaveScene(); } });
-		commands.Add({ .name = "SaveSceneAs", .label = "Save Scene As...", .description = "Choose a file and save the scene to it.", .shortcuts = { "Ctrl+Shift+S" },
-			.run = [this]() { ChooseWhereToSaveScene(); } });
-		commands.Add({ .name = "Exit", .label = "Exit", .description = "Close the editor.",
-			.run = [this]() { Exit(); } });
-
-		commands.Add({ .name = "Undo", .label = "Undo", .description = "Undo the last edit of the scene.", .shortcuts = { "Ctrl+Z" }, .repeats = true,
-			.run = [this]() { workspace.Undo(); },
-			.isEnabled = [this]() { return workspace.CanUndo(); },
-			.getDetail = [this]() { return String(workspace.GetUndoName()); } });
-		commands.Add({ .name = "Redo", .label = "Redo", .description = "Do the last undone edit again.", .shortcuts = { "Ctrl+Y", "Ctrl+Shift+Z" }, .repeats = true,
-			.run = [this]() { workspace.Redo(); },
-			.isEnabled = [this]() { return workspace.CanRedo(); },
-			.getDetail = [this]() { return String(workspace.GetRedoName()); } });
-
-		// 씬을 고치는 명령이 실패하면 로그에 남긴다
-		const auto edit = [this](bool (*_edit)(Workspace&, String&)) -> Function<void()>
-			{
-				return [this, _edit]()
-					{
-						String error;
-						if (!_edit(workspace, error)) DAYDREAM_ERROR("Could not edit the scene: {}", error);
-					};
-			};
-		const Function<bool()> hasSelection = [this]() { return !workspace.GetSelection().IsNull(); };
-		commands.Add({ .name = "CreateEntity", .label = "Create Empty Entity", .description = "Create an entity at the top level and select it.",
-			.run = edit([](Workspace& _workspace, String& _error) { return !CreateEntity(_workspace, "Empty Entity", {}, _error).IsNull(); }) });
-		commands.Add({ .name = "CreateCamera", .label = "Create Camera", .description = "Create an entity with a Camera component at the top level and select it.",
-			.run = edit([](Workspace& _workspace, String& _error)
-				{
-					SceneEdit edit(_workspace, "Create Camera");
-					const EntityId camera = CreateEntity(_workspace, "Camera", {}, _error);
-					if (camera.IsNull() || !AddComponent(_workspace, camera, "Camera", _error)) return false;
-					edit.Finish();
-					return true;
-				}) });
-		commands.Add({ .name = "CreateChildEntity", .label = "Create Child Entity", .description = "Create an entity as a child of the selected one and select it.",
-			.run = edit([](Workspace& _workspace, String& _error) { return !CreateEntity(_workspace, "Child Entity", _workspace.GetSelection(), _error).IsNull(); }),
-			.isEnabled = hasSelection });
-		commands.Add({ .name = "DeleteEntity", .label = "Delete", .description = "Delete the selected entity and its children.", .shortcuts = { "Del" },
-			.run = edit([](Workspace& _workspace, String& _error) { return DeleteEntity(_workspace, _workspace.GetSelection(), _error); }),
-			.isEnabled = hasSelection });
-
-		// 카메라를 움직이는 동안 W와 E는 카메라의 키다
-		const Function<bool()> canUseGizmo = [this]() { return !viewportPanel->IsControllingCamera(); };
-		commands.Add({ .name = "HideGizmo", .label = "Hide Gizmo", .description = "Show no gizmo on the selected entity.", .shortcuts = { "Q" },
-			.run = [this]() { viewportPanel->SetGizmoMode(GizmoMode::None); }, .isEnabled = canUseGizmo });
-		commands.Add({ .name = "MoveGizmo", .label = "Move Gizmo", .description = "Move the selected entity in the viewport.", .shortcuts = { "W" },
-			.run = [this]() { viewportPanel->SetGizmoMode(GizmoMode::Translate); }, .isEnabled = canUseGizmo });
-		commands.Add({ .name = "RotateGizmo", .label = "Rotate Gizmo", .description = "Rotate the selected entity in the viewport.", .shortcuts = { "E" },
-			.run = [this]() { viewportPanel->SetGizmoMode(GizmoMode::Rotate); }, .isEnabled = canUseGizmo });
-		commands.Add({ .name = "ScaleGizmo", .label = "Scale Gizmo", .description = "Scale the selected entity in the viewport.", .shortcuts = { "R" },
-			.run = [this]() { viewportPanel->SetGizmoMode(GizmoMode::Scale); }, .isEnabled = canUseGizmo });
-
-		commands.Add({ .name = "ShowRenderGraph", .label = "Render Graph", .description = "Show or hide the Render Graph window.",
-			.run = [this]() { renderGraphPanel->SetOpen(!renderGraphPanel->IsOpen()); },
-			.isChecked = [this]() { return renderGraphPanel->IsOpen(); } });
-		commands.Add({ .name = "ShowTest", .label = "Test", .description = "Show or hide the Test window with the frame rate and the shadow map.",
-			.run = [this]() { isTestOpen = !isTestOpen; },
-			.isChecked = [this]() { return isTestOpen; } });
-		commands.Add({ .name = "VSync", .label = "VSync", .description = "Turn vertical sync on or off.",
-			.run = [this]() { renderer.SetVSync(window, !window.IsVSync()); },
-			.isChecked = [this]() { return window.IsVSync(); } });
-		commands.Add({ .name = "ResetLayout", .label = "Reset Layout", .description = "Put the windows back in their default places.",
-			.run = [this]() { SetDefaultDockLayout(gui); } });
-	}
-
 	void Editor::DrawMenuBar(Reverie::Context& _gui)
 	{
 		const Reverie::MenuBarScope bar(_gui);
 		if (const Reverie::MenuScope menu(_gui, "File"); menu)
 		{
-			commands.DrawMenuItem(_gui, "NewScene");
-			commands.DrawMenuItem(_gui, "OpenScene");
-			commands.DrawMenuItem(_gui, "SaveScene");
-			commands.DrawMenuItem(_gui, "SaveSceneAs");
+			commandMenu.DrawItem(_gui, "NewSceneAfterSaving");
+			commandMenu.DrawItem(_gui, "ChooseSceneToOpen");
+			commandMenu.DrawItem(_gui, "SaveScene");
+			commandMenu.DrawItem(_gui, "ChooseWhereToSaveScene");
 			Reverie::Separator(_gui);
-			commands.DrawMenuItem(_gui, "Exit");
+			commandMenu.DrawItem(_gui, "ExitAfterSaving");
 		}
 		if (const Reverie::MenuScope menu(_gui, "Edit"); menu)
 		{
-			commands.DrawMenuItem(_gui, "Undo");
-			commands.DrawMenuItem(_gui, "Redo");
+			commandMenu.DrawItem(_gui, "Undo");
+			commandMenu.DrawItem(_gui, "Redo");
 		}
 		if (const Reverie::MenuScope menu(_gui, "View"); menu)
 		{
-			commands.DrawMenuItem(_gui, "ShowRenderGraph");
-			commands.DrawMenuItem(_gui, "ShowTest");
+			commandMenu.DrawItem(_gui, "ShowRenderGraph");
+			commandMenu.DrawItem(_gui, "ShowTest");
 			Reverie::Separator(_gui);
-			commands.DrawMenuItem(_gui, "VSync");
+			commandMenu.DrawItem(_gui, "ToggleVSync");
 			Reverie::Separator(_gui);
-			commands.DrawMenuItem(_gui, "ResetLayout");
+			commandMenu.DrawItem(_gui, "ResetLayout");
 		}
 	}
 

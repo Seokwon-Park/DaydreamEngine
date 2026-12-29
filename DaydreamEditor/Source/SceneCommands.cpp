@@ -1,0 +1,237 @@
+#include "DaydreamPCH.h"
+#include "SceneCommands.h"
+
+#include <limits>
+
+#include "Commands.h"
+#include "EditorCommandList.h"
+
+namespace Daydream
+{
+	namespace
+	{
+		const char* GetTypeName(FieldType _type)
+		{
+			switch (_type)
+			{
+			case FieldType::Float:     return "Float";
+			case FieldType::Vector3:   return "Vector3";
+			case FieldType::Color:     return "Color";
+			case FieldType::Transform: return "Transform";
+			case FieldType::String:    return "String";
+			case FieldType::Texture:   return "Texture";
+			case FieldType::Mesh:      return "Mesh";
+			case FieldType::Material:  return "Material";
+			default:                   return "";
+			}
+		}
+
+		// 컴포넌트는 이름만 준다. 값까지 주면 엔티티가 많을 때 너무 길다
+		DataValue DescribeScene(const Workspace& _workspace)
+		{
+			const DataValue scene = WriteScene(_workspace.GetScene(), _workspace.GetComponents());
+			DataValue result;
+			result.Set("name", scene.Find("name"));
+			if (!_workspace.GetSelection().IsNull()) result.Set("selection", _workspace.GetSelection().ToString());
+
+			DataValue entities = DataValue::MakeList();
+			for (UInt32 i = 0; i < scene.Find("entities").GetSize(); i++)
+			{
+				DataValue entity = scene.Find("entities").At(i);
+				DataValue components = DataValue::MakeList();
+				for (UInt32 j = 0; j < entity.Find("components").GetSize(); j++) components.Add(entity.Find("components").GetKey(j));
+				entity.Set("components", Move(components));
+				entities.Add(Move(entity));
+			}
+			result.Set("entities", Move(entities));
+			return result;
+		}
+
+		DataValue DescribeEntity(const Workspace& _workspace, Entity _entity)
+		{
+			const Scene& scene = _workspace.GetScene();
+			DataValue result = WriteEntity(scene, _entity, _workspace.GetComponents());
+			if (const Entity parent = GetParent(scene, _entity); !parent.IsNull()) result.Set("parent", GetId(scene, parent).ToString());
+
+			DataValue children = DataValue::MakeList();
+			for (Entity child : scene.store.Find<HierarchyComponent>(_entity)->children) children.Add(GetId(scene, child).ToString());
+			result.Set("children", Move(children));
+			return result;
+		}
+
+		DataValue DescribeComponents(const ComponentList& _components)
+		{
+			// 필드를 읽으려면 컴포넌트를 가진 엔티티가 있어야 한다
+			DreamECS::EntityStore store;
+			const Entity entity = store.Create();
+
+			DataValue result = DataValue::MakeList();
+			for (const ComponentType& type : _components.GetTypes())
+			{
+				type.add(store, entity);
+				DataValue fields = DataValue::MakeList();
+				for (const Field& field : type.getFields(store, entity))
+				{
+					DataValue item;
+					item.Set("name", field.name);
+					item.Set("type", GetTypeName(field.type));
+					item.Set("default", WriteField(field));
+					if (field.min != std::numeric_limits<Float32>::lowest()) item.Set("min", field.min);
+					if (field.max != std::numeric_limits<Float32>::max()) item.Set("max", field.max);
+					fields.Add(Move(item));
+				}
+				DataValue component;
+				component.Set("name", type.name);
+				if (!type.group.IsEmpty()) component.Set("group", type.group);
+				component.Set("fields", Move(fields));
+				result.Add(Move(component));
+			}
+			return result;
+		}
+
+		// 만든 엔티티의 ID를 결과로 준다
+		bool ReturnEntity(CommandCall& _call, EntityId _entity)
+		{
+			if (_entity.IsNull()) return false;
+			_call.result.Set("entity", _entity.ToString());
+			return true;
+		}
+
+		void AddReadCommands(EditorCommandList& _commands, Workspace& _workspace)
+		{
+			_commands.Add("GetScene", [&_workspace](CommandCall& _call)
+				{
+					_call.result = DescribeScene(_workspace);
+					return true;
+				})
+				.Description("List the entities of the scene with their IDs, names, parents and the names of their components.");
+
+			_commands.Add("GetEntity", [&_workspace](CommandCall& _call)
+				{
+					const EntityId id = _call.GetEntity("entity");
+					const Entity entity = FindEntity(_workspace.GetScene(), id);
+					if (entity.IsNull())
+					{
+						_call.error = "there is no entity " + id.ToString();
+						return false;
+					}
+					_call.result = DescribeEntity(_workspace, entity);
+					return true;
+				})
+				.Parameter("entity", ParameterType::Entity)
+				.Description("Get the components of an entity with all their values, its parent and its children.");
+
+			_commands.Add("ListComponents", [&_workspace](CommandCall& _call)
+				{
+					_call.result = DescribeComponents(_workspace.GetComponents());
+					return true;
+				})
+				.Description("List the components an entity can have and their fields. An entity can have only one component of a group.");
+		}
+
+		void AddEditCommands(EditorCommandList& _commands, Workspace& _workspace)
+		{
+			_commands.Add("Undo", [&_workspace] { _workspace.Undo(); })
+				.Shortcut("Ctrl+Z")
+				.Repeats()
+				.EnabledIf([&_workspace] { return _workspace.CanUndo(); })
+				.Detail([&_workspace] { return String(_workspace.GetUndoName()); })
+				.Description("Undo the last edit of the scene.");
+
+			_commands.Add("Redo", [&_workspace] { _workspace.Redo(); })
+				.Shortcut("Ctrl+Y")
+				.Shortcut("Ctrl+Shift+Z")
+				.Repeats()
+				.EnabledIf([&_workspace] { return _workspace.CanRedo(); })
+				.Detail([&_workspace] { return String(_workspace.GetRedoName()); })
+				.Description("Do the last undone edit again.");
+
+			_commands.Add("Select", [&_workspace](CommandCall& _call)
+				{
+					const EntityId id = _call.GetEntity("entity");
+					if (!id.IsNull() && FindEntity(_workspace.GetScene(), id).IsNull())
+					{
+						_call.error = "there is no entity " + id.ToString();
+						return false;
+					}
+					_workspace.Select(id);
+					return true;
+				})
+				.OptionalParameter("entity", ParameterType::Entity, "Without it nothing is selected.")
+				.Description("Select an entity.");
+
+			_commands.Add("CreateEntity", [&_workspace](CommandCall& _call)
+				{
+					return ReturnEntity(_call, CreateEntity(_workspace, _call.GetString("name"), _call.GetEntity("parent"), _call.error));
+				})
+				.Parameter("name", ParameterType::String)
+				.OptionalParameter("parent", ParameterType::Entity, "Without it the entity is at the top level.")
+				.Description("Create an entity with a Transform and select it.");
+
+			_commands.Add("CreateCamera", [&_workspace](CommandCall& _call) { return ReturnEntity(_call, CreateCamera(_workspace, _call.error)); })
+				.Description("Create an entity with a Camera at the top level and select it.");
+
+			_commands.Add("DeleteEntity", [&_workspace](CommandCall& _call) { return DeleteEntity(_workspace, _call.GetEntity("entity"), _call.error); })
+				.Label("Delete")
+				.Shortcut("Del")
+				.Parameter("entity", ParameterType::Entity)
+				.Description("Delete an entity and its children.");
+
+			_commands.Add("SetParent", [&_workspace](CommandCall& _call)
+				{
+					return SetParent(_workspace, _call.GetEntity("entity"), _call.GetEntity("parent"), _call.error);
+				})
+				.Parameter("entity", ParameterType::Entity)
+				.OptionalParameter("parent", ParameterType::Entity, "Without it the entity moves to the top level.")
+				.Description("Make an entity the last child of another one. Its Transform stays the same, so it can move in the world.");
+
+			// 이어서 부르면 합쳐지는 것은 앞뒤에서 끊는다. 한 번 부른 것이 기록 하나다
+			_commands.Add("RenameEntity", [&_workspace](CommandCall& _call)
+				{
+					_workspace.EndMerging();
+					const bool isDone = RenameEntity(_workspace, _call.GetEntity("entity"), _call.GetString("name"), _call.error);
+					_workspace.EndMerging();
+					return isDone;
+				})
+				.Parameter("entity", ParameterType::Entity)
+				.Parameter("name", ParameterType::String, "An empty text removes the name.")
+				.Description("Change the name of an entity.");
+
+			_commands.Add("SetField", [&_workspace](CommandCall& _call)
+				{
+					_workspace.EndMerging();
+					const bool isDone = SetField(_workspace, _call.GetEntity("entity"), _call.GetString("component"), _call.GetString("field"), _call.GetValue("value"), _call.error);
+					_workspace.EndMerging();
+					return isDone;
+				})
+				.Parameter("entity", ParameterType::Entity)
+				.Parameter("component", ParameterType::String)
+				.Parameter("field", ParameterType::String)
+				.Parameter("value", ParameterType::Value, "Looks like the default that ListComponents gives. A Transform can have only the parts to change.")
+				.Description("Change one field of a component.");
+
+			_commands.Add("AddComponent", [&_workspace](CommandCall& _call)
+				{
+					return AddComponent(_workspace, _call.GetEntity("entity"), _call.GetString("component"), _call.error);
+				})
+				.Parameter("entity", ParameterType::Entity)
+				.Parameter("component", ParameterType::String)
+				.Description("Add a component with its default values.");
+
+			_commands.Add("ReplaceComponent", [&_workspace](CommandCall& _call)
+				{
+					return ReplaceComponent(_workspace, _call.GetEntity("entity"), _call.GetString("from"), _call.GetString("to"), _call.error);
+				})
+				.Parameter("entity", ParameterType::Entity)
+				.Parameter("from", ParameterType::String)
+				.Parameter("to", ParameterType::String)
+				.Description("Change a component into another one of its group. Fields with the same name and type keep their values.");
+		}
+	}
+
+	void AddSceneCommands(EditorCommandList& _commands, Workspace& _workspace)
+	{
+		AddReadCommands(_commands, _workspace);
+		AddEditCommands(_commands, _workspace);
+	}
+}

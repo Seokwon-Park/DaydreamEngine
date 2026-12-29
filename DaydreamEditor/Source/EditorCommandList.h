@@ -1,42 +1,102 @@
 #pragma once
 
-#include "Daydream.h"
-
 #include "ReverieGUI/Shortcut.h"
 
-namespace Reverie { class Context; }
+#include "Base/Data/DataValue.h"
+#include "Daydream/Asset/AssetHandle.h"
+#include "Daydream/Scene/EntityId.h"
 
 namespace Daydream
 {
-	// 메뉴나 단축키로 실행하는 것 하나
-	struct EditorCommand
+	enum class ParameterType
 	{
-		String name;          // 코드에서 찾는 이름. "SaveScene"
-		String label;         // 메뉴에 보이는 글자. "Save Scene"
-		String description;
-		Array<Reverie::Shortcut> shortcuts;   // 메뉴에는 첫 번째 것이 보인다
-		bool repeats = false;                 // 단축키를 누르고 있으면 반복한다
-		Function<void()> run;
-		Function<bool()> isEnabled;    // 없으면 언제나 실행할 수 있다
-		Function<bool()> isChecked;    // 켜고 끄는 것이면 메뉴에 체크로 보인다
-		Function<String()> getDetail;  // 메뉴의 글자 뒤에 붙는다. "Undo" 뒤의 "Change Parent"
+		Entity,   // EntityId를 쓴 글자. "5f0c1d9ab37e4821"
+		Asset,    // AssetHandle을 쓴 글자
+		String,
+		Bool,
+		Value,    // null까지 무엇이든 된다. 명령이 검사한다
 	};
 
-	// 에디터의 명령을 한곳에 적은 목록. 메뉴와 단축키가 이것을 쓴다. 씬을 고치는 함수는 Commands.h에 있고 여기서 부른다
+	struct CommandParameter
+	{
+		String name;
+		ParameterType type;
+		String description;
+		bool isRequired;
+	};
+
+	// 명령을 한 번 부를 때 주고받는 것
+	struct CommandCall
+	{
+		DataValue arguments;   // { "entity": "5f0c1d9ab37e4821", "name": "Sun" }
+		DataValue result;      // 돌려줄 것이 없으면 null
+		String error;          // 실패한 이유
+
+		// 부르기 전에 종류를 검사하므로 그대로 써도 된다. 적지 않은 인자면 null, 빈 글자, false다
+		EntityId GetEntity(StringView _name) const;
+		AssetHandle GetAsset(StringView _name) const;
+		const String& GetString(StringView _name) const { return arguments.Find(_name).AsString(); }
+		bool GetBool(StringView _name) const { return arguments.Find(_name).AsBool(); }
+		const DataValue& GetValue(StringView _name) const { return arguments.Find(_name); }
+	};
+
+	struct EditorCommand
+	{
+		String name;    // "SaveScene". 코드와 스크립트가 찾는 이름
+		String label;   // "Save Scene". 메뉴에 보이는 글자
+		String description;
+		Array<CommandParameter> parameters;
+		Array<Reverie::Shortcut> shortcuts;   // 메뉴에는 첫 번째 것이 보인다
+		bool repeats = false;
+		bool waitsForUser = false;
+		Function<bool(CommandCall&)> run;     // 실패하면 이유를 error에 쓰고 false를 돌려준다. 그때는 아무것도 바뀌지 않아야 한다
+		Function<bool()> isEnabled;
+		Function<bool()> isChecked;
+		Function<String()> getDetail;
+
+		// EditorCommandList::Add에 이어서 필요한 것만 적는다
+		EditorCommand& Label(const String& _label) { label = _label; return *this; }   // 적지 않으면 이름을 띄어 쓴 것이다
+		EditorCommand& Description(const String& _description) { description = _description; return *this; }
+		EditorCommand& Parameter(const String& _name, ParameterType _type, const String& _description = "");
+		EditorCommand& OptionalParameter(const String& _name, ParameterType _type, const String& _description);   // 적지 않으면 어떻게 되는지 설명에 쓴다
+		EditorCommand& Shortcut(Reverie::Shortcut _shortcut) { shortcuts.Add(_shortcut); return *this; }
+		EditorCommand& Repeats() { repeats = true; return *this; }              // 단축키를 누르고 있으면 반복한다
+		EditorCommand& WaitsForUser() { waitsForUser = true; return *this; }    // 창을 띄우고 답을 기다린다. 스크립트에서는 부를 수 없다
+		EditorCommand& EnabledIf(Function<bool()> _isEnabled) { isEnabled = Move(_isEnabled); return *this; }
+		EditorCommand& CheckedIf(Function<bool()> _isChecked) { isChecked = Move(_isChecked); return *this; }     // 켜고 끄는 것이면 메뉴에 체크로 보인다
+		EditorCommand& Detail(Function<String()> _getDetail) { getDetail = Move(_getDetail); return *this; }      // 메뉴의 글자 뒤에 붙는다. "Undo" 뒤의 "Change Parent"
+
+		bool IsEnabled() const { return !isEnabled || isEnabled(); }
+	};
+
+	// 에디터의 명령을 한곳에 적은 목록. 메뉴, 단축키(CommandMenu), 스크립트가 모두 이것을 쓴다.
+	//
+	//	commands.Add("SaveScene", [this] { SaveScene(); })
+	//		.Shortcut("Ctrl+S")
+	//		.Description("Save the scene to its file.");
 	class EditorCommandList
 	{
 	public:
-		// 이름이나 단축키가 이미 있는 것과 겹치면 안 된다
-		void Add(EditorCommand _command);
+		// _run은 실패할 수 있으면 bool(CommandCall&), 아니면 void()다. 돌려준 것은 다음 Add까지만 쓸 수 있다
+		template<typename F>
+		EditorCommand& Add(const String& _name, F _run)
+		{
+			if constexpr (std::is_invocable_v<F&, CommandCall&>) return AddCommand(_name, Move(_run));
+			else return AddCommand(_name, [run = Move(_run)](CommandCall&) { run(); return true; });
+		}
+		void CheckShortcuts() const;   // 두 명령의 단축키가 같으면 멈춘다. 다 넣은 뒤에 부른다
 
 		const Array<EditorCommand>& GetCommands() const { return commands; }
 		const EditorCommand* Find(StringView _name) const;   // 없으면 nullptr
 
-		// 눌린 단축키의 명령을 실행한다. 프레임마다 한 번, 메뉴와 패널보다 먼저 부른다
-		void HandleShortcuts(Reverie::Context& _gui) const;
-		// 메뉴 안에서 부른다. 눌러서 실행했으면 true
-		bool DrawMenuItem(Reverie::Context& _gui, StringView _name) const;
+		// 이름으로 부른다. 모르는 인자, 빠진 인자, 종류가 다른 인자가 있으면 부르지 않고 실패한다
+		bool Run(StringView _name, CommandCall& _call) const;
+
+		// 스크립트에서 부를 수 있는 명령의 이름, 설명, 인자
+		DataValue Describe() const;
 	private:
+		EditorCommand& AddCommand(const String& _name, Function<bool(CommandCall&)> _run);
+
 		Array<EditorCommand> commands;
 	};
 }

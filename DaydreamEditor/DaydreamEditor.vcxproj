@@ -122,6 +122,7 @@ copy /B /Y "..\Daydream\Vendor\dxcompiler\dxil.dll" "..\Build\Bin\Release\$(Proj
     </PostBuildEvent>
   </ItemDefinitionGroup>
   <ItemGroup>
+    <ClInclude Include="Source\CommandMenu.h" />
     <ClInclude Include="Source\Commands.h" />
     <ClInclude Include="Source\DialogQueue.h" />
     <ClInclude Include="Source\Editor.h" />
@@ -139,16 +140,19 @@ copy /B /Y "..\Daydream\Vendor\dxcompiler\dxil.dll" "..\Build\Bin\Release\$(Proj
     <ClInclude Include="Source\EditorSettings.h" />
     <ClInclude Include="Source\FileDialog.h" />
     <ClInclude Include="Source\FileList.h" />
+    <ClInclude Include="Source\SceneCommands.h" />
     <ClInclude Include="Source\SceneEdit.h" />
     <ClInclude Include="Source\Workspace.h" />
   </ItemGroup>
   <ItemGroup>
+    <ClCompile Include="Source\CommandMenu.cpp" />
     <ClCompile Include="Source\Commands.cpp" />
     <ClCompile Include="Source\DialogQueue.cpp" />
     <ClCompile Include="Source\Editor.cpp" />
     <ClCompile Include="Source\EditorApp.cpp" />
     <ClCompile Include="Source\EditorCamera.cpp" />
     <ClCompile Include="Source\EditorCommandList.cpp" />
+    <ClCompile Include="Source\EditorCommands.cpp" />
     <ClCompile Include="Source\EditorIcons.cpp" />
     <ClCompile Include="Source\EditorPanels\AssetBrowserPanel.cpp" />
     <ClCompile Include="Source\EditorPanels\ConsolePanel.cpp" />
@@ -161,6 +165,7 @@ copy /B /Y "..\Daydream\Vendor\dxcompiler\dxil.dll" "..\Build\Bin\Release\$(Proj
     <ClCompile Include="Source\FileDialog.cpp" />
     <ClCompile Include="Source\FileList.cpp" />
     <ClCompile Include="Source\ModelCommands.cpp" />
+    <ClCompile Include="Source\SceneCommands.cpp" />
     <ClCompile Include="Source\SceneEdit.cpp" />
     <ClCompile Include="Source\Workspace.cpp" />
   </ItemGroup>

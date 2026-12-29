@@ -175,17 +175,21 @@ namespace Daydream
 
 		if (menuEntity.IsNull())
 		{
-			commands.DrawMenuItem(_gui, "CreateEntity");
-			commands.DrawMenuItem(_gui, "CreateCamera");
+			DataValue arguments;
+			arguments.Set("name", "Empty Entity");
+			commandMenu.DrawItem(_gui, "CreateEntity", "Create Empty Entity", arguments);
+			commandMenu.DrawItem(_gui, "CreateCamera");
 			return;
 		}
 
-		// 우클릭하면 그 엔티티가 선택되므로 명령은 선택한 것에 한다
-		if (commands.DrawMenuItem(_gui, "CreateChildEntity")) _gui.SetExpanded(menuNode, true);
+		DataValue arguments;
+		arguments.Set("name", "Child Entity");
+		arguments.Set("parent", menuEntity.ToString());
+		if (commandMenu.DrawItem(_gui, "CreateEntity", "Create Child Entity", arguments)) _gui.SetExpanded(menuNode, true);
 		Reverie::Separator(_gui);
 		// TODO: 엔티티 복제 기능
 		(void)Reverie::MenuItem(_gui, "Duplicate", { .enabled = false });
-		commands.DrawMenuItem(_gui, "DeleteEntity");
+		commandMenu.DrawItem(_gui, "DeleteEntity");   // 우클릭하면 그 엔티티가 선택되므로 선택한 것을 지운다
 		Reverie::Separator(_gui);
 		// TODO: 이름 변경 기능
 		(void)Reverie::MenuItem(_gui, "Rename", { .shortcut = "F2", .enabled = false });

@@ -1,29 +1,133 @@
+#include "DaydreamPCH.h"
 #include "EditorCommandList.h"
-
-#include "ReverieGUI/ReverieGUI.h"
 
 namespace Daydream
 {
 	namespace
 	{
-		bool IsEnabled(const EditorCommand& _command)
+		struct TypeInfo
 		{
-			return !_command.isEnabled || _command.isEnabled();
+			const char* name;
+			const char* expected;   // "must be ..."
+		};
+
+		TypeInfo GetInfo(ParameterType _type)
+		{
+			switch (_type)
+			{
+			case ParameterType::Entity: return { "Entity", "the ID of an entity, like \"5f0c1d9ab37e4821\"" };
+			case ParameterType::Asset:  return { "Asset", "the handle of an asset, like \"e1e7a0b6-a0a8-4c2d-9baa-7053ab0ba9f7\"" };
+			case ParameterType::String: return { "String", "a text" };
+			case ParameterType::Bool:   return { "Bool", "true or false" };
+			default:                    return { "Value", "" };
+			}
+		}
+
+		bool IsOfType(const DataValue& _value, ParameterType _type)
+		{
+			EntityId entity;
+			AssetHandle asset;
+			switch (_type)
+			{
+			case ParameterType::Entity: return EntityId::Parse(_value.AsString(), entity);
+			case ParameterType::Asset:  return AssetHandle::Parse(_value.AsString(), asset);
+			case ParameterType::String: return _value.GetType() == DataValue::Type::String;
+			case ParameterType::Bool:   return _value.GetType() == DataValue::Type::Bool;
+			default:                    return true;
+			}
+		}
+
+		const CommandParameter* FindParameter(const EditorCommand& _command, StringView _name)
+		{
+			for (const CommandParameter& parameter : _command.parameters)
+			{
+				if (parameter.name == _name) return &parameter;
+			}
+			return nullptr;
+		}
+
+		// 틀린 것이 있으면 이유를, 없으면 빈 글자를 돌려준다
+		String FindMistake(const EditorCommand& _command, const DataValue& _arguments)
+		{
+			if (!_arguments.IsNull() && _arguments.GetType() != DataValue::Type::Object) return "the arguments must be an object";
+
+			for (UInt32 i = 0; i < _arguments.GetSize(); i++)
+			{
+				if (FindParameter(_command, _arguments.GetKey(i)) == nullptr) return _command.name + " has no argument " + _arguments.GetKey(i);
+			}
+			for (const CommandParameter& parameter : _command.parameters)
+			{
+				if (!_arguments.Contains(parameter.name))
+				{
+					if (parameter.isRequired) return _command.name + " needs the argument " + parameter.name;
+				}
+				else if (!IsOfType(_arguments.Find(parameter.name), parameter.type))
+				{
+					return "the argument " + parameter.name + " of " + _command.name + " must be " + GetInfo(parameter.type).expected;
+				}
+			}
+			return {};
+		}
+
+		// "SaveScene" -> "Save Scene"
+		String MakeLabel(StringView _name)
+		{
+			String label;
+			for (const char letter : _name)
+			{
+				if (!label.IsEmpty() && letter >= 'A' && letter <= 'Z') label += ' ';
+				label += letter;
+			}
+			return label;
 		}
 	}
 
-	void EditorCommandList::Add(EditorCommand _command)
+	EntityId CommandCall::GetEntity(StringView _name) const
 	{
-		DAYDREAM_ASSERT(_command.run, "A command needs a function to run!");
-		DAYDREAM_ASSERT(Find(_command.name) == nullptr, "Two commands have the same name!");
-		for ([[maybe_unused]] const EditorCommand& other : commands)
+		EntityId entity;
+		EntityId::Parse(GetString(_name), entity);
+		return entity;
+	}
+
+	AssetHandle CommandCall::GetAsset(StringView _name) const
+	{
+		return AssetHandle(GetString(_name));
+	}
+
+	EditorCommand& EditorCommand::Parameter(const String& _name, ParameterType _type, const String& _description)
+	{
+		parameters.Add({ .name = _name, .type = _type, .description = _description, .isRequired = true });
+		return *this;
+	}
+
+	EditorCommand& EditorCommand::OptionalParameter(const String& _name, ParameterType _type, const String& _description)
+	{
+		parameters.Add({ .name = _name, .type = _type, .description = _description, .isRequired = false });
+		return *this;
+	}
+
+	EditorCommand& EditorCommandList::AddCommand(const String& _name, Function<bool(CommandCall&)> _run)
+	{
+		DAYDREAM_ASSERT(Find(_name) == nullptr, "Two commands have the same name!");
+		EditorCommand command;
+		command.name = _name;
+		command.label = MakeLabel(_name);
+		command.run = Move(_run);
+		commands.Add(Move(command));
+		return commands[commands.Size() - 1];
+	}
+
+	void EditorCommandList::CheckShortcuts() const
+	{
+		[[maybe_unused]] Array<Reverie::Shortcut> found;
+		for (const EditorCommand& command : commands)
 		{
-			for ([[maybe_unused]] const Reverie::Shortcut& shortcut : _command.shortcuts)
+			for (const Reverie::Shortcut& shortcut : command.shortcuts)
 			{
-				DAYDREAM_ASSERT(!other.shortcuts.Contains(shortcut), "Two commands have the same shortcut!");
+				DAYDREAM_ASSERT(!found.Contains(shortcut), "Two commands have the same shortcut!");
+				found.Add(shortcut);
 			}
 		}
-		commands.Add(Move(_command));
 	}
 
 	const EditorCommand* EditorCommandList::Find(StringView _name) const
@@ -35,34 +139,45 @@ namespace Daydream
 		return nullptr;
 	}
 
-	void EditorCommandList::HandleShortcuts(Reverie::Context& _gui) const
-	{
-		// 무언가를 끄는 중에 씬이 바뀌면 놓을 때까지의 변경이 섞인다
-		if (_gui.GetActiveId() != Reverie::InvalidWidgetId) return;
-
-		for (const EditorCommand& command : commands)
-		{
-			for (const Reverie::Shortcut& shortcut : command.shortcuts)
-			{
-				if (IsEnabled(command) && _gui.TakeShortcut(shortcut, command.repeats)) command.run();
-			}
-		}
-	}
-
-	bool EditorCommandList::DrawMenuItem(Reverie::Context& _gui, StringView _name) const
+	bool EditorCommandList::Run(StringView _name, CommandCall& _call) const
 	{
 		const EditorCommand* command = Find(_name);
-		DAYDREAM_ASSERT(command != nullptr, "There is no such command!");
-		if (command == nullptr) return false;
+		if (command == nullptr) _call.error = "there is no command " + String(_name);
+		else if (command->waitsForUser) _call.error = command->name + " waits for a person to answer";
+		else _call.error = FindMistake(*command, _call.arguments);
+		if (!_call.error.IsEmpty()) return false;
 
-		// "Undo Change Parent###Undo". 글자가 바뀌어도 같은 메뉴다
-		const String detail = command->getDetail ? command->getDetail() : String();
-		const String label = command->label + (detail.IsEmpty() ? "" : " ") + detail + "###" + command->name;
-		const Reverie::Shortcut shortcut = command->shortcuts.IsEmpty() ? Reverie::Shortcut() : command->shortcuts[0];
-		const bool isChecked = command->isChecked && command->isChecked();
-		if (!Reverie::MenuItem(_gui, ToStdView(label), { .shortcut = shortcut, .checked = isChecked, .enabled = IsEnabled(*command) })) return false;
+		if (!command->IsEnabled())
+		{
+			_call.error = command->name + " can't be used now";
+			return false;
+		}
+		return command->run(_call);
+	}
 
-		command->run();
-		return true;
+	DataValue EditorCommandList::Describe() const
+	{
+		DataValue list = DataValue::MakeList();
+		for (const EditorCommand& command : commands)
+		{
+			if (command.waitsForUser) continue;
+
+			DataValue data;
+			data.Set("name", command.name);
+			data.Set("description", command.description);
+			DataValue parameters = DataValue::MakeList();
+			for (const CommandParameter& parameter : command.parameters)
+			{
+				DataValue item;
+				item.Set("name", parameter.name);
+				item.Set("type", GetInfo(parameter.type).name);
+				item.Set("isRequired", parameter.isRequired);
+				if (!parameter.description.IsEmpty()) item.Set("description", parameter.description);
+				parameters.Add(Move(item));
+			}
+			data.Set("parameters", Move(parameters));
+			list.Add(Move(data));
+		}
+		return list;
 	}
 }
