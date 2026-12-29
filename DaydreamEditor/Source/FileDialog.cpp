@@ -2,6 +2,7 @@
 
 #include <cmath>
 
+#include "EditorIcons.h"
 #include "ReverieGUI/ReverieGUI.h"
 
 namespace Daydream
@@ -408,9 +409,7 @@ namespace Daydream
 			};
 		addColumn(Reverie::Size::Grow(), Reverie::Align::Start, [&]()
 			{
-				// 파일은 아이콘 자리를 비워 둔다. 그림이 이 크기에서는 알아볼 수 없다
-				Texture2D* icon = _item.isDirectory ? assetManager.GetAssetByPath<Texture2D>("Resource/DirectoryIcon.png") : nullptr;
-				Reverie::Image(_gui, icon != nullptr ? icon->GetDefaultSRV()->GetGuiTextureId() : Reverie::InvalidTexture, Reverie::Size::Fixed(IconSize), Reverie::Size::Fixed(IconSize));
+				DrawIcon(_gui, _item.isDirectory ? EditorIcon::Folder : GetAssetIcon(GetAssetTypeFromPath(_item.path)), IconSize, theme.textDim);
 				Reverie::Text(_gui, name);
 			});
 		addColumn(Reverie::Size::Fixed(DateWidth), Reverie::Align::Start, [&]() { Reverie::Text(_gui, ToStdView(FormatFileTime(_item.lastWriteTime)), theme.textDim); });

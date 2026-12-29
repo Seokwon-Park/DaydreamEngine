@@ -32,8 +32,8 @@ namespace Daydream
 	class FileDialog
 	{
 	public:
-		// 둘 다 이 창보다 오래 살아야 한다. 덮어쓸지 묻는 창은 _dialogs에 띄운다
-		FileDialog(AssetManager& _assetManager, DialogQueue& _dialogs) : assetManager(_assetManager), dialogs(_dialogs) {}
+		// _dialogs는 이 창보다 오래 살아야 한다. 덮어쓸지 묻는 창을 띄운다
+		explicit FileDialog(DialogQueue& _dialogs) : dialogs(_dialogs) {}
 
 		void Show(FileDialogDesc _desc);
 		void Draw(Reverie::Context& _gui);   // DialogQueue::Draw보다 먼저 매 프레임 부른다
@@ -65,7 +65,6 @@ namespace Daydream
 			Path path;
 		};
 
-		AssetManager& assetManager;
 		DialogQueue& dialogs;
 		Path lastFolder = "Asset";
 

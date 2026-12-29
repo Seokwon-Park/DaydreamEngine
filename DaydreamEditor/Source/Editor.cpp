@@ -32,7 +32,7 @@ namespace Daydream
 		sceneHierarchyPanel = MakeUnique<SceneHierarchyPanel>();
 		assetBrowserPanel = MakeUnique<AssetBrowserPanel>(assetManager);
 		assetBrowserPanel->SetSceneOpener([this](const Path& _path) { OpenSceneAfterSaving(_path); });
-		fileDialog = MakeUnique<FileDialog>(assetManager, dialogs);
+		fileDialog = MakeUnique<FileDialog>(dialogs);
 		if (!_settings.lastFolder.IsEmpty()) fileDialog->SetLastFolder(_settings.lastFolder);
 		renderGraphPanel = MakeUnique<RenderGraphPanel>(*sceneRenderer->GetRenderGraph());
 

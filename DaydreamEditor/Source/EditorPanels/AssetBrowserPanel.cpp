@@ -3,6 +3,7 @@
 #include <cmath>
 #include <string_view>
 
+#include "../EditorIcons.h"
 #include "DreamTL/Algorithm.h"
 #include "ReverieGUI/ReverieGUI.h"
 
@@ -15,15 +16,37 @@ namespace Daydream
 
 		constexpr Float32 TreeWidth = 200.0f;
 		constexpr Float32 ThumbnailSize = 80.0f;
-		constexpr Float32 CellPadding = 4.0f;
-		constexpr Float32 CellGap = 4.0f;
-		constexpr Float32 CellWidth = ThumbnailSize + CellPadding * 2.0f;
+		constexpr Float32 IconSize = 48.0f;   // 미리 보기가 없는 폴더와 파일
 
-		// 이름은 두 줄까지 보인다
+		// 칸은 카드 한 장이다. 위에 미리 보기, 아래에 종류와 이름이 있다
+		constexpr Float32 PreviewWidth = 96.0f;   // 이름이 들어갈 폭도 되므로 그림보다 넓다
+		constexpr Float32 CellPadding = 4.0f;
+		constexpr Float32 CellGap = 8.0f;
+		constexpr Float32 CellWidth = PreviewWidth + CellPadding * 2.0f;
+		constexpr Float32 CellRounding = 6.0f;
+		constexpr Float32 PreviewRounding = 3.0f;
+		constexpr Float32 BorderOpacity = 0.8f;   // 마우스를 올리면 불투명해진다
+		constexpr Float32 CardTint = 0.26f;         // 카드 바탕에 섞는 종류 색의 비율
+		constexpr Float32 CardTintHovered = 0.38f;
+		constexpr Float32 LabelLightness = 0.4f;    // 종류 이름은 색을 섞은 바탕 위에 있으므로 흰색을 섞어 밝게 한다
+		constexpr Reverie::Padding LabelPadding = Reverie::Padding::Symmetric(3.0f, 3.0f);
+
+		// 종류 한 줄, 이름 두 줄
 		float GetCellHeight(const Reverie::Context& _gui)
 		{
 			const Reverie::Font* font = _gui.GetDefaultFont();
-			return ThumbnailSize + CellPadding * 2.0f + (font != nullptr ? font->GetHeight() : 14.0f) * 2.0f;
+			return ThumbnailSize + CellPadding * 2.0f + LabelPadding.top + LabelPadding.bottom + (font != nullptr ? font->GetHeight() : 14.0f) * 3.0f;
+		}
+
+		Reverie::Color Mix(Reverie::Color _from, Reverie::Color _to, Float32 _ratio)
+		{
+			const auto mix = [_ratio](UInt8 _a, UInt8 _b) { return static_cast<UInt8>(std::lround(std::lerp(static_cast<Float32>(_a), static_cast<Float32>(_b), _ratio))); };
+			return Reverie::Color::FromBytes(mix(_from.R(), _to.R()), mix(_from.G(), _to.G()), mix(_from.B(), _to.B()), _from.A());
+		}
+
+		Reverie::Color WithOpacity(Reverie::Color _color, Float32 _opacity)
+		{
+			return Reverie::Color::FromBytes(_color.R(), _color.G(), _color.B(), static_cast<UInt8>(static_cast<Float32>(_color.A()) * _opacity));
 		}
 	}
 
@@ -125,18 +148,32 @@ namespace Daydream
 		const Reverie::Theme& theme = _gui.GetTheme();
 		const Reverie::WidgetId id = _gui.GetId(_entry.name);
 		const Reverie::ButtonState state = _gui.ControlBehavior(id, { .row = true });
+		const bool isLit = state.hovered || state.held;
+		// 폴더와 에셋이 아닌 파일은 색 없이 회색으로 둔다
+		const bool isAsset = !_isFolder && _entry.type != AssetType::None;
+		const Reverie::Color typeColor = isAsset ? GetAssetColor(_entry.type) : theme.textDim;
+		const Reverie::Color restingBorder = isAsset ? WithOpacity(typeColor, BorderOpacity) : theme.control;
+		Reverie::Color background = isLit ? theme.rowHovered : theme.panel;
+		if (isAsset) background = Mix(theme.panel, typeColor, isLit ? CardTintHovered : CardTint);
 		{
-			const Reverie::BoxScope cell(_gui,
+			const Reverie::BoxScope card(_gui,
 				{
 					.width = Reverie::Size::Fixed(CellWidth),
 					.height = Reverie::Size::Fixed(GetCellHeight(_gui)),
 					.direction = Reverie::Direction::Column,
 					.padding = Reverie::Padding::All(CellPadding),
-					.style = { .background = state.hovered || state.held ? theme.rowHovered : Reverie::Transparent, .rounding = theme.rowRounding, .clip = true },
+					.style = { .background = background, .border = isLit ? typeColor : restingBorder, .rounding = CellRounding, .clip = true },
 				}, id);
 			{
-				const Reverie::BoxScope frame(_gui, { .width = Reverie::Size::Fixed(ThumbnailSize), .height = Reverie::Size::Fixed(ThumbnailSize), .alignX = Reverie::Align::Center, .alignY = Reverie::Align::Center });
-				if (const Texture2D* thumbnail = GetThumbnail(_entry, _isFolder))
+				const Reverie::BoxScope preview(_gui,
+					{
+						.width = Reverie::Size::Fixed(PreviewWidth),
+						.height = Reverie::Size::Fixed(ThumbnailSize),
+						.alignX = Reverie::Align::Center,
+						.alignY = Reverie::Align::Center,
+						.style = { .background = theme.background, .rounding = PreviewRounding },
+					});
+				if (const Texture2D* thumbnail = GetThumbnail(_entry))
 				{
 					// 원본의 비율을 지킨다
 					const float width = static_cast<float>(thumbnail->GetWidth());
@@ -145,7 +182,13 @@ namespace Daydream
 					Reverie::Image(_gui, thumbnail->GetDefaultSRV()->GetGuiTextureId(),
 						Reverie::Size::Fixed(Math::Max(1.0f, std::round(width * scale))), Reverie::Size::Fixed(Math::Max(1.0f, std::round(height * scale))));
 				}
+				else
+				{
+					DrawIcon(_gui, _isFolder ? EditorIcon::Folder : GetAssetIcon(_entry.type), IconSize, theme.textDim);
+				}
 			}
+			const Reverie::BoxScope label(_gui, { .width = Reverie::Size::Fixed(PreviewWidth), .direction = Reverie::Direction::Column, .padding = LabelPadding });
+			Reverie::Text(_gui, _isFolder ? "Folder" : GetAssetTypeName(_entry.type), isAsset ? Mix(typeColor, Reverie::White, LabelLightness) : typeColor);
 			Reverie::TextWrapped(_gui, _entry.name);
 		}
 		Reverie::Tooltip(_gui, _entry.name);
@@ -199,26 +242,20 @@ namespace Daydream
 		return folder;
 	}
 
-	Texture2D* AssetBrowserPanel::GetThumbnail(const Entry& _entry, bool _isFolder)
+	Texture2D* AssetBrowserPanel::GetThumbnail(const Entry& _entry)
 	{
-		if (_isFolder)
-		{
-			return assetManager.GetAssetByPath<Texture2D>("Resource/DirectoryIcon.png");
-		}
-
-		Texture2D* icon = assetManager.GetAssetByPath<Texture2D>("Resource/FileIcon.png");
-		if (_entry.type != AssetType::Texture2D || !_entry.handle.IsValid()) return icon;
+		if (_entry.type != AssetType::Texture2D || !_entry.handle.IsValid()) return nullptr;
 
 		const auto found = thumbnails.Find(_entry.path.ToString());
 		if (found != thumbnails.end())
 		{
-			return found->GetValue() != nullptr ? found->GetValue() : icon;
+			return found->GetValue();
 		}
 		// 큰 텍스처가 많은 폴더를 열어도 멈추지 않도록 한 프레임에 하나씩 읽는다
-		if (hasLoadedThumbnail) return icon;
+		if (hasLoadedThumbnail) return nullptr;
 		hasLoadedThumbnail = true;
 		Texture2D* texture = assetManager.GetAsset<Texture2D>(_entry.handle);
 		thumbnails.Add(_entry.path.ToString(), texture);
-		return texture != nullptr ? texture : icon;
+		return texture;
 	}
 }
