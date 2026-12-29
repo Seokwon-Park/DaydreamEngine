@@ -16,6 +16,14 @@ using namespace Daydream;
 
 namespace
 {
+	struct Spinner
+	{
+		Float32 speed = 1.0f;
+		UInt32 turns = 0;   // 저장하지 않는다
+	};
+
+	Array<Field> GetFields(Spinner& _spinner) { return { { "speed", FieldType::Float, &_spinner.speed } }; }
+
 	ComponentList MakeComponents()
 	{
 		ComponentList components;
@@ -301,6 +309,122 @@ TEST(SceneFile, ReadComponentChangesNothingOnFailure)
 	CHECK(ReadComponent(data, *light, scene.store, entity, error));
 	CHECK(scene.store.Find<PointLightComponent>(entity)->intensity == 5.0f);
 	CHECK(scene.store.Find<PointLightComponent>(entity)->range == 2.0f);
+}
+
+// 실행 취소는 엔티티를 저장해 두었다가 그 상태로 맞춘다
+TEST(SceneFile, ReadEntityRestoresIt)
+{
+	const ComponentList components = MakeComponents();
+	Scene scene;
+	const Entity parent = CreateEntity(scene, "Parent"), entity = CreateEntity(scene, "Lamp"), child = CreateEntity(scene, "Child");
+	SetParent(scene, entity, parent);
+	SetParent(scene, child, entity);
+	scene.store.Set(entity, TransformComponent{ Transform(Vector3(0.1f, 1.0f / 3.0f, -7.7f)) });
+	scene.store.Set(entity, PointLightComponent{ .intensity = 7.0f });
+	UnknownComponents unknown;
+	unknown.components.Set("Follower", DataValue::MakeList({ 1.0f, "a" }));
+	scene.store.Set(entity, unknown);
+
+	const DataValue before = WriteScene(scene, components), saved = WriteEntity(scene, entity, components);
+	CHECK(!saved.Contains("parent"));
+
+	// 전부 바꾼다: 이름, 필드 값, 없어진 컴포넌트, 새 컴포넌트, 모르는 컴포넌트
+	scene.store.Remove<NameComponent>(entity);
+	scene.store.Set(entity, TransformComponent{});
+	scene.store.Remove<PointLightComponent>(entity);
+	scene.store.Set(entity, SpotLightComponent{});
+	unknown.components.Set("Other", 1.0f);
+	scene.store.Set(entity, unknown);
+	const DataValue changed = WriteEntity(scene, entity, components);
+	CHECK(!(WriteScene(scene, components) == before));
+
+	String error;
+	REQUIRE(ReadEntity(saved, components, scene, error));
+	CHECK(WriteScene(scene, components) == before);
+	CHECK(FindEntity(scene, GetId(scene, entity)) == entity);
+	CHECK(GetParent(scene, entity) == parent);
+	CHECK(GetParent(scene, child) == entity);
+
+	REQUIRE(ReadEntity(changed, components, scene, error));
+	CHECK(WriteEntity(scene, entity, components) == changed);
+	CHECK(scene.store.Find<NameComponent>(entity) == nullptr);
+
+	// 이름과 컴포넌트가 하나도 없는 엔티티
+	DataValue empty;
+	empty.Set("id", GetId(scene, entity).ToString());
+	REQUIRE(ReadEntity(empty, components, scene, error));
+	CHECK(scene.store.Find<TransformComponent>(entity) == nullptr);
+	CHECK(scene.store.Find<UnknownComponents>(entity) == nullptr);
+	CHECK(GetParent(scene, child) == entity);
+}
+
+TEST(SceneFile, ReadEntityBringsBackADestroyedOne)
+{
+	const ComponentList components = MakeComponents();
+	Scene scene;
+	const Entity parent = CreateEntity(scene), first = CreateEntity(scene, "First"), last = CreateEntity(scene, "Last");
+	SetParent(scene, first, parent);
+	SetParent(scene, last, parent);
+	const EntityId id = GetId(scene, first);
+	const UInt32 index = GetSiblingIndex(scene, first);
+	const DataValue before = WriteScene(scene, components), saved = WriteEntity(scene, first, components);
+
+	DestroyEntity(scene, first);
+	String error;
+	REQUIRE(ReadEntity(saved, components, scene, error));
+	const Entity restored = FindEntity(scene, id);
+	REQUIRE(!restored.IsNull());
+	CHECK(GetParent(scene, restored).IsNull());
+	CHECK(GetDisplayName(scene, restored) == "First");
+	SetParent(scene, restored, parent, index);
+	CHECK(WriteScene(scene, components) == before);
+}
+
+// 파일에 없는 값은 값이 같은 컴포넌트를 맞출 때 지워지지 않아야 한다
+TEST(SceneFile, ReadEntityLeavesEqualComponentsAlone)
+{
+	ComponentList components;
+	components.Add<Spinner>("Spinner");
+
+	Scene scene;
+	const Entity entity = CreateEntity(scene, "A");
+	scene.store.Set(entity, Spinner{ .speed = 2.0f, .turns = 5 });
+	DataValue data = WriteEntity(scene, entity, components);
+	data.Set("name", "B");
+	String error;
+	REQUIRE(ReadEntity(data, components, scene, error));
+	CHECK(GetDisplayName(scene, entity) == "B");
+	CHECK(scene.store.Find<Spinner>(entity)->turns == 5u);
+
+	scene.store.Find<Spinner>(entity)->speed = 3.0f;
+	REQUIRE(ReadEntity(data, components, scene, error));
+	CHECK(scene.store.Find<Spinner>(entity)->speed == 2.0f);
+}
+
+TEST(SceneFile, ReadEntityChangesNothingOnFailure)
+{
+	const ComponentList components = MakeComponents();
+	Scene scene;
+	const Entity entity = CreateEntity(scene, "A");
+	scene.store.Set(entity, PointLightComponent{ .intensity = 7.0f });
+	const DataValue before = WriteScene(scene, components);
+
+	const auto checkFails = [&](const String& _text, StringView _expected)
+		{
+			DataValue data;
+			String error;
+			REQUIRE(ReadJson(_text, data, error));
+			CHECK(!ReadEntity(data, components, scene, error));
+			CHECK(error == _expected);
+			if (error != _expected) std::printf("    got %s\n", error.CStr());
+			CHECK(WriteScene(scene, components) == before);
+		};
+	const String id = "{ \"id\": \"" + GetId(scene, entity).ToString() + "\", \"name\": \"B\", ";
+	checkFails("3", " must be an object");
+	checkFails("{ \"name\": \"B\" }", ".id must be 16 digits from 0 to f");
+	checkFails(id + "\"parent\": null }", ".parent can't be read here, use SetParent");
+	checkFails(id + "\"components\": { \"PointLight\": { \"intensity\": 1 }, \"Sky\": { \"intensity\": \"1\" } } }", ".components.Sky.intensity must be a number");
+	checkFails("{ \"id\": \"0000000000000009\", \"components\": { \"Sky\": 1 } }", ".components.Sky must be an object");
 }
 
 // JSON에 쓸 수 없는 값은 저장이 실패한다. 이전 파일은 WriteDataFile이 그대로 둔다

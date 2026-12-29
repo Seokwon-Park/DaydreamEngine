@@ -71,6 +71,44 @@ TEST(Scene, DestroyForgetsChildren)
 	CHECK(scene.rootEntities[0] == other);
 }
 
+TEST(Scene, SiblingIndex)
+{
+	Scene scene;
+	const Entity a = CreateEntity(scene), b = CreateEntity(scene), c = CreateEntity(scene), d = CreateEntity(scene);
+	const auto isOrder = [](const Array<Entity>& _entities, const Array<Entity>& _expected) { return _entities == _expected; };
+	CHECK(GetSiblingIndex(scene, c) == 2u);
+	CHECK(GetSiblingIndex(scene, Entity{}) == 0u);
+
+	// 같은 부모 안에서 옮긴다. 위치는 자신을 뺀 목록에서 센다
+	SetParent(scene, a, Entity{}, 2);
+	CHECK(isOrder(scene.rootEntities, { b, c, a, d }));
+	SetParent(scene, d, Entity{}, 0);
+	CHECK(isOrder(scene.rootEntities, { d, b, c, a }));
+	SetParent(scene, b, Entity{}, 100);
+	CHECK(isOrder(scene.rootEntities, { d, c, a, b }));
+	for (const Entity entity : { a, b, c, d })
+	{
+		SetParent(scene, entity, Entity{}, GetSiblingIndex(scene, entity));
+		CHECK(isOrder(scene.rootEntities, { d, c, a, b }));
+	}
+
+	// 위치를 주지 않으면 부모가 같을 때 그대로 있고, 새 부모에서는 맨 뒤로 간다
+	SetParent(scene, d, Entity{});
+	CHECK(isOrder(scene.rootEntities, { d, c, a, b }));
+	SetParent(scene, a, d);
+	SetParent(scene, b, d);
+	SetParent(scene, c, d, 1);
+	CHECK(isOrder(scene.store.Find<HierarchyComponent>(d)->children, { a, c, b }));
+	CHECK(isOrder(scene.rootEntities, { d }));
+	CHECK(GetSiblingIndex(scene, c) == 1u);
+	CHECK(GetParent(scene, c) == d);
+
+	SetParent(scene, d, a, 0);   // 자신의 자식 안으로는 못 간다
+	SetParent(scene, d, d, 0);
+	CHECK(GetParent(scene, d).IsNull());
+	CHECK(isOrder(scene.rootEntities, { d }));
+}
+
 // 실행 취소가 지운 엔티티를 되살릴 때와 파일에서 읽을 때 쓴다
 TEST(Scene, CreateWithId)
 {

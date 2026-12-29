@@ -4,7 +4,6 @@
 #include <cmath>
 
 #include "Daydream/Asset/AssetHandle.h"
-#include "Components/TransformComponent.h"
 #include "Components/UnknownComponents.h"
 
 namespace Daydream
@@ -145,8 +144,8 @@ namespace Daydream
 			return nullptr;
 		}
 
-		// The entity first, then its children, so a parent always comes before its children.
-		void WriteEntity(const Scene& _scene, Entity _entity, const ComponentList& _components, DataValue& _outEntities)
+		// Without a _parent the data has none.
+		DataValue WriteEntityData(const Scene& _scene, Entity _entity, Entity _parent, const ComponentList& _components)
 		{
 			DataValue data;
 			data.Set("id", GetId(_scene, _entity).ToString());
@@ -154,8 +153,7 @@ namespace Daydream
 			{
 				data.Set("name", name->name);
 			}
-			const Entity parent = GetParent(_scene, _entity);
-			if (!parent.IsNull()) data.Set("parent", GetId(_scene, parent).ToString());
+			if (!_parent.IsNull()) data.Set("parent", GetId(_scene, _parent).ToString());
 
 			DataValue components = DataValue::MakeObject();
 			for (const ComponentType& type : _components.GetTypes())
@@ -170,23 +168,36 @@ namespace Daydream
 				}
 			}
 			data.Set("components", Move(components));
-			_outEntities.Add(Move(data));
+			return data;
+		}
 
+		// The entity first, then its children, so a parent always comes before its children.
+		void WriteEntities(const Scene& _scene, Entity _entity, const ComponentList& _components, DataValue& _outEntities)
+		{
+			_outEntities.Add(WriteEntityData(_scene, _entity, GetParent(_scene, _entity), _components));
 			for (Entity child : _scene.store.Find<HierarchyComponent>(_entity)->children)
 			{
-				WriteEntity(_scene, child, _components, _outEntities);
+				WriteEntities(_scene, child, _components, _outEntities);
 			}
 		}
 
+		// After it the entity has the components in _data and no others. Those that are the same already are not touched.
 		bool ReadComponents(const DataValue& _data, const ComponentList& _components, Scene& _scene, Entity _entity, String& _outError)
 		{
 			if (_data.GetType() != DataValue::Type::Object) return Fail(_outError, " must be an object");
 
+			for (const ComponentType& type : _components.GetTypes())
+			{
+				if (!_data.Contains(type.name)) type.remove(_scene.store, _entity);
+			}
+
+			UnknownComponents unknown;
 			for (UInt32 i = 0; i < _data.GetSize(); i++)
 			{
 				const String& name = _data.GetKey(i);
 				if (const ComponentType* type = FindType(_components, name))
 				{
+					if (type->has(_scene.store, _entity) && WriteComponent(_scene.store, _entity, *type) == _data.At(i)) continue;
 					if (!ReadComponent(_data.At(i), *type, _scene.store, _entity, _outError))
 					{
 						_outError = "." + name + _outError;
@@ -195,16 +206,16 @@ namespace Daydream
 					continue;
 				}
 
-				DAYDREAM_CORE_WARN("[Scene] The component {} of {} is unknown. It is kept, but does nothing.", name, GetDisplayName(_scene, _entity));
-				UnknownComponents* unknown = _scene.store.Find<UnknownComponents>(_entity);
-				if (unknown == nullptr) unknown = &_scene.store.Set(_entity, UnknownComponents{});
-				unknown->components.Set(name, _data.At(i));
+				unknown.components.Set(name, _data.At(i));
 			}
+
+			if (unknown.components.IsNull()) _scene.store.Remove<UnknownComponents>(_entity);
+			else _scene.store.Set(_entity, Move(unknown));
 			return true;
 		}
 
 		// Everything except the parent, which can come later in the file.
-		bool ReadEntity(const DataValue& _data, const ComponentList& _components, Scene& _scene, Entity& _outEntity, String& _outError)
+		bool ReadNewEntity(const DataValue& _data, const ComponentList& _components, Scene& _scene, Entity& _outEntity, String& _outError)
 		{
 			if (_data.GetType() != DataValue::Type::Object) return Fail(_outError, " must be an object");
 			for (UInt32 i = 0; i < _data.GetSize(); i++)
@@ -225,8 +236,8 @@ namespace Daydream
 			}
 
 			_outEntity = CreateEntity(_scene, name, id);
-			_scene.store.Remove<TransformComponent>(_outEntity);   // Only what is in the file
-			if (_data.Contains("components") && !ReadComponents(_data.Find("components"), _components, _scene, _outEntity, _outError))
+			const DataValue components = _data.Contains("components") ? _data.Find("components") : DataValue::MakeObject();
+			if (!ReadComponents(components, _components, _scene, _outEntity, _outError))
 			{
 				_outError = ".components" + _outError;
 				return false;
@@ -275,7 +286,7 @@ namespace Daydream
 	DataValue WriteScene(const Scene& _scene, const ComponentList& _components)
 	{
 		DataValue entities = DataValue::MakeList();
-		for (Entity root : _scene.rootEntities) WriteEntity(_scene, root, _components, entities);
+		for (Entity root : _scene.rootEntities) WriteEntities(_scene, root, _components, entities);
 
 		DataValue data;
 		data.Set("version", SceneVersion);
@@ -309,10 +320,17 @@ namespace Daydream
 		for (UInt32 i = 0; i < entities.GetSize(); i++)
 		{
 			Entity entity;
-			if (!ReadEntity(entities.At(i), _components, scene, entity, _outError))
+			if (!ReadNewEntity(entities.At(i), _components, scene, entity, _outError))
 			{
 				_outError = "entities[" + ToString(i) + "]" + _outError;
 				return false;
+			}
+			if (const UnknownComponents* unknown = scene.store.Find<UnknownComponents>(entity))
+			{
+				for (UInt32 k = 0; k < unknown->components.GetSize(); k++)
+				{
+					DAYDREAM_CORE_WARN("[Scene] The component {} of {} is unknown. It is kept, but does nothing.", unknown->components.GetKey(k), GetDisplayName(scene, entity));
+				}
 			}
 			created.Add(entity);
 		}
@@ -324,6 +342,33 @@ namespace Daydream
 
 		_outScene = Move(scene);
 		return true;
+	}
+
+	DataValue WriteEntity(const Scene& _scene, Entity _entity, const ComponentList& _components)
+	{
+		return WriteEntityData(_scene, _entity, Entity{}, _components);
+	}
+
+	bool ReadEntity(const DataValue& _data, const ComponentList& _components, Scene& _scene, String& _outError)
+	{
+		if (_data.Contains("parent")) return Fail(_outError, ".parent can't be read here, use SetParent");
+
+		// Everything that can be wrong with the data shows up in a scene of its own. What comes out of it has every field, so it can be compared.
+		Scene checkedScene;
+		Entity checkedEntity;
+		if (!ReadNewEntity(_data, _components, checkedScene, checkedEntity, _outError)) return false;
+		const DataValue data = WriteEntity(checkedScene, checkedEntity, _components);
+
+		const EntityId id = GetId(checkedScene, checkedEntity);
+		Entity entity = FindEntity(_scene, id);
+		if (entity.IsNull()) entity = CreateEntity(_scene, "", id);
+
+		if (const NameComponent* name = checkedScene.store.Find<NameComponent>(checkedEntity)) _scene.store.Set(entity, *name);
+		else _scene.store.Remove<NameComponent>(entity);
+
+		const bool isRead = ReadComponents(data.Find("components"), _components, _scene, entity, _outError);
+		DAYDREAM_CORE_ASSERT(isRead, "The components were read once already!");
+		return isRead;
 	}
 
 	DataValue WriteComponent(const DreamECS::EntityStore& _store, Entity _entity, const ComponentType& _type)
