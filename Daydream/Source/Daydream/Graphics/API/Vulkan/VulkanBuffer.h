@@ -13,6 +13,7 @@ namespace Daydream
 		virtual ~VulkanGPUBuffer();
 
 		void UpdateData(const void* _data, UInt32 _size) override;
+		bool ReadData(void* _outData, UInt32 _size) override;
 
 		vk::Buffer GetVkBuffer() const { return buffer.get(); }		
 	protected:

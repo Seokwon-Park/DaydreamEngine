@@ -287,6 +287,52 @@ namespace Daydream
 		device->GetContext()->Unmap(src->GetID3D11Buffer(), 0);
 	}
 
+	void D3D11RenderContext::CopyTextureToBuffer(const GPUTexture* _src, UInt32 _width, UInt32 _height, const GPUBuffer* _dst)
+	{
+		// DX11은 텍스처를 버퍼로 바로 복사하지 못한다. CPU가 읽을 수 있는 텍스처로 옮겨 읽은 뒤 다시 올린다
+		D3D11_TEXTURE2D_DESC stagingDesc{};
+		stagingDesc.Width = _width;
+		stagingDesc.Height = _height;
+		stagingDesc.MipLevels = 1;
+		stagingDesc.ArraySize = 1;
+		stagingDesc.Format = GraphicsUtility::DirectX::ConvertToDXGIFormat(_src->GetFormat());
+		stagingDesc.SampleDesc.Count = 1;
+		stagingDesc.Usage = D3D11_USAGE_STAGING;
+		stagingDesc.CPUAccessFlags = D3D11_CPU_ACCESS_READ;
+		ComPtr<ID3D11Texture2D> staging;
+		HRESULT hr = device->GetDevice()->CreateTexture2D(&stagingDesc, nullptr, staging.GetAddressOf());
+		DAYDREAM_CORE_ASSERT(SUCCEEDED(hr), "Failed to create a texture to read from!");
+
+		ID3D11DeviceContext* context = device->GetContext();
+		const D3D11_BOX box{ 0, 0, 0, _width, _height, 1 };
+		context->CopySubresourceRegion(staging.Get(), 0, 0, 0, 0, Cast<const D3D11GPUTexture*>(_src)->GetID3D11Resource(), 0, &box);
+
+		D3D11_MAPPED_SUBRESOURCE mapped;
+		hr = context->Map(staging.Get(), 0, D3D11_MAP_READ, 0, &mapped);
+		DAYDREAM_CORE_ASSERT(SUCCEEDED(hr), "Failed to read a texture!");
+		if (FAILED(hr)) return;
+
+		const UInt32 rowPitch = device->GetAlignedRowPitch(_width, _src->GetFormat());
+		Array<UInt8> rows(rowPitch * _height);
+		for (UInt32 y = 0; y < _height; y++)
+		{
+			memcpy(rows.Data() + y * rowPitch, static_cast<const UInt8*>(mapped.pData) + y * mapped.RowPitch, rowPitch);
+		}
+		context->Unmap(staging.Get(), 0);
+
+		// 읽기 전용으로 만든 버퍼에는 UpdateSubresource가 되지 않는다
+		D3D11_BUFFER_DESC bufferDesc{};
+		bufferDesc.ByteWidth = static_cast<UINT>(rows.Size());
+		bufferDesc.Usage = D3D11_USAGE_DEFAULT;
+		bufferDesc.BindFlags = D3D11_BIND_VERTEX_BUFFER;
+		const D3D11_SUBRESOURCE_DATA data{ rows.Data(), 0, 0 };
+		ComPtr<ID3D11Buffer> buffer;
+		hr = device->GetDevice()->CreateBuffer(&bufferDesc, &data, buffer.GetAddressOf());
+		DAYDREAM_CORE_ASSERT(SUCCEEDED(hr), "Failed to create a buffer to copy from!");
+		if (FAILED(hr)) return;
+		context->CopySubresourceRegion(Cast<const D3D11GPUBuffer*>(_dst)->GetID3D11Buffer(), 0, 0, 0, 0, buffer.Get(), 0, nullptr);
+	}
+
 	void D3D11RenderContext::CopyTexture(const GPUTexture* _src, const GPUTexture* _dst, const TextureCopyRegion& _region)
 	{
 		const D3D11GPUTexture* src = Cast<const D3D11GPUTexture*>(_src);

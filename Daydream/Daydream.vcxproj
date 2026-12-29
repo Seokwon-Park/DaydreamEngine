@@ -126,6 +126,7 @@
     <ClInclude Include="Source\Base\Data\DataValue.h" />
     <ClInclude Include="Source\Base\Data\Json.h" />
     <ClInclude Include="Source\Base\Data\ParseNumber.h" />
+    <ClInclude Include="Source\Base\Data\Png.h" />
     <ClInclude Include="Source\Base\IO\File.h" />
     <ClInclude Include="Source\Base\IO\FileSystem.h" />
     <ClInclude Include="Source\Base\IO\Path.h" />
@@ -250,6 +251,7 @@
     <ClInclude Include="Source\Daydream\Graphics\Core\RenderingInfo.h" />
     <ClInclude Include="Source\Daydream\Graphics\Core\SceneRenderer.h" />
     <ClInclude Include="Source\Daydream\Graphics\Core\Swapchain.h" />
+    <ClInclude Include="Source\Daydream\Graphics\Core\TextureReadback.h" />
     <ClInclude Include="Source\Daydream\Graphics\Core\UploadQueue.h" />
     <ClInclude Include="Source\Daydream\Graphics\Pools\BufferPool\BufferPoolHandle.h" />
     <ClInclude Include="Source\Daydream\Graphics\Pools\BufferPool\ConstantBufferPool.h" />
@@ -377,6 +379,7 @@
     <ClCompile Include="Source\Base\Data\DataFile.cpp" />
     <ClCompile Include="Source\Base\Data\DataValue.cpp" />
     <ClCompile Include="Source\Base\Data\Json.cpp" />
+    <ClCompile Include="Source\Base\Data\Png.cpp" />
     <ClCompile Include="Source\Base\IO\File.cpp" />
     <ClCompile Include="Source\Base\IO\FileSystem.cpp" />
     <ClCompile Include="Source\Base\IO\Path.cpp" />
@@ -479,6 +482,7 @@
     <ClCompile Include="Source\Daydream\Graphics\Core\RenderingInfo.cpp" />
     <ClCompile Include="Source\Daydream\Graphics\Core\SceneRenderer.cpp" />
     <ClCompile Include="Source\Daydream\Graphics\Core\Swapchain.cpp" />
+    <ClCompile Include="Source\Daydream\Graphics\Core\TextureReadback.cpp" />
     <ClCompile Include="Source\Daydream\Graphics\Core\UploadQueue.cpp" />
     <ClCompile Include="Source\Daydream\Graphics\Pools\BufferPool\BufferPoolHandle.cpp" />
     <ClCompile Include="Source\Daydream\Graphics\Pools\BufferPool\ConstantBufferPool.cpp" />

@@ -13,6 +13,7 @@ namespace Daydream
 		virtual ~D3D12GPUBuffer();
 
 		void UpdateData(const void* _data, UInt32 _size) override;
+		bool ReadData(void* _outData, UInt32 _size) override;
 
 		ID3D12Resource* GetID3D12Resource() const { return buffer.Get(); }
 	protected:

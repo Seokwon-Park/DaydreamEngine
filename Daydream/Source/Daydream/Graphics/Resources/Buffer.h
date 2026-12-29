@@ -23,6 +23,8 @@ namespace Daydream
 		virtual ~GPUBuffer() {}
 
 		virtual void UpdateData(const void* _data, UInt32 _size) = 0;
+		// MemoryUsage::Readback만 된다. GPU가 이 버퍼에 다 쓴 뒤에 렌더 명령을 실행하는 스레드에서 부른다. 장치를 잃었으면 false
+		virtual bool ReadData(void* _outData, UInt32 _size) = 0;
 
 		inline UInt64 GetSize() const { return desc.size; }
 
@@ -116,6 +118,8 @@ namespace Daydream
 	public:
 		ReadbackBuffer(RenderDevice& _device, UniquePtr<GPUBuffer> _buffer);
 		~ReadbackBuffer();
+
+		bool ReadData(void* _outData, UInt32 _size) { return buffer->ReadData(_outData, _size); }
 
 		static UniquePtr<ReadbackBuffer> Create(RenderDevice& _device, UInt32 _size);
 	protected:

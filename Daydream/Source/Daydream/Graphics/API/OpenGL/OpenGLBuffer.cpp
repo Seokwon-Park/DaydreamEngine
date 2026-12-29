@@ -25,6 +25,11 @@ namespace Daydream
 	{
 		glNamedBufferSubData(bufferID, 0, _size, _data);
 	}
+	bool OpenGLGPUBuffer::ReadData(void* _outData, UInt32 _size)
+	{
+		glGetNamedBufferSubData(bufferID, 0, _size, _outData);
+		return true;
+	}
 
 //	/////////////////////////////////////////////////////////////////////////////
 //	// VertexBuffer /////////////////////////////////////////////////////////////

@@ -238,6 +238,7 @@ namespace Daydream
 			swapchain->GetBuffer(i, IID_PPV_ARGS(backBuffer.GetAddressOf()));
 			backBuffer->SetName(L"Swapchain Buffer");
 			backBufferTextures[i] = MakeShared<D3D12GPUTexture>(device, textureDesc, backBuffer);
+			backBufferTextures[i]->SetState(ResourceState::RenderTarget);
 			backBufferRTVs[i] = MakeShared<D3D12TextureView>(device, backBufferTextures[i].Get(), viewDesc);
 		}
 	}

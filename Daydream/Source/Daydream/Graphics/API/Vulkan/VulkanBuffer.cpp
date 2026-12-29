@@ -33,6 +33,14 @@ namespace Daydream
 		memcpy(mappedData, _data, _size);
 	}
 
+	bool VulkanGPUBuffer::ReadData(void* _outData, UInt32 _size)
+	{
+		// GPU가 쓴 것이 CPU 캐시에 바로 보이지 않는 메모리도 있다
+		device->GetAllocator().invalidateAllocation(bufferAllocation.get(), 0, VK_WHOLE_SIZE);
+		memcpy(_outData, mappedData, _size);
+		return true;
+	}
+
 	//VulkanVertexBuffer::VulkanVertexBuffer(VulkanRenderDevice* _device, MemoryUsage _usage, UInt32 _size)
 	//{
 	//	device = _device;

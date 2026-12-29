@@ -261,6 +261,18 @@ namespace Daydream
 		glBindBuffer(GL_PIXEL_UNPACK_BUFFER, 0);
 	}
 
+	void OpenGLRenderContext::CopyTextureToBuffer(const GPUTexture* _src, UInt32 _width, UInt32 _height, const GPUBuffer* _dst)
+	{
+		glBindBuffer(GL_PIXEL_PACK_BUFFER, Cast<const OpenGLGPUBuffer*>(_dst)->GetBufferID());
+		glGetTextureSubImage(Cast<const OpenGLGPUTexture*>(_src)->GetTextureID(), 0,
+			0, 0, 0, _width, _height, 1,
+			GraphicsUtility::OpenGL::ConvertRenderFormatToGLDataFormat(_src->GetFormat()),
+			GraphicsUtility::OpenGL::ConvertRenderFormatToGLDataType(_src->GetFormat()),
+			static_cast<GLsizei>(_dst->GetSize()),
+			nullptr); // PBO 오프셋
+		glBindBuffer(GL_PIXEL_PACK_BUFFER, 0);
+	}
+
 	void OpenGLRenderContext::CopyTexture(const GPUTexture* _src, const GPUTexture* _dst, const TextureCopyRegion& _region)
 	{
 		const OpenGLGPUTexture* src = Cast<const OpenGLGPUTexture*>(_src);

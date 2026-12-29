@@ -79,6 +79,9 @@ namespace Daydream
 
 		virtual void CopyBuffer(const GPUBuffer* _src, const GPUBuffer* _dst, UInt32 _copySize, UInt32 _srcOffset = 0, UInt32 _dstOffset = 0) {};
 		virtual void CopyBufferToTexture(const GPUBuffer* _src, const GPUTexture* _dst) {};
+		// 첫 밉의 왼쪽 위 _width x _height를 복사한다. 줄의 간격은 RenderDevice::GetAlignedRowPitch다.
+		// 텍스처는 ResourceState::CopySource, 버퍼는 MemoryUsage::Readback이어야 한다
+		virtual void CopyTextureToBuffer(const GPUTexture* _src, UInt32 _width, UInt32 _height, const GPUBuffer* _dst) = 0;
 
 		// Uploads raw pixel data to the texture. 
 		// Backends may override this to handle API-specific memory alignment requirements.

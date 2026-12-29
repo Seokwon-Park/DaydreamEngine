@@ -11,6 +11,7 @@ namespace Daydream
 		virtual ~OpenGLGPUBuffer();
 
 		void UpdateData(const void* _data, UInt32 _size) override;
+		bool ReadData(void* _outData, UInt32 _size) override;
 
 		UInt32 GetBufferID() const { return bufferID; }
 	protected:

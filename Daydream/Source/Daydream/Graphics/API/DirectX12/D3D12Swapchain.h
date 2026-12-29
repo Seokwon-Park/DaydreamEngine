@@ -25,6 +25,7 @@ namespace Daydream
 		virtual void EndFrame() override;
 
 		virtual TextureView* GetCurrentRenderTargetView() const { return backBufferRTVs[frameIndex].Get(); };
+		virtual GPUTexture* GetCurrentTexture() const override { return backBufferTextures[frameIndex].Get(); }
 		virtual RenderCommandList* GetCurrentCommandList() const { return commandLists[frameIndex].Get(); };
 
 		void WaitForGPU();

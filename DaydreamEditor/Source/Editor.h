@@ -59,6 +59,10 @@ namespace Daydream
 		void AddAssetCommands();
 		void AddGizmoCommands();
 		void AddViewCommands();
+		void AddCaptureCommands();
+		// Capture가 그림을 기다렸다가 차례로 하는 일
+		bool ReadCapture(CommandCall& _call);
+		bool SaveCapture(CommandCall& _call, const TextureReadback& _picture);
 
 		void UpdateScene(Float32 _deltaTime);
 		void DrawGui();

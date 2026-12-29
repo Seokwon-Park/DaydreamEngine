@@ -25,6 +25,7 @@ namespace Daydream
 		virtual void EndFrame() override;
 
 		inline virtual TextureView* GetCurrentRenderTargetView() const { return backBufferRTVs[imageIndex].Get(); };
+		virtual GPUTexture* GetCurrentTexture() const override { return canCopy ? backBufferTextures[imageIndex].Get() : nullptr; }
 		inline virtual RenderCommandList* GetCurrentCommandList() const override { return commandLists[currentFrame].Get(); }
 
 
@@ -67,6 +68,7 @@ namespace Daydream
 
 		// 최소화된 창은 크기가 0이라 스왑체인을 만들 수 없다. 그동안은 보이지 않는 작은 이미지에 그리고 화면에 내지 않는다
 		bool canPresent = false;
+		bool canCopy = false;   // 화면에 내는 이미지를 읽을 수 있는지
 
 		UInt32 currentFrame = 0; // 겹쳐 그리는 프레임 중 지금 쓰는 자리. imageIndex와는 다르다
 		UInt32 imageIndex = 0;

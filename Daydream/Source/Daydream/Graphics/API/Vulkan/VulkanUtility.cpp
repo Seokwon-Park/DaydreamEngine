@@ -179,7 +179,7 @@ namespace Daydream::GraphicsUtility::Vulkan
 		case MemoryUsage::Readback:
 			// CPU가 GPU 결과값을 읽어오는 용도 (엔티티 피킹 등)
 			allocInfo.usage = vma::MemoryUsage::eGpuToCpu;
-			allocInfo.flags = vma::AllocationCreateFlagBits::eMapped | vma::AllocationCreateFlagBits::eHostAccessSequentialWrite;
+			allocInfo.flags = vma::AllocationCreateFlagBits::eMapped | vma::AllocationCreateFlagBits::eHostAccessRandom;
 			break;
 		case MemoryUsage::Upload:
 			allocInfo.usage = vma::MemoryUsage::eCpuOnly;
