@@ -34,6 +34,7 @@
       <Filter>EditorPanels</Filter>
     </ClInclude>
     <ClInclude Include="Source\EditorSettings.h" />
+    <ClInclude Include="Source\FileDialog.h" />
     <ClInclude Include="Source\FileList.h" />
   </ItemGroup>
   <ItemGroup>
@@ -63,6 +64,7 @@
       <Filter>EditorPanels</Filter>
     </ClCompile>
     <ClCompile Include="Source\EditorSettings.cpp" />
+    <ClCompile Include="Source\FileDialog.cpp" />
     <ClCompile Include="Source\FileList.cpp" />
   </ItemGroup>
   <ItemGroup>

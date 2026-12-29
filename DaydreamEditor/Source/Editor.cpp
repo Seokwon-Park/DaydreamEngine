@@ -13,6 +13,7 @@ namespace Daydream
 	namespace
 	{
 		const Path SceneFolder = "Asset/Scene";
+		const FileFilter SceneFilter = { "Scene", { ".ddscene" } };
 		constexpr Float32 SaveInterval = 1.0f;   // 초. 에디터가 갑자기 꺼져도 배치가 남도록 끌 때만이 아니라 중간에도 저장한다
 	}
 
@@ -30,14 +31,9 @@ namespace Daydream
 		propertyPanel = MakeUnique<PropertyPanel>(activeScene.Get(), _components, assetManager);
 		sceneHierarchyPanel = MakeUnique<SceneHierarchyPanel>();
 		assetBrowserPanel = MakeUnique<AssetBrowserPanel>(assetManager);
-		assetBrowserPanel->SetSceneOpener([this](const Path& _path)
-			{
-				DoAfterSaving([this, _path]()
-					{
-						String error;
-						if (!OpenScene(_path, error)) dialogs.ShowError("Could not open the scene", error);
-					});
-			});
+		assetBrowserPanel->SetSceneOpener([this](const Path& _path) { OpenSceneAfterSaving(_path); });
+		fileDialog = MakeUnique<FileDialog>(assetManager, dialogs);
+		if (!_settings.lastFolder.IsEmpty()) fileDialog->SetLastFolder(_settings.lastFolder);
 		renderGraphPanel = MakeUnique<RenderGraphPanel>(*sceneRenderer->GetRenderGraph());
 
 		editorPanels.Add(&_consolePanel);
@@ -89,6 +85,7 @@ namespace Daydream
 			.isVSync = window.IsVSync(),
 			.isRenderGraphOpen = renderGraphPanel->IsOpen(),
 			.isTestOpen = isTestOpen,
+			.lastFolder = fileDialog->GetLastFolder(),
 		};
 	}
 
@@ -115,6 +112,27 @@ namespace Daydream
 		SetScene(Move(scene), _path);
 		DAYDREAM_INFO("Opened {0}", _path.ToString());
 		return true;
+	}
+
+	void Editor::OpenSceneAfterSaving(const Path& _path)
+	{
+		DoAfterSaving([this, _path]()
+			{
+				String error;
+				if (!OpenScene(_path, error)) dialogs.ShowError("Could not open the scene", error);
+			});
+	}
+
+	void Editor::ChooseSceneToOpen()
+	{
+		fileDialog->Show({ .kind = FileDialogKind::Open, .title = "Open Scene", .filters = { SceneFilter, { "All Files", {} } },
+			.action = [this](const Path& _path) { OpenSceneAfterSaving(_path); } });
+	}
+
+	void Editor::ChooseWhereToSaveScene()
+	{
+		fileDialog->Show({ .kind = FileDialogKind::Save, .title = "Save Scene As", .folder = scenePath.GetParentPath(), .fileName = scenePath.GetFileName(), .filters = { SceneFilter },
+			.action = [this](const Path& _path) { SaveSceneTo(_path); } });
 	}
 
 	void Editor::NewScene()
@@ -144,19 +162,30 @@ namespace Daydream
 
 	bool Editor::SaveScene()
 	{
+		return SaveSceneTo(scenePath);
+	}
+
+	bool Editor::SaveSceneTo(const Path& _path)
+	{
+		const String nameBefore = activeScene->name;
+		if (_path != scenePath) activeScene->name = _path.GetFileNameWithoutExt();
+
 		DataValue data = WriteScene(*activeScene, components);
 		String error;
-		const Path folder = scenePath.GetParentPath();
+		const Path folder = _path.GetParentPath();
 		if (!folder.IsEmpty() && !FileSystem::MakeDirectory(folder))
 		{
+			activeScene->name = nameBefore;
 			dialogs.ShowError("Could not save the scene", "The folder " + folder.ToString() + " can't be created.");
 			return false;
 		}
-		if (!WriteDataFile(scenePath, data, error))
+		if (!WriteDataFile(_path, data, error))
 		{
+			activeScene->name = nameBefore;
 			dialogs.ShowError("Could not save the scene", error);
 			return false;
 		}
+		scenePath = _path;
 		savedScene = Move(data);
 		DAYDREAM_INFO("Saved {0}", scenePath.ToString());
 		return true;
@@ -229,6 +258,7 @@ namespace Daydream
 			panel->OnGuiRender(gui);
 		}
 		if (isTestOpen) DrawTestWindow(gui);
+		fileDialog->Draw(gui);
 		dialogs.Draw(gui);
 	}
 
@@ -253,9 +283,9 @@ namespace Daydream
 		if (const Reverie::MenuScope menu(_gui, "File"); menu)
 		{
 			if (Reverie::MenuItem(_gui, "New Scene", { .shortcut = "Ctrl+N" })) DoAfterSaving([this]() { NewScene(); });
-			(void)Reverie::MenuItem(_gui, "Open Scene...", { .shortcut = "Ctrl+O", .enabled = false });
+			if (Reverie::MenuItem(_gui, "Open Scene...", { .shortcut = "Ctrl+O" })) ChooseSceneToOpen();
 			if (Reverie::MenuItem(_gui, "Save Scene", { .shortcut = "Ctrl+S" })) SaveScene();
-			(void)Reverie::MenuItem(_gui, "Save Scene As...", { .shortcut = "Ctrl+Shift+S", .enabled = false });
+			if (Reverie::MenuItem(_gui, "Save Scene As...", { .shortcut = "Ctrl+Shift+S" })) ChooseWhereToSaveScene();
 			Reverie::Separator(_gui);
 			if (Reverie::MenuItem(_gui, "Exit")) Exit();
 		}
@@ -296,7 +326,9 @@ namespace Daydream
 	void Editor::HandleShortcuts(Reverie::Context& _gui)
 	{
 		if (_gui.TakeShortcut("Ctrl+S")) SaveScene();
+		if (_gui.TakeShortcut("Ctrl+Shift+S")) ChooseWhereToSaveScene();
 		if (_gui.TakeShortcut("Ctrl+N")) DoAfterSaving([this]() { NewScene(); });
+		if (_gui.TakeShortcut("Ctrl+O")) ChooseSceneToOpen();
 
 		// 카메라를 움직이는 동안 W와 E는 카메라의 키다
 		if (viewportPanel->IsControllingCamera()) return;

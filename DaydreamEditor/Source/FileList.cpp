@@ -138,6 +138,22 @@ namespace Daydream
 		return !(isPort && (base.Left(3).EqualsIgnoreCase("COM") || base.Left(3).EqualsIgnoreCase("LPT")));
 	}
 
+	Path MakeRelativeIfInside(const Path& _path, const Path& _folder)
+	{
+		Path relative;
+		if (FileSystem::IsDirectory(_path))
+		{
+			if (!FileSystem::GetRelativePath(_path, _folder, relative)) return _path;
+		}
+		else
+		{
+			if (!FileSystem::GetRelativePath(_path.GetParentPath(), _folder, relative)) return _path;
+			relative = (relative / Path(_path.GetFileName())).GetNormalized();
+		}
+		const bool isOutside = relative == ".." || relative.ToString().StartsWith("../");
+		return isOutside ? _path : relative;
+	}
+
 	Path AddMissingExtension(const Path& _path, const FileFilter& _filter)
 	{
 		Path path = _path;

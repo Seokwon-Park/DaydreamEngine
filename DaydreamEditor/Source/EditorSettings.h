@@ -2,6 +2,7 @@
 
 #include <string>
 
+#include "Base/IO/Path.h"
 #include "Daydream/Core/WindowPlacement.h"
 
 namespace Daydream
@@ -14,12 +15,13 @@ namespace Daydream
 		bool isVSync = true;
 		bool isRenderGraphOpen = false;
 		bool isTestOpen = true;
+		Path lastFolder;           // 파일 창에서 마지막으로 파일을 고른 폴더
 
 		bool operator==(const EditorSettings& _other) const
 		{
 			return window.HasValue() == _other.window.HasValue() && (!window || *window == *_other.window)
 				&& panelLayout == _other.panelLayout && isVSync == _other.isVSync
-				&& isRenderGraphOpen == _other.isRenderGraphOpen && isTestOpen == _other.isTestOpen;
+				&& isRenderGraphOpen == _other.isRenderGraphOpen && isTestOpen == _other.isTestOpen && lastFolder == _other.lastFolder;
 		}
 	};
 
