@@ -3,6 +3,7 @@
 #include <Daydream.h>
 #include "Base/Data/DataValue.h"
 #include "DialogQueue.h"
+#include "EditorCommandList.h"
 #include "FileDialog.h"
 #include "EditorPanels/SceneHierarchyPanel.h"
 #include "EditorPanels/ViewportPanel.h"
@@ -49,9 +50,9 @@ namespace Daydream
 		void OpenSceneAfterSaving(const Path& _path);   // 저장하지 않은 변경이 있으면 먼저 묻는다. 실패하면 알린다
 		bool HasUnsavedChanges() const;
 		void DoAfterSaving(Function<void()> _action);   // 저장하지 않은 변경이 있으면 먼저 묻는다. 다음 프레임이 시작할 때 한다
+		void AddCommands();
 		void UpdateScene(Float32 _deltaTime);
 		void DrawGui();
-		void HandleShortcuts(Reverie::Context& _gui);
 
 		EditorSettings GetSettings() const;
 		void SaveSettingsIfChanged();
@@ -93,6 +94,7 @@ namespace Daydream
 		SharedPtr<Mesh> cubeMesh;
 				
 		Workspace workspace;
+		EditorCommandList commands;   // 메뉴와 단축키로 할 수 있는 것
 		Path scenePath;          // 저장할 곳. 새 씬이면 아직 파일이 없다
 		DataValue savedScene;    // 마지막으로 열거나 저장했을 때의 내용
 
@@ -102,8 +104,6 @@ namespace Daydream
 
 		UniquePtr<EditorCamera> editorCamera;
 		SharedPtr<Project> currentProject;
-
-		UInt32 viewIndex = 0;
 
 		//Panels
 		Array<UIPanel*> editorPanels;

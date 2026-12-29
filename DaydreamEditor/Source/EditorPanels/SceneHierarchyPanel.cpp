@@ -1,7 +1,6 @@
 #include "SceneHierarchyPanel.h"
 
 #include "../Commands.h"
-#include "../SceneEdit.h"
 
 #include "ReverieGUI/ReverieGUI.h"
 
@@ -28,12 +27,6 @@ namespace Daydream
 
 	void SceneHierarchyPanel::OnGuiRender(Reverie::Context& _gui)
 	{
-		String error;
-		if (_gui.TakeShortcut("Del") && !workspace.GetSelection().IsNull())
-		{
-			if (!DeleteEntity(workspace, workspace.GetSelection(), error)) DAYDREAM_ERROR("Could not delete: {}", error);
-		}
-
 		const Reverie::WindowScope window(_gui, "Scene Hierarchy", { .rect = { 20.0f, 80.0f, 300.0f, 380.0f }, .minSize = { 200.0f, 160.0f } });
 		if (!window) return;
 
@@ -44,6 +37,7 @@ namespace Daydream
 
 		if (parentChange)
 		{
+			String error;
 			if (!SetParent(workspace, parentChange->entity, parentChange->parent, error)) DAYDREAM_ERROR("Could not change the parent: {}", error);
 			parentChange.Reset();
 		}
@@ -179,35 +173,19 @@ namespace Daydream
 		const Reverie::PopupScope popup(_gui, "Menu", { .minWidth = 180.0f });
 		if (!popup) return;
 
-		String error;
 		if (menuEntity.IsNull())
 		{
-			if (Reverie::MenuItem(_gui, "Create Empty Entity"))
-			{
-				CreateEntity(workspace, "Empty Entity", {}, error);
-			}
-			if (Reverie::MenuItem(_gui, "Create Camera"))
-			{
-				SceneEdit edit(workspace, "Create Camera");
-				const EntityId camera = CreateEntity(workspace, "Camera", {}, error);
-				if (AddComponent(workspace, camera, "Camera", error)) edit.Finish();
-				else DAYDREAM_ERROR("Could not create a camera: {}", error);
-			}
+			commands.DrawMenuItem(_gui, "CreateEntity");
+			commands.DrawMenuItem(_gui, "CreateCamera");
 			return;
 		}
 
-		if (Reverie::MenuItem(_gui, "Create Child Entity"))
-		{
-			if (CreateEntity(workspace, "Child Entity", menuEntity, error).IsNull()) DAYDREAM_ERROR("Could not create an entity: {}", error);
-			_gui.SetExpanded(menuNode, true);
-		}
+		// 우클릭하면 그 엔티티가 선택되므로 명령은 선택한 것에 한다
+		if (commands.DrawMenuItem(_gui, "CreateChildEntity")) _gui.SetExpanded(menuNode, true);
 		Reverie::Separator(_gui);
 		// TODO: 엔티티 복제 기능
 		(void)Reverie::MenuItem(_gui, "Duplicate", { .enabled = false });
-		if (Reverie::MenuItem(_gui, "Delete", { .shortcut = "Del" }))
-		{
-			if (!DeleteEntity(workspace, menuEntity, error)) DAYDREAM_ERROR("Could not delete: {}", error);
-		}
+		commands.DrawMenuItem(_gui, "DeleteEntity");
 		Reverie::Separator(_gui);
 		// TODO: 이름 변경 기능
 		(void)Reverie::MenuItem(_gui, "Rename", { .shortcut = "F2", .enabled = false });

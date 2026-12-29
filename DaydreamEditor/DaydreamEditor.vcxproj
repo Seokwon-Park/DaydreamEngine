@@ -126,6 +126,7 @@ copy /B /Y "..\Daydream\Vendor\dxcompiler\dxil.dll" "..\Build\Bin\Release\$(Proj
     <ClInclude Include="Source\DialogQueue.h" />
     <ClInclude Include="Source\Editor.h" />
     <ClInclude Include="Source\EditorCamera.h" />
+    <ClInclude Include="Source\EditorCommandList.h" />
     <ClInclude Include="Source\EditorIcons.h" />
     <ClInclude Include="Source\EditorPanels\AssetBrowserPanel.h" />
     <ClInclude Include="Source\EditorPanels\ConsolePanel.h" />
@@ -147,6 +148,7 @@ copy /B /Y "..\Daydream\Vendor\dxcompiler\dxil.dll" "..\Build\Bin\Release\$(Proj
     <ClCompile Include="Source\Editor.cpp" />
     <ClCompile Include="Source\EditorApp.cpp" />
     <ClCompile Include="Source\EditorCamera.cpp" />
+    <ClCompile Include="Source\EditorCommandList.cpp" />
     <ClCompile Include="Source\EditorIcons.cpp" />
     <ClCompile Include="Source\EditorPanels\AssetBrowserPanel.cpp" />
     <ClCompile Include="Source\EditorPanels\ConsolePanel.cpp" />
