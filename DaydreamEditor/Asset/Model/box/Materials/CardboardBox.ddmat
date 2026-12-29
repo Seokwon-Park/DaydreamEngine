@@ -1,0 +1,11 @@
+{
+	"version": 1,
+	"shaderPipeline": "GBufferPipeline",
+	"textures": {
+		"mat_AlbedoMap": "de27a743-282d-41f7-ba99-2a4e3672d083",
+		"mat_NormalMap": "0d4b12f1-cbf6-44eb-a868-5dbf80dc8aa9",
+		"mat_RoughnessMap": "00000001-0000-0000-0000-000000000003",
+		"mat_MetallicMap": "00000001-0000-0000-0000-000000000004",
+		"mat_AOMap": "00000001-0000-0000-0000-000000000005"
+	}
+}
