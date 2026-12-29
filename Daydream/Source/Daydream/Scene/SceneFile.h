@@ -33,4 +33,8 @@ namespace Daydream
 	DataValue WriteComponent(const DreamECS::EntityStore& _store, Entity _entity, const ComponentType& _type);
 	// Adds the component or replaces the one the entity has. Fields that are not in _data get their default values. On failure nothing changes.
 	bool ReadComponent(const DataValue& _data, const ComponentType& _type, DreamECS::EntityStore& _store, Entity _entity, String& _outError);
+
+	// The value of one field. On failure it stays as it was. The min and max of the field are not checked.
+	DataValue WriteField(const Field& _field);
+	bool ReadField(const DataValue& _data, const Field& _field, String& _outError);
 }

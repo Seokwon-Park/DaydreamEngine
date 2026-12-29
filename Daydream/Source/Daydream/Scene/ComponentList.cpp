@@ -34,6 +34,15 @@ namespace Daydream
 		}
 	}
 
+	const ComponentType* ComponentList::Find(StringView _name) const
+	{
+		for (const ComponentType& type : types)
+		{
+			if (type.name == _name) return &type;
+		}
+		return nullptr;
+	}
+
 	void ReplaceComponent(DreamECS::EntityStore& _store, DreamECS::Entity _entity, const ComponentType& _from, const ComponentType& _to)
 	{
 		if (&_from == &_to) return;

@@ -1,0 +1,36 @@
+#pragma once
+
+#include "Workspace.h"
+#include "Daydream/Asset/AssetHandle.h"
+
+namespace Daydream
+{
+	class AssetManager;
+
+	// 씬을 고치는 명령. 패널과 단축키, AI가 모두 이것을 쓴다.
+	// 하나가 실행 취소 기록 하나가 된다. 실패하면 아무것도 바꾸지 않고 _outError에 이유를 쓴다.
+	// 여러 명령을 한 번에 되돌리려면 SceneEdit 안에서 부른다
+
+	// 만든 엔티티를 선택한다. _parent가 null이면 맨 위에 만든다. 실패하면 null
+	EntityId CreateEntity(Workspace& _workspace, const String& _name, EntityId _parent, String& _outError);
+	// 모델의 노드마다 엔티티를 만들고 맨 위의 것을 선택한다
+	EntityId CreateEntityFromModel(Workspace& _workspace, AssetManager& _assetManager, AssetHandle _model, String& _outError);
+	// 자식까지
+	bool DeleteEntity(Workspace& _workspace, EntityId _entity, String& _outError);
+
+	// 새 부모의 마지막 자식이 된다. _parent가 null이면 맨 위로 옮긴다
+	bool SetParent(Workspace& _workspace, EntityId _entity, EntityId _parent, String& _outError);
+	// 비어 있으면 이름을 없앤다. 이어서 부르면 Workspace::EndMerging까지 기록 하나로 합친다
+	bool RenameEntity(Workspace& _workspace, EntityId _entity, const String& _name, String& _outError);
+
+	// _value는 씬 파일의 값과 같다. Transform은 {"position": [0, 1, 0]}처럼 바꿀 부분만 주어도 된다. min과 max를 벗어나면 실패한다.
+	// 같은 필드에 이어서 부르면 Workspace::EndMerging까지 기록 하나로 합친다
+	bool SetField(Workspace& _workspace, EntityId _entity, StringView _component, StringView _field, const DataValue& _value, String& _outError);
+
+	// 기본값으로 붙인다
+	bool AddComponent(Workspace& _workspace, EntityId _entity, StringView _component, String& _outError);
+	// 이미 있거나 같은 그룹의 컴포넌트가 있으면 붙일 수 없다
+	bool CanAddComponent(const Workspace& _workspace, EntityId _entity, StringView _component, String& _outError);
+	// 같은 그룹의 컴포넌트로 바꾼다. 이름과 종류가 같은 필드의 값은 남는다
+	bool ReplaceComponent(Workspace& _workspace, EntityId _entity, StringView _from, StringView _to, String& _outError);
+}

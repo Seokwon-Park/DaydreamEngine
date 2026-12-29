@@ -1,4 +1,4 @@
-# Base의 IO, Data, StringID, Threading, Scene과 에셋 파일, 에디터의 파일 목록, 편집 기록만 따로 빌드해서 모든 플랫폼에서 테스트한다. 엔진 빌드는 premake가 한다.
+# Base의 IO, Data, StringID, Threading, Scene과 에셋 파일, 에디터의 파일 목록, 편집 명령만 따로 빌드해서 모든 플랫폼에서 테스트한다. 엔진 빌드는 premake가 한다.
 #   cmake -S Tests/IO -B Build/IOTests
 #   cmake --build Build/IOTests --config Debug
 #   ctest --test-dir Build/IOTests -C Debug --output-on-failure
@@ -46,7 +46,9 @@ add_executable(SceneTests
 	Source/SceneFileTests.cpp
 	Source/AssetFileTests.cpp
 	Source/UndoTests.cpp
+	Source/CommandTests.cpp
 	${DREAMTL}/Tests/Source/main.cpp
+	${ROOT}/DaydreamEditor/Source/Commands.cpp
 	${ROOT}/DaydreamEditor/Source/SceneEdit.cpp
 	${ROOT}/DaydreamEditor/Source/Workspace.cpp
 	${SOURCE}/Base/Unicode.cpp

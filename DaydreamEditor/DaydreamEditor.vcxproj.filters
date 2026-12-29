@@ -6,6 +6,7 @@
     </Filter>
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="Source\Commands.h" />
     <ClInclude Include="Source\DialogQueue.h" />
     <ClInclude Include="Source\Editor.h" />
     <ClInclude Include="Source\EditorCamera.h" />
@@ -41,6 +42,7 @@
     <ClInclude Include="Source\Workspace.h" />
   </ItemGroup>
   <ItemGroup>
+    <ClCompile Include="Source\Commands.cpp" />
     <ClCompile Include="Source\DialogQueue.cpp" />
     <ClCompile Include="Source\Editor.cpp" />
     <ClCompile Include="Source\EditorApp.cpp" />
@@ -70,6 +72,7 @@
     <ClCompile Include="Source\EditorSettings.cpp" />
     <ClCompile Include="Source\FileDialog.cpp" />
     <ClCompile Include="Source\FileList.cpp" />
+    <ClCompile Include="Source\ModelCommands.cpp" />
     <ClCompile Include="Source\SceneEdit.cpp" />
     <ClCompile Include="Source\Workspace.cpp" />
   </ItemGroup>
