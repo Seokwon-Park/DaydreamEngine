@@ -2,16 +2,11 @@
 #include "ViewportPanel.h"
 
 #include "AssetBrowserPanel.h"
+#include "../Commands.h"
 #include "../EditorCamera.h"
 
 namespace Daydream
 {
-	void ViewportPanel::SetSelectedEntity(Entity _entity)
-	{
-		if (_entity != selectedEntity) gizmo.Hide();
-		selectedEntity = _entity;
-	}
-
 	void ViewportPanel::OnGuiRender(Reverie::Context& _gui)
 	{
 		const Reverie::WindowScope window(_gui, "Viewport", { .rect = { 60.0f, 60.0f, 960.0f, 570.0f }, .minSize = { 240.0f, 160.0f }, .padding = {}, .gap = 0.0f });
@@ -38,7 +33,8 @@ namespace Daydream
 			});
 		if (const auto dropped = Reverie::DropTarget<AssetDrag>(_gui, view, [](const AssetDrag& _drag) { return _drag.type == AssetType::Model; }))
 		{
-			CreateEntityFromModel(*scene, assetManager, dropped->handle);
+			String error;
+			if (CreateEntityFromModel(workspace, assetManager, dropped->handle, error).IsNull()) DAYDREAM_ERROR("Could not create the model: {}", error);
 		}
 	}
 
@@ -70,14 +66,26 @@ namespace Daydream
 
 	void ViewportPanel::UpdateGizmo(const Reverie::Context& _gui, const Reverie::ButtonState& _view, const Reverie::Rect& _rect)
 	{
-		TransformComponent* transform = scene->store.Find<TransformComponent>(selectedEntity);
+		const EntityId selection = workspace.GetSelection();
+		if (selection != gizmoEntity) gizmo.Hide();
+		gizmoEntity = selection;
+
+		const Scene& scene = workspace.GetScene();
+		const Entity entity = FindEntity(scene, selection);
+		const TransformComponent* transform = scene.store.Find<TransformComponent>(entity);
 		if (transform == nullptr)
 		{
 			gizmo.Hide();
 			return;
 		}
 
-		const WorldTransformComponent* parent = scene->store.Find<WorldTransformComponent>(GetParent(*scene, selectedEntity));
-		gizmo.Update(_gui.GetInput(), _view, _rect, *camera, parent != nullptr ? parent->matrix : Matrix4x4(), transform->local);
+		const WorldTransformComponent* parent = scene.store.Find<WorldTransformComponent>(GetParent(scene, entity));
+		Transform local = transform->local;
+		if (!gizmo.Update(_gui.GetInput(), _view, _rect, *camera, parent != nullptr ? parent->matrix : Matrix4x4(), local)) return;
+
+		workspace.SetEditSource(GetEditingWidget(_gui));
+		String error;
+		const DataValue value = WriteField({ "local", FieldType::Transform, &local });
+		if (!SetField(workspace, selection, "Transform", "local", value, error)) DAYDREAM_ERROR("Could not move the entity: {}", error);
 	}
 }

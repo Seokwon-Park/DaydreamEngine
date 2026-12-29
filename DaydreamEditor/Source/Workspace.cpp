@@ -57,6 +57,12 @@ namespace Daydream
 		}
 	}
 
+	void Workspace::SetEditSource(UInt64 _widget)
+	{
+		if (_widget == 0 || _widget != editSource) EndMerging();
+		editSource = _widget;
+	}
+
 	bool Workspace::IsSame(const Array<EntityChange>& _changes)
 	{
 		for (const EntityChange& change : _changes)

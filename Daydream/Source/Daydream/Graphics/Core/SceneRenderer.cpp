@@ -93,7 +93,7 @@ namespace Daydream
 		const UInt32 width = result.texture->GetWidth();
 		const UInt32 height = result.texture->GetHeight();
 
-		Scene* scene = _sceneData.scene;
+		const Scene* scene = _sceneData.scene;
 		CameraData cameraData = _sceneData.cameraData;
 		cameraData.viewProj.viewMatrix.Transpose();
 		cameraData.viewProj.projectionMatrix.Transpose();
@@ -192,7 +192,7 @@ namespace Daydream
 		_recorder.TransitionTextureState(shadowMap.texture.Get(), ResourceState::ShaderResource);
 	}
 	 
-	RenderGraphDrawList SceneRenderer::CreateDrawListFromScene(Scene* _scene, const CameraData& _cameraData)
+	RenderGraphDrawList SceneRenderer::CreateDrawListFromScene(const Scene* _scene, const CameraData& _cameraData)
 	{
 		RenderGraphDrawList drawList{};
 
@@ -208,7 +208,7 @@ namespace Daydream
 		return drawList;
 	}
 
-	Texture2D* SceneRenderer::FindPanorama(Scene* _scene)
+	Texture2D* SceneRenderer::FindPanorama(const Scene* _scene)
 	{
 		const SkyComponent* sky = nullptr;
 		UInt32 skyIndex = 0;
@@ -225,7 +225,7 @@ namespace Daydream
 		return panorama;
 	}
 
-	void SceneRenderer::PrepareLighting(Scene* _scene, const CameraData& _cameraData)
+	void SceneRenderer::PrepareLighting(const Scene* _scene, const CameraData& _cameraData)
 	{
 		directionalLights.Clear();
 		pointLights.Clear();

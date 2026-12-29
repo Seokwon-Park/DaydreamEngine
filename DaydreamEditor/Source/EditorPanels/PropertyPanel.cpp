@@ -1,5 +1,6 @@
 #include "PropertyPanel.h"
 #include "AssetBrowserPanel.h"
+#include "../Commands.h"
 
 #include "Daydream/Graphics/Resources/Material.h"
 
@@ -130,11 +131,25 @@ namespace Daydream
 			}
 			return isChosen || dropped;
 		}
+
+		// 위젯은 복사본을 고친다. 씬은 명령만 고친다
+		template<typename T, typename Widget>
+		Optional<DataValue> EditCopy(const Field& _field, Widget&& _widget)
+		{
+			T value = *static_cast<const T*>(_field.data);
+			if (!_widget(value)) return {};
+
+			Field changed = _field;
+			changed.data = &value;
+			return WriteField(changed);
+		}
 	}
 
 	void PropertyPanel::OnGuiRender(Reverie::Context& _gui)
 	{
 		const Reverie::WindowScope window(_gui, "Properties", { .rect = { 330.0f, 80.0f, 390.0f, 380.0f }, .minSize = { 280.0f, 160.0f } });
+		selectedId = workspace.GetSelection();
+		selectedEntity = FindEntity(workspace.GetScene(), selectedId);
 		if (!window || selectedEntity.IsNull()) return;
 
 		// 콤보는 누르는 순간 열리므로 그때의 목록이면 늘 최신이다
@@ -151,25 +166,26 @@ namespace Daydream
 
 	void PropertyPanel::DrawName(Reverie::Context& _gui)
 	{
-		_gui.PushId(selectedEntity.value);
-		const NameComponent* component = scene->store.Find<NameComponent>(selectedEntity);
+		_gui.PushId(selectedId.value);
+		const NameComponent* component = workspace.GetScene().store.Find<NameComponent>(selectedEntity);
 		std::string name(component != nullptr ? ToView(component->name) : std::string_view());
-		const String hint = GetDisplayName(*scene, selectedEntity);
+		const String hint = GetDisplayName(workspace.GetScene(), selectedEntity);
 		if (Reverie::InputText(_gui, "Name", name, { .hint = ToView(hint) }))
 		{
-			scene->store.Set(selectedEntity, NameComponent{ name.c_str() });
+			workspace.SetEditSource(GetEditingWidget(_gui));
+			String error;
+			if (!RenameEntity(workspace, selectedId, name.c_str(), error)) DAYDREAM_ERROR("Could not rename: {}", error);
 		}
 		_gui.PopId();
 	}
 
 	void PropertyPanel::DrawComponents(Reverie::Context& _gui)
 	{
-		DreamECS::EntityStore& store = scene->store;
 		const ComponentType* from = nullptr;
 		const ComponentType* to = nullptr;
-		for (const ComponentType& type : components.GetTypes())
+		for (const ComponentType& type : workspace.GetComponents().GetTypes())
 		{
-			if (!type.has(store, selectedEntity)) continue;
+			if (!type.has(workspace.GetScene().store, selectedEntity)) continue;
 
 			// 다른 엔티티를 골라도 접은 것은 접힌 채로 있다
 			const Reverie::SectionScope section(_gui, ToView(type.name), { .gap = RowGap });
@@ -180,12 +196,13 @@ namespace Daydream
 				from = &type;
 				to = chosen;
 			}
-			DrawFields(_gui, type.getFields(store, selectedEntity));
+			DrawFields(_gui, type);
 		}
 
-		if (to != nullptr)
+		String error;
+		if (to != nullptr && !ReplaceComponent(workspace, selectedId, from->name, to->name, error))
 		{
-			ReplaceComponent(store, selectedEntity, *from, *to);
+			DAYDREAM_ERROR("Could not change the component: {}", error);
 		}
 	}
 
@@ -193,10 +210,10 @@ namespace Daydream
 	{
 		if (_type.group.IsEmpty()) return nullptr;
 
-		const DreamECS::EntityStore& store = scene->store;
+		const DreamECS::EntityStore& store = workspace.GetScene().store;
 		int index = 0;
 		Array<const ComponentType*> choices;
-		for (const ComponentType& type : components.GetTypes())
+		for (const ComponentType& type : workspace.GetComponents().GetTypes())
 		{
 			if (type.group != _type.group) continue;
 
@@ -209,48 +226,52 @@ namespace Daydream
 			choices.Add(&type);
 		}
 
-		_gui.PushId(selectedEntity.value);
+		_gui.PushId(selectedId.value);
 		const auto getName = [&choices](int _index) { return ToView(choices[static_cast<UInt32>(_index)]->name); };
 		const bool isChosen = Reverie::Combo(_gui, "Type", index, static_cast<int>(choices.Size()), getName);
 		_gui.PopId();
 		return isChosen ? choices[static_cast<UInt32>(index)] : nullptr;
 	}
 
-	void PropertyPanel::DrawFields(Reverie::Context& _gui, const Array<Field>& _fields)
+	void PropertyPanel::DrawFields(Reverie::Context& _gui, const ComponentType& _type)
 	{
 		// 칸은 엔티티마다 달라야 편집하던 글자가 다른 엔티티로 넘어가지 않는다
-		_gui.PushId(selectedEntity.value);
-		for (const Field& field : _fields)
+		_gui.PushId(selectedId.value);
+		// getFields는 쓸 수 있는 주소를 주지만 여기서는 읽기만 한다
+		DreamECS::EntityStore& store = const_cast<DreamECS::EntityStore&>(workspace.GetScene().store);
+		for (const Field& field : _type.getFields(store, selectedEntity))
 		{
-			DrawField(_gui, field);
+			const Optional<DataValue> value = DrawField(_gui, field);
+			if (!value) continue;
+
+			workspace.SetEditSource(GetEditingWidget(_gui));
+			String error;
+			if (!SetField(workspace, selectedId, _type.name, field.name, *value, error))
+			{
+				DAYDREAM_ERROR("Could not change the value: {}", error);
+			}
 		}
 		_gui.PopId();
 	}
 
-	bool PropertyPanel::DrawField(Reverie::Context& _gui, const Field& _field)
+	Optional<DataValue> PropertyPanel::DrawField(Reverie::Context& _gui, const Field& _field)
 	{
+		const std::string label = ToLabel(_field.name);
+		const auto drawAsset = [&](std::string_view _label, const Array<AssetMetadata>& _assets, AssetType _type)
+			{
+				return EditCopy<AssetHandle>(_field, [&](AssetHandle& _value) { return DrawAsset(_gui, _label, _value, _assets, _type); });
+			};
 		switch (_field.type)
 		{
-		case FieldType::Float:     return Reverie::DragFloat(_gui, ToLabel(_field.name), *static_cast<Float32*>(_field.data), { .min = _field.min, .max = _field.max });
-		case FieldType::Vector3:   return DrawVector3(_gui, ToLabel(_field.name), *static_cast<Vector3*>(_field.data));
-		case FieldType::Transform: return DrawTransform(_gui, *static_cast<Transform*>(_field.data));
-		case FieldType::Color:     return DrawColor(_gui, ToLabel(_field.name), *static_cast<Vector3*>(_field.data));
-		case FieldType::Mesh:      return DrawAsset(_gui, "Mesh", *static_cast<AssetHandle*>(_field.data), meshes, AssetType::Mesh);
-		case FieldType::Material:  return DrawAsset(_gui, "Material", *static_cast<AssetHandle*>(_field.data), materials, AssetType::Material);
-		case FieldType::Texture:   return DrawAsset(_gui, ToLabel(_field.name), *static_cast<AssetHandle*>(_field.data), textures, AssetType::Texture2D);
-		default:                   return false;   // String은 아직 고칠 수 없다
+		case FieldType::Float:     return EditCopy<Float32>(_field, [&](Float32& _value) { return Reverie::DragFloat(_gui, label, _value, { .min = _field.min, .max = _field.max }); });
+		case FieldType::Vector3:   return EditCopy<Vector3>(_field, [&](Vector3& _value) { return DrawVector3(_gui, label, _value); });
+		case FieldType::Transform: return EditCopy<Transform>(_field, [&](Transform& _value) { return DrawTransform(_gui, _value); });
+		case FieldType::Color:     return EditCopy<Vector3>(_field, [&](Vector3& _value) { return DrawColor(_gui, label, _value); });
+		case FieldType::Mesh:      return drawAsset("Mesh", meshes, AssetType::Mesh);
+		case FieldType::Material:  return drawAsset("Material", materials, AssetType::Material);
+		case FieldType::Texture:   return drawAsset(label, textures, AssetType::Texture2D);
+		default:                   return {};   // String은 아직 고칠 수 없다
 		}
-	}
-
-	bool PropertyPanel::CanAdd(const ComponentType& _type) const
-	{
-		const DreamECS::EntityStore& store = scene->store;
-		for (const ComponentType& type : components.GetTypes())
-		{
-			const bool isSame = type.name == _type.name || (!type.group.IsEmpty() && type.group == _type.group);
-			if (isSame && type.has(store, selectedEntity)) return false;
-		}
-		return true;
 	}
 
 	void PropertyPanel::DrawAddComponent(Reverie::Context& _gui)
@@ -283,14 +304,14 @@ namespace Daydream
 				return _name.Contains(query);
 			};
 
-		DreamECS::EntityStore& store = scene->store;
-		for (const ComponentType& type : components.GetTypes())
+		String error;
+		for (const ComponentType& type : workspace.GetComponents().GetTypes())
 		{
-			if (!isFound(type.name) || !CanAdd(type)) continue;
+			if (!isFound(type.name) || !CanAddComponent(workspace, selectedId, type.name, error)) continue;
 
 			if (Reverie::MenuItem(_gui, ToView(type.name)))
 			{
-				type.add(store, selectedEntity);
+				if (!AddComponent(workspace, selectedId, type.name, error)) DAYDREAM_ERROR("Could not add the component: {}", error);
 			}
 		}
 	}

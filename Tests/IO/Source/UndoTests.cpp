@@ -280,6 +280,32 @@ TEST(Undo, Merge)
 	CHECK(test.CountUndo() == 6u);
 }
 
+// 끌기가 시작되는 프레임의 변경은 앞의 편집이 아니라 새 끌기에 들어간다
+TEST(Undo, EditSource)
+{
+	Fixture test;
+	const EntityId a = test.Create("A");
+	const auto drag = [&](UInt64 _widget, Float32 _x)
+		{
+			test.workspace.SetEditSource(_widget);
+			test.SetX(a, _x, "x");
+			test.workspace.SetEditSource(_widget);
+		};
+	drag(1, 1.0f);
+	drag(1, 2.0f);
+	drag(2, 3.0f);   // 놓지 않고 바로 다른 칸을 눌렀다
+	drag(2, 4.0f);
+	CHECK(test.CountUndo() == 3u);
+	drag(2, 5.0f);
+	test.workspace.SetEditSource(0);   // 놓았다
+	drag(2, 6.0f);
+	drag(0, 7.0f);   // 위젯 없이 바꾼 것은 하나씩
+	drag(0, 8.0f);
+	CHECK(test.CountUndo() == 7u);
+	test.workspace.Undo();
+	CHECK(test.GetX(a) == 7.0f);
+}
+
 TEST(Undo, Selection)
 {
 	Fixture test;

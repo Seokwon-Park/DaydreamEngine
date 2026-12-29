@@ -1,6 +1,7 @@
 #pragma once
 
 #include "Daydream/Scene/SceneFile.h"
+#include "Daydream/Scene/Components/TransformComponent.h"
 
 namespace Daydream
 {
@@ -39,6 +40,10 @@ namespace Daydream
 		const ComponentList& GetComponents() const { return components; }
 		void SetScene(Scene _scene);   // 선택과 기록을 비운다
 
+		// 되돌리지 않는 것
+		void SetSceneName(const String& _name) { scene.name = _name; }
+		void UpdateWorldTransforms() { Daydream::UpdateWorldTransforms(scene); }   // 매 프레임 그리기 전에 부른다
+
 		EntityId GetSelection() const { return selection; }   // 없으면 null
 		void Select(EntityId _entity);                        // 씬에 없는 엔티티면 선택이 없어진다. 기록하지 않는다
 
@@ -49,8 +54,10 @@ namespace Daydream
 		bool Undo();   // 되돌릴 것이 없으면 false
 		bool Redo();
 
-		// mergeKey가 같은 편집들은 이것을 부를 때까지 기록 하나가 된다. 마우스를 놓거나 다른 칸으로 옮기면 부른다
+		// mergeKey가 같은 편집들은 이것을 부를 때까지 기록 하나가 된다
 		void EndMerging();
+		// 값을 바꾸고 있는 위젯. 값을 바꾸기 직전과 매 프레임 끝에 부른다. 다른 위젯으로 옮겼거나, 놓아서 0이면 EndMerging을 부른다
+		void SetEditSource(UInt64 _widget);
 
 	private:
 		friend class SceneEdit;
@@ -76,6 +83,7 @@ namespace Daydream
 		Array<Record> records;
 		UInt32 position = 0;             // 이 앞의 기록은 되돌릴 수 있고, 여기부터는 다시 실행할 수 있다
 		bool isMerging = false;          // 마지막 기록에 다음 편집을 합칠 수 있다
+		UInt64 editSource = 0;
 		SceneEdit* currentEdit = nullptr;
 	};
 }

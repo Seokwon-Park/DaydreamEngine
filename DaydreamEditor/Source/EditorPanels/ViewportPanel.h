@@ -3,6 +3,7 @@
 #include "Daydream.h"
 #include "UIPanel.h"
 #include "TransformGizmo.h"
+#include "../Workspace.h"
 
 namespace Daydream
 {
@@ -13,10 +14,9 @@ namespace Daydream
 	{
 	public:
 		// 넷 다 이 패널보다 오래 살아야 한다
-		ViewportPanel(Scene* _scene, const EditorCamera* _camera, const SceneRenderer* _sceneRenderer, AssetManager& _assetManager)
-			: scene(_scene), camera(_camera), sceneRenderer(_sceneRenderer), assetManager(_assetManager) {}
+		ViewportPanel(Workspace& _workspace, const EditorCamera* _camera, const SceneRenderer* _sceneRenderer, AssetManager& _assetManager)
+			: workspace(_workspace), camera(_camera), sceneRenderer(_sceneRenderer), assetManager(_assetManager) {}
 
-		void SetSelectedEntity(Entity _entity);
 		void SetGizmoMode(GizmoMode _mode) { gizmo.SetMode(_mode); }
 
 		const Vector2& GetSize() const { return size; }   // 그릴 크기. 배율이 적용된 화면 픽셀이고 지난 프레임의 것이다. 아직 보인 적이 없으면 0이다
@@ -29,13 +29,13 @@ namespace Daydream
 		void UpdateCameraControl(Reverie::Context& _gui, Reverie::WidgetId _view);
 		void UpdateGizmo(const Reverie::Context& _gui, const Reverie::ButtonState& _view, const Reverie::Rect& _rect);
 
-		Scene* scene = nullptr;
+		Workspace& workspace;
 		const EditorCamera* camera = nullptr;
 		const SceneRenderer* sceneRenderer = nullptr;
 		AssetManager& assetManager;
-		Entity selectedEntity;
 
 		TransformGizmo gizmo;
+		EntityId gizmoEntity;   // 기즈모가 붙어 있는 엔티티
 		Vector2 size;
 		bool isControllingCamera = false;
 	};

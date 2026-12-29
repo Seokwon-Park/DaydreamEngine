@@ -20,7 +20,7 @@ namespace Daydream
 
     struct SceneData
     {
-        Scene* scene;
+        const Scene* scene;
         CameraData cameraData;
         // 그릴 크기. 결과 텍스처는 이보다 클 수 있다
         UInt32 width;
@@ -86,9 +86,9 @@ namespace Daydream
 
         inline RenderGraph* GetRenderGraph() const { return renderGraph.Get(); }
     protected:
-        RenderGraphDrawList CreateDrawListFromScene(Scene* _scene, const CameraData& _cameraData);
-        Texture2D* FindPanorama(Scene* _scene);   // nullptr if the scene has no sky. Sets the sky intensity too
-        void PrepareLighting(Scene* _scene, const CameraData& _cameraData);
+        RenderGraphDrawList CreateDrawListFromScene(const Scene* _scene, const CameraData& _cameraData);
+        Texture2D* FindPanorama(const Scene* _scene);   // nullptr if the scene has no sky. Sets the sky intensity too
+        void PrepareLighting(const Scene* _scene, const CameraData& _cameraData);
         // 결과 텍스처가 작으면 더 큰 것으로 바꾼다. 크면 그대로 둔다
         void GrowResultTexture(UInt32 _width, UInt32 _height);
 

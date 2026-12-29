@@ -12,6 +12,7 @@
 #include "EditorPanels/RenderGraphPanel.h"
 #include "EditorCamera.h"
 #include "EditorSettings.h"
+#include "Workspace.h"
 
 namespace Daydream
 {
@@ -91,8 +92,7 @@ namespace Daydream
 
 		SharedPtr<Mesh> cubeMesh;
 				
-		const ComponentList& components;
-		UniquePtr<Scene> activeScene;
+		Workspace workspace;
 		Path scenePath;          // 저장할 곳. 새 씬이면 아직 파일이 없다
 		DataValue savedScene;    // 마지막으로 열거나 저장했을 때의 내용
 

@@ -18,18 +18,16 @@ namespace Daydream
 	}
 
 	Editor::Editor(Engine& _engine, ConsolePanel& _consolePanel, const ComponentList& _components, const EditorSettings& _settings, bool _keepsSettings)
-		: window(_engine.GetWindow()), renderer(_engine.GetRenderer()), assetManager(_engine.GetAssetManager()), input(_engine.GetWindow()), gui(_engine.GetGuiContext()), requestExit([&_engine]() { _engine.RequestExit(); }), keepsSettings(_keepsSettings), savedSettings(_settings), components(_components)
+		: window(_engine.GetWindow()), renderer(_engine.GetRenderer()), assetManager(_engine.GetAssetManager()), input(_engine.GetWindow()), gui(_engine.GetGuiContext()), requestExit([&_engine]() { _engine.RequestExit(); }), keepsSettings(_keepsSettings), savedSettings(_settings), workspace(_components)
 	{
 		editorCamera = MakeUnique<EditorCamera>();
 		editorCamera->SetPosition({ 0.0f,0.0f,-2.0f });
 
-		activeScene = MakeUnique<Scene>();
-
 		sceneRenderer = MakeUnique<SceneRenderer>(_engine.GetRenderDevice(), renderer.GetFrameResources(), assetManager);
 
-		viewportPanel = MakeUnique<ViewportPanel>(activeScene.Get(), editorCamera.Get(), sceneRenderer.Get(), assetManager);
-		propertyPanel = MakeUnique<PropertyPanel>(activeScene.Get(), _components, assetManager);
-		sceneHierarchyPanel = MakeUnique<SceneHierarchyPanel>();
+		viewportPanel = MakeUnique<ViewportPanel>(workspace, editorCamera.Get(), sceneRenderer.Get(), assetManager);
+		propertyPanel = MakeUnique<PropertyPanel>(workspace, assetManager);
+		sceneHierarchyPanel = MakeUnique<SceneHierarchyPanel>(workspace);
 		assetBrowserPanel = MakeUnique<AssetBrowserPanel>(assetManager);
 		assetBrowserPanel->SetSceneOpener([this](const Path& _path) { OpenSceneAfterSaving(_path); });
 		fileDialog = MakeUnique<FileDialog>(dialogs);
@@ -104,7 +102,7 @@ namespace Daydream
 		DataValue data;
 		if (!ReadDataFile(_path, data, _error)) return false;
 		Scene scene;
-		if (!ReadScene(data, components, scene, _error))
+		if (!ReadScene(data, workspace.GetComponents(), scene, _error))
 		{
 			_error = _path.ToString() + ": " + _error;
 			return false;
@@ -154,10 +152,9 @@ namespace Daydream
 
 	void Editor::SetScene(Scene _scene, const Path& _path)
 	{
-		*activeScene = Move(_scene);   // 패널은 같은 Scene을 계속 가리킨다
+		workspace.SetScene(Move(_scene));
 		scenePath = _path;
-		savedScene = WriteScene(*activeScene, components);
-		sceneHierarchyPanel->SetCurrentContext(activeScene.Get());
+		savedScene = WriteScene(workspace.GetScene(), workspace.GetComponents());
 	}
 
 	bool Editor::SaveScene()
@@ -167,21 +164,21 @@ namespace Daydream
 
 	bool Editor::SaveSceneTo(const Path& _path)
 	{
-		const String nameBefore = activeScene->name;
-		if (_path != scenePath) activeScene->name = _path.GetFileNameWithoutExt();
+		const String nameBefore = workspace.GetScene().name;
+		if (_path != scenePath) workspace.SetSceneName(_path.GetFileNameWithoutExt());
 
-		DataValue data = WriteScene(*activeScene, components);
+		DataValue data = WriteScene(workspace.GetScene(), workspace.GetComponents());
 		String error;
 		const Path folder = _path.GetParentPath();
 		if (!folder.IsEmpty() && !FileSystem::MakeDirectory(folder))
 		{
-			activeScene->name = nameBefore;
+			workspace.SetSceneName(nameBefore);
 			dialogs.ShowError("Could not save the scene", "The folder " + folder.ToString() + " can't be created.");
 			return false;
 		}
 		if (!WriteDataFile(_path, data, error))
 		{
-			activeScene->name = nameBefore;
+			workspace.SetSceneName(nameBefore);
 			dialogs.ShowError("Could not save the scene", error);
 			return false;
 		}
@@ -193,7 +190,7 @@ namespace Daydream
 
 	bool Editor::HasUnsavedChanges() const
 	{
-		return WriteScene(*activeScene, components) != savedScene;
+		return WriteScene(workspace.GetScene(), workspace.GetComponents()) != savedScene;
 	}
 
 	void Editor::DoAfterSaving(Function<void()> _action)
@@ -224,18 +221,17 @@ namespace Daydream
 			editorCamera->UpdateAspectRatio(static_cast<UInt32>(size.x), static_cast<UInt32>(size.y));
 		}
 		editorCamera->Update(input);
-		sceneHierarchyPanel->Update();
 
 		if (viewportPanel->IsControllingCamera())
 		{
 			editorCamera->ControlCameraView(input, _deltaTime);
 		}
 
-		UpdateWorldTransforms(*activeScene);
+		workspace.UpdateWorldTransforms();
 
 		SceneData sceneData;
 		sceneData.cameraData = editorCamera->GetCameraData();
-		sceneData.scene = activeScene.Get();
+		sceneData.scene = &workspace.GetScene();
 		sceneData.width = static_cast<UInt32>(viewportPanel->GetSize().x);
 		sceneData.height = static_cast<UInt32>(viewportPanel->GetSize().y);
 		sceneRenderer->RenderScene(renderer.GetRecorder(), sceneData);
@@ -250,9 +246,6 @@ namespace Daydream
 		Reverie::DockSpace(gui);
 		gui.EndLayout();
 
-		const Entity selectedEntity = sceneHierarchyPanel->GetSelectedEntity();
-		propertyPanel->SetSelectedEntity(selectedEntity);
-		viewportPanel->SetSelectedEntity(selectedEntity);
 		for (UIPanel* panel : editorPanels)
 		{
 			panel->OnGuiRender(gui);
@@ -260,6 +253,7 @@ namespace Daydream
 		if (isTestOpen) DrawTestWindow(gui);
 		fileDialog->Draw(gui);
 		dialogs.Draw(gui);
+		workspace.SetEditSource(GetEditingWidget(gui));
 	}
 
 	void Editor::SetDefaultDockLayout(Reverie::Context& _gui)
@@ -291,8 +285,10 @@ namespace Daydream
 		}
 		if (const Reverie::MenuScope menu(_gui, "Edit"); menu)
 		{
-			(void)Reverie::MenuItem(_gui, "Undo", { .shortcut = "Ctrl+Z", .enabled = false });
-			(void)Reverie::MenuItem(_gui, "Redo", { .shortcut = "Ctrl+Y", .enabled = false });
+			// "Undo Change Parent###Undo". 글자가 바뀌어도 같은 메뉴다
+			const auto getLabel = [](const char* _action, StringView _edit) { return std::string(_action) + (_edit.IsEmpty() ? "" : " ") + String(_edit).CStr() + "###" + _action; };
+			if (Reverie::MenuItem(_gui, getLabel("Undo", workspace.GetUndoName()), { .shortcut = "Ctrl+Z", .enabled = workspace.CanUndo() })) workspace.Undo();
+			if (Reverie::MenuItem(_gui, getLabel("Redo", workspace.GetRedoName()), { .shortcut = "Ctrl+Y", .enabled = workspace.CanRedo() })) workspace.Redo();
 		}
 		if (const Reverie::MenuScope menu(_gui, "View"); menu)
 		{
@@ -329,6 +325,11 @@ namespace Daydream
 		if (_gui.TakeShortcut("Ctrl+Shift+S")) ChooseWhereToSaveScene();
 		if (_gui.TakeShortcut("Ctrl+N")) DoAfterSaving([this]() { NewScene(); });
 		if (_gui.TakeShortcut("Ctrl+O")) ChooseSceneToOpen();
+		if (_gui.GetActiveId() == Reverie::InvalidWidgetId)   // 끄는 중에 되돌리면 놓을 때까지의 변경이 섞인다
+		{
+			if (_gui.TakeShortcut("Ctrl+Z", true)) workspace.Undo();
+			if (_gui.TakeShortcut("Ctrl+Y", true) || _gui.TakeShortcut("Ctrl+Shift+Z", true)) workspace.Redo();
+		}
 
 		// 카메라를 움직이는 동안 W와 E는 카메라의 키다
 		if (viewportPanel->IsControllingCamera()) return;
