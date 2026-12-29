@@ -531,6 +531,9 @@
     <ClInclude Include="Source\Daydream\Graphics\Core\RenderGraph\RenderGraphPass.h">
       <Filter>Source\Daydream\Graphics\Core\RenderGraph</Filter>
     </ClInclude>
+    <ClInclude Include="Source\Daydream\Graphics\Core\RenderGraph\RenderGraphPreview.h">
+      <Filter>Source\Daydream\Graphics\Core\RenderGraph</Filter>
+    </ClInclude>
     <ClInclude Include="Source\Daydream\Graphics\Core\RenderGraph\RenderGraphResource.h">
       <Filter>Source\Daydream\Graphics\Core\RenderGraph</Filter>
     </ClInclude>
@@ -1209,6 +1212,9 @@
       <Filter>Source\Daydream\Graphics\Core\RenderGraph</Filter>
     </ClCompile>
     <ClCompile Include="Source\Daydream\Graphics\Core\RenderGraph\RenderGraphPass.cpp">
+      <Filter>Source\Daydream\Graphics\Core\RenderGraph</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Daydream\Graphics\Core\RenderGraph\RenderGraphPreview.cpp">
       <Filter>Source\Daydream\Graphics\Core\RenderGraph</Filter>
     </ClCompile>
     <ClCompile Include="Source\Daydream\Graphics\Core\RenderGraph\RenderGraphResource.cpp">

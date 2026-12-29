@@ -470,6 +470,19 @@ namespace Daydream
 		desc.rasterizerState = shadowRastDesc;
 		assetPathMap["DepthPipeline"] = AssetDefaults::DepthPipelineHandle;
 		loadedAssetCache[AssetDefaults::DepthPipelineHandle] = ShaderPipeline::Create(desc);
+
+		// [13] Texture Preview / Range (렌더 그래프의 텍스처를 에디터에서 볼 때)
+		ResetDesc();
+		desc.shader = GetAssetByPath<ShaderFile>(defaultShaderPath / "TexturePreview.hlsl");
+		desc.depthStencilState = depthDisableDesc;
+		assetPathMap["TexturePreviewPipeline"] = AssetDefaults::TexturePreviewPipelineHandle;
+		loadedAssetCache[AssetDefaults::TexturePreviewPipelineHandle] = ShaderPipeline::Create(desc);
+
+		ResetDesc();
+		desc.shader = GetAssetByPath<ShaderFile>(defaultShaderPath / "TextureRange.hlsl");
+		desc.depthStencilState = depthDisableDesc;
+		assetPathMap["TextureRangePipeline"] = AssetDefaults::TextureRangePipelineHandle;
+		loadedAssetCache[AssetDefaults::TextureRangePipelineHandle] = ShaderPipeline::Create(desc);
 	}
 
 	void AssetManager::ProcessDirectory(const Path& _directoryPath, bool _isRecursive)

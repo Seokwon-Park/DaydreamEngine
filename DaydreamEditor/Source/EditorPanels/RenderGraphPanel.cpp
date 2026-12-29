@@ -18,6 +18,34 @@ namespace Daydream
 		constexpr float ColumnGap = 90.0f;
 		constexpr float NodeGap = 24.0f;
 		constexpr float CanvasMargin = 20.0f;
+		constexpr float SplitterWidth = 6.0f;
+		constexpr float MinPreviewWidth = 220.0f;
+		constexpr float MinCanvasWidth = 160.0f;
+
+		constexpr std::array<std::string_view, 5> ChannelNames = { "RGB", "Red", "Green", "Blue", "Alpha" };
+
+		Vector4 GetChannelMask(int _channels)
+		{
+			switch (_channels)
+			{
+			case 1:  return { 1.0f, 0.0f, 0.0f, 0.0f };
+			case 2:  return { 0.0f, 1.0f, 0.0f, 0.0f };
+			case 3:  return { 0.0f, 0.0f, 1.0f, 0.0f };
+			case 4:  return { 0.0f, 0.0f, 0.0f, 1.0f };
+			default: return { 1.0f, 1.0f, 1.0f, 0.0f };
+			}
+		}
+
+		// 값이 항상 0과 1 사이인 색. 나머지는 범위를 알 수 없어서 처음부터 텍스처의 값에 맞춘다
+		bool IsPlainColor(RenderFormat _format)
+		{
+			return _format == RenderFormat::R8G8B8A8_UNORM || _format == RenderFormat::R8G8B8A8_UNORM_SRGB;
+		}
+
+		String GetSizeText(UInt32 _width, UInt32 _height)
+		{
+			return ToString(_width) + " x " + ToString(_height);
+		}
 
 		String GetFormatName(RenderFormat _format)
 		{
@@ -63,6 +91,7 @@ namespace Daydream
 
 	void RenderGraphPanel::OnGuiRender(Reverie::Context& _gui)
 	{
+		preview.Cancel();   // 아래에서 그림을 그릴 때만 다시 부탁한다
 		if (!isOpen) return;
 
 		const Reverie::WindowScope window(_gui, "Render Graph", { .rect = { 160.0f, 140.0f, 960.0f, 400.0f }, .minSize = { 240.0f, 160.0f }, .open = &isOpen });
@@ -93,13 +122,22 @@ namespace Daydream
 		HandleMouse(_gui, canvas);
 
 		const Reverie::Theme& theme = _gui.GetTheme();
-		const Reverie::BoxScope box(_gui,
-			{
-				.width = Reverie::Size::Grow(),
-				.height = Reverie::Size::Grow(),
-				.style = { .background = theme.background, .border = theme.border, .rounding = theme.rounding },
-			}, canvas);
-		_gui.SetBoxDrawing([this, theme, font](Reverie::DrawList& _draw, const Rect& _rect) { Draw(_draw, _rect, theme, *font); });
+		const Reverie::WidgetId row = _gui.GetId("Row");
+		const Reverie::BoxScope rowBox(_gui, { .width = Reverie::Size::Grow(), .height = Reverie::Size::Grow() }, row);
+		{
+			const Reverie::BoxScope box(_gui,
+				{
+					.width = Reverie::Size::Grow(),
+					.height = Reverie::Size::Grow(),
+					.style = { .background = theme.background, .border = theme.border, .rounding = theme.rounding },
+				}, canvas);
+			_gui.SetBoxDrawing([this, theme, font](Reverie::DrawList& _draw, const Rect& _rect) { Draw(_draw, _rect, theme, *font); });
+		}
+		if (selection)
+		{
+			DrawSplitter(_gui, row);
+			DrawPreview(_gui);
+		}
 	}
 
 	void RenderGraphPanel::BuildNodes()
@@ -250,6 +288,8 @@ namespace Daydream
 
 		const Reverie::LayoutRect canvas = _gui.GetLayoutRect(_canvas).value_or(Reverie::LayoutRect{});
 		const Vec2 drag = _gui.GetInput().dragDelta;
+		if (_gui.GetInput().IsPressed(Reverie::MouseButton::Left)) wasDragged = false;
+		if (drag.x != 0.0f || drag.y != 0.0f) wasDragged = true;
 
 		// 나중에 부른 것이 위에 있다. 빈 곳, 노드, 핀의 순서다
 		// 놓는 프레임에 움직인 것도 더하려고 held 대신 GetActiveId를 본다
@@ -279,7 +319,14 @@ namespace Daydream
 				row.w += PinRadius;
 
 				const Reverie::WidgetId pinId = _gui.GetId(p);
-				if (_gui.ButtonBehavior(pinId, row.Intersect(canvas.visible)).hovered)
+				const Reverie::ButtonState state = _gui.ButtonBehavior(pinId, row.Intersect(canvas.visible));
+				if (state.clicked && !wasDragged)
+				{
+					// 보고 있는 핀을 다시 누르면 닫는다
+					if (IsSelected(node, pin)) selection.Reset();
+					else selection = Selection{ renderGraph.GetRenderPasses()[node.pass].GetName(), String(pin.name), pin.isInput };
+				}
+				if (state.hovered)
 				{
 					hoveredResource = pin.resource;
 					Reverie::Tooltip(_gui, ToStdView(DescribeResource(pin.resource)));
@@ -302,13 +349,12 @@ namespace Daydream
 	{
 		const ResourceNode& resource = renderGraph.GetResourceNodes()[_resource];
 		const Array<RenderGraphPass>& passes = renderGraph.GetRenderPasses();
-		const auto getSize = [](UInt32 _width, UInt32 _height) { return ToString(_width) + " x " + ToString(_height); };
 
 		String text = resource.name;
-		text += "\n" + GetFormatName(resource.format) + ", " + getSize(resource.width, resource.height);
+		text += "\n" + GetFormatName(resource.format) + ", " + GetSizeText(resource.width, resource.height);
 		if (resource.drawWidth != resource.width || resource.drawHeight != resource.height)
 		{
-			text += " (draws " + getSize(resource.drawWidth, resource.drawHeight) + ")";
+			text += " (draws " + GetSizeText(resource.drawWidth, resource.drawHeight) + ")";
 		}
 		text += resource.isExternal ? "\nKept outside the graph" : "\nTaken from the texture pool";
 		if (resource.firstPass != UINT32_MAX)
@@ -316,6 +362,127 @@ namespace Daydream
 			text += "\nUsed from " + passes[resource.firstPass].GetName() + " to " + passes[resource.lastPass].GetName();
 		}
 		return text;
+	}
+
+	bool RenderGraphPanel::IsSelected(const Node& _node, const Pin& _pin) const
+	{
+		return selection && selection->isInput == _pin.isInput && _pin.name == selection->resource
+			&& renderGraph.GetRenderPasses()[_node.pass].GetName() == selection->pass;
+	}
+
+	void RenderGraphPanel::DrawSplitter(Reverie::Context& _gui, Reverie::WidgetId _row)
+	{
+		const Reverie::WidgetId splitter = _gui.GetId("Splitter");
+		const bool isHovered = _gui.ButtonBehavior(splitter).hovered;
+		const bool isDragged = _gui.GetActiveId() == splitter;
+		if (isHovered || isDragged) _gui.SetMouseCursor(Reverie::MouseCursor::ResizeHorizontal);
+		if (isDragged) previewWidth -= _gui.GetInput().dragDelta.x;
+
+		const float rowWidth = _gui.GetLayoutRect(_row).value_or(Reverie::LayoutRect{}).rect.w;
+		previewWidth = Math::Max(MinPreviewWidth, Math::Min(previewWidth, rowWidth - SplitterWidth - MinCanvasWidth));
+
+		const Reverie::BoxScope box(_gui, { .width = Reverie::Size::Fixed(SplitterWidth), .height = Reverie::Size::Grow() }, splitter);
+	}
+
+	void RenderGraphPanel::DrawPreview(Reverie::Context& _gui)
+	{
+		const Reverie::Theme& theme = _gui.GetTheme();
+		const Reverie::BoxScope column(_gui,
+			{
+				.width = Reverie::Size::Fixed(previewWidth),
+				.height = Reverie::Size::Grow(),
+				.direction = Reverie::Direction::Column,
+				.gap = theme.gap,
+			});
+
+		bool isClosed = false;
+		{
+			const Reverie::BoxScope header(_gui, { .width = Reverie::Size::Grow(), .gap = theme.gap, .alignY = Reverie::Align::Center });
+			Reverie::Text(_gui, ToStdView(selection->resource));
+			Reverie::Spacer(_gui);
+			isClosed = Reverie::Button(_gui, "Close");
+		}
+
+		const ResourceNode* resource = nullptr;
+		bool isDepth = false;
+		for (const Node& node : nodes)
+		{
+			for (const Pin& pin : node.pins)
+			{
+				if (!IsSelected(node, pin)) continue;
+				resource = &renderGraph.GetResourceNodes()[pin.resource];
+				isDepth = pin.isDepth;
+			}
+		}
+
+		const String when = (selection->isInput ? "Before " : "After ") + selection->pass;
+		Reverie::Text(_gui, ToStdView(when), theme.textDim);
+		if (resource == nullptr)
+		{
+			Reverie::TextWrapped(_gui, "This frame has no such pass or texture.", theme.textDim);
+		}
+		else
+		{
+			const String format = GetFormatName(resource->format) + ", " + GetSizeText(resource->drawWidth, resource->drawHeight);
+			Reverie::Text(_gui, ToStdView(format), theme.textDim);
+
+			if (!views.Contains(resource->name)) views[resource->name] = { .isFitting = !IsPlainColor(resource->format) };
+			View& view = views[resource->name];
+			DrawPicture(_gui, view, isDepth);
+
+			_gui.PushId(resource->name.CStr());
+			if (!isDepth) Reverie::Combo(_gui, "Channels", view.channels, ChannelNames);
+			Reverie::Checkbox(_gui, "Fit Range", view.isFitting);
+			Reverie::Tooltip(_gui, "Show the lowest value in the texture as black and the highest as white.");
+			if (!view.isFitting)
+			{
+				Reverie::DragFloat(_gui, "Black", view.black, { .speed = 0.005f, .decimals = 3 });
+				Reverie::DragFloat(_gui, "White", view.white, { .speed = 0.005f, .decimals = 3 });
+			}
+			_gui.PopId();
+		}
+		if (isClosed) selection.Reset();
+	}
+
+	void RenderGraphPanel::DrawPicture(Reverie::Context& _gui, const View& _view, bool _isDepth)
+	{
+		const Reverie::Theme& theme = _gui.GetTheme();
+		const Reverie::WidgetId picture = _gui.GetId("Picture");
+
+		// 그래프는 다음 프레임에 이 크기로 그린다
+		const Rect area = _gui.GetLayoutRect(picture).value_or(Reverie::LayoutRect{}).rect;
+		const Rect pixels = _gui.GetPixelGrid().ToPixels(area);
+		preview.Request(
+			{
+				.pass = selection->pass,
+				.resource = selection->resource,
+				.isBefore = selection->isInput,
+				.width = static_cast<UInt32>(Math::Max(0.0f, pixels.w)),
+				.height = static_cast<UInt32>(Math::Max(0.0f, pixels.h)),
+				.channels = GetChannelMask(_isDepth ? 1 : _view.channels),   // 깊이는 빨간 채널에 있다
+				.isFitting = _view.isFitting,
+				.black = _view.black,
+				.white = _view.white,
+			});
+
+		const Reverie::BoxScope box(_gui,
+			{
+				.width = Reverie::Size::Grow(),
+				.height = Reverie::Size::Grow(),
+				.style = { .background = theme.background },
+			}, picture);
+		if (!preview.IsCaptured()) return;
+
+		_gui.SetBoxDrawing([image = preview.GetTexture()->GetDefaultSRV()->GetGuiTextureId(),
+			textureSize = Vec2{ static_cast<float>(preview.GetTexture()->GetWidth()), static_cast<float>(preview.GetTexture()->GetHeight()) },
+			drawSize = Vec2{ static_cast<float>(preview.GetDrawWidth()), static_cast<float>(preview.GetDrawHeight()) }](Reverie::DrawList& _draw, const Rect& _rect)
+			{
+				// 비율을 지켜 가운데에 놓는다
+				const float scale = Math::Min(_rect.w / drawSize.x, _rect.h / drawSize.y);
+				const Rect rect = { _rect.x + (_rect.w - drawSize.x * scale) * 0.5f, _rect.y + (_rect.h - drawSize.y * scale) * 0.5f, drawSize.x * scale, drawSize.y * scale };
+				// 늘려 보일 때 그리지 않은 옆 픽셀이 섞이지 않게 한다
+				_draw.AddImage(image, rect, { 0.0f, 0.0f, (drawSize.x - 0.5f) / textureSize.x, (drawSize.y - 0.5f) / textureSize.y });
+			});
 	}
 
 	void RenderGraphPanel::Draw(Reverie::DrawList& _draw, const Rect& _canvas, const Reverie::Theme& _theme, Reverie::Font& _font) const
@@ -373,11 +540,14 @@ namespace Daydream
 			const Rect circle = { center.x - PinRadius, center.y - PinRadius, PinRadius * 2.0f, PinRadius * 2.0f };
 			const Reverie::Color color = GetPinColor(_theme, pin.isDepth);
 
+			const bool isSelected = IsSelected(node, pin);
+			if (isSelected) _draw.AddRectFilled({ row.x + 1.0f, row.y, row.w - 2.0f, row.h }, _theme.selection, _theme.rowRounding);
+
 			// 이어진 곳이 없으면 속을 비운다
 			_draw.AddRectFilled(circle, pin.isLinked ? color : _theme.background, PinRadius);
 			_draw.AddRect(circle, color, PinRadius);
 
-			const Reverie::Color textColor = pin.resource == hoveredResource ? _theme.text : _theme.textDim;
+			const Reverie::Color textColor = isSelected || pin.resource == hoveredResource ? _theme.text : _theme.textDim;
 			_draw.AddText(_font, { pin.isInput ? row.x + PinSpace : row.x, row.y + _theme.paddingY }, textColor, ToStdView(pin.name));
 		}
 	}

@@ -9,6 +9,7 @@ namespace Daydream
 {
 	class CommandRecorder;
 	class FrameResources;
+	class RenderGraphPreview;
 
 	struct RenderGraphResourceDesc
 	{
@@ -81,6 +82,9 @@ namespace Daydream
 		void Execute(CommandRecorder& _recorder);
 		void Reset();
 
+		// Execute lets it draw the texture it asks for. It has to outlive this, or be taken away with nullptr.
+		void SetPreview(RenderGraphPreview* _preview) { preview = _preview; }
+
 	private:
 		bool IsValid(RenderGraphPassHandle _pass, RenderGraphResourceHandle _resource) const;
 
@@ -96,6 +100,7 @@ namespace Daydream
 
 		void DrawItems(CommandRecorder& _recorder, const RenderGraphPass& _pass) const;
 		void DrawFullScreen(CommandRecorder& _recorder) const;
+		void CapturePreview(CommandRecorder& _recorder, const RenderGraphPass& _pass, bool _isBefore) const;
 
 		// The graph is rebuilt every frame, so a message is logged only the first time.
 		bool IsFirstReport(const String& _message);
@@ -110,5 +115,6 @@ namespace Daydream
 		HashMap<String, bool> reported;
 
 		const Mesh* quadMesh = nullptr;
+		RenderGraphPreview* preview = nullptr;
 	};
 }
