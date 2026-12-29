@@ -16,6 +16,8 @@ namespace Daydream
 		Optional<WindowPlacement> windowPlacement;             // 있으면 크기 대신 이 자리에 연다
 		UInt32 frameCount = 0;                                 // --frames. 이만큼 그리고 끝낸다. 0이면 창을 닫을 때까지 그린다
 		String scenePath;                                      // --scene. 앱이 연다. 비어 있으면 앱이 정한다
+		String scriptPath;                                     // --script. 앱이 실행하고 끝낸다
+		String reportPath;                                     // --report. 앱이 결과를 적는다
 		bool useRenderThread = true;                           // --no-render-thread. 끄면 메인 스레드가 그린다. 그리는 순서는 같다
 		bool isHelpRequested = false;                          // --help
 	};
@@ -23,4 +25,6 @@ namespace Daydream
 	// 모르는 옵션이나 잘못된 값이 있으면 이유를 로그에 남기고 false를 돌려준다
 	bool ParseArguments(int _count, const char* const* _arguments, EngineOptions& _outOptions);
 	void PrintUsage();
+
+	StringView GetAPIName(RendererAPIType _type);   // --api에 쓰는 이름. "d3d11"
 }

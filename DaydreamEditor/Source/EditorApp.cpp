@@ -1,7 +1,99 @@
 #include <Daydream.h>
 
+#include "Base/IO/FileSystem.h"
+
+#include "CommandScript.h"
 #include "Editor.h"
 #include "EditorSettings.h"
+#include "RunReport.h"
+
+namespace Daydream
+{
+	namespace
+	{
+		// PrintUsage에 적은 것과 같다
+		constexpr int StartFailed = 1;
+		constexpr int BadOption = 2;
+		constexpr int ScriptFailed = 3;
+
+		bool ReadScript(const String& _path, CommandScript& _script, String& _error)
+		{
+			String text;
+			if (!FileSystem::ReadWholeFile(_path, text))
+			{
+				_error = _path + ": cannot read the file";
+				return false;
+			}
+			return _script.Read(_path, text, _error);
+		}
+
+		int Run(EngineOptions _options, RunReport& _report)
+		{
+			const bool hasScript = !_options.scriptPath.IsEmpty();
+			CommandScript script;
+			if (hasScript && !ReadScript(_options.scriptPath, script, _report.reason))
+			{
+				DAYDREAM_ERROR("{}", _report.reason);
+				return ScriptFailed;
+			}
+
+			// 저절로 끝나는 자동 실행은 언제나 같은 화면이어야 하므로 설정을 읽지도 쓰지도 않는다
+			const bool keepsSettings = _options.frameCount == 0 && !hasScript;
+			const EditorSettings settings = keepsSettings ? LoadEditorSettings() : EditorSettings();
+			if (!_options.isSizeSpecified) _options.windowPlacement = settings.window;
+
+			ConsolePanel consolePanel; // 엔진이 시작하면서 남기는 로그도 받을 수 있게 먼저 만든다
+
+			_report.api = GetAPIName(_options.rendererAPI);
+			Engine engine;
+			if (!engine.Start(_options))
+			{
+				_report.reason = "the engine could not start";
+				return StartFailed;
+			}
+
+			ComponentList components;
+			AddEngineComponents(components);
+
+			Editor editor(engine, consolePanel, components, settings, keepsSettings);
+			// 기본 씬을 열 수 없으면 새 씬으로 시작한다. 명령줄에서 고른 씬이면 엉뚱한 화면으로 계속하지 않고 끝낸다
+			String error;
+			if (!editor.OpenScene(_options.scenePath.IsEmpty() ? Path("Asset/Scene/Main.ddscene") : Path(_options.scenePath), error))
+			{
+				DAYDREAM_ERROR("Could not open the scene. {0}", error);
+				if (!_options.scenePath.IsEmpty())
+				{
+					_report.reason = error;
+					return StartFailed;
+				}
+			}
+			// 스크립트가 바꾼 것은 저장할지 묻지 않는다. 저장하려면 스크립트에 SaveScene을 적는다
+			if (!hasScript) engine.SetCloseHandler([&editor]() { editor.Exit(); });
+
+			while (engine.BeginFrame())
+			{
+				if (hasScript)
+				{
+					script.Update(editor.GetCommands(), engine.GetFrameCount());
+					if (script.IsDone()) engine.RequestExit();
+				}
+				editor.Update(engine.GetDeltaTime());
+				engine.EndFrame();
+			}
+
+			_report.frameCount = engine.GetFrameCount();
+			if (!hasScript) return 0;
+
+			_report.commands = script.GetResults();
+			if (!script.IsDone()) _report.reason = script.GetPosition() + ": the editor was closed before the script ended";
+			else _report.reason = script.GetError();
+			if (_report.reason.IsEmpty()) return 0;
+
+			DAYDREAM_ERROR("{}", _report.reason);
+			return ScriptFailed;
+		}
+	}
+}
 
 int main(int argc, char** argv)
 {
@@ -13,40 +105,18 @@ int main(int argc, char** argv)
 
 	EngineOptions options;
 	options.windowTitle = "Daydream Engine Editor";
-	if (!ParseArguments(argc, argv, options)) return 2;
+	if (!ParseArguments(argc, argv, options)) return BadOption;
 	if (options.isHelpRequested)
 	{
 		PrintUsage();
 		return 0;
 	}
 
-	// 정한 만큼만 그리고 끝나는 자동 실행은 언제나 같은 화면이어야 하므로 설정을 읽지도 쓰지도 않는다
-	const bool keepsSettings = options.frameCount == 0;
-	const EditorSettings settings = keepsSettings ? LoadEditorSettings() : EditorSettings();
-	if (!options.isSizeSpecified) options.windowPlacement = settings.window;
+	RunReport report;
+	if (!options.reportPath.IsEmpty() && !report.Start(options.reportPath)) return BadOption;
 
-	ConsolePanel consolePanel; // 엔진이 시작하면서 남기는 로그도 받을 수 있게 먼저 만든다
-
-	Engine engine;
-	if (!engine.Start(options)) return 1;
-
-	ComponentList components;
-	AddEngineComponents(components);
-
-	Editor editor(engine, consolePanel, components, settings, keepsSettings);
-	// 기본 씬을 열 수 없으면 새 씬으로 시작한다. 명령줄에서 고른 씬이면 엉뚱한 화면으로 계속하지 않고 끝낸다
-	String error;
-	if (!editor.OpenScene(options.scenePath.IsEmpty() ? Path("Asset/Scene/Main.ddscene") : Path(options.scenePath), error))
-	{
-		DAYDREAM_ERROR("Could not open the scene. {0}", error);
-		if (!options.scenePath.IsEmpty()) return 1;
-	}
-	engine.SetCloseHandler([&editor]() { editor.Exit(); });
-
-	while (engine.BeginFrame())
-	{
-		editor.Update(engine.GetDeltaTime());
-		engine.EndFrame();
-	}
-	return 0;
+	// 엔진과 에디터가 모두 지워진 뒤에 적는다. 끄다가 난 오류도 들어간다
+	const int exitCode = Run(options, report);
+	if (!report.Finish(exitCode) && exitCode == 0) return StartFailed;
+	return exitCode;
 }

@@ -81,6 +81,18 @@ namespace Daydream
 			_outOptions.scenePath = _value;
 			return true;
 		}
+
+		bool ParseScript(StringView _value, EngineOptions& _outOptions)
+		{
+			_outOptions.scriptPath = _value;
+			return true;
+		}
+
+		bool ParseReport(StringView _value, EngineOptions& _outOptions)
+		{
+			_outOptions.reportPath = _value;
+			return true;
+		}
 	}
 
 	bool ParseArguments(int _count, const char* const* _arguments, EngineOptions& _outOptions)
@@ -105,6 +117,8 @@ namespace Daydream
 			else if (name == "--size") parseValue = ParseSize;
 			else if (name == "--frames") parseValue = ParseFrames;
 			else if (name == "--scene") parseValue = ParseScene;
+			else if (name == "--script") parseValue = ParseScript;
+			else if (name == "--report") parseValue = ParseReport;
 
 			if (parseValue == nullptr)
 			{
@@ -134,10 +148,23 @@ namespace Daydream
 			"  --size <WxH>      Window size, for example 1280x720\n"
 			"  --frames <count>  Draw this many frames, then exit\n"
 			"  --scene <path>    Scene to open, for example Asset/Scene/Main.ddscene\n"
+			"  --script <path>   Run the commands in this file, one JSON object per line, then exit.\n"
+			"                    { \"do\": \"ListCommands\" } lists them in the report\n"
+			"  --report <path>   Write the result to this JSON file\n"
 			"  --no-render-thread\n"
 			"                    Draw on the main thread, to look for problems\n"
 			"  --help            Show this message\n"
 			"\n"
-			"Exit codes: 0 = finished, 1 = failed to start, 2 = bad option\n");
+			"Exit codes: 0 = finished, 1 = failed to start, 2 = bad option,\n"
+			"            3 = a command of the script failed\n");
+	}
+
+	StringView GetAPIName(RendererAPIType _type)
+	{
+		for (const APIName& api : APINames)
+		{
+			if (api.type == _type) return api.name;
+		}
+		return "";
 	}
 }

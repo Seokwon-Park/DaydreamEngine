@@ -122,6 +122,14 @@ namespace Daydream
 
 	void Editor::AddViewCommands()
 	{
+		commands.Add("WaitFrames", [](CommandCall& _call)
+			{
+				_call.framesToWait = _call.GetCount("count");
+				return true;
+			})
+			.Parameter("count", ParameterType::Count)
+			.Description("Draw this many frames before the next command.");
+
 		commands.Add("ShowRenderGraph", [this] { renderGraphPanel->SetOpen(!renderGraphPanel->IsOpen()); })
 			.Label("Render Graph")
 			.CheckedIf([this] { return renderGraphPanel->IsOpen(); })

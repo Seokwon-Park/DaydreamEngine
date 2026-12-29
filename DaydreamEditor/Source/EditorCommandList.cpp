@@ -19,6 +19,7 @@ namespace Daydream
 			case ParameterType::Asset:  return { "Asset", "the handle of an asset, like \"e1e7a0b6-a0a8-4c2d-9baa-7053ab0ba9f7\"" };
 			case ParameterType::String: return { "String", "a text" };
 			case ParameterType::Bool:   return { "Bool", "true or false" };
+			case ParameterType::Count:  return { "Count", "a whole number of 1 or more" };
 			default:                    return { "Value", "" };
 			}
 		}
@@ -33,6 +34,7 @@ namespace Daydream
 			case ParameterType::Asset:  return AssetHandle::Parse(_value.AsString(), asset);
 			case ParameterType::String: return _value.GetType() == DataValue::Type::String;
 			case ParameterType::Bool:   return _value.GetType() == DataValue::Type::Bool;
+			case ParameterType::Count:  return _value.AsUInt() > 0;
 			default:                    return true;
 			}
 		}

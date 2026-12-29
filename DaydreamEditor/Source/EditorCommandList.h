@@ -14,6 +14,7 @@ namespace Daydream
 		Asset,    // AssetHandle을 쓴 글자
 		String,
 		Bool,
+		Count,    // 1 이상의 정수
 		Value,    // null까지 무엇이든 된다. 명령이 검사한다
 	};
 
@@ -31,12 +32,14 @@ namespace Daydream
 		DataValue arguments;   // { "entity": "5f0c1d9ab37e4821", "name": "Sun" }
 		DataValue result;      // 돌려줄 것이 없으면 null
 		String error;          // 실패한 이유
+		UInt32 framesToWait = 0;   // 스크립트는 이만큼 그린 뒤에 다음 명령을 부른다
 
-		// 부르기 전에 종류를 검사하므로 그대로 써도 된다. 적지 않은 인자면 null, 빈 글자, false다
+		// 부르기 전에 종류를 검사하므로 그대로 써도 된다. 적지 않은 인자면 null, 빈 글자, false, 0이다
 		EntityId GetEntity(StringView _name) const;
 		AssetHandle GetAsset(StringView _name) const;
 		const String& GetString(StringView _name) const { return arguments.Find(_name).AsString(); }
 		bool GetBool(StringView _name) const { return arguments.Find(_name).AsBool(); }
+		UInt32 GetCount(StringView _name) const { return arguments.Find(_name).AsUInt(); }
 		const DataValue& GetValue(StringView _name) const { return arguments.Find(_name); }
 	};
 

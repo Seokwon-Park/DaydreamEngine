@@ -40,6 +40,8 @@ namespace Daydream
 		void NewScene();   // 빛과 하늘만 있는 씬
 		void Exit();       // 저장하지 않은 변경이 있으면 먼저 묻는다
 
+		const EditorCommandList& GetCommands() const { return commands; }
+
 		// 씬을 갱신하고 그린 뒤 패널을 그린다. Engine의 BeginFrame과 EndFrame 사이에서 부른다
 		void Update(Float32 _deltaTime);
 	private:
