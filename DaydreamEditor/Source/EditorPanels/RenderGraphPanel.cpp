@@ -19,7 +19,7 @@ namespace Daydream
 		constexpr float NodeGap = 24.0f;
 		constexpr float CanvasMargin = 20.0f;
 
-		std::string GetFormatName(RenderFormat _format)
+		String GetFormatName(RenderFormat _format)
 		{
 			switch (_format)
 			{
@@ -35,7 +35,7 @@ namespace Daydream
 			case RenderFormat::D32_FLOAT:          return "D32_FLOAT";
 			case RenderFormat::R24G8_TYPELESS:     return "R24G8_TYPELESS";
 			case RenderFormat::D24_UNORM_S8_UINT:  return "D24_UNORM_S8_UINT";
-			default:                               return "Format " + std::to_string(static_cast<int>(_format));
+			default:                               return "Format " + ToString(static_cast<int>(_format));
 			}
 		}
 
@@ -77,8 +77,8 @@ namespace Daydream
 				scroll = {};
 			}
 			Reverie::Tooltip(_gui, "Put every node back in its place.");
-			const std::string counts = std::to_string(renderGraph.GetRenderPasses().Size()) + " passes, " + std::to_string(renderGraph.GetResourceNodes().Size()) + " textures";
-			Reverie::Text(_gui, counts, _gui.GetTheme().textDim);
+			const String counts = ToString(renderGraph.GetRenderPasses().Size()) + " passes, " + ToString(renderGraph.GetResourceNodes().Size()) + " textures";
+			Reverie::Text(_gui, ToStdView(counts), _gui.GetTheme().textDim);
 			if (renderGraph.GetExecutionOrder().IsEmpty() && !renderGraph.GetRenderPasses().IsEmpty())
 			{
 				Reverie::Text(_gui, "Not running. The console shows why.", Reverie::Color::FromBytes(232, 108, 98));
@@ -123,16 +123,16 @@ namespace Daydream
 			node.pass = order.IsEmpty() ? i : order[i];
 
 			const RenderGraphPass& pass = passes[node.pass];
-			node.title = std::to_string(i + 1) + ". " + std::string(ToStdView(pass.GetName()));
+			node.title = ToString(i + 1) + ". " + pass.GetName();
 
 			const RenderGraphDrawList& drawList = pass.GetDesc().drawList;
 			const bool drawsMeshes = pass.GetPipeline()->GetPipelineType() == PipelineType::Geometry || !drawList.IsEmpty();
-			node.detail = drawsMeshes ? "Meshes: " + std::to_string(drawList.end() - drawList.begin()) : "Full screen";
+			node.detail = drawsMeshes ? "Meshes: " + ToString(drawList.end() - drawList.begin()) : "Full screen";
 
 			auto addPin = [&](UInt32 _resource, bool _isInput)
 				{
 					if (_resource == UINT32_MAX) return;   // 셰이더의 출력에 아무것도 잇지 않았다
-					node.pins.Add({ .resource = _resource, .isInput = _isInput, .isDepth = isDepth[_resource], .name = ToStdView(resources[_resource].name) });
+					node.pins.Add({ .resource = _resource, .isInput = _isInput, .isDepth = isDepth[_resource], .name = resources[_resource].name });
 				};
 			// Load는 앞에서 그린 것 위에 이어 그리므로 입력이기도 하다
 			auto addWrite = [&](const RenderGraphWrite& _write)
@@ -199,14 +199,14 @@ namespace Daydream
 			{
 				float& width = pin.isInput ? inputWidth : outputWidth;
 				UInt32& count = pin.isInput ? inputCount : outputCount;
-				pin.row.w = _font.MeasureText(pin.name).x + PinSpace;
+				pin.row.w = _font.MeasureText(ToStdView(pin.name)).x + PinSpace;
 				pin.row.h = rowHeight;
 				pin.row.y = headerHeight + NodePadding * 0.5f + rowHeight * count;
 				width = Math::Max(width, pin.row.w);
 				count++;
 			}
 
-			const float textWidth = Math::Max(_font.MeasureText(node.title).x, _font.MeasureText(node.detail).x) + NodePadding * 2.0f;
+			const float textWidth = Math::Max(_font.MeasureText(ToStdView(node.title)).x, _font.MeasureText(ToStdView(node.detail)).x) + NodePadding * 2.0f;
 			node.rect.w = std::ceil(Math::Max(textWidth, inputWidth + outputWidth + InputGap));
 			node.rect.h = std::ceil(headerHeight + NodePadding + rowHeight * Math::Max(inputCount, outputCount));
 			for (Pin& pin : node.pins)
@@ -282,7 +282,7 @@ namespace Daydream
 				if (_gui.ButtonBehavior(pinId, row.Intersect(canvas.visible)).hovered)
 				{
 					hoveredResource = pin.resource;
-					Reverie::Tooltip(_gui, DescribeResource(pin.resource));
+					Reverie::Tooltip(_gui, ToStdView(DescribeResource(pin.resource)));
 				}
 				isDragged |= _gui.GetActiveId() == pinId;
 			}
@@ -298,13 +298,13 @@ namespace Daydream
 		_gui.PopId();
 	}
 
-	std::string RenderGraphPanel::DescribeResource(UInt32 _resource) const
+	String RenderGraphPanel::DescribeResource(UInt32 _resource) const
 	{
 		const ResourceNode& resource = renderGraph.GetResourceNodes()[_resource];
 		const Array<RenderGraphPass>& passes = renderGraph.GetRenderPasses();
-		const auto getSize = [](UInt32 _width, UInt32 _height) { return std::to_string(_width) + " x " + std::to_string(_height); };
+		const auto getSize = [](UInt32 _width, UInt32 _height) { return ToString(_width) + " x " + ToString(_height); };
 
-		std::string text(ToStdView(resource.name));
+		String text = resource.name;
 		text += "\n" + GetFormatName(resource.format) + ", " + getSize(resource.width, resource.height);
 		if (resource.drawWidth != resource.width || resource.drawHeight != resource.height)
 		{
@@ -313,7 +313,7 @@ namespace Daydream
 		text += resource.isExternal ? "\nKept outside the graph" : "\nTaken from the texture pool";
 		if (resource.firstPass != UINT32_MAX)
 		{
-			text += "\nUsed from " + std::string(ToStdView(passes[resource.firstPass].GetName())) + " to " + std::string(ToStdView(passes[resource.lastPass].GetName()));
+			text += "\nUsed from " + passes[resource.firstPass].GetName() + " to " + passes[resource.lastPass].GetName();
 		}
 		return text;
 	}
@@ -363,8 +363,8 @@ namespace Daydream
 		_draw.AddRectFilled(rect, _theme.panel, _theme.rounding);
 		_draw.AddRectFilled({ rect.x, rect.y, rect.w, headerHeight }, _theme.titleBar, _theme.rounding);
 		_draw.AddRect(rect, _node == hoveredNode ? _theme.accent : _theme.border, _theme.rounding);
-		_draw.AddText(_font, { rect.x + NodePadding, rect.y + _theme.paddingY }, _theme.text, node.title);
-		_draw.AddText(_font, { rect.x + NodePadding, rect.y + _theme.paddingY * 2.0f + _font.GetHeight() }, _theme.textDim, node.detail);
+		_draw.AddText(_font, { rect.x + NodePadding, rect.y + _theme.paddingY }, _theme.text, ToStdView(node.title));
+		_draw.AddText(_font, { rect.x + NodePadding, rect.y + _theme.paddingY * 2.0f + _font.GetHeight() }, _theme.textDim, ToStdView(node.detail));
 
 		for (const Pin& pin : node.pins)
 		{
@@ -378,7 +378,7 @@ namespace Daydream
 			_draw.AddRect(circle, color, PinRadius);
 
 			const Reverie::Color textColor = pin.resource == hoveredResource ? _theme.text : _theme.textDim;
-			_draw.AddText(_font, { pin.isInput ? row.x + PinSpace : row.x, row.y + _theme.paddingY }, textColor, pin.name);
+			_draw.AddText(_font, { pin.isInput ? row.x + PinSpace : row.x, row.y + _theme.paddingY }, textColor, ToStdView(pin.name));
 		}
 	}
 }

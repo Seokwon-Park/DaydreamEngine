@@ -41,7 +41,7 @@ namespace Daydream
 		const std::time_t seconds = std::chrono::system_clock::to_time_t(_record.time);
 		std::tm local = {};
 		localtime_s(&local, &seconds);
-		std::string text(ToStdView(DreamTL::Format("[{:02}:{:02}:{:02}] {}: {}", local.tm_hour, local.tm_min, local.tm_sec, _record.category, _record.message)));
+		String text = DreamTL::Format("[{:02}:{:02}:{:02}] {}: {}", local.tm_hour, local.tm_min, local.tm_sec, _record.category, _record.message);
 
 		ScopedLock lock(pendingMutex);
 		pendingLines.Add({ 0, _record.level, Move(text) });
@@ -119,10 +119,10 @@ namespace Daydream
 						.padding = Reverie::Padding::Symmetric(theme.paddingX, theme.paddingY * 0.5f),
 						.style = { .background = state.hovered ? theme.rowHovered : Reverie::Transparent, .clip = true },
 					}, id);
-				const std::string_view text = line.text;
-				Reverie::Text(_gui, text.substr(0, text.find('\n')), GetLevelColor(theme, line.level));
+				const StringView text = line.text;
+				Reverie::Text(_gui, ToStdView(text.Left(text.Find("\n"))), GetLevelColor(theme, line.level));
 			}
-			Reverie::Tooltip(_gui, line.text);
+			Reverie::Tooltip(_gui, ToStdView(line.text));
 			if (_gui.IsRightClicked(id))
 			{
 				shouldOpenMenu = true;
@@ -144,17 +144,17 @@ namespace Daydream
 
 		if (Reverie::MenuItem(_gui, "Copy"))
 		{
-			_gui.SetClipboardText(menuText);
+			_gui.SetClipboardText(ToStdView(menuText));
 		}
 		if (Reverie::MenuItem(_gui, "Copy All"))
 		{
-			std::string all;
+			String all;
 			for (const UInt32 index : shownLines)
 			{
 				all += lines[index].text;
 				all += '\n';
 			}
-			_gui.SetClipboardText(all);
+			_gui.SetClipboardText(ToStdView(all));
 		}
 	}
 }

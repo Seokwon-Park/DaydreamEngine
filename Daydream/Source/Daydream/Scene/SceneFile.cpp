@@ -135,15 +135,6 @@ namespace Daydream
 			return true;
 		}
 
-		const ComponentType* FindType(const ComponentList& _components, StringView _name)
-		{
-			for (const ComponentType& type : _components.GetTypes())
-			{
-				if (type.name == _name) return &type;
-			}
-			return nullptr;
-		}
-
 		// Without a _parent the data has none.
 		DataValue WriteEntityData(const Scene& _scene, Entity _entity, Entity _parent, const ComponentList& _components)
 		{
@@ -195,7 +186,7 @@ namespace Daydream
 			for (UInt32 i = 0; i < _data.GetSize(); i++)
 			{
 				const String& name = _data.GetKey(i);
-				if (const ComponentType* type = FindType(_components, name))
+				if (const ComponentType* type = _components.Find(name))
 				{
 					if (type->has(_scene.store, _entity) && WriteComponent(_scene.store, _entity, *type) == _data.At(i)) continue;
 					if (!ReadComponent(_data.At(i), *type, _scene.store, _entity, _outError))
@@ -379,9 +370,19 @@ namespace Daydream
 		DataValue data = DataValue::MakeObject();
 		for (const Field& field : _type.getFields(store, _entity))
 		{
-			data.Set(field.name, Visit(field, [](const auto& _value) { return Write(_value); }));
+			data.Set(field.name, WriteField(field));
 		}
 		return data;
+	}
+
+	DataValue WriteField(const Field& _field)
+	{
+		return Visit(_field, [](const auto& _value) { return Write(_value); });
+	}
+
+	bool ReadField(const DataValue& _data, const Field& _field, String& _outError)
+	{
+		return Visit(_field, [&](auto& _value) { return Read(_data, _value, _outError); });
 	}
 
 	bool ReadComponent(const DataValue& _data, const ComponentType& _type, DreamECS::EntityStore& _store, Entity _entity, String& _outError)

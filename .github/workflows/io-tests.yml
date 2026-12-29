@@ -13,7 +13,10 @@ on:
       - "Daydream/Source/Daydream/Scene/**"
       - "Daydream/Source/Daydream/Asset/**"
       - "Daydream/Vendor/DreamECS"
+      - "DaydreamEditor/Source/Commands.*"
       - "DaydreamEditor/Source/FileList.*"
+      - "DaydreamEditor/Source/SceneEdit.*"
+      - "DaydreamEditor/Source/Workspace.*"
       - "Tests/IO/**"
       - ".github/workflows/io-tests.yml"
   pull_request:
@@ -28,7 +31,10 @@ on:
       - "Daydream/Source/Daydream/Scene/**"
       - "Daydream/Source/Daydream/Asset/**"
       - "Daydream/Vendor/DreamECS"
+      - "DaydreamEditor/Source/Commands.*"
       - "DaydreamEditor/Source/FileList.*"
+      - "DaydreamEditor/Source/SceneEdit.*"
+      - "DaydreamEditor/Source/Workspace.*"
       - "Tests/IO/**"
       - ".github/workflows/io-tests.yml"
 

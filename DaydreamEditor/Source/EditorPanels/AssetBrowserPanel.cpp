@@ -1,7 +1,6 @@
 #include "AssetBrowserPanel.h"
 
 #include <cmath>
-#include <string_view>
 
 #include "../EditorIcons.h"
 #include "DreamTL/Algorithm.h"
@@ -69,10 +68,10 @@ namespace Daydream
 		DrawGrid(_gui);
 	}
 
-	void AssetBrowserPanel::DrawFolderTree(Reverie::Context& _gui, const Path& _path, std::string_view _name)
+	void AssetBrowserPanel::DrawFolderTree(Reverie::Context& _gui, const Path& _path, StringView _name)
 	{
 		const Folder& folder = GetFolder(_path);
-		const Reverie::TreeScope node(_gui, _name, { .selected = _path == currentPath, .leaf = folder.folders.IsEmpty(), .defaultOpen = _path == RootPath });
+		const Reverie::TreeScope node(_gui, ToStdView(_name), { .selected = _path == currentPath, .leaf = folder.folders.IsEmpty(), .defaultOpen = _path == RootPath });
 		if (node.IsClicked())
 		{
 			currentPath = _path;
@@ -95,7 +94,7 @@ namespace Daydream
 		const int count = folderCount + static_cast<int>(folder.files.Size());
 
 		const Reverie::Theme& theme = _gui.GetTheme();
-		const std::string listName = "Files/" + std::string(ToStdView(currentPath.ToString()));   // 폴더마다 스크롤한 곳을 따로 기억한다
+		const String listName = "Files/" + currentPath.ToString();   // 폴더마다 스크롤한 곳을 따로 기억한다
 
 		// 목록은 폴더를 바꾸면 새로 생겨서 첫 프레임의 폭을 모른다. 늘 있는 바깥 상자의 폭을 쓴다
 		const Reverie::WidgetId areaId = _gui.GetId("FileArea");
@@ -106,7 +105,7 @@ namespace Daydream
 		const int columns = Math::Max(1, static_cast<int>(width / (CellWidth + CellGap)));
 		const int rows = (count + columns - 1) / columns;
 
-		const Reverie::ScrollScope list(_gui, listName, { .padding = { CellGap, CellGap, 0.0f, 0.0f }, .style = { .background = theme.field, .border = theme.border, .rounding = theme.rounding } });
+		const Reverie::ScrollScope list(_gui, ToStdView(listName), { .padding = { CellGap, CellGap, 0.0f, 0.0f }, .style = { .background = theme.field, .border = theme.border, .rounding = theme.rounding } });
 		for (const int row : Reverie::ListRows(_gui, rows, { .rowHeight = GetCellHeight(_gui) + CellGap }))
 		{
 			const Reverie::BoxScope line(_gui, { .gap = CellGap });
@@ -121,7 +120,7 @@ namespace Daydream
 	void AssetBrowserPanel::DrawEntry(Reverie::Context& _gui, const Entry& _entry, bool _isFolder)
 	{
 		const Reverie::Theme& theme = _gui.GetTheme();
-		const Reverie::WidgetId id = _gui.GetId(_entry.name);
+		const Reverie::WidgetId id = _gui.GetId(ToStdView(_entry.name));
 		const Reverie::ButtonState state = _gui.ControlBehavior(id, { .row = true });
 		const bool isLit = state.hovered || state.held;
 		const bool isAsset = !_isFolder && _entry.type != AssetType::None;
@@ -175,14 +174,14 @@ namespace Daydream
 					});
 			}
 			const Reverie::BoxScope label(_gui, { .width = Reverie::Size::Grow(), .direction = Reverie::Direction::Column, .padding = LabelPadding });
-			Reverie::Text(_gui, _isFolder ? "Folder" : GetAssetTypeName(_entry.type), theme.textDim);
-			Reverie::TextWrapped(_gui, _entry.name);
+			Reverie::Text(_gui, ToStdView(_isFolder ? "Folder" : GetAssetTypeName(_entry.type)), theme.textDim);
+			Reverie::TextWrapped(_gui, ToStdView(_entry.name));
 		}
-		Reverie::Tooltip(_gui, _entry.name);
+		Reverie::Tooltip(_gui, ToStdView(_entry.name));
 
 		if (_entry.handle.IsValid())
 		{
-			Reverie::DragSource(_gui, AssetDrag{ _entry.handle, _entry.type }, _entry.name);
+			Reverie::DragSource(_gui, AssetDrag{ _entry.handle, _entry.type }, ToStdView(_entry.name));
 		}
 		const bool isDoubleClicked = state.clicked && !state.activated && _gui.GetInput().mouseClickCount == 2;
 		if (_isFolder && (state.activated || isDoubleClicked))
@@ -207,7 +206,7 @@ namespace Daydream
 		FileSystem::ReadDirectory(_path, entries);
 		for (const DirectoryEntry& item : entries)
 		{
-			Entry entry = { std::string(ToStdView(item.path.GetFileName())), item.path };
+			Entry entry = { item.path.GetFileName(), item.path };
 			if (item.isDirectory)
 			{
 				folder.folders.Add(Move(entry));

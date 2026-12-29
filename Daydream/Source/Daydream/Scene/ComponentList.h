@@ -53,6 +53,7 @@ namespace Daydream
 		}
 
 		const Array<ComponentType>& GetTypes() const { return types; }
+		const ComponentType* Find(StringView _name) const;   // nullptr if there is none
 
 	private:
 		Array<ComponentType> types;

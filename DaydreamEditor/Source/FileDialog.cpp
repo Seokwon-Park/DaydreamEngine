@@ -27,12 +27,12 @@ namespace Daydream
 		StringView FromStd(const std::string& _text) { return StringView(_text.data(), static_cast<UInt32>(_text.size())); }
 
 		// "Scene (*.ddscene)"
-		std::string MakeFilterName(const FileFilter& _filter)
+		String MakeFilterName(const FileFilter& _filter)
 		{
-			std::string name = ToStd(_filter.name);
+			String name = _filter.name;
 			for (UInt32 i = 0; i < _filter.extensions.Size(); i++)
 			{
-				name += (i == 0 ? " (*" : ", *") + ToStd(_filter.extensions[i]);
+				name += (i == 0 ? " (*" : ", *") + _filter.extensions[i];
 			}
 			return _filter.extensions.IsEmpty() ? name : name + ")";
 		}
@@ -51,7 +51,7 @@ namespace Daydream
 		places.Clear();
 		places.Add({ "Asset", FileSystem::GetAbsolutePath("Asset") });
 		if (const Path home = FileSystem::GetHomeDirectory(); !home.IsEmpty()) places.Add({ "Home", home });
-		for (const Path& root : FileSystem::GetRootDirectories()) places.Add({ ToStd(root.ToString()), root });
+		for (const Path& root : FileSystem::GetRootDirectories()) places.Add({ root.ToString(), root });
 
 		nameText = ToStd(desc.fileName);
 		folder = Path();
@@ -211,7 +211,7 @@ namespace Daydream
 				error.Clear();
 			}
 			if (Reverie::Combo(_gui, "##Filter", filterIndex, static_cast<int>(filterNames.Size()),
-				[this](int _index) -> std::string_view { return filterNames[static_cast<UInt32>(_index)]; }, { .width = Reverie::Size::Fixed(FilterWidth) }))
+				[this](int _index) -> std::string_view { return ToStdView(filterNames[static_cast<UInt32>(_index)]); }, { .width = Reverie::Size::Fixed(FilterWidth) }))
 			{
 				selected = Path();
 				ReadItems();
@@ -260,7 +260,7 @@ namespace Daydream
 		if (Reverie::Button(_gui, "New Folder"))
 		{
 			newFolderName = "New Folder";
-			for (UInt32 i = 2; FileSystem::IsExist(folder / Path(FromStd(newFolderName))); i++) newFolderName = "New Folder " + std::to_string(i);
+			for (UInt32 i = 2; FileSystem::IsExist(folder / Path(FromStd(newFolderName))); i++) newFolderName = ToStd("New Folder " + ToString(i));
 			newFolderError.Clear();
 			newFolderIsNew = true;
 			_gui.OpenModal(_gui.GetId("NewFolder"));
@@ -278,19 +278,19 @@ namespace Daydream
 		});
 		for (const Place& place : places)
 		{
-			if (Reverie::Selectable(_gui, place.name, place.path == folder)) OpenFolder(place.path);
+			if (Reverie::Selectable(_gui, ToStdView(place.name), place.path == folder)) OpenFolder(place.path);
 		}
 	}
 
 	void FileDialog::DrawList(Reverie::Context& _gui)
 	{
 		const Reverie::Theme& theme = _gui.GetTheme();
-		const std::string page = ToStd(folder.ToString());   // 폴더마다 스크롤한 곳을 따로 기억한다
+		const String page = folder.ToString();   // 폴더마다 스크롤한 곳을 따로 기억한다
 		const Reverie::TableScope table(_gui, "Files", ListColumns,
 		{
 			.style = { .background = theme.field, .border = theme.border, .rounding = theme.rounding },
 			.sort = &sort,
-			.page = page,
+			.page = ToStdView(page),
 		});
 		if (table.IsSortChanged()) SortFileList(items, static_cast<FileOrder>(sort.column), sort.descending);
 
@@ -317,19 +317,19 @@ namespace Daydream
 	bool FileDialog::DrawItem(Reverie::Context& _gui, const Reverie::TableScope& _table, const FileListItem& _item)
 	{
 		const Reverie::Theme& theme = _gui.GetTheme();
-		const std::string name = ToStd(_item.path.GetFileName());
+		const String name = _item.path.GetFileName();
 		const bool isSelected = _item.path == selected;
-		Reverie::TableRowScope row(_table, name, { .selected = isSelected });
+		Reverie::TableRowScope row(_table, ToStdView(name), { .selected = isSelected });
 		if (row.IsClicked() && !isSelected)
 		{
 			selected = _item.path;
 			error.Clear();
-			if (!_item.isDirectory) nameText = name;
+			if (!_item.isDirectory) nameText = ToStd(name);
 		}
 
 		row.NextColumn();
 		DrawIcon(_gui, _item.isDirectory ? EditorIcon::Folder : GetAssetIcon(GetAssetTypeFromPath(_item.path)), IconSize, theme.textDim);
-		Reverie::Text(_gui, name);
+		Reverie::Text(_gui, ToStdView(name));
 		row.NextColumn();
 		Reverie::Text(_gui, ToStdView(FormatFileTime(_item.lastWriteTime)), theme.textDim);
 		row.NextColumn();

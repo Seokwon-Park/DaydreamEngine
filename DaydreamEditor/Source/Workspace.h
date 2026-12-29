@@ -1,0 +1,81 @@
+#pragma once
+
+#include "Daydream/Scene/SceneFile.h"
+
+namespace Daydream
+{
+	class SceneEdit;
+
+	// 되돌릴 때 맞출 엔티티 하나의 상태
+	struct EntityState
+	{
+		bool exists = false;   // false면 나머지는 비어 있다
+		EntityId parent;
+		UInt32 index = 0;      // 형제 중 몇 번째인지
+		DataValue data;        // WriteEntity의 결과
+
+		bool operator==(const EntityState& _other) const = default;
+	};
+
+	struct EntityChange
+	{
+		EntityId id;
+		EntityState before;
+		EntityState after;
+	};
+
+	// 편집 중인 씬과 선택, 실행 취소 기록. 창도 GUI도 모르므로 Tests/IO에서 테스트하고 창 없이도 쓸 수 있다.
+	// 씬은 SceneEdit으로만 고친다. 그래야 되돌릴 수 있다
+	class Workspace
+	{
+	public:
+		static constexpr UInt32 MaxRecords = 500;   // 넘으면 오래된 것부터 버린다
+
+		explicit Workspace(const ComponentList& _components) : components(_components) {}
+		Workspace(const Workspace&) = delete;
+		Workspace& operator=(const Workspace&) = delete;
+
+		const Scene& GetScene() const { return scene; }
+		const ComponentList& GetComponents() const { return components; }
+		void SetScene(Scene _scene);   // 선택과 기록을 비운다
+
+		EntityId GetSelection() const { return selection; }   // 없으면 null
+		void Select(EntityId _entity);                        // 씬에 없는 엔티티면 선택이 없어진다. 기록하지 않는다
+
+		bool CanUndo() const { return position > 0; }
+		bool CanRedo() const { return position < records.Size(); }
+		StringView GetUndoName() const { return CanUndo() ? StringView(records[position - 1].name) : StringView(); }   // "Change Parent"
+		StringView GetRedoName() const { return CanRedo() ? StringView(records[position].name) : StringView(); }
+		bool Undo();   // 되돌릴 것이 없으면 false
+		bool Redo();
+
+		// mergeKey가 같은 편집들은 이것을 부를 때까지 기록 하나가 된다. 마우스를 놓거나 다른 칸으로 옮기면 부른다
+		void EndMerging();
+
+	private:
+		friend class SceneEdit;
+
+		struct Record
+		{
+			String name;
+			String mergeKey;
+			Array<EntityChange> changes;
+			EntityId selectionBefore;
+			EntityId selectionAfter;
+		};
+
+		static bool IsSame(const Array<EntityChange>& _changes);
+		EntityState GetState(EntityId _id) const;
+		void Restore(const Array<EntityChange>& _changes, EntityState EntityChange::* _state);
+		void AddRecord(Record _record);   // after와 selectionAfter는 여기서 채운다
+
+		const ComponentList& components;
+		Scene scene;
+		EntityId selection;
+
+		Array<Record> records;
+		UInt32 position = 0;             // 이 앞의 기록은 되돌릴 수 있고, 여기부터는 다시 실행할 수 있다
+		bool isMerging = false;          // 마지막 기록에 다음 편집을 합칠 수 있다
+		SceneEdit* currentEdit = nullptr;
+	};
+}

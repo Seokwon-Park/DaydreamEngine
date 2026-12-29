@@ -1,7 +1,5 @@
 #pragma once
 
-#include <string>
-
 #include "Daydream.h"
 #include "UIPanel.h"
 
@@ -25,7 +23,7 @@ namespace Daydream
 	private:
 		struct Entry
 		{
-			std::string name;   // UTF-8
+			String name;   // UTF-8
 			Path path;
 			AssetType type = AssetType::None;
 			AssetHandle handle;   // 에셋이 아니거나 아직 등록되지 않았으면 유효하지 않다
@@ -40,7 +38,7 @@ namespace Daydream
 		const Folder& GetFolder(const Path& _path);
 		Texture2D* GetThumbnail(const Entry& _entry);   // 텍스처가 아니거나 아직 읽지 않았으면 nullptr
 
-		void DrawFolderTree(Reverie::Context& _gui, const Path& _path, std::string_view _name);
+		void DrawFolderTree(Reverie::Context& _gui, const Path& _path, StringView _name);
 		void DrawGrid(Reverie::Context& _gui);
 		void DrawEntry(Reverie::Context& _gui, const Entry& _entry, bool _isFolder);
 

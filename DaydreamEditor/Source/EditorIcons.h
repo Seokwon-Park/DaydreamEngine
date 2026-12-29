@@ -1,7 +1,5 @@
 #pragma once
 
-#include <string_view>
-
 #include "Daydream.h"
 #include "ReverieGUI/ReverieGUI.h"
 
@@ -21,7 +19,7 @@ namespace Daydream
 	};
 
 	EditorIcon GetAssetIcon(AssetType _type);
-	std::string_view GetAssetTypeName(AssetType _type);   // 화면에 보이는 이름. 에셋이 아니면 "File"
+	StringView GetAssetTypeName(AssetType _type);   // 화면에 보이는 이름. 에셋이 아니면 "File"
 	// 종류마다 다른 색. 에셋이 아니면 회색이다
 	Reverie::Color GetAssetColor(AssetType _type);
 

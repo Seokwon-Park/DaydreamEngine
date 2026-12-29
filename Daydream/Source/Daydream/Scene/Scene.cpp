@@ -129,6 +129,6 @@ namespace Daydream
 		const NameComponent* name = _scene.store.Find<NameComponent>(_entity);
 		if (name != nullptr && !name->name.IsEmpty()) return name->name;
 
-		return String("Entity ") + String(std::to_string(_entity.GetIndex()).c_str());
+		return "Entity " + ToString(_entity.GetIndex());
 	}
 }
