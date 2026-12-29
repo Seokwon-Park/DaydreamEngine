@@ -1,8 +1,6 @@
 #pragma once
 
-#include "Base/Data/DataValue.h"
-#include "Daydream/Scene/EntityId.h"
-#include "EditorCommandList.h"
+#include "CommandStep.h"
 
 namespace Daydream
 {
@@ -12,7 +10,7 @@ namespace Daydream
 	//	{ "do": "SetField", "entity": "@box", "component": "Transform", "field": "local", "value": { "position": [0, 2, 0] } }
 	//	{ "do": "WaitFrames", "count": 3 }
 	//
-	// "do"는 명령의 이름이고 나머지는 인자다. "as"는 명령이 돌려준 엔티티에 이름을 붙인다. 다음 줄부터 "@box"로 쓴다
+	// 명령의 형식은 CommandStep이 안다. 여러 줄을 한 번에 되돌리려면 한 줄의 Group에 넣는다
 	class CommandScript
 	{
 	public:
@@ -29,36 +27,24 @@ namespace Daydream
 		// 실행한 명령마다 하나씩: { "line": 1, "do": "CreateEntity", "ok": true, "frame": 0, "result": { ... } }. 실패했으면 result 대신 error가 있다
 		const DataValue& GetResults() const { return results; }
 	private:
-		struct Step
+		struct Line
 		{
-			UInt32 line;
-			String command;
-			DataValue arguments;
-			String resultName;   // "as"
+			UInt32 number;
+			CommandStep step;
 		};
 
-		struct NamedEntity
-		{
-			String name;
-			String id;
-		};
-
-		bool ReadStep(const DataValue& _data, Step& _outStep, String& _outError) const;
-		bool Run(const EditorCommandList& _commands, const Step& _step);   // 기다리던 명령이면 마저 한다
-		bool NameResult(const Step& _step);
-		void AddResult(const Step& _step, bool _isOk);
-		bool ReplaceNames(const EditorCommandList& _commands, const Step& _step, DataValue& _arguments, String& _outError) const;
-		const NamedEntity* FindNamed(StringView _name) const;
+		bool Run(const EditorCommandList& _commands, const CommandStep& _step);   // 기다리던 명령이면 마저 한다
+		void AddResult(const Line& _line, bool _isOk);
 
 		String name;
-		Array<Step> steps;
-		UInt32 nextStep = 0;
+		Array<Line> lines;      // 빈 줄은 없다
+		UInt32 nextLine = 0;
 		UInt32 nextFrame = 0;   // 이 프레임까지 기다린다
-		CommandCall call;       // steps[nextStep]을 부른 것. finish가 있으면 아직 끝나지 않았다
+		CommandCall call;       // lines[nextLine]을 부른 것. finish가 있으면 아직 끝나지 않았다
 		UInt32 callFrame = 0;   // 부른 프레임
 		bool isDone = false;
 		String error;
 		DataValue results = DataValue::MakeList();
-		Array<NamedEntity> entities;
+		EntityNames names;
 	};
 }

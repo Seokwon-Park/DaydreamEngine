@@ -1,5 +1,6 @@
 #include "DaydreamPCH.h"
 
+#include "CommandStep.h"
 #include "EditorCommandList.h"
 #include "SceneCommands.h"
 #include "Workspace.h"
@@ -216,6 +217,127 @@ TEST(SceneCommands, Undo)
 	CHECK(test.workspace.GetUndoName() == "Create Camera");
 	CHECK(test.Run("Undo"));   // 엔티티와 컴포넌트가 함께 없어진다
 	CHECK(!test.Run("GetEntity", camera));
+}
+
+TEST(SceneCommands, GroupFailure)
+{
+	Fixture test;
+	const String a = test.Create("A");
+	CHECK(test.RunOn(a, "RenameEntity", R"({ "name": "B" })"));
+	const DataValue before = WriteScene(test.workspace.GetScene(), test.components);
+
+	const auto check = [&](const char* _commands, StringView _expected)
+		{
+			DataValue arguments = Parse((String("{ \"name\": \"Test\", \"commands\": ") + _commands + " }").CStr());
+			test.CheckFails(_expected, "Group", arguments);
+			CHECK(WriteScene(test.workspace.GetScene(), test.components) == before);
+			CHECK(test.workspace.GetSelection().ToString() == a);
+			CHECK(test.workspace.GetUndoName() == "Rename Entity");
+			CHECK(test.result.IsNull());
+		};
+	check(R"([{ "do": "CreateCamera" }, { "do": "DeleteEntity", "entity": "0000000000000099" }])", "command 2 (DeleteEntity): there is no entity 0000000000000099");
+	check(R"([{ "do": "CreateCamera" }, { "do": "SetParent", "entity": "@box" }])", "command 2 (SetParent): there is no @box. Name the entity with \"as\" in the command that creates it");
+	check(R"([{ "do": "CreateCamera" }, { "do": "Fly" }])", "command 2 (Fly): there is no command Fly");
+	check(R"([{ "do": "CreateCamera" }, { "name": "Box" }])", "command 2: a command must look like { \"do\": \"CreateEntity\", \"name\": \"Box\" }");
+	check(R"([{ "do": "CreateCamera" }, 3])", "command 2: a command must look like { \"do\": \"CreateEntity\", \"name\": \"Box\" }");
+	for (const char* name : { "Undo", "GetScene", "Select", "Group" })
+	{
+		check((String("[{ \"do\": \"CreateCamera\" }, { \"do\": \"") + name + "\" }]").CStr(), String("command 2 (") + name + "): only commands that edit the scene can be in a group");
+	}
+	for (const char* commands : { "[]", "{}", "null" })
+	{
+		check(commands, "the argument commands of Group must be a list of commands, like [{ \"do\": \"CreateEntity\", \"name\": \"Box\" }]");
+	}
+
+	// 취소된 묶음이 붙인 이름은 남지 않는다
+	EntityNames names;
+	CommandCall call;
+	call.names = &names;
+	call.arguments = Parse(R"({ "name": "Test", "commands": [{ "do": "CreateCamera", "as": "camera" }, { "do": "Fly" }] })");
+	CHECK(!test.commands.Run("Group", call));
+	CHECK(names.Find("camera") == nullptr);
+	call.arguments = Parse(R"({ "name": "Test", "commands": [{ "do": "CreateCamera", "as": "camera" }] })");
+	CHECK(test.commands.Run("Group", call));
+	CHECK(names.Find("camera") != nullptr);
+}
+
+// 만들고 옮기고 지우는 것을 아무렇게나 섞어도 취소와 되돌리기가 씬을 똑같이 돌려놓는다
+TEST(SceneCommands, RandomGroups)
+{
+	Fixture test;
+	for (UInt32 i = 0; i < 6; i++) test.Create("Start");
+	UInt32 seed = 1;
+	const auto random = [&seed](UInt32 _count)
+		{
+			seed = seed * 1664525 + 1013904223;
+			return (seed >> 16) % _count;
+		};
+	const auto write = [&test] { return WriteScene(test.workspace.GetScene(), test.components); };
+
+	UInt32 doneCount = 0;
+	UInt32 failedCount = 0;
+	for (UInt32 round = 0; round < 400; round++)
+	{
+		const DataValue before = write();
+		const EntityId selection = test.workspace.GetSelection();
+		const DataValue& entities = before.Find("entities");
+		UInt32 namedCount = 0;
+		const auto pick = [&]
+			{
+				const UInt32 index = random(entities.GetSize() + namedCount);
+				return index < entities.GetSize() ? entities.At(index).Find("id").AsString() : "@n" + ToString(index - entities.GetSize());
+			};
+
+		DataValue commands = DataValue::MakeList();
+		const UInt32 count = 1 + random(5);
+		for (UInt32 i = 0; i < count; i++)
+		{
+			DataValue command;
+			const UInt32 kind = entities.GetSize() + namedCount == 0 ? 0 : random(entities.GetSize() > 20 ? 6 : 5);
+			if (kind <= 1)
+			{
+				command.Set("do", "CreateEntity");
+				command.Set("name", "New");
+				if (kind == 1) command.Set("parent", pick());
+				command.Set("as", "n" + ToString(namedCount++));
+			}
+			else
+			{
+				command.Set("do", kind == 2 ? "SetParent" : kind == 3 ? "RenameEntity" : "DeleteEntity");
+				command.Set("entity", pick());
+				if (kind == 2 && random(3) > 0) command.Set("parent", pick());
+				if (kind == 3) command.Set("name", "Name" + ToString(random(100)));
+			}
+			commands.Add(Move(command));
+		}
+		if (random(3) == 0)
+		{
+			DataValue command;
+			command.Set("do", "Fly");   // 여기서 모두 취소된다
+			commands.Add(Move(command));
+		}
+		DataValue arguments;
+		arguments.Set("name", "Random");
+		arguments.Set("commands", Move(commands));
+
+		// 자기 자식 밑으로 옮기거나 이미 지운 것을 고쳐도 실패한다
+		if (!test.Run("Group", arguments))
+		{
+			failedCount++;
+			CHECK(write() == before);
+			CHECK(test.workspace.GetSelection() == selection);
+			continue;
+		}
+		doneCount++;
+		const DataValue after = write();
+		if (after == before) continue;   // 기록하지 않는다
+		CHECK(test.workspace.Undo());
+		CHECK(write() == before);
+		CHECK(test.workspace.Redo());
+		CHECK(write() == after);
+	}
+	CHECK(doneCount > 100);
+	CHECK(failedCount > 100);
 }
 
 TEST(SceneCommands, GetScene)

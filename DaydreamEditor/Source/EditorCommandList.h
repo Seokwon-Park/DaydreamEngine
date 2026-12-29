@@ -9,6 +9,8 @@
 
 namespace Daydream
 {
+	class EntityNames;
+
 	enum class ParameterType
 	{
 		Entity,   // EntityId를 쓴 글자. "5f0c1d9ab37e4821"
@@ -17,6 +19,7 @@ namespace Daydream
 		Bool,
 		Count,    // 1 이상의 정수
 		Vector3,  // 숫자 셋의 목록
+		Commands, // CommandStep으로 읽을 명령들의 목록. 비어 있으면 안 된다
 		Value,    // null까지 무엇이든 된다. 명령이 검사한다
 	};
 
@@ -34,6 +37,7 @@ namespace Daydream
 		DataValue arguments;   // { "entity": "5f0c1d9ab37e4821", "name": "Sun" }
 		DataValue result;      // 돌려줄 것이 없으면 null
 		String error;          // 실패한 이유
+		EntityNames* names = nullptr;   // 스크립트에서 "as"로 붙인 이름들. 다른 곳에서 불렀으면 nullptr. 명령 안에서 다른 명령을 부를 때 쓴다
 		UInt32 framesToWait = 0;   // 스크립트는 이만큼 그린 뒤에 finish나 다음 명령을 부른다
 		// 그림을 그려야 끝나는 명령이 나머지 일을 여기에 넣는다. run처럼 결과나 이유를 쓰고, framesToWait와 finish를 다시 정하면 또 기다린다.
 		// 스크립트만 부르므로 메뉴나 단축키가 있는 명령은 쓰지 않는다
@@ -58,6 +62,7 @@ namespace Daydream
 		Array<Reverie::Shortcut> shortcuts;   // 메뉴에는 첫 번째 것이 보인다
 		bool repeats = false;
 		bool waitsForUser = false;
+		bool editsScene = false;
 		Function<bool(CommandCall&)> run;     // 실패하면 이유를 error에 쓰고 false를 돌려준다. 그때는 아무것도 바뀌지 않아야 한다
 		Function<bool()> isEnabled;
 		Function<bool()> isChecked;
@@ -71,6 +76,7 @@ namespace Daydream
 		EditorCommand& Shortcut(Reverie::Shortcut _shortcut) { shortcuts.Add(_shortcut); return *this; }
 		EditorCommand& Repeats() { repeats = true; return *this; }              // 단축키를 누르고 있으면 반복한다
 		EditorCommand& WaitsForUser() { waitsForUser = true; return *this; }    // 창을 띄우고 답을 기다린다. 스크립트에서는 부를 수 없다
+		EditorCommand& EditsScene() { editsScene = true; return *this; }        // SceneEdit으로 씬을 고치기만 한다. Group에 넣을 수 있다
 		EditorCommand& EnabledIf(Function<bool()> _isEnabled) { isEnabled = Move(_isEnabled); return *this; }
 		EditorCommand& CheckedIf(Function<bool()> _isChecked) { isChecked = Move(_isChecked); return *this; }     // 켜고 끄는 것이면 메뉴에 체크로 보인다
 		EditorCommand& Detail(Function<String()> _getDetail) { getDetail = Move(_getDetail); return *this; }      // 메뉴의 글자 뒤에 붙는다. "Undo" 뒤의 "Change Parent"

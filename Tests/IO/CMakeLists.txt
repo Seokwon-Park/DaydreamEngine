@@ -54,6 +54,7 @@ add_executable(SceneTests
 	${DREAMTL}/Tests/Source/main.cpp
 	${ROOT}/DaydreamEditor/Source/Commands.cpp
 	${ROOT}/DaydreamEditor/Source/CommandScript.cpp
+	${ROOT}/DaydreamEditor/Source/CommandStep.cpp
 	${ROOT}/DaydreamEditor/Source/EditorCommandList.cpp
 	${ROOT}/DaydreamEditor/Source/SceneCommands.cpp
 	${ROOT}/DaydreamEditor/Source/SceneEdit.cpp

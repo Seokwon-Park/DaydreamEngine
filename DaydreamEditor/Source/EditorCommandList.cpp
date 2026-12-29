@@ -21,6 +21,7 @@ namespace Daydream
 			case ParameterType::Bool:   return { "Bool", "true or false" };
 			case ParameterType::Count:  return { "Count", "a whole number of 1 or more" };
 			case ParameterType::Vector3: return { "Vector3", "a list of 3 numbers, like [0, 2, -5]" };
+			case ParameterType::Commands: return { "Commands", "a list of commands, like [{ \"do\": \"CreateEntity\", \"name\": \"Box\" }]" };
 			default:                    return { "Value", "" };
 			}
 		}
@@ -47,6 +48,7 @@ namespace Daydream
 			case ParameterType::Bool:   return _value.GetType() == DataValue::Type::Bool;
 			case ParameterType::Count:  return _value.AsUInt() > 0;
 			case ParameterType::Vector3: return IsVector3(_value);
+			case ParameterType::Commands: return _value.GetType() == DataValue::Type::List && _value.GetSize() > 0;
 			default:                    return true;
 			}
 		}
@@ -185,6 +187,7 @@ namespace Daydream
 			DataValue data;
 			data.Set("name", command.name);
 			data.Set("description", command.description);
+			if (command.editsScene) data.Set("editsScene", true);
 			DataValue parameters = DataValue::MakeList();
 			for (const CommandParameter& parameter : command.parameters)
 			{

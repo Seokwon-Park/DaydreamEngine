@@ -4,7 +4,8 @@
 #include <limits>
 
 #include "Commands.h"
-#include "EditorCommandList.h"
+#include "CommandStep.h"
+#include "SceneEdit.h"
 
 namespace Daydream
 {
@@ -129,6 +130,39 @@ namespace Daydream
 				.Description("List the components an entity can have and their fields. An entity can have only one component of a group.");
 		}
 
+		// 하나라도 실패하면 모두 취소한다. 그때는 안에서 붙인 이름도 없어진다
+		bool RunGroup(const EditorCommandList& _commands, Workspace& _workspace, CommandCall& _call)
+		{
+			EntityNames names = _call.names != nullptr ? *_call.names : EntityNames();
+			DataValue entities = DataValue::MakeObject();
+			SceneEdit edit(_workspace, _call.GetString("name"));
+
+			const DataValue& list = _call.GetValue("commands");
+			for (UInt32 i = 0; i < list.GetSize(); i++)
+			{
+				CommandStep step;
+				CommandCall call;
+				bool isOk = step.Read(list.At(i), call.error);
+				if (const EditorCommand* command = _commands.Find(step.command); isOk && command != nullptr && !command->editsScene)
+				{
+					call.error = "only commands that edit the scene can be in a group";
+					isOk = false;
+				}
+				isOk = isOk && step.Run(_commands, names, call) && step.NameResult(names, call);
+				DAYDREAM_ASSERT(!call.finish && call.framesToWait == 0, "A command that edits the scene must not wait!");
+				if (!isOk)
+				{
+					_call.error = "command " + ToString(i + 1) + (step.command.IsEmpty() ? String() : " (" + step.command + ")") + ": " + call.error;
+					return false;
+				}
+				if (!step.resultName.IsEmpty()) entities.Set(step.resultName, *names.Find(step.resultName));
+			}
+			edit.Finish();
+			if (_call.names != nullptr) *_call.names = Move(names);
+			if (entities.GetSize() > 0) _call.result.Set("entities", Move(entities));
+			return true;
+		}
+
 		void AddEditCommands(EditorCommandList& _commands, Workspace& _workspace)
 		{
 			_commands.Add("Undo", [&_workspace] { _workspace.Undo(); })
@@ -145,6 +179,11 @@ namespace Daydream
 				.EnabledIf([&_workspace] { return _workspace.CanRedo(); })
 				.Detail([&_workspace] { return String(_workspace.GetRedoName()); })
 				.Description("Do the last undone edit again.");
+
+			_commands.Add("Group", [&_commands, &_workspace](CommandCall& _call) { return RunGroup(_commands, _workspace, _call); })
+				.Parameter("name", ParameterType::String, "What Undo shows, like \"Build a room\".")
+				.Parameter("commands", ParameterType::Commands, "Only commands with editsScene.")
+				.Description("Run commands as one edit that one Undo takes back. If one fails, none of them changes the scene. Returns the entities named with \"as\".");
 
 			_commands.Add("Select", [&_workspace](CommandCall& _call)
 				{
@@ -166,15 +205,18 @@ namespace Daydream
 				})
 				.Parameter("name", ParameterType::String)
 				.OptionalParameter("parent", ParameterType::Entity, "Without it the entity is at the top level.")
+				.EditsScene()
 				.Description("Create an entity with a Transform and select it.");
 
 			_commands.Add("CreateCamera", [&_workspace](CommandCall& _call) { return ReturnEntity(_call, CreateCamera(_workspace, _call.error)); })
+				.EditsScene()
 				.Description("Create an entity with a Camera at the top level and select it.");
 
 			_commands.Add("DeleteEntity", [&_workspace](CommandCall& _call) { return DeleteEntity(_workspace, _call.GetEntity("entity"), _call.error); })
 				.Label("Delete")
 				.Shortcut("Del")
 				.Parameter("entity", ParameterType::Entity)
+				.EditsScene()
 				.Description("Delete an entity and its children.");
 
 			_commands.Add("SetParent", [&_workspace](CommandCall& _call)
@@ -183,6 +225,7 @@ namespace Daydream
 				})
 				.Parameter("entity", ParameterType::Entity)
 				.OptionalParameter("parent", ParameterType::Entity, "Without it the entity moves to the top level.")
+				.EditsScene()
 				.Description("Make an entity the last child of another one. Its Transform stays the same, so it can move in the world.");
 
 			// 이어서 부르면 합쳐지는 것은 앞뒤에서 끊는다. 한 번 부른 것이 기록 하나다
@@ -195,6 +238,7 @@ namespace Daydream
 				})
 				.Parameter("entity", ParameterType::Entity)
 				.Parameter("name", ParameterType::String, "An empty text removes the name.")
+				.EditsScene()
 				.Description("Change the name of an entity.");
 
 			_commands.Add("SetField", [&_workspace](CommandCall& _call)
@@ -208,6 +252,7 @@ namespace Daydream
 				.Parameter("component", ParameterType::String)
 				.Parameter("field", ParameterType::String)
 				.Parameter("value", ParameterType::Value, "Looks like the default that ListComponents gives. A Transform can have only the parts to change.")
+				.EditsScene()
 				.Description("Change one field of a component.");
 
 			_commands.Add("AddComponent", [&_workspace](CommandCall& _call)
@@ -216,6 +261,7 @@ namespace Daydream
 				})
 				.Parameter("entity", ParameterType::Entity)
 				.Parameter("component", ParameterType::String)
+				.EditsScene()
 				.Description("Add a component with its default values.");
 
 			_commands.Add("ReplaceComponent", [&_workspace](CommandCall& _call)
@@ -225,6 +271,7 @@ namespace Daydream
 				.Parameter("entity", ParameterType::Entity)
 				.Parameter("from", ParameterType::String)
 				.Parameter("to", ParameterType::String)
+				.EditsScene()
 				.Description("Change a component into another one of its group. Fields with the same name and type keep their values.");
 		}
 	}

@@ -106,6 +106,7 @@ namespace Daydream
 				return true;
 			})
 			.Parameter("model", ParameterType::Asset)
+			.EditsScene()
 			.Description("Create the entities of a model at the top level and select the topmost one.");
 	}
 
