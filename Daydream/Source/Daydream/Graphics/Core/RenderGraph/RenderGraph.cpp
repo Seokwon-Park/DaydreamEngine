@@ -1,5 +1,6 @@
 #include "DaydreamPCH.h"
 #include "RenderGraph.h"
+#include "RenderGraphPreview.h"
 
 #include "Daydream/Graphics/Core/CommandRecorder.h"
 #include "Daydream/Graphics/Core/FrameResources.h"
@@ -147,9 +148,12 @@ namespace Daydream
 
 	void RenderGraph::Execute(CommandRecorder& _recorder)
 	{
+		if (preview != nullptr) preview->BeginFrame();
+
 		for (UInt32 passId : executionOrder)
 		{
 			const RenderGraphPass& pass = passes[passId];
+			CapturePreview(_recorder, pass, true);
 
 			RenderingInfo renderingInfo{};
 
@@ -223,6 +227,7 @@ namespace Daydream
 			}
 
 			_recorder.EndRendering(renderingInfo);
+			CapturePreview(_recorder, pass, false);
 
 			// Give back the textures no later pass needs.
 			for (ResourceNode& resource : resources)
@@ -480,6 +485,21 @@ namespace Daydream
 	{
 		_recorder.BindMesh(quadMesh);
 		_recorder.DrawIndexed(quadMesh->GetIndexCount());
+	}
+
+	void RenderGraph::CapturePreview(CommandRecorder& _recorder, const RenderGraphPass& _pass, bool _isBefore) const
+	{
+		if (preview == nullptr) return;
+
+		const auto capture = [&](UInt32 _resource)
+			{
+				if (!preview->IsCaptured() && preview->IsRequested(_pass.GetName(), resources[_resource].name, _isBefore))
+				{
+					preview->Capture(_recorder, resources[_resource]);
+				}
+			};
+		for (const RenderGraphRead& read : _pass.GetReads()) capture(read.resource);
+		ForEachWrite(_pass, [&](const RenderGraphWrite& _write) { capture(_write.resource); });
 	}
 
 	bool RenderGraph::IsFirstReport(const String& _message)

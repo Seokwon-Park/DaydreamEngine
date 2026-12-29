@@ -1,6 +1,7 @@
 #pragma once
 
 #include "RenderGraph/RenderGraph.h"
+#include "RenderGraph/RenderGraphPreview.h"
 #include "Daydream/Scene/Scene.h"
 #include "Daydream/Graphics/Camera/Camera.h"
 #include "Daydream/Graphics/Resources//Struct/RenderDataStruct.h"
@@ -85,6 +86,7 @@ namespace Daydream
         TextureView* GetShadowMapView() const { return shadowMap.texture->GetDefaultSRV(); };
 
         inline RenderGraph* GetRenderGraph() const { return renderGraph.Get(); }
+        inline RenderGraphPreview* GetRenderGraphPreview() const { return renderGraphPreview.Get(); }
     protected:
         RenderGraphDrawList CreateDrawListFromScene(const Scene* _scene, const CameraData& _cameraData);
         Texture2D* FindPanorama(const Scene* _scene);   // nullptr if the scene has no sky. Sets the sky intensity too
@@ -107,6 +109,7 @@ namespace Daydream
         Array<SpotLightData> spotLights;
         ViewProjectionData lightViewProj;
         ViewProjectionData cameraViewProj;
+        UniquePtr<RenderGraphPreview> renderGraphPreview;
         UniquePtr<RenderGraph> renderGraph;
         UniquePtr<Skybox> skybox;
 

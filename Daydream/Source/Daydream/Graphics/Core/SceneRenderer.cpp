@@ -18,6 +18,13 @@ namespace Daydream
 		: device(_device), frameResources(_frameResources), assetManager(_assetManager)
 	{
 		renderGraph = MakeUnique<RenderGraph>(device, frameResources, assetManager.GetAsset<Mesh>(AssetDefaults::QuadMeshHandle));
+		renderGraphPreview = MakeUnique<RenderGraphPreview>(device, frameResources, RenderGraphPreviewAssets
+			{
+				.previewPipeline = assetManager.GetAsset<ShaderPipeline>(AssetDefaults::TexturePreviewPipelineHandle),
+				.rangePipeline = assetManager.GetAsset<ShaderPipeline>(AssetDefaults::TextureRangePipelineHandle),
+				.quadMesh = assetManager.GetAsset<Mesh>(AssetDefaults::QuadMeshHandle),
+			});
+		renderGraph->SetPreview(renderGraphPreview.Get());
 		skyboxMesh = assetManager.GetAsset<Mesh>(AssetDefaults::SkyboxSphereHandle);
 		skybox = MakeUnique<Skybox>(device, SkyboxAssets
 			{

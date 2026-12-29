@@ -36,7 +36,7 @@ namespace Daydream
 		fileDialog = MakeUnique<FileDialog>(dialogs);
 		if (!_settings.lastFolder.IsEmpty()) fileDialog->SetLastFolder(_settings.lastFolder);
 		fileDialog->SetOrder(_settings.fileOrder, _settings.isFileOrderDescending);
-		renderGraphPanel = MakeUnique<RenderGraphPanel>(*sceneRenderer->GetRenderGraph());
+		renderGraphPanel = MakeUnique<RenderGraphPanel>(*sceneRenderer->GetRenderGraph(), *sceneRenderer->GetRenderGraphPreview());
 
 		editorPanels.Add(&_consolePanel);
 		editorPanels.Add(viewportPanel.Get());
