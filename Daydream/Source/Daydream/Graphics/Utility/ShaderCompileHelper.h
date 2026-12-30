@@ -24,10 +24,12 @@ namespace Daydream
 		explicit ShaderCompileHelper(RendererAPIType _API) : API(_API) {}
 
 		bool Init();   // False if the compiler could not be created. The log has the reason.
-		void CompileToDXIL(const Path& _filePath, ShaderType _type, ComPtr<IDxcBlob>& _shaderBlob, Array<ShaderSourceFile>& _outSources);
+		// These return false or nothing if they fail. The log has the reason.
+		bool CompileToDXIL(const Path& _filePath, ShaderType _type, ComPtr<IDxcBlob>& _shaderBlob, Array<ShaderSourceFile>& _outSources);
 		Array<UInt32> CompileHLSLToSPIRV(const Path& _filePath, ShaderType _type, Array<ShaderSourceFile>& _outSources);
 		static String ConvertSPIRVtoDXBC(const Array<UInt32> _spirvData, ShaderType _type);
 		static String ConvertSPIRVtoGLSL(const Array<UInt32> _spirvData, ShaderType _type);
+		// The result has no bytecode if it fails.
 		ShaderCompileResult CompileAndReflect(const Path& _filePath, const ShaderType& _type, Array<ShaderSourceFile>& _outSources);
 		// Compiles every stage of the file. The result has no stages if one of them fails.
 		ShaderCache CompileFile(const Path& _filePath);

@@ -132,11 +132,15 @@ namespace Daydream
 		ProcessDirectory(_directoryPath, _isRecursive);
 	}
 
-	void AssetManager::CreateBuiltinAssets()
+	bool AssetManager::CreateBuiltinAssets()
 	{
 		CreateBuiltinTexture2D();
 		CreateBuiltinMesh();
 		CreateBuiltinShaderPipeline();
+		for (const auto& [handle, asset] : loadedAssetCache)
+		{
+			if (asset == nullptr) return false;
+		}
 		CreateBuiltinMaterial();
 
 		// GetAsset gives an asset its ID when it loads it, but these are already loaded. A material file is written with the IDs of its textures.
@@ -144,6 +148,7 @@ namespace Daydream
 		{
 			asset->SetAssetHandle(handle);
 		}
+		return true;
 	}
 
 	const AssetMetadata& AssetManager::GetAssetMetadata(AssetHandle _handle) const

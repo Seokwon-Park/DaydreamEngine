@@ -385,7 +385,10 @@ namespace Daydream
 
 		const Reverie::Size width = Reverie::Size::Fixed(viewportPanel->GetSize().x / _gui.GetScale() / 3.0f);
 		const Reverie::Size height = Reverie::Size::Fixed(viewportPanel->GetSize().y / _gui.GetScale() / 3.0f);
-		Reverie::Image(_gui, assetManager.GetAssetByPath<Texture2D>("Resource/skybox.hdr")->GetDefaultSRV()->GetGuiTextureId(), width, height);
+		if (const Texture2D* sky = assetManager.GetAssetByPath<Texture2D>("Resource/skybox.hdr"))
+		{
+			Reverie::Image(_gui, sky->GetDefaultSRV()->GetGuiTextureId(), width, height);
+		}
 		Reverie::Image(_gui, sceneRenderer->GetShadowMapView()->GetGuiTextureId(), width, height);
 	}
 }

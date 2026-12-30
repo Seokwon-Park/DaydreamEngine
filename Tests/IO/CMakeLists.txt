@@ -19,6 +19,7 @@ add_executable(IOTests
 	Source/DataTests.cpp
 	Source/FileListTests.cpp
 	Source/PngTests.cpp
+	Source/ImageLoaderTests.cpp
 	Source/LocalConnectionTests.cpp
 	Source/RemoteTests.cpp
 	Source/McpServerTests.cpp
@@ -37,6 +38,7 @@ add_executable(IOTests
 	${SOURCE}/Base/IO/File.cpp
 	${SOURCE}/Base/IO/FileSystem.cpp
 	${SOURCE}/Base/IO/LocalConnection.cpp
+	${SOURCE}/Daydream/Graphics/Utility/ImageLoader.cpp
 	${SOURCE}/Platform/OSWindows/WindowsFileSystem.cpp
 	${SOURCE}/Platform/OSPosix/PosixFileSystem.cpp
 	${SOURCE}/Platform/OSWindows/WindowsLocalConnection.cpp
@@ -112,7 +114,7 @@ foreach(target IOTests SceneTests)
 		endif()
 	endif()
 endforeach()
-target_include_directories(IOTests SYSTEM PRIVATE ${ROOT}/Daydream/Vendor/stb)   # 만든 PNG를 읽어 본다
+target_include_directories(IOTests SYSTEM PRIVATE ${ROOT}/Daydream/Vendor/stb)   # 이미지를 읽는다
 target_include_directories(SceneTests PRIVATE ${ROOT}/Daydream/Vendor/ReverieGUI/Include)   # 단축키의 헤더만 쓴다
 if(MSVC)
 	target_compile_options(SceneTests PRIVATE /wd4201)   # Color.h의 이름 없는 구조체

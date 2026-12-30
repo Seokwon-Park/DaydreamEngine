@@ -64,7 +64,11 @@ namespace Daydream
 		}
 		assetManager->LoadAssetMetadataFromDirectory("Asset");
 		assetManager->LoadAssetMetadataFromDirectory("Resource");
-		assetManager->CreateBuiltinAssets();
+		if (!assetManager->CreateBuiltinAssets())
+		{
+			DAYDREAM_CORE_ERROR("Failed To Load The Engine Shaders!");
+			return false;
+		}
 
 		gui = MakeUnique<Gui>(*window, *renderDevice);
 

@@ -26,6 +26,9 @@ namespace Daydream
 			});
 		renderGraph->SetPreview(renderGraphPreview.Get());
 		skyboxMesh = assetManager.GetAsset<Mesh>(AssetDefaults::SkyboxSphereHandle);
+		// Without the picture of the sky a white one takes its place. A sky without a picture gives no light, so it doesn't show.
+		Texture2D* panorama = assetManager.GetAsset<Texture2D>(AssetDefaults::SkyPanoramaHandle);
+		if (panorama == nullptr) panorama = assetManager.GetAsset<Texture2D>(AssetDefaults::AlbedoHandle);
 		skybox = MakeUnique<Skybox>(device, SkyboxAssets
 			{
 				.equirectangularPipeline = assetManager.GetAsset<ShaderPipeline>(AssetDefaults::EquirectangularPipelineHandle),
@@ -34,7 +37,7 @@ namespace Daydream
 				.brdfPipeline = assetManager.GetAsset<ShaderPipeline>(AssetDefaults::BRDFPipelineHandle),
 				.quadMesh = assetManager.GetAsset<Mesh>(AssetDefaults::QuadMeshHandle),
 				.boxMesh = assetManager.GetAsset<Mesh>(AssetDefaults::BoxMeshHandle),
-				.defaultPanorama = assetManager.GetAsset<Texture2D>(AssetDefaults::SkyPanoramaHandle),
+				.defaultPanorama = panorama,
 			});
 
 		Texture2DDesc desc;

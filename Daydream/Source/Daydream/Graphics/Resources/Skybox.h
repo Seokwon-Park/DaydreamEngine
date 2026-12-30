@@ -24,7 +24,7 @@ namespace Daydream
 		Mesh* quadMesh = nullptr;
 		Mesh* boxMesh = nullptr;
 
-		Texture2D* defaultPanorama = nullptr;
+		Texture2D* defaultPanorama = nullptr;   // Has to be set
 	};
 
 	class Skybox
