@@ -79,6 +79,7 @@ namespace Daydream
 
 		// Returns false and logs why if the graph can't run. Execute then does nothing.
 		bool Compile();
+		// Stops at a pass whose textures can't be created. What the passes before it drew stays.
 		void Execute(CommandRecorder& _recorder);
 		void Reset();
 
@@ -98,6 +99,8 @@ namespace Daydream
 		void WarnMissingBindings(const RenderGraphPass& _pass);
 		void CreatePipelineState(RenderGraphPass& _pass) const;
 
+		// Takes the textures the pass is the first to write. Returns false if one could not be created.
+		bool AllocateTargets(UInt32 _passId);
 		void DrawItems(CommandRecorder& _recorder, const RenderGraphPass& _pass) const;
 		void DrawFullScreen(CommandRecorder& _recorder) const;
 		void CapturePreview(CommandRecorder& _recorder, const RenderGraphPass& _pass, bool _isBefore) const;

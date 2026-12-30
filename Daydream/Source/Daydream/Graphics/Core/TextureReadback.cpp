@@ -29,6 +29,7 @@ namespace Daydream
 		isBottomUp = _isBottomUp;
 		rowPitch = device.GetAlignedRowPitch(width, _texture.GetFormat());
 		buffer = ReadbackBuffer::Create(device, rowPitch * height);
+		if (buffer == nullptr) return;   // Read가 빈 그림을 준다
 
 		const ResourceState state = _texture.GetState();
 		_context.TransitionTextureState(&_texture, ResourceState::CopySource);
@@ -38,7 +39,7 @@ namespace Daydream
 
 	void TextureReadback::Read()
 	{
-		if (buffer == nullptr) return;   // 읽을 수 없는 창이었다
+		if (buffer == nullptr) return;   // 읽을 수 없는 창이었거나 버퍼를 만들지 못했다
 
 		Array<UInt8> rows(rowPitch * height);
 		if (!buffer->ReadData(rows.Data(), static_cast<UInt32>(rows.Size()))) return;

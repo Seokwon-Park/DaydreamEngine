@@ -15,6 +15,7 @@
 #include "Daydream/Graphics/Cache/PipelineStateCache.h"
 #include "Daydream/Graphics/Cache/SamplerCache.h"
 #include "Daydream/Graphics/Resources/Buffer.h"
+#include "Daydream/Graphics/Resources/Texture/TextureView.h"
 
 #include "Daydream/Graphics/Utility/GraphicsUtility.h"
 
@@ -38,6 +39,35 @@ namespace Daydream
 	Sampler* RenderDevice::RequestSampler(const SamplerDesc& _desc)
 	{
 		return samplerCache->Request(_desc);
+	}
+
+	void RenderDevice::ReportFailure(const String& _message)
+	{
+		{
+			ScopedLock lock(reportMutex);
+			if (reportedFailures.Contains(_message)) return;
+			reportedFailures.Add(_message);
+		}
+		DAYDREAM_CORE_ERROR("[GPU] {}", _message);
+	}
+
+	void RenderDevice::ReportCreateFailure(const BufferDesc& _desc, const String& _reason)
+	{
+		ReportFailure(DreamTL::Format("Could not create a buffer of {} bytes: {}", _desc.size, _reason));
+	}
+
+	void RenderDevice::ReportCreateFailure(const TextureDesc& _desc, const String& _reason)
+	{
+		ReportFailure(DreamTL::Format("Could not create a {}x{} texture: {}", _desc.width, _desc.height, _reason));
+	}
+
+	void RenderDevice::ReportCreateFailure(const TextureViewDesc& _desc, const String& _reason)
+	{
+		const char* use = "read";
+		if (_desc.type == TextureViewType::RenderTarget) use = "draw to";
+		else if (_desc.type == TextureViewType::DepthStencil) use = "write the depth of";
+		else if (_desc.type == TextureViewType::UnorderedAccess) use = "write to";
+		ReportFailure(DreamTL::Format("Could not create a view to {} a texture: {}", use, _reason));
 	}
 
 	void RenderDevice::SetRecordingFrame(UInt32 _frame)

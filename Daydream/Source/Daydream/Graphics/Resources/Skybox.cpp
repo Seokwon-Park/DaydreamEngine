@@ -28,9 +28,10 @@ namespace Daydream
 			skyboxCaptureViewProjection[i].projectionMatrix.Transpose();
 			skyboxCaptureViewProjection[i].viewProjectionMatrix.Transpose();
 			cubeFaceConstantBuffers[i] = ConstantBuffer::Create(device, sizeof(ViewProjectionData));
+			if (cubeFaceConstantBuffers[i] == nullptr) return;
 		}
 
-		CreateResources(_assets);
+		isValid = CreateResources(_assets);
 	}
 
 	Skybox::~Skybox()
@@ -47,7 +48,7 @@ namespace Daydream
 		resizeMaterial = nullptr;*/
 	}
 
-	void Skybox::CreateResources(const SkyboxAssets& _assets)
+	bool Skybox::CreateResources(const SkyboxAssets& _assets)
 	{
 		GraphicsPipelineStateDesc desc;
 		desc.InitWithShaderPipeline(_assets.equirectangularPipeline);
@@ -80,6 +81,7 @@ namespace Daydream
 		textureDesc.textureUsage = TextureUsage::ShaderResource | TextureUsage::RenderTarget;
 		textureDesc.format = RenderFormat::R16G16B16A16_FLOAT;
 		skyboxTextureCube = TextureCube::Create(device, textureDesc);
+		if (skyboxTextureCube == nullptr) return false;
 
 		TextureViewDesc rtvDesc{};
 		TextureViewDesc dsvDesc{};
@@ -92,6 +94,7 @@ namespace Daydream
 			rtvDesc.baseLayer = i;
 			rtvDesc.layerCount = 1;
 			skyboxFaceRTVs[i] = device.CreateTextureView(skyboxTextureCube.Get(), rtvDesc);
+			if (skyboxFaceRTVs[i] == nullptr) return false;
 		}
 
 		//////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -104,6 +107,7 @@ namespace Daydream
 		textureDesc.textureUsage = TextureUsage::ShaderResource | TextureUsage::RenderTarget;
 		textureDesc.format = RenderFormat::R16G16B16A16_FLOAT;
 		irradianceTextureCube = TextureCube::Create(device, textureDesc);
+		if (irradianceTextureCube == nullptr) return false;
 
 		irradianceRTVs.Resize(6);
 		for (UInt32 i = 0; i < 6; i++)
@@ -115,6 +119,7 @@ namespace Daydream
 			rtvDesc.layerCount = 1;
 
 			irradianceRTVs[i] = device.CreateTextureView(irradianceTextureCube.Get(), rtvDesc);
+			if (irradianceRTVs[i] == nullptr) return false;
 		}
 
 		//////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -130,6 +135,7 @@ namespace Daydream
 		textureDesc.format = RenderFormat::R16G16B16A16_FLOAT;
 
 		prefilterTextureCube = TextureCube::Create(device, textureDesc);
+		if (prefilterTextureCube == nullptr) return false;
 
 
 		prefilterRTVs.Resize(6 * prefilterMipLevels);
@@ -147,6 +153,7 @@ namespace Daydream
 				rtvDesc.layerCount = 1;
 
 				prefilterRTVs[index] = device.CreateTextureView(prefilterTextureCube.Get(), rtvDesc);
+				if (prefilterRTVs[index] == nullptr) return false;
 			}
 		}
 
@@ -154,6 +161,7 @@ namespace Daydream
 		for (UInt32 mip = 0; mip < prefilterMipLevels; mip++)
 		{
 			roughnessConstantBuffers[mip] = ConstantBuffer::Create(device, sizeof(Vector4));
+			if (roughnessConstantBuffers[mip] == nullptr) return false;
 		}
 
 		//////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -167,6 +175,7 @@ namespace Daydream
 		textureDesc.format = RenderFormat::R16G16B16A16_FLOAT;
 		textureDesc.sampler = SamplerDesc::ClampToEdge();
 		BRDFTexture = Texture2D::Create(device, textureDesc);
+		if (BRDFTexture == nullptr) return false;
 
 		rtvDesc.type = TextureViewType::RenderTarget;
 		rtvDesc.baseMip = 0;
@@ -174,8 +183,10 @@ namespace Daydream
 		rtvDesc.baseLayer = 0;
 		rtvDesc.layerCount = 1;
 		BRDFRTV = device.CreateTextureView(BRDFTexture.Get(), rtvDesc);
+		if (BRDFRTV == nullptr) return false;
 
 		equirectangularTexture = _assets.defaultPanorama;
+		return true;
 	}
 
 	void Skybox::Update(CommandRecorder& _recorder, Texture2D* _panorama)

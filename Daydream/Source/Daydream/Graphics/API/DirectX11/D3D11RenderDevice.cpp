@@ -154,16 +154,22 @@ namespace Daydream
 	}
 	UniquePtr<GPUBuffer> D3D11RenderDevice::CreateGPUBuffer(const BufferDesc& _desc)
 	{
-		return MakeUnique<D3D11GPUBuffer>(this, _desc);
+		UniquePtr<D3D11GPUBuffer> result = MakeUnique<D3D11GPUBuffer>(this, _desc);
+		if (!result->IsValid()) return nullptr;
+		return result;
 	}
 	UniquePtr<GPUTexture> D3D11RenderDevice::CreateGPUTexture(const TextureDesc& _desc)
 	{
-		return MakeUnique<D3D11GPUTexture>(this, _desc);
+		UniquePtr<D3D11GPUTexture> result = MakeUnique<D3D11GPUTexture>(this, _desc);
+		if (!result->IsValid()) return nullptr;
+		return result;
 	}
 	UniquePtr<TextureView> D3D11RenderDevice::CreateTextureView(Texture* _texture, const TextureViewDesc& _desc)
 	{
 		D3D11GPUTexture* texture = Cast<D3D11GPUTexture*>(_texture->GetGPUTexture());
-		return MakeUnique<D3D11TextureView>(this, texture, _desc);
+		UniquePtr<D3D11TextureView> result = MakeUnique<D3D11TextureView>(this, texture, _desc);
+		if (!result->IsValid()) return nullptr;
+		return result;
 	}
 	//SharedPtr<VertexBuffer> D3D11RenderDevice::CreateDynamicVertexBuffer(UInt32 _size, UInt32 _stride, UInt32 _initialDataSize, const void* _initialData)
 	//{
@@ -295,7 +301,9 @@ namespace Daydream
 
 	UniquePtr<Sampler> D3D11RenderDevice::CreateSampler(const SamplerDesc& _desc)
 	{
-		return MakeUnique<D3D11Sampler>(this, _desc);
+		UniquePtr<D3D11Sampler> result = MakeUnique<D3D11Sampler>(this, _desc);
+		if (!result->IsValid()) return nullptr;
+		return result;
 	}
 
 	UniquePtr<GuiRenderer> D3D11RenderDevice::CreateGuiRenderer()

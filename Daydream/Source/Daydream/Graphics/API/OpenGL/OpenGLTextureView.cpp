@@ -22,11 +22,6 @@ namespace Daydream
 
 		glTextureView(textureViewID, target, _texture->GetTextureID(), internalFormat, _desc.baseMip, _desc.mipLevels, _desc.baseLayer, _desc.layerCount);
 
-		GLenum err = glGetError();
-		if (err != GL_NO_ERROR)
-		{
-			DAYDREAM_CORE_ASSERT(false, "Failed To Create TextureView : {:#x}!", err);
-		}
 	}
 }
 

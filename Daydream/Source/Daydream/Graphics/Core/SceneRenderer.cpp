@@ -40,21 +40,10 @@ namespace Daydream
 				.defaultPanorama = panorama,
 			});
 
-		Texture2DDesc desc;
-		desc.width = 1;
-		desc.height = 1;
-		desc.format = RenderFormat::R8G8B8A8_UNORM;
-		desc.textureUsage = TextureUsage::RenderTarget | TextureUsage::ShaderResource;
-		desc.sampler = SamplerDesc::ClampToEdge();
-		result.texture = Texture2D::Create(device, desc);
+		if (!skybox->IsValid()) return;
 
-		TextureViewDesc rtvDesc{};
-		rtvDesc.type = TextureViewType::RenderTarget;
-		rtvDesc.baseMip = 0;
-		rtvDesc.mipLevels = 1;
-		rtvDesc.baseLayer = 0;
-		rtvDesc.layerCount = 1;
-		result.renderTargetView = device.CreateTextureView(result.texture.Get(), rtvDesc);
+		result = CreateResultTexture(1, 1);
+		if (result.texture == nullptr) return;
 
 		//TextureViewDesc srvDesc{};
 		//srvDesc.type = TextureViewType::ShaderResource;
@@ -64,11 +53,14 @@ namespace Daydream
 		//srvDesc.layerCount = 1;
 		//result.shaderResourceView = TextureView::Create(result.texture.get(), srvDesc);
 
+		Texture2DDesc desc;
 		desc.width = 2048;
 		desc.height = 2048;
 		desc.format = RenderFormat::R24G8_TYPELESS;
 		desc.textureUsage = TextureUsage::DepthStencil | TextureUsage::ShaderResource;
+		desc.sampler = SamplerDesc::ClampToEdge();
 		shadowMap.texture = Texture2D::Create(device, desc);
+		if (shadowMap.texture == nullptr) return;
 
 		TextureViewDesc dsvDesc{};
 		dsvDesc.type = TextureViewType::DepthStencil;
@@ -77,6 +69,8 @@ namespace Daydream
 		dsvDesc.baseLayer = 0;
 		dsvDesc.layerCount = 1;
 		shadowMap.depthStencilView = device.CreateTextureView(shadowMap.texture.Get(), dsvDesc);
+		if (shadowMap.depthStencilView == nullptr) return;
+		isValid = true;
 
 		//srvDesc.type = TextureViewType::ShaderResource;
 		//srvDesc.format = RenderFormat::R24_UNORM_X8_TYPELESS;
@@ -98,6 +92,9 @@ namespace Daydream
 		drawWidth = Math::Max(1U, _sceneData.width);
 		drawHeight = Math::Max(1U, _sceneData.height);
 		GrowResultTexture(drawWidth, drawHeight);
+		// 더 큰 텍스처를 만들지 못했으면 쓰던 크기로 그린다. 뷰포트에는 늘어나 보인다
+		drawWidth = Math::Min(drawWidth, result.texture->GetWidth());
+		drawHeight = Math::Min(drawHeight, result.texture->GetHeight());
 
 		// G버퍼도 결과와 같은 크기로 만들고 같은 만큼만 그린다
 		const UInt32 width = result.texture->GetWidth();
@@ -310,6 +307,30 @@ namespace Daydream
 		lightData.spotLightCount = static_cast<UInt32>(spotLights.Size());
 	}
 
+	Texture2DAllocation SceneRenderer::CreateResultTexture(UInt32 _width, UInt32 _height) const
+	{
+		Texture2DDesc desc;
+		desc.width = _width;
+		desc.height = _height;
+		desc.format = RenderFormat::R8G8B8A8_UNORM;
+		desc.textureUsage = TextureUsage::RenderTarget | TextureUsage::ShaderResource;
+		desc.sampler = SamplerDesc::ClampToEdge();
+
+		Texture2DAllocation created;
+		created.texture = Texture2D::Create(device, desc);
+		if (created.texture == nullptr) return {};
+
+		TextureViewDesc rtvDesc{};
+		rtvDesc.type = TextureViewType::RenderTarget;
+		rtvDesc.baseMip = 0;
+		rtvDesc.mipLevels = 1;
+		rtvDesc.baseLayer = 0;
+		rtvDesc.layerCount = 1;
+		created.renderTargetView = device.CreateTextureView(created.texture.Get(), rtvDesc);
+		if (created.renderTargetView == nullptr) return {};
+		return created;
+	}
+
 	void SceneRenderer::GrowResultTexture(UInt32 _width, UInt32 _height)
 	{
 		const UInt32 oldWidth = result.texture->GetWidth();
@@ -320,24 +341,12 @@ namespace Daydream
 			constexpr UInt32 GrowStep = 128;
 			const auto grow = [](UInt32 _old, UInt32 _new) { return _new > _old ? (_new + GrowStep - 1) / GrowStep * GrowStep : _old; };
 
+			Texture2DAllocation grown = CreateResultTexture(grow(oldWidth, _width), grow(oldHeight, _height));
+			if (grown.texture == nullptr) return;
+
 			// 쓰던 텍스처는 풀에 돌려주면 GPU가 다 쓴 뒤에 지워진다
 			frameResources.GetTextures().ReturnAllocation(result);
-
-			Texture2DDesc desc;
-			desc.width = grow(oldWidth, _width);
-			desc.height = grow(oldHeight, _height);
-			desc.format = RenderFormat::R8G8B8A8_UNORM;
-			desc.textureUsage = TextureUsage::RenderTarget | TextureUsage::ShaderResource;
-			desc.sampler = SamplerDesc::ClampToEdge();
-			result.texture = Texture2D::Create(device, desc);
-
-			TextureViewDesc rtvDesc{};
-			rtvDesc.type = TextureViewType::RenderTarget;
-			rtvDesc.baseMip = 0;
-			rtvDesc.mipLevels = 1;
-			rtvDesc.baseLayer = 0;
-			rtvDesc.layerCount = 1;
-			result.renderTargetView = device.CreateTextureView(result.texture.Get(), rtvDesc);
+			result = Move(grown);
 		}
 	}
 }

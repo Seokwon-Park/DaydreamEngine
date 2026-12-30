@@ -31,9 +31,10 @@ namespace Daydream
 		const BufferDesc& GetDesc() const { return desc; }
 	protected:
 		BufferDesc desc;
-		void* mappedData;
+		void* mappedData = nullptr;
 	};
 
+	// 아래 종류들의 Create는 만들지 못하면 nullptr을 돌려준다. 이유는 RenderDevice가 로그에 남긴다
 	class Buffer
 	{
 	public:

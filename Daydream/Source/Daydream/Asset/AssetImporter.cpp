@@ -154,11 +154,17 @@ namespace Daydream
 				_assetManager.Register(meshMetadata);
 			}
 
+			// The model keeps the handle of a mesh that can't be created now, so nothing that points to it is lost.
+			newModel->AddMesh(meshHandle);
 			SharedPtr<Mesh> mesh = Mesh::Create(_device, meshData);
+			if (mesh == nullptr)
+			{
+				DAYDREAM_ASSET_ERROR("{}: the mesh {} could not be created", pathString, meshName);
+				continue;
+			}
 			mesh->SetAssetHandle(meshHandle);
 			mesh->SetAssetName(meshName);
 			_assetManager.AddLoadedAsset(meshHandle, mesh);
-			newModel->AddMesh(meshHandle);
 		}
 
 		if (hasNewMeshes) _assetManager.SaveMetadata(metadata);

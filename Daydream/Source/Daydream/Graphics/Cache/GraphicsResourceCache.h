@@ -28,6 +28,7 @@ namespace Daydream
                 return it->GetValue().Get();
             }
             UniquePtr<Value> newValue = CreateResource(_key);
+            if (newValue == nullptr) return nullptr;   // 보관하지 않으므로 다음에 다시 만들어 본다
             Value* result = newValue.Get();
             cache.Add(_key, Move(newValue));
 

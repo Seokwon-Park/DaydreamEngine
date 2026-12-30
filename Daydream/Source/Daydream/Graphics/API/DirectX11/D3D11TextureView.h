@@ -13,6 +13,8 @@ namespace Daydream
 		D3D11TextureView(D3D11RenderDevice* _device, D3D11GPUTexture* _texture, const TextureViewDesc& _desc);
 		virtual ~D3D11TextureView();
 
+		bool IsValid() const { return view != nullptr; } // 만들지 못했으면 false
+
 		virtual UInt64 GetGuiTextureId() const override { return reinterpret_cast<UInt64>(view.Get()); }
 
 		inline ID3D11ShaderResourceView* GetSRV() const

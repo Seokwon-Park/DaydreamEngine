@@ -154,18 +154,42 @@ namespace Daydream
 
 	UniquePtr<GPUBuffer> VulkanRenderDevice::CreateGPUBuffer(const BufferDesc& _desc)
 	{
-		return MakeUnique<VulkanGPUBuffer>(this, _desc);
+		try
+		{
+			return MakeUnique<VulkanGPUBuffer>(this, _desc);
+		}
+		catch (const std::exception& _exception)
+		{
+			ReportCreateFailure(_desc, _exception.what());
+			return nullptr;
+		}
 	}
 
 	UniquePtr<GPUTexture> VulkanRenderDevice::CreateGPUTexture(const TextureDesc& _desc)
 	{
-		return MakeUnique<VulkanGPUTexture>(this, _desc);
+		try
+		{
+			return MakeUnique<VulkanGPUTexture>(this, _desc);
+		}
+		catch (const std::exception& _exception)
+		{
+			ReportCreateFailure(_desc, _exception.what());
+			return nullptr;
+		}
 	}
 
 	UniquePtr<TextureView> VulkanRenderDevice::CreateTextureView(Texture* _texture, const TextureViewDesc& _desc)
 	{
 		VulkanGPUTexture* texture = Cast<VulkanGPUTexture*>(_texture->GetGPUTexture());
-		return MakeUnique<VulkanTextureView>(this, texture, _desc);
+		try
+		{
+			return MakeUnique<VulkanTextureView>(this, texture, _desc);
+		}
+		catch (const std::exception& _exception)
+		{
+			ReportCreateFailure(_desc, _exception.what());
+			return nullptr;
+		}
 	}
 
 	//SharedPtr<VertexBuffer> VulkanRenderDevice::CreateDynamicVertexBuffer(UInt32 _size, UInt32 _stride, UInt32 _initialDataSize, const void* _initialData)
@@ -403,7 +427,15 @@ namespace Daydream
 
 	UniquePtr<Sampler> VulkanRenderDevice::CreateSampler(const SamplerDesc& _desc)
 	{
-		return MakeUnique<VulkanSampler>(this, _desc);
+		try
+		{
+			return MakeUnique<VulkanSampler>(this, _desc);
+		}
+		catch (const std::exception& _exception)
+		{
+			ReportFailure(DreamTL::Format("Could not create a sampler: {}", _exception.what()));
+			return nullptr;
+		}
 	}
 
 	UniquePtr<GuiRenderer> VulkanRenderDevice::CreateGuiRenderer()

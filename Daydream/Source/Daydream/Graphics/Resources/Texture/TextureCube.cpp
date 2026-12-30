@@ -24,7 +24,9 @@ namespace Daydream
 		desc.textureUsage = _desc.textureUsage;
 		desc.type = TextureType::TextureCube;
 		UniquePtr<GPUTexture> gpuTexture = _device.CreateGPUTexture(desc);
+		if (gpuTexture == nullptr) return nullptr;
 		UniquePtr<TextureCube> textureCube = MakeUnique<TextureCube>(_device, Move(gpuTexture), _desc.sampler);
+		if (!textureCube->IsValid()) return nullptr;
 
 		return textureCube;
 	}

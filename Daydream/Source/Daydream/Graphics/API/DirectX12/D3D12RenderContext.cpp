@@ -380,7 +380,8 @@ namespace Daydream
 					srvDesc.Texture2D.MipLevels = 1;
 				}
 
-				device->GetCBVSRVUAVHeapAlloc().Alloc(&srvCPUHandles[currentIndex], &srvGPUHandles[currentIndex]);
+				const bool isSRVAllocated = device->GetCBVSRVUAVHeapAlloc().Alloc(&srvCPUHandles[currentIndex], &srvGPUHandles[currentIndex]);
+				DAYDREAM_CORE_CHECK(isSRVAllocated, "All SRV descriptors are in use!");
 				device->GetDevice()->CreateShaderResourceView(d3d12Texture->GetID3D12Resource(), &srvDesc, srvCPUHandles[currentIndex]);
 
 				if (baseMip > 0)
@@ -399,7 +400,8 @@ namespace Daydream
 					}
 
 					// RTV heap allocation
-					device->GetRTVHeapAlloc().Alloc(&rtvHandles[currentIndex]);
+					const bool isRTVAllocated = device->GetRTVHeapAlloc().Alloc(&rtvHandles[currentIndex]);
+					DAYDREAM_CORE_CHECK(isRTVAllocated, "All RTV descriptors are in use!");
 					device->GetDevice()->CreateRenderTargetView(d3d12Texture->GetID3D12Resource(), &rtvDesc, rtvHandles[currentIndex]);
 				}
 			}

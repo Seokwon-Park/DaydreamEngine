@@ -10,4 +10,6 @@ namespace Daydream::GraphicsUtility::DirectX
 	DXGI_FORMAT ConvertToDSVFormat(RenderFormat _format);
 	DXGI_FORMAT ConvertToDepthSRVFormat(RenderFormat _format);
 	DXGI_FORMAT ConvertToStencilSRVFormat(RenderFormat _format);
+
+	String DescribeResult(HRESULT _result); // 로그에 쓸 실패 이유
 }

@@ -10,6 +10,7 @@ namespace Daydream
 		device = _device;
 
 		D3D11_SAMPLER_DESC desc = GraphicsUtility::DirectX11::ConvertToD3D11SamplerDesc(_desc);
-		device->GetDevice()->CreateSamplerState(&desc, sampler.GetAddressOf());
+		const HRESULT hr = device->GetDevice()->CreateSamplerState(&desc, sampler.GetAddressOf());
+		if (FAILED(hr)) device->ReportFailure("Could not create a sampler: " + GraphicsUtility::DirectX::DescribeResult(hr));
 	}
 }

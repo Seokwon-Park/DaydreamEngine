@@ -25,12 +25,11 @@ namespace Daydream
 		desc.type = TextureType::Texture2D;
 
 		UniquePtr<GPUTexture> gpuTexture = _device.CreateGPUTexture(desc);
+		if (gpuTexture == nullptr) return nullptr;
 		UniquePtr<Texture2D> texture2D = MakeUnique<Texture2D>(_device, Move(gpuTexture), _desc.sampler);
+		if (!texture2D->IsValid()) return nullptr;
 
-		if (_initialData)
-		{
-			_device.GetUploadQueue().UploadToTexture(*texture2D->GetGPUTexture(), _initialData);
-		}
+		if (_initialData && !_device.GetUploadQueue().UploadToTexture(*texture2D->GetGPUTexture(), _initialData)) return nullptr;
 
 		return texture2D;
 	}

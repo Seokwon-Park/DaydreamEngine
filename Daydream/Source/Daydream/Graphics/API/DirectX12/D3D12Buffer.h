@@ -12,6 +12,8 @@ namespace Daydream
 		D3D12GPUBuffer(D3D12RenderDevice* _device, const BufferDesc& _desc);
 		virtual ~D3D12GPUBuffer();
 
+		bool IsValid() const { return buffer != nullptr; } // 만들지 못했으면 false
+
 		void UpdateData(const void* _data, UInt32 _size) override;
 		bool ReadData(void* _outData, UInt32 _size) override;
 

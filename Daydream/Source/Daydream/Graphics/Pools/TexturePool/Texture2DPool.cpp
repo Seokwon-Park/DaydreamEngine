@@ -49,6 +49,7 @@ namespace Daydream
 			{
 				textureDesc.textureUsage = TextureUsage::ShaderResource | TextureUsage::RenderTarget;
 				resource.texture = Texture2D::Create(device, textureDesc);
+				if (resource.texture == nullptr) return {};
 
 				TextureViewDesc rtvDesc{};
 				rtvDesc.type = TextureViewType::RenderTarget;
@@ -57,6 +58,7 @@ namespace Daydream
 				rtvDesc.baseLayer = 0;
 				rtvDesc.layerCount = 1;
 				resource.renderTargetView = device.CreateTextureView(resource.texture.Get(), rtvDesc);
+				if (resource.renderTargetView == nullptr) return {};
 
 				//TextureViewDesc srvDesc{};
 				//srvDesc.type = TextureViewType::ShaderResource;
@@ -70,6 +72,7 @@ namespace Daydream
 			{
 				textureDesc.textureUsage = TextureUsage::ShaderResource | TextureUsage::DepthStencil;
 				resource.texture = Texture2D::Create(device, textureDesc);
+				if (resource.texture == nullptr) return {};
 
 				TextureViewDesc dsvDesc{};
 				dsvDesc.type = TextureViewType::DepthStencil;
@@ -79,6 +82,7 @@ namespace Daydream
 				dsvDesc.baseLayer = 0;
 				dsvDesc.layerCount = 1;
 				resource.depthStencilView = device.CreateTextureView(resource.texture.Get(), dsvDesc);
+				if (resource.depthStencilView == nullptr) return {};
 
 				//TextureViewDesc srvDesc{};
 				//srvDesc.type = TextureViewType::ShaderResource;

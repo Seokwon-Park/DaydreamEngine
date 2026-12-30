@@ -58,6 +58,12 @@ namespace Daydream
 			AddEngineComponents(components);
 
 			Editor editor(engine, consolePanel, components, settings, keepsSettings);
+			if (!editor.IsValid())
+			{
+				_report.reason = "the editor could not create what it draws the scene with";
+				DAYDREAM_ERROR("{}", _report.reason);
+				return StartFailed;
+			}
 			// 명령줄에서 고른 씬을 열 수 없으면 엉뚱한 화면으로 계속하지 않고 끝낸다
 			String error;
 			if (!_options.scenePath.IsEmpty() && !editor.OpenScene(_options.scenePath, error))

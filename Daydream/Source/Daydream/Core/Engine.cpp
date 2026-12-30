@@ -66,7 +66,7 @@ namespace Daydream
 		assetManager->LoadAssetMetadataFromDirectory("Resource");
 		if (!assetManager->CreateBuiltinAssets())
 		{
-			DAYDREAM_CORE_ERROR("Failed To Load The Engine Shaders!");
+			DAYDREAM_CORE_ERROR("Failed To Create The Shaders, Textures And Meshes Of The Engine!");
 			return false;
 		}
 

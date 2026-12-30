@@ -33,6 +33,9 @@ namespace Daydream
 		Editor(Engine& _engine, ConsolePanel& _consolePanel, const ComponentList& _components, const EditorSettings& _settings, bool _keepsSettings);
 		~Editor();
 
+		// 화면을 그리는 데 필요한 것을 만들지 못했으면 false. 그러면 지우기만 한다
+		bool IsValid() const { return sceneRenderer->IsValid(); }
+
 		Editor(const Editor&) = delete;
 		Editor& operator=(const Editor&) = delete;
 
