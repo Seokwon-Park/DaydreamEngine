@@ -80,3 +80,19 @@ echo { "do": "ListCommands" } | Build\Bin\Release\DaydreamRemote\DaydreamRemote.
 ```
 
 It prints one answer per line and stops at the first command that fails.
+
+### Use the editor from an AI app (MCP)
+An AI that can use a terminal can run `DaydreamRemote` as above. For an app without one, add it as an MCP server that the app starts:
+
+```json
+{
+  "mcpServers": {
+    "daydream": {
+      "command": "<engine folder>\\Build\\Bin\\Release\\DaydreamRemote\\DaydreamRemote.exe",
+      "args": ["--mcp"]
+    }
+  }
+}
+```
+
+It has two tools, `list_commands` and `run_commands`. `Capture` also returns the picture. The editor can be started before or after the app.

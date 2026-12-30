@@ -3,6 +3,7 @@
 
 #include "Base/Data/Json.h"
 #include "Base/IO/FileSystem.h"
+#include "McpServer.h"
 #include "RemoteEditor.h"
 
 namespace Daydream
@@ -18,6 +19,7 @@ namespace Daydream
 		{
 			String name{ RemoteEditor::DefaultName };
 			String scriptPath;   // 비어 있으면 표준 입력을 읽는다
+			bool isMcpServer = false;
 			bool isHelpRequested = false;
 		};
 
@@ -39,6 +41,7 @@ namespace Daydream
 				"                  Without it the commands are read from the standard input.\n"
 				"                  { \"do\": \"ListCommands\" } lists the commands\n"
 				"  --name <name>   The name given to the editor's --listen. DaydreamEditor if not given\n"
+				"  --mcp           Be an MCP server on the standard input and output, for an AI app that starts this program\n"
 				"  --help          Show this message\n"
 				"\n"
 				"The editor must allow it: File > Allow Connections, or --listen <name>.\n"
@@ -54,6 +57,7 @@ namespace Daydream
 			{
 				const StringView argument = _arguments[i];
 				if (argument == "--help") _outOptions.isHelpRequested = true;
+				else if (argument == "--mcp") _outOptions.isMcpServer = true;
 				else if (argument == "--name")
 				{
 					if (++i == _count)
@@ -75,6 +79,11 @@ namespace Daydream
 					return false;
 				}
 				else _outOptions.scriptPath = argument;
+			}
+			if (_outOptions.isMcpServer && !_outOptions.scriptPath.IsEmpty())
+			{
+				_outError = "--mcp gets the commands from the AI app and can't send a script";
+				return false;
 			}
 			return true;
 		}
@@ -151,6 +160,19 @@ namespace Daydream
 			StringView rest;
 			UInt32 lineNumber = 0;
 		};
+
+		// 입력이 닫히면 끝난다. 에디터가 없어도 시작하고, 도구를 부를 때 알려 준다
+		int RunMcpServer(const RemoteOptions& _options, const RemoteStreams& _streams)
+		{
+			McpServer server(_options.name);
+			String line;
+			String answer;
+			while (ReadInputLine(_streams.input, line))
+			{
+				if (server.Answer(line, answer)) Print(_streams.output, answer);
+			}
+			return 0;
+		}
 	}
 
 	int RunRemote(int _count, const char* const* _arguments, const RemoteStreams& _streams)
@@ -169,6 +191,8 @@ namespace Daydream
 			PrintUsage(_streams.output);
 			return 0;
 		}
+
+		if (options.isMcpServer) return RunMcpServer(options, _streams);
 
 		CommandSource source(_streams.input);
 		if (!options.scriptPath.IsEmpty() && !source.OpenScript(options.scriptPath, error)) return stop(CommandFailed, error);

@@ -1,6 +1,7 @@
 #include "DaydreamPCH.h"
 #include "Remote.h"
 
+#include <fcntl.h>
 #include <io.h>
 
 int main(int argc, char** argv)
@@ -9,6 +10,7 @@ int main(int argc, char** argv)
 	const UINT oldCodePage = GetConsoleOutputCP();
 	const bool isConsole = _isatty(_fileno(stdout)) != 0;
 	if (isConsole) SetConsoleOutputCP(CP_UTF8);
+	else _setmode(_fileno(stdout), _O_BINARY);   // 받는 프로그램에는 \r을 넣지 않는다
 
 	const int exitCode = Daydream::RunRemote(argc, argv, {});
 	if (isConsole) SetConsoleOutputCP(oldCodePage);

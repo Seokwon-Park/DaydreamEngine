@@ -1,88 +1,17 @@
 #define _CRT_SECURE_NO_WARNINGS   // tmpfile
 #include "DaydreamPCH.h"
 
-#include <atomic>
 #include <filesystem>
-#include <thread>
 
-#if defined(_WIN32)
-	#define NOMINMAX
-	#include <Windows.h>
-#else
-	#include <unistd.h>
-#endif
-
+#include "FakeEditor.h"
 #include "Remote.h"
-#include "Base/Data/Json.h"
 #include "Base/IO/FileSystem.h"
-#include "Base/IO/LocalServer.h"
 #include "TestFramework.h"
 
 using namespace Daydream;
 
 namespace
 {
-	String MakeName(const char* _test)
-	{
-#if defined(_WIN32)
-		return String(_test) + "-" + ToString(static_cast<UInt32>(GetCurrentProcessId()));
-#else
-		return String(_test) + "-" + ToString(static_cast<UInt32>(getpid()));
-#endif
-	}
-
-	// 에디터 대신 답하는 것. Fail은 실패하고, Quit은 답하지 않고 끊는다. 나머지는 성공한다
-	class FakeEditor
-	{
-	public:
-		explicit FakeEditor(const String& _name, bool _isFull = false) : isFull(_isFull)
-		{
-			String error;
-			CHECK(server.Open(_name, error));
-			thread = std::thread([this] { Run(); });
-		}
-
-		~FakeEditor() { Stop(); }
-
-		void Stop()
-		{
-			isStopping = true;
-			if (thread.joinable()) thread.join();
-		}
-
-		Array<String> commands;   // 받은 줄. Stop한 뒤에 본다
-	private:
-		void Run()
-		{
-			LocalConnection connection;
-			while (!isStopping)
-			{
-				if (!connection.IsOpen() && server.Accept(connection) && isFull)
-				{
-					connection.WriteLine(R"({"ok":false,"error":"there are 4 connections already"})");
-					connection.Close();
-				}
-				connection.Update();
-				String line;
-				while (connection.ReadLine(line)) Answer(connection, line);
-				std::this_thread::sleep_for(std::chrono::milliseconds(1));
-			}
-		}
-
-		void Answer(LocalConnection& _connection, const String& _line)
-		{
-			commands.Add(_line);
-			if (_line.Contains("Fail")) _connection.WriteLine(R"({"ok":false,"error":"it failed"})");
-			else if (_line.Contains("Quit")) _connection.Close();
-			else _connection.WriteLine(R"({"ok":true,"result":")" + ToString(commands.Size()) + "\"}");
-		}
-
-		LocalServer server;
-		bool isFull;
-		std::atomic<bool> isStopping = false;
-		std::thread thread;
-	};
-
 	struct RunResult
 	{
 		int exitCode = -1;
@@ -146,6 +75,7 @@ TEST(Remote, Options)
 	CHECK(Run({ "--name" }).error == "--name needs a value. Use --help to see the options\n");
 	CHECK(Run({ "--name", "a/b" }).exitCode == 2);
 	CHECK(Run({ "a.jsonl", "b.jsonl" }).exitCode == 2);
+	CHECK(Run({ "--mcp", "a.jsonl" }).exitCode == 2);
 
 	const String name = MakeName("RemoteNobody");
 	const RunResult nobody = Run({ "--name", name.CStr() });
@@ -226,4 +156,17 @@ TEST(Remote, Disconnect)
 		CHECK(result.exitCode == 3);
 		CHECK(result.error == "line 1: there are 4 connections already\n");
 	}
+}
+
+TEST(Remote, Mcp)
+{
+	// 에디터가 없어도 시작하고, 입력이 닫히면 끝난다
+	const RunResult result = Run({ "--mcp", "--name", "RemoteMcpNobody" },
+		"{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"initialize\",\"params\":{}}\r\n"
+		"{\"jsonrpc\":\"2.0\",\"method\":\"notifications/initialized\"}\n"
+		"{\"jsonrpc\":\"2.0\",\"id\":2,\"method\":\"tools/list\"}\n");
+	CHECK(result.exitCode == 0);
+	CHECK(result.error.IsEmpty());
+	CHECK(result.output.StartsWith("{\"jsonrpc\":\"2.0\",\"id\":1,\"result\":"));
+	CHECK(result.output.Contains("\n{\"jsonrpc\":\"2.0\",\"id\":2,\"result\":"));
 }

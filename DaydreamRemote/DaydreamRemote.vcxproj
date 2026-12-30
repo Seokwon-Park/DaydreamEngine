@@ -114,11 +114,13 @@
     </Manifest>
   </ItemDefinitionGroup>
   <ItemGroup>
+    <ClInclude Include="Source\McpServer.h" />
     <ClInclude Include="Source\Remote.h" />
     <ClInclude Include="Source\RemoteEditor.h" />
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="Source\Main.cpp" />
+    <ClCompile Include="Source\McpServer.cpp" />
     <ClCompile Include="Source\Remote.cpp" />
     <ClCompile Include="Source\RemoteEditor.cpp" />
   </ItemGroup>

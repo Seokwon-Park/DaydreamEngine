@@ -12,6 +12,9 @@
     </Filter>
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="Source\McpServer.h">
+      <Filter>Source</Filter>
+    </ClInclude>
     <ClInclude Include="Source\Remote.h">
       <Filter>Source</Filter>
     </ClInclude>
@@ -21,6 +24,9 @@
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="Source\Main.cpp">
+      <Filter>Source</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\McpServer.cpp">
       <Filter>Source</Filter>
     </ClCompile>
     <ClCompile Include="Source\Remote.cpp">

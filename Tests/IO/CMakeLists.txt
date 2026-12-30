@@ -21,8 +21,10 @@ add_executable(IOTests
 	Source/PngTests.cpp
 	Source/LocalConnectionTests.cpp
 	Source/RemoteTests.cpp
+	Source/McpServerTests.cpp
 	${DREAMTL}/Tests/Source/main.cpp
 	${ROOT}/DaydreamEditor/Source/FileList.cpp
+	${ROOT}/DaydreamRemote/Source/McpServer.cpp
 	${ROOT}/DaydreamRemote/Source/Remote.cpp
 	${ROOT}/DaydreamRemote/Source/RemoteEditor.cpp
 	${SOURCE}/Base/StringID.cpp
