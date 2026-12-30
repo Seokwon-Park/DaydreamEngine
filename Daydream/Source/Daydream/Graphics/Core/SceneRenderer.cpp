@@ -191,6 +191,26 @@ namespace Daydream
 			renderGraph->WriteDepthStencil(skyboxPass, gbufferDepthHandle, AttachmentLoadOp::Load);
 		}
 
+		// Grid. Blends over everything above, and the scene's depth hides what is behind objects.
+		if (_sceneData.isGridVisible)
+		{
+			RenderPassDesc gridPassDesc{};
+			gridPassDesc.psoDesc.InitWithShaderPipeline(assetManager.GetAsset<ShaderPipeline>(AssetDefaults::GridPipelineHandle));
+			RenderGraphPassHandle gridPass = renderGraph->AddRenderPass("GridPass", gridPassDesc);
+			renderGraph->Write(gridPass, resultHandle, AttachmentLoadOp::Load);
+			renderGraph->WriteDepthStencil(gridPass, gbufferDepthHandle, AttachmentLoadOp::Load);
+		}
+
+		// World axes. Added after the grid, so they cover its lines.
+		if (_sceneData.isAxisVisible)
+		{
+			RenderPassDesc axisPassDesc{};
+			axisPassDesc.psoDesc.InitWithShaderPipeline(assetManager.GetAsset<ShaderPipeline>(AssetDefaults::AxisPipelineHandle));
+			RenderGraphPassHandle axisPass = renderGraph->AddRenderPass("AxisPass", axisPassDesc);
+			renderGraph->Write(axisPass, resultHandle, AttachmentLoadOp::Load);
+			renderGraph->WriteDepthStencil(axisPass, gbufferDepthHandle, AttachmentLoadOp::Load);
+		}
+
 		renderGraph->Compile();
 		renderGraph->Execute(_recorder);
 

@@ -58,16 +58,13 @@ namespace Daydream
 			AddEngineComponents(components);
 
 			Editor editor(engine, consolePanel, components, settings, keepsSettings);
-			// 기본 씬을 열 수 없으면 새 씬으로 시작한다. 명령줄에서 고른 씬이면 엉뚱한 화면으로 계속하지 않고 끝낸다
+			// 명령줄에서 고른 씬을 열 수 없으면 엉뚱한 화면으로 계속하지 않고 끝낸다
 			String error;
-			if (!editor.OpenScene(_options.scenePath.IsEmpty() ? Path("Asset/Scene/Main.ddscene") : Path(_options.scenePath), error))
+			if (!_options.scenePath.IsEmpty() && !editor.OpenScene(_options.scenePath, error))
 			{
 				DAYDREAM_ERROR("Could not open the scene. {0}", error);
-				if (!_options.scenePath.IsEmpty())
-				{
-					_report.reason = error;
-					return StartFailed;
-				}
+				_report.reason = error;
+				return StartFailed;
 			}
 			if (!_options.listenName.IsEmpty() && !editor.Listen(_options.listenName, error))
 			{

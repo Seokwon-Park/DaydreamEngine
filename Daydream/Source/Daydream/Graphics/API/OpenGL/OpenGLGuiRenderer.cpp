@@ -30,8 +30,5 @@ namespace Daydream
 	void OpenGLGuiRenderer::Render(RenderCommandList* _activeCommandList, const Reverie::DrawData& _drawData, UInt32 _target)
 	{
 		renderer->Render(_drawData);
-
-		// 엔진의 파이프라인은 블렌딩을 정하지 않으므로, 켜 둔 채로 두면 다음 프레임의 장면에 섞인다
-		glDisable(GL_BLEND);
 	}
 }

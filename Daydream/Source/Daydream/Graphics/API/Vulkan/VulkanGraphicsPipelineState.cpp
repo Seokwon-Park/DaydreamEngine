@@ -26,7 +26,7 @@ namespace Daydream
 		default:
 			break;
 		}
-		DAYDREAM_CORE_ASSERT(false, "Wrong type")
+		DAYDREAM_CORE_ASSERT(false, "Wrong type");
 			return {};
 	}
 
@@ -153,18 +153,7 @@ namespace Daydream
 		multisampling.alphaToCoverageEnable = VK_FALSE; // Optional
 		multisampling.alphaToOneEnable = VK_FALSE; // Optional
 
-		vk::PipelineColorBlendAttachmentState colorBlendAttachment{};
-		colorBlendAttachment.colorWriteMask = vk::ColorComponentFlagBits::eR
-			| vk::ColorComponentFlagBits::eG
-			| vk::ColorComponentFlagBits::eB
-			| vk::ColorComponentFlagBits::eA;
-		colorBlendAttachment.blendEnable = VK_FALSE;
-		//colorBlendAttachment.srcColorBlendFactor = vk::BlendFactor::eOne; // Optional
-		//colorBlendAttachment.dstColorBlendFactor = vk::BlendFactor::eZero; // Optional
-		//colorBlendAttachment.colorBlendOp = vk::BlendOp::eAdd; // Optional
-		//colorBlendAttachment.srcAlphaBlendFactor = vk::BlendFactor::eOne; // Optional
-		//colorBlendAttachment.dstAlphaBlendFactor = vk::BlendFactor::eZero; // Optional
-		//colorBlendAttachment.alphaBlendOp = vk::BlendOp::eAdd; // Optional
+		vk::PipelineColorBlendAttachmentState colorBlendAttachment = GraphicsUtility::Vulkan::ConvertToVkBlendAttachmentState(_desc.blendState);
 
 		UInt32 colorAttachmentCount = (UInt32)desc.renderTargetFormats.Size();
 

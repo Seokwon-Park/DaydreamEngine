@@ -695,4 +695,22 @@ namespace Daydream::GraphicsUtility::Vulkan
 		return dssCreateInfo;
 	}
 
+	vk::PipelineColorBlendAttachmentState ConvertToVkBlendAttachmentState(const BlendStateDesc& _desc)
+	{
+		vk::PipelineColorBlendAttachmentState state{};
+		state.blendEnable = _desc.mode == BlendMode::Alpha;
+		state.srcColorBlendFactor = vk::BlendFactor::eSrcAlpha;
+		state.dstColorBlendFactor = vk::BlendFactor::eOneMinusSrcAlpha;
+		state.colorBlendOp = vk::BlendOp::eAdd;
+		state.srcAlphaBlendFactor = vk::BlendFactor::eOne;
+		state.dstAlphaBlendFactor = vk::BlendFactor::eOneMinusSrcAlpha;
+		state.alphaBlendOp = vk::BlendOp::eAdd;
+		state.colorWriteMask = vk::ColorComponentFlagBits::eR
+			| vk::ColorComponentFlagBits::eG
+			| vk::ColorComponentFlagBits::eB
+			| vk::ColorComponentFlagBits::eA;
+
+		return state;
+	}
+
 }

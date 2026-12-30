@@ -7,6 +7,7 @@
 #include "Daydream/Graphics/Resources/Buffer.h"
 #include "Daydream/Graphics/Resources/Sampler.h"
 #include "Daydream/Graphics/States/RasterizerState.h"
+#include "Daydream/Graphics/States/BlendState.h"
 #include "Daydream/Graphics/States/DepthStencilState.h"
 #include "D3D12MemAlloc.h"
 
@@ -40,4 +41,5 @@ namespace Daydream::GraphicsUtility::DirectX12
 	D3D12_SAMPLER_DESC ConvertToD3D12SamplerDesc(const SamplerDesc& _desc);
 	D3D12_RASTERIZER_DESC ConvertToD3D12RasterizerDesc(const RasterizerStateDesc& _desc);
 	D3D12_DEPTH_STENCIL_DESC ConvertToD3D12DepthStencilDesc(const DepthStencilStateDesc& _desc);
+	D3D12_BLEND_DESC ConvertToD3D12BlendDesc(const BlendStateDesc& _desc);
 }

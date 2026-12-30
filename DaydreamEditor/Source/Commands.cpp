@@ -37,6 +37,63 @@ namespace Daydream
 			Fail(_outError, "the entity has no " + type->name);
 			return nullptr;
 		}
+
+		// "Box 12"를 "Box"와 12로 나눈다. 번호가 없으면 1
+		StringView SplitNumber(StringView _name, UInt32& _outNumber)
+		{
+			UInt32 begin = _name.Size();
+			while (begin > 0 && _name[begin - 1] >= '0' && _name[begin - 1] <= '9') begin--;
+
+			_outNumber = 1;
+			const UInt32 count = _name.Size() - begin;
+			if (count == 0 || count > 9 || begin < 2 || _name[begin - 1] != ' ' || _name[begin] == '0') return _name;
+
+			_outNumber = 0;
+			for (UInt32 i = begin; i < _name.Size(); i++) _outNumber = _outNumber * 10 + (_name[i] - '0');
+			return _name.Left(begin - 1);
+		}
+
+		// 형제 중에 "Box"와 "Box 4"가 있으면 "Box 5"
+		String MakeCopyName(const Scene& _scene, Entity _entity)
+		{
+			const NameComponent* name = _scene.store.Find<NameComponent>(_entity);
+			if (name == nullptr || name->name.IsEmpty()) return "";
+
+			UInt32 number = 1;
+			const StringView base = SplitNumber(name->name, number);
+			const HierarchyComponent* parent = _scene.store.Find<HierarchyComponent>(GetParent(_scene, _entity));
+			for (Entity sibling : parent != nullptr ? parent->children : _scene.rootEntities)
+			{
+				const NameComponent* other = _scene.store.Find<NameComponent>(sibling);
+				UInt32 otherNumber = 1;
+				if (other != nullptr && SplitNumber(other->name, otherNumber) == base && otherNumber > number) number = otherNumber;
+			}
+			return String(base) + " " + ToString(number + 1);
+		}
+
+		// 자식까지 복사해서 _parent의 마지막 자식으로 둔다. 실행 취소처럼 씬 파일에 저장되는 것만 복사한다. 실패하면 null
+		Entity CopyEntity(SceneEdit& _edit, const Workspace& _workspace, Entity _entity, Entity _parent, String& _outError)
+		{
+			const Scene& scene = _workspace.GetScene();
+			const Entity copy = _edit.Create();
+			Scene& changedScene = _edit.Change(copy);
+			SetParent(changedScene, copy, _parent);
+
+			DataValue data = WriteEntity(scene, _entity, _workspace.GetComponents());
+			data.Set("id", GetId(scene, copy).ToString());
+			if (!ReadEntity(data, _workspace.GetComponents(), changedScene, _outError))
+			{
+				_outError = "cannot copy " + GetDisplayName(scene, _entity) + ": " + _outError;
+				return {};
+			}
+
+			const Array<Entity> children = scene.store.Find<HierarchyComponent>(_entity)->children;   // 엔티티를 만들면 주소가 바뀔 수 있다
+			for (Entity child : children)
+			{
+				if (CopyEntity(_edit, _workspace, child, copy, _outError).IsNull()) return {};
+			}
+			return copy;
+		}
 	}
 
 	EntityId CreateEntity(Workspace& _workspace, const String& _name, EntityId _parent, String& _outError)
@@ -72,6 +129,26 @@ namespace Daydream
 		edit.Destroy(entity);
 		edit.Finish();
 		return true;
+	}
+
+	EntityId DuplicateEntity(Workspace& _workspace, EntityId _entity, String& _outError)
+	{
+		const Entity entity = Find(_workspace, _entity, _outError);
+		if (entity.IsNull()) return {};
+
+		const Scene& scene = _workspace.GetScene();
+		const String name = MakeCopyName(scene, entity);
+		SceneEdit edit(_workspace, "Duplicate Entity");
+		const Entity copy = CopyEntity(edit, _workspace, entity, GetParent(scene, entity), _outError);
+		if (copy.IsNull()) return {};
+
+		Scene& changedScene = edit.Change(copy);
+		if (!name.IsEmpty()) changedScene.store.Set(copy, NameComponent{ name });
+		SetParent(changedScene, copy, GetParent(scene, entity), GetSiblingIndex(scene, entity) + 1);
+		const EntityId id = GetId(scene, copy);
+		_workspace.Select(id);
+		edit.Finish();
+		return id;
 	}
 
 	bool SetParent(Workspace& _workspace, EntityId _entity, EntityId _parent, String& _outError)
@@ -160,6 +237,20 @@ namespace Daydream
 		const ComponentType* type = _workspace.GetComponents().Find(_component);
 		SceneEdit edit(_workspace, "Add " + type->name);
 		type->add(edit.Change(entity).store, entity);
+		edit.Finish();
+		return true;
+	}
+
+	bool RemoveComponent(Workspace& _workspace, EntityId _entity, StringView _component, String& _outError)
+	{
+		const Entity entity = Find(_workspace, _entity, _outError);
+		if (entity.IsNull()) return false;
+		const ComponentType* type = FindOwnType(_workspace, entity, _component, _outError);
+		if (type == nullptr) return false;
+		if (type->isRequired) return Fail(_outError, "every entity needs a " + type->name);
+
+		SceneEdit edit(_workspace, "Remove " + type->name);
+		type->remove(edit.Change(entity).store, entity);
 		edit.Finish();
 		return true;
 	}

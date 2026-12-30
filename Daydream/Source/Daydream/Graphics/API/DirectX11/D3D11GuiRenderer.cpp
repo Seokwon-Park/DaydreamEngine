@@ -16,8 +16,6 @@ namespace Daydream
 	{
 		renderer->Render(_drawData);
 
-		// 엔진의 파이프라인은 블렌딩을 정하지 않으므로, 남겨 두면 다음 프레임의 장면에 섞인다
-		device->GetContext()->OMSetBlendState(nullptr, nullptr, 0xffffffff);
 		// 그린 텍스처를 붙여 둔 채로 두면 다음 프레임에 렌더 타겟으로 쓸 수 없다
 		ID3D11ShaderResourceView* nullView = nullptr;
 		device->GetContext()->PSSetShaderResources(0, 1, &nullView);

@@ -21,7 +21,7 @@ namespace Daydream
 		{
 			Int32 code = 0;
 			String message;
-			DataValue data;
+			DataValue data = {};
 		};
 
 		bool Run(const String& _method, const DataValue& _params, DataValue& _outResult, Error& _outError);

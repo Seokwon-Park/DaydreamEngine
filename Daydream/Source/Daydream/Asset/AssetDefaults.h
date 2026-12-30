@@ -34,5 +34,7 @@ namespace Daydream
         static const AssetHandle ForwardPipelineHandle;
         static const AssetHandle TexturePreviewPipelineHandle;
         static const AssetHandle TextureRangePipelineHandle;
+        static const AssetHandle GridPipelineHandle;
+        static const AssetHandle AxisPipelineHandle;
     };
 }

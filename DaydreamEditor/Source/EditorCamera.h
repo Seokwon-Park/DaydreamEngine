@@ -4,6 +4,19 @@
 
 namespace Daydream
 {
+	struct CameraSpeed
+	{
+		static constexpr Float32 MinRotation = 0.01f;
+		static constexpr Float32 MaxRotation = 1.0f;
+		static constexpr Float32 MinMovement = 0.01f;
+		static constexpr Float32 MaxMovement = 1000.0f;
+
+		Float32 rotation = 0.15f;   // 마우스가 1픽셀 움직일 때 도는 각도. 도
+		Float32 movement = 1.0f;    // 1초에 움직이는 거리
+
+		bool operator==(const CameraSpeed& _other) const { return rotation == _other.rotation && movement == _other.movement; }
+	};
+
 	class EditorCamera
 	{
 	public:
@@ -38,6 +51,8 @@ namespace Daydream
 		inline Vector3 GetRotation() const { return transform.rotation; }
 
 		void UpdateAspectRatio(UInt32 _width, UInt32 _height);
+		const CameraSpeed& GetSpeed() const { return speed; }
+		void SetSpeed(const CameraSpeed& _speed) { speed = _speed; }
 		void SetProjectionType(ProjectionType _type) { projectionType = _type; }
 
 		inline const Transform& GetTransform() const { return transform; }
@@ -74,8 +89,7 @@ namespace Daydream
 		Vector2 mouseDelta = Vector2(0, 0);
 		Vector2 prevMousePos = Vector2(0, 0);
 
-		float rotationSpeed = 1.0f;
-		float moveSpeed = 0.01f;
+		CameraSpeed speed;
 		bool isDragging = false;
 	};
 }

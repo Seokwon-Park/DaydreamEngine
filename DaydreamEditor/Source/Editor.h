@@ -38,7 +38,7 @@ namespace Daydream
 
 		// 실패하면 이유를 _error에 넣고 false를 돌려준다. 열려 있던 씬은 그대로다. 저장하지 않은 변경은 묻지 않고 버린다
 		bool OpenScene(const Path& _path, String& _error);
-		void NewScene();   // 빛과 하늘만 있는 씬
+		void NewScene();   // 빈 씬. 처음 켜면 이것이 열려 있다
 		void Exit();       // 저장하지 않은 변경이 있으면 먼저 묻는다
 
 		// 다른 프로그램이 이 이름으로 연결해서 명령을 보낼 수 있게 한다
@@ -79,6 +79,7 @@ namespace Daydream
 		void SetDefaultDockLayout(Reverie::Context& _gui);
 		void DrawMenuBar(Reverie::Context& _gui);
 		void DrawTestWindow(Reverie::Context& _gui);
+		void DrawSettingsWindow(Reverie::Context& _gui);
 
 		DaydreamWindow& window;
 		Renderer& renderer;
@@ -89,6 +90,9 @@ namespace Daydream
 		Function<void()> requestExit;   // 물을 것을 다 물은 뒤에 부른다
 
 		bool isTestOpen = true;
+		bool isSettingsOpen = false;   // 켤 때는 언제나 닫혀 있다
+		bool isGridVisible = true;
+		bool isAxisVisible = true;
 		bool keepsSettings = false;
 		EditorSettings savedSettings;       // 파일에 있는 것
 		Optional<SavedCamera> startCamera;  // 지난번에 보던 자리. 처음 여는 씬이 그때의 씬이면 쓴다

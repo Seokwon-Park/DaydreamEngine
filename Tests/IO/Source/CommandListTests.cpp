@@ -187,6 +187,13 @@ TEST(SceneCommands, Edit)
 	CHECK(!test.result.Contains("parent"));
 	CHECK(test.result.Find("components").Has("SpotLight"));
 
+	CHECK(test.RunOn(child, "DuplicateEntity"));
+	const String copy = test.result.Find("entity").AsString();
+	CHECK(test.RunOn(copy, "RemoveComponent", R"({ "component": "SpotLight" })"));
+	CHECK(test.RunOn(copy, "GetEntity"));
+	CHECK(test.result.Find("name").AsString() == "Lamp 2");
+	CHECK(!test.result.Find("components").Has("SpotLight"));
+
 	CHECK(test.RunOn(parent, "Select"));
 	CHECK(test.workspace.GetSelection().ToString() == parent);
 	CHECK(test.Run("Select"));
@@ -371,6 +378,9 @@ TEST(SceneCommands, ListComponents)
 	CHECK(FindNamed(light.Find("fields"), "intensity").Find("type").AsString() == "Float");
 	CHECK(FindNamed(light.Find("fields"), "intensity").Has("min"));
 	CHECK(!FindNamed(light.Find("fields"), "color").Has("min"));
+
+	CHECK(FindNamed(test.result, "Transform").Find("isRequired").AsBool());
+	CHECK(!light.Contains("isRequired"));
 
 	// 알려 준 기본값을 그대로 다시 넣을 수 있다
 	const DataValue components = test.result;

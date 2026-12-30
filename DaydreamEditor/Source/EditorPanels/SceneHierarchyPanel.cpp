@@ -1,5 +1,8 @@
 #include "SceneHierarchyPanel.h"
 
+#include <algorithm>
+
+#include "NameField.h"
 #include "../Commands.h"
 
 #include "ReverieGUI/ReverieGUI.h"
@@ -28,11 +31,17 @@ namespace Daydream
 	void SceneHierarchyPanel::OnGuiRender(Reverie::Context& _gui)
 	{
 		const Reverie::WindowScope window(_gui, "Scene Hierarchy", { .rect = { 20.0f, 80.0f, 300.0f, 380.0f }, .minSize = { 200.0f, 160.0f } });
-		if (!window) return;
+		if (!window)
+		{
+			isRenameRequested = false;
+			return;
+		}
 
 		(void)Reverie::InputText(_gui, "##Search", searchQuery, { .hint = "Search" });
 		Reverie::Tooltip(_gui, "Search for entities by name.");
 		DrawTree(_gui);
+		OpenRename(_gui);
+		DrawRename(_gui);
 		DrawMenu(_gui);
 
 		if (parentChange)
@@ -47,6 +56,7 @@ namespace Daydream
 	{
 		const Reverie::Theme& theme = _gui.GetTheme();
 		const Reverie::WidgetId listId = _gui.GetId("Entities");
+		listNode = listId;
 		const Reverie::ScrollScope list(_gui, "Entities", { .padding = Reverie::Padding::All(1.0f), .style = { .background = theme.field, .border = theme.border, .rounding = theme.rounding } });
 
 		// 빈 곳에서 받는 것은 줄보다 먼저 부른다. 그래야 줄 위에서는 줄이 대신 받는다
@@ -65,6 +75,7 @@ namespace Daydream
 			parentChange = ParentChange{ dropped->entity, {} };
 		}
 
+		if (isRenameRequested) ExpandParents(_gui);
 		rows.Clear();
 		selectedRow = -1;
 		if (searchQuery.empty())
@@ -127,6 +138,7 @@ namespace Daydream
 		const EntityId id = GetId(scene, entity);
 		const String label = GetLabel(scene, entity);
 		const Reverie::TreeScope node(_gui, ToStdView(label), { .selected = id == workspace.GetSelection(), .leaf = _row.isLeaf, .depth = _row.depth, .parentRow = _row.parent });
+		if (id == workspace.GetSelection()) selectedNode = node.GetId();
 		Reverie::DragSource(_gui, EntityDrag{ id }, ToStdView(label));
 
 		const auto canBeChild = [&scene, entity](const EntityDrag& _drag)
@@ -162,6 +174,63 @@ namespace Daydream
 		menuNode = _node;
 	}
 
+	void SceneHierarchyPanel::ExpandParents(Reverie::Context& _gui)
+	{
+		const Scene& scene = workspace.GetScene();
+		for (Entity parent = GetParent(scene, FindEntity(scene, workspace.GetSelection())); !parent.IsNull(); parent = GetParent(scene, parent))
+		{
+			_gui.SetExpanded(_gui.GetId(ToStdView(GetIdLabel(GetId(scene, parent)))), true);
+		}
+	}
+
+	void SceneHierarchyPanel::OpenRename(Reverie::Context& _gui)
+	{
+		if (!isRenameRequested) return;
+		renamedEntity = workspace.GetSelection();
+		if (renamedEntity.IsNull())
+		{
+			isRenameRequested = false;
+			return;
+		}
+		if (selectedRow < 0)
+		{
+			searchQuery.clear();   // 찾은 것 가운데 없다. 다음 프레임에 줄이 생긴다
+			return;
+		}
+
+		const std::optional<Reverie::LayoutRect> row = _gui.GetLayoutRect(selectedNode);
+		const std::optional<Reverie::LayoutRect> list = _gui.GetLayoutRect(listNode);
+		if (!row || !list) return;   // 방금 펼쳐서 아직 자리가 없다
+		isRenameRequested = false;
+
+		// 글자가 줄의 글자 위에 겹치게 놓는다. 줄이 가려져 있으면 목록의 끝에 놓는다
+		const Reverie::Theme& theme = _gui.GetTheme();
+		const float x = row->rect.x + theme.indent * static_cast<float>(rows[selectedRow].depth + 1) - theme.paddingX * 0.5f - theme.borderThickness;
+		const float y = std::clamp(row->rect.y, list->rect.y, std::max(list->rect.y, list->rect.Bottom() - row->rect.h));
+		renameWidth = std::max(120.0f, row->rect.Right() - x);
+		_gui.OpenPopup(_gui.GetId("Rename"), { x, y - 4.0f, 0.0f, 0.0f });
+		shouldFocusRename = true;
+	}
+
+	void SceneHierarchyPanel::DrawRename(Reverie::Context& _gui)
+	{
+		const Reverie::PopupScope popup(_gui, "Rename", { .minWidth = renameWidth, .padding = Reverie::Padding::All(0.0f) });
+		if (!popup) return;
+
+		const Reverie::WidgetId field = _gui.GetId("##Name");
+		if (shouldFocusRename)
+		{
+			_gui.SetFocus(field);
+			shouldFocusRename = false;
+		}
+		(void)DrawNameField(_gui, "##Name", workspace, renamedEntity);
+		if (_gui.IsEditing(field)) return;
+
+		// Enter나 Esc를 눌렀다. 방향키가 이 줄부터 이어지게 한다
+		_gui.CloseAllPopups();
+		_gui.SetFocus(selectedNode);
+	}
+
 	void SceneHierarchyPanel::DrawMenu(Reverie::Context& _gui)
 	{
 		if (shouldOpenMenu)
@@ -187,11 +256,9 @@ namespace Daydream
 		arguments.Set("parent", menuEntity.ToString());
 		if (commandMenu.DrawItem(_gui, "CreateEntity", "Create Child Entity", arguments)) _gui.SetExpanded(menuNode, true);
 		Reverie::Separator(_gui);
-		// TODO: 엔티티 복제 기능
-		(void)Reverie::MenuItem(_gui, "Duplicate", { .enabled = false });
-		commandMenu.DrawItem(_gui, "DeleteEntity");   // 우클릭하면 그 엔티티가 선택되므로 선택한 것을 지운다
-		Reverie::Separator(_gui);
-		// TODO: 이름 변경 기능
-		(void)Reverie::MenuItem(_gui, "Rename", { .shortcut = "F2", .enabled = false });
+		// 우클릭하면 그 엔티티가 선택된다. 셋 다 선택한 것에 한다
+		commandMenu.DrawItem(_gui, "StartRenaming");
+		commandMenu.DrawItem(_gui, "DuplicateEntity");
+		commandMenu.DrawItem(_gui, "DeleteEntity");
 	}
 }

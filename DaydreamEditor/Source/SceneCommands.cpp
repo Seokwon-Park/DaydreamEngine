@@ -84,6 +84,7 @@ namespace Daydream
 				DataValue component;
 				component.Set("name", type.name);
 				if (!type.group.IsEmpty()) component.Set("group", type.group);
+				if (type.isRequired) component.Set("isRequired", true);
 				component.Set("fields", Move(fields));
 				result.Add(Move(component));
 			}
@@ -130,7 +131,7 @@ namespace Daydream
 					return true;
 				})
 				.ReadOnly()
-				.Description("List the components an entity can have and their fields. An entity can have only one component of a group.");
+				.Description("List the components an entity can have and their fields. An entity can have only one component of a group. Those with isRequired are on every entity and can't be removed.");
 		}
 
 		// 하나라도 실패하면 모두 취소한다. 그때는 안에서 붙인 이름도 없어진다
@@ -234,6 +235,16 @@ namespace Daydream
 				.EditsScene()
 				.Description("Delete an entity and its children.");
 
+			_commands.Add("DuplicateEntity", [&_workspace](CommandCall& _call)
+				{
+					return ReturnEntity(_call, DuplicateEntity(_workspace, _call.GetEntity("entity"), _call.error));
+				})
+				.Label("Duplicate")
+				.Shortcut("Ctrl+D")
+				.Parameter("entity", ParameterType::Entity)
+				.EditsScene()
+				.Description("Copy an entity and its children, put the copy after it and select it. The copy of \"Box\" is named \"Box 2\".");
+
 			_commands.Add("SetParent", [&_workspace](CommandCall& _call)
 				{
 					return SetParent(_workspace, _call.GetEntity("entity"), _call.GetEntity("parent"), _call.error);
@@ -278,6 +289,15 @@ namespace Daydream
 				.Parameter("component", ParameterType::String)
 				.EditsScene()
 				.Description("Add a component with its default values.");
+
+			_commands.Add("RemoveComponent", [&_workspace](CommandCall& _call)
+				{
+					return RemoveComponent(_workspace, _call.GetEntity("entity"), _call.GetString("component"), _call.error);
+				})
+				.Parameter("entity", ParameterType::Entity)
+				.Parameter("component", ParameterType::String)
+				.EditsScene()
+				.Description("Remove a component.");
 
 			_commands.Add("ReplaceComponent", [&_workspace](CommandCall& _call)
 				{

@@ -372,11 +372,11 @@ namespace Daydream
 		depthDisableDesc.depthEnable = false;
 		depthDisableDesc.depthWriteEnable = false;
 
-		// 스카이박스 전용
-		DepthStencilStateDesc skyboxDssDesc{};
-		skyboxDssDesc.depthEnable = true;
-		skyboxDssDesc.depthWriteEnable = false;
-		skyboxDssDesc.depthFunc = CompareFunction::LessEqual;
+		// 스카이박스, 그리드, 축. 이미 그린 것에 가려지기만 한다
+		DepthStencilStateDesc depthReadOnlyDesc{};
+		depthReadOnlyDesc.depthEnable = true;
+		depthReadOnlyDesc.depthWriteEnable = false;
+		depthReadOnlyDesc.depthFunc = CompareFunction::LessEqual;
 
 		ShaderPipelineDesc desc{};
 		auto ResetDesc = [&]() {
@@ -436,7 +436,7 @@ namespace Daydream
 		ResetDesc();
 		desc.shader = GetAssetByPath<ShaderFile>(defaultShaderPath / "Cubemap.hlsl");
 		desc.rasterizerState = cubemapRastDesc;
-		desc.depthStencilState = skyboxDssDesc;
+		desc.depthStencilState = depthReadOnlyDesc;
 		assetPathMap["EnvironmentPipeline"] = AssetDefaults::EnvironmentPipelineHandle;
 		loadedAssetCache[AssetDefaults::EnvironmentPipelineHandle] = ShaderPipeline::Create(desc);
 
@@ -483,6 +483,22 @@ namespace Daydream
 		desc.depthStencilState = depthDisableDesc;
 		assetPathMap["TextureRangePipeline"] = AssetDefaults::TextureRangePipelineHandle;
 		loadedAssetCache[AssetDefaults::TextureRangePipelineHandle] = ShaderPipeline::Create(desc);
+
+		// [14] Grid
+		ResetDesc();
+		desc.shader = GetAssetByPath<ShaderFile>(defaultShaderPath / "Grid.hlsl");
+		desc.depthStencilState = depthReadOnlyDesc;
+		desc.blendState.mode = BlendMode::Alpha;
+		assetPathMap["GridPipeline"] = AssetDefaults::GridPipelineHandle;
+		loadedAssetCache[AssetDefaults::GridPipelineHandle] = ShaderPipeline::Create(desc);
+
+		// [15] Axis
+		ResetDesc();
+		desc.shader = GetAssetByPath<ShaderFile>(defaultShaderPath / "Axis.hlsl");
+		desc.depthStencilState = depthReadOnlyDesc;
+		desc.blendState.mode = BlendMode::Alpha;
+		assetPathMap["AxisPipeline"] = AssetDefaults::AxisPipelineHandle;
+		loadedAssetCache[AssetDefaults::AxisPipelineHandle] = ShaderPipeline::Create(desc);
 	}
 
 	void AssetManager::ProcessDirectory(const Path& _directoryPath, bool _isRecursive)

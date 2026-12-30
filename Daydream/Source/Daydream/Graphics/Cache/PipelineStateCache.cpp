@@ -36,8 +36,8 @@ namespace Daydream
 
 		void AddToHash(DescHasher& _hasher, const BlendStateDesc& _desc)
 		{
-			const auto& [temp] = _desc;
-			_hasher.Add(temp);
+			const auto& [mode] = _desc;
+			_hasher.Add(mode);
 		}
 	}
 

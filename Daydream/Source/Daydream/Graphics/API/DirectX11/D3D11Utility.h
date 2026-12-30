@@ -5,6 +5,7 @@
 #include "Daydream/Graphics/Utility/GraphicsUtility.h"
 
 #include "Daydream/Graphics/States/RasterizerState.h"
+#include "Daydream/Graphics/States/BlendState.h"
 #include "Daydream/Graphics/States/DepthStencilState.h"
 #include "Daydream/Graphics/Resources/Buffer.h"
 #include "Daydream/Graphics/Resources/Sampler.h"
@@ -32,6 +33,7 @@ namespace Daydream::GraphicsUtility::DirectX11
 	D3D11_SAMPLER_DESC ConvertToD3D11SamplerDesc(const SamplerDesc& _desc);
 	D3D11_RASTERIZER_DESC ConvertToD3D11RasterizerDesc(const RasterizerStateDesc& _desc);
 	D3D11_DEPTH_STENCIL_DESC ConvertToD3D11DepthStencilDesc(const DepthStencilStateDesc& _desc);
+	D3D11_BLEND_DESC ConvertToD3D11BlendDesc(const BlendStateDesc& _desc);
 
 	
 }

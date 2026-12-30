@@ -77,7 +77,7 @@ namespace Daydream
 				return true;
 			})
 			.OptionalParameter("discardChanges", ParameterType::Bool, "Without it the command fails if there are unsaved changes.")
-			.Description("Start a scene with only a light and a sky.");
+			.Description("Start an empty scene. Models are black in it until there is a light, like a DirectionalLight, or a Sky.");
 		commands.Add("OpenScene", [this, canDiscard](CommandCall& _call)
 			{
 				return canDiscard(_call) && OpenScene(_call.GetString("path"), _call.error);
@@ -146,6 +146,12 @@ namespace Daydream
 			.ReadOnly()
 			.Description("Draw this many frames before the next command.");
 
+		commands.Add("StartRenaming", [this] { sceneHierarchyPanel->StartRenaming(); })
+			.Label("Rename")
+			.Shortcut("F2")
+			.EnabledIf([this] { return !workspace.GetSelection().IsNull(); })
+			.OnlyForPerson();
+
 		commands.Add("ShowRenderGraph", [this] { renderGraphPanel->SetOpen(!renderGraphPanel->IsOpen()); })
 			.Label("Render Graph")
 			.CheckedIf([this] { return renderGraphPanel->IsOpen(); })
@@ -154,6 +160,18 @@ namespace Daydream
 			.Label("Test")
 			.CheckedIf([this] { return isTestOpen; })
 			.Description("Show or hide the Test window with the frame rate and the shadow map.");
+		commands.Add("ShowSettings", [this] { isSettingsOpen = !isSettingsOpen; })
+			.Label("Settings")
+			.CheckedIf([this] { return isSettingsOpen; })
+			.Description("Show or hide the Settings window with the speed of the camera.");
+		commands.Add("ShowGrid", [this] { isGridVisible = !isGridVisible; })
+			.Label("Grid")
+			.CheckedIf([this] { return isGridVisible; })
+			.Description("Show or hide the grid on the ground in the Viewport window. The smallest cell is 1 unit wide.");
+		commands.Add("ShowAxes", [this] { isAxisVisible = !isAxisVisible; })
+			.Label("Axes")
+			.CheckedIf([this] { return isAxisVisible; })
+			.Description("Show or hide the world axes through the origin in the Viewport window. X is red, Y is green, Z is blue.");
 		commands.Add("ToggleVSync", [this] { renderer.SetVSync(window, !window.IsVSync()); })
 			.Label("VSync")
 			.CheckedIf([this] { return window.IsVSync(); })

@@ -33,6 +33,8 @@ namespace Daydream
 	const AssetHandle AssetDefaults::ForwardPipelineHandle = AssetHandle("00000001-0000-0000-0004-000000000012");
 	const AssetHandle AssetDefaults::TexturePreviewPipelineHandle = AssetHandle("00000001-0000-0000-0004-000000000013");
 	const AssetHandle AssetDefaults::TextureRangePipelineHandle = AssetHandle("00000001-0000-0000-0004-000000000014");
+	const AssetHandle AssetDefaults::GridPipelineHandle = AssetHandle("00000001-0000-0000-0004-000000000015");
+	const AssetHandle AssetDefaults::AxisPipelineHandle = AssetHandle("00000001-0000-0000-0004-000000000016");
 
 
 

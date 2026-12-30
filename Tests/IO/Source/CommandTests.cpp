@@ -236,6 +236,96 @@ TEST(Commands, Components)
 	CHECK(test.workspace.GetUndoName() == "Change PointLight to SpotLight");
 }
 
+TEST(Commands, RemoveComponent)
+{
+	Fixture test;
+	const EntityId a = test.Create("A");
+	CHECK(AddComponent(test.workspace, a, "PointLight", test.error));
+	CHECK(test.Set(a, "PointLight", "range", "4"));
+	const DataValue before = test.Write();
+	CHECK(RemoveComponent(test.workspace, a, "PointLight", test.error));
+	CHECK(test.Get<PointLightComponent>(a) == nullptr);
+	test.CheckUndo(before, "Remove PointLight");   // 되돌리면 range도 4로 돌아온다
+	CHECK(CanAddComponent(test.workspace, a, "SpotLight", test.error));
+
+	test.CheckFails("the entity has no PointLight", [&] { return RemoveComponent(test.workspace, a, "PointLight", test.error); });
+	test.CheckFails("every entity needs a Transform", [&] { return RemoveComponent(test.workspace, a, "Transform", test.error); });
+	test.CheckFails("there is no component Engine", [&] { return RemoveComponent(test.workspace, a, "Engine", test.error); });
+	test.CheckFails("there is no entity 0000000000000099", [&] { return RemoveComponent(test.workspace, Missing, "Camera", test.error); });
+}
+
+TEST(Commands, Duplicate)
+{
+	Fixture test;
+	const EntityId parent = test.Create("Parent");
+	const EntityId box = test.Create("Box", parent);
+	const EntityId last = test.Create("Last", parent);
+	const EntityId child = test.Create("Lamp", box);
+	test.Create("", child);
+	CHECK(AddComponent(test.workspace, child, "PointLight", test.error));
+	CHECK(test.Set(child, "PointLight", "range", "4"));
+	CHECK(test.Set(box, "Transform", "local", R"({ "position": [1, 2, 3] })"));
+
+	const DataValue before = test.Write();
+	const EntityId copy = DuplicateEntity(test.workspace, box, test.error);
+	CHECK(!copy.IsNull() && !(copy == box));
+	test.CheckUndo(before, "Duplicate Entity");
+	CHECK(test.workspace.GetSelection() == copy);
+	CHECK(test.Get<NameComponent>(copy)->name == "Box 2");
+
+	// 바로 다음 형제이고, 값과 자식까지 같다
+	const Array<Entity>& siblings = test.Get<HierarchyComponent>(parent)->children;
+	CHECK(siblings.Size() == 3u);
+	CHECK(siblings[1] == test.Find(copy) && siblings[2] == test.Find(last));
+	CHECK(test.Get<TransformComponent>(copy)->local.position.y == 2.0f);
+	CHECK(test.Get<HierarchyComponent>(copy)->children.Size() == 1u);
+	const EntityId copiedChild = GetId(test.GetScene(), test.Get<HierarchyComponent>(copy)->children[0]);
+	CHECK(!(copiedChild == child));
+	CHECK(test.Get<NameComponent>(copiedChild)->name == "Lamp");   // 자식의 이름은 그대로다
+	CHECK(test.Get<PointLightComponent>(copiedChild)->range == 4.0f);
+	CHECK(test.Get<HierarchyComponent>(copiedChild)->children.Size() == 1u);
+
+	// 원래 것을 고쳐도 복사한 것은 그대로다
+	CHECK(test.Set(child, "PointLight", "range", "9"));
+	CHECK(test.Get<PointLightComponent>(copiedChild)->range == 4.0f);
+
+	test.CheckFails("there is no entity 0000000000000099", [&] { return !DuplicateEntity(test.workspace, Missing, test.error).IsNull(); });
+}
+
+TEST(Commands, DuplicateNames)
+{
+	const struct { const char* name; const char* sibling; const char* expected; } cases[] =
+	{
+		{ "Box", "Other", "Box 2" },
+		{ "Box 2", "Other", "Box 3" },
+		{ "Box", "Box 7", "Box 8" },
+		{ "Box 3", "Box 7", "Box 8" },
+		{ "Box", "Box2 9", "Box 2" },
+		{ "Box 9", "Other", "Box 10" },
+		{ "Box2", "Other", "Box2 2" },
+		{ "Box 007", "Other", "Box 007 2" },
+		{ "Box 0", "Other", "Box 0 2" },
+		{ "7", "Other", "7 2" },
+		{ " 7", "Other", " 7 2" },
+		{ "Box ", "Other", "Box  2" },
+		{ "Box 999999999", "Other", "Box 1000000000" },
+		{ "Box 1000000000", "Other", "Box 1000000000 2" },
+		{ "\xEC\x83\x81\xEC\x9E\x90", "Other", "\xEC\x83\x81\xEC\x9E\x90 2" },
+	};
+	for (const auto& [name, sibling, expected] : cases)
+	{
+		Fixture test;
+		const EntityId entity = test.Create(name);
+		test.Create(sibling);
+		const EntityId copy = DuplicateEntity(test.workspace, entity, test.error);
+		CHECK(test.Get<NameComponent>(copy)->name == expected);
+		if (test.Get<NameComponent>(copy)->name != expected) std::printf("    got %s\n", test.Get<NameComponent>(copy)->name.CStr());
+	}
+
+	Fixture test;
+	CHECK(test.Get<NameComponent>(DuplicateEntity(test.workspace, test.Create(""), test.error)) == nullptr);
+}
+
 // 메뉴의 Create Camera
 TEST(Commands, SeveralAsOne)
 {

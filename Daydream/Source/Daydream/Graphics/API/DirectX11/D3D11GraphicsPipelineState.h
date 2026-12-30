@@ -23,6 +23,7 @@ namespace Daydream
 
 		ComPtr<ID3D11RasterizerState> rasterizer;
 		ComPtr<ID3D11DepthStencilState> depthStencil;
+		ComPtr<ID3D11BlendState> blend;
 		ComPtr<ID3D11InputLayout> inputLayout;
 
 	};

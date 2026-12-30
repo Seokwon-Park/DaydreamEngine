@@ -6,8 +6,6 @@
 #include "Base/Data/DataFile.h"
 #include "Base/IO/FileSystem.h"
 #include "Daydream/Scene/SceneFile.h"
-#include "Daydream/Scene/Components/LightComponents.h"
-#include "Daydream/Scene/Components/SkyComponent.h"
 
 namespace Daydream
 {
@@ -22,7 +20,8 @@ namespace Daydream
 		: window(_engine.GetWindow()), renderer(_engine.GetRenderer()), assetManager(_engine.GetAssetManager()), input(_engine.GetWindow()), gui(_engine.GetGuiContext()), consolePanel(_consolePanel), requestExit([&_engine]() { _engine.RequestExit(); }), keepsSettings(_keepsSettings), savedSettings(_settings), startCamera(_settings.camera), workspace(_components)
 	{
 		editorCamera = MakeUnique<EditorCamera>();
-		editorCamera->SetPosition({ 0.0f,0.0f,-2.0f });
+		editorCamera->LookAt({ 3.0f, 2.5f, -5.0f }, {});
+		editorCamera->SetSpeed(_settings.cameraSpeed);
 
 		sceneRenderer = MakeUnique<SceneRenderer>(_engine.GetRenderDevice(), renderer.GetFrameResources(), assetManager);
 
@@ -48,6 +47,8 @@ namespace Daydream
 		AddCommands();
 
 		isTestOpen = _settings.isTestOpen;
+		isGridVisible = _settings.isGridVisible;
+		isAxisVisible = _settings.isAxisVisible;
 		renderGraphPanel->SetOpen(_settings.isRenderGraphOpen);
 		renderer.SetVSync(window, _settings.isVSync);
 		if (!gui.LoadWindows(ToStdView(_settings.panelLayout))) SetDefaultDockLayout(gui);
@@ -107,12 +108,15 @@ namespace Daydream
 			.isVSync = window.IsVSync(),
 			.isRenderGraphOpen = renderGraphPanel->IsOpen(),
 			.isTestOpen = isTestOpen,
+			.isGridVisible = isGridVisible,
+			.isAxisVisible = isAxisVisible,
 			.lastFolder = fileDialog->GetLastFolder(),
 			.fileOrder = fileDialog->GetOrder(),
 			.isFileOrderDescending = fileDialog->IsOrderDescending(),
 			.assetFolder = assetBrowserPanel->GetCurrentFolder(),
 			.consoleLevel = consolePanel.GetMinimumLevel(),
 			.camera = SavedCamera{ scenePath, editorCamera->GetPosition(), editorCamera->GetRotation() },
+			.cameraSpeed = editorCamera->GetSpeed(),
 		};
 	}
 
@@ -182,10 +186,6 @@ namespace Daydream
 
 		Scene scene;
 		scene.name = path.GetFileNameWithoutExt();
-		const Entity light = CreateEntity(scene, "Directional Light");
-		scene.store.Set(light, DirectionalLightComponent{});
-		scene.store.Set(light, TransformComponent{ Transform(Vector3(), Vector3(50.0f, 30.0f, 0.0f)) });
-		scene.store.Set(CreateEntity(scene, "Sky"), CreateDefaultSky());
 		SetScene(Move(scene), path);
 	}
 
@@ -277,6 +277,8 @@ namespace Daydream
 		sceneData.scene = &workspace.GetScene();
 		sceneData.width = static_cast<UInt32>(viewportPanel->GetSize().x);
 		sceneData.height = static_cast<UInt32>(viewportPanel->GetSize().y);
+		sceneData.isGridVisible = isGridVisible;
+		sceneData.isAxisVisible = isAxisVisible;
 		sceneRenderer->RenderScene(renderer.GetRecorder(), sceneData);
 	}
 
@@ -294,9 +296,10 @@ namespace Daydream
 			panel->OnGuiRender(gui);
 		}
 		if (isTestOpen) DrawTestWindow(gui);
+		if (isSettingsOpen) DrawSettingsWindow(gui);
 		fileDialog->Draw(gui);
 		dialogs.Draw(gui);
-		workspace.SetEditSource(GetEditingWidget(gui));
+		workspace.UpdateEditSource(GetEditingWidget(gui));
 	}
 
 	void Editor::SetDefaultDockLayout(Reverie::Context& _gui)
@@ -331,12 +334,16 @@ namespace Daydream
 		{
 			commandMenu.DrawItem(_gui, "Undo");
 			commandMenu.DrawItem(_gui, "Redo");
+			Reverie::Separator(_gui);
+			commandMenu.DrawItem(_gui, "ShowSettings");
 		}
 		if (const Reverie::MenuScope menu(_gui, "View"); menu)
 		{
 			commandMenu.DrawItem(_gui, "ShowRenderGraph");
 			commandMenu.DrawItem(_gui, "ShowTest");
 			Reverie::Separator(_gui);
+			commandMenu.DrawItem(_gui, "ShowGrid");
+			commandMenu.DrawItem(_gui, "ShowAxes");
 			commandMenu.DrawItem(_gui, "ToggleVSync");
 			Reverie::Separator(_gui);
 			commandMenu.DrawItem(_gui, "ResetLayout");
@@ -345,6 +352,23 @@ namespace Daydream
 		{
 			Reverie::Spacer(_gui);
 			Reverie::Text(_gui, commandServer.GetConnectionCount() > 0 ? "Connected " : "Listening ");
+		}
+	}
+
+	void Editor::DrawSettingsWindow(Reverie::Context& _gui)
+	{
+		const Reverie::WindowScope window(_gui, "Settings", { .rect = { 440.0f, 200.0f, 400.0f, 200.0f }, .open = &isSettingsOpen });
+		if (!window) return;
+
+		if (const Reverie::SectionScope section(_gui, "Camera"); section)
+		{
+			CameraSpeed speed = editorCamera->GetSpeed();
+			Reverie::Slider(_gui, "Rotation Speed", speed.rotation, { .min = CameraSpeed::MinRotation, .max = CameraSpeed::MaxRotation });
+			Reverie::Tooltip(_gui, "How many degrees the camera turns when the mouse moves 1 pixel.");
+			Reverie::DragFloat(_gui, "Move Speed", speed.movement, { .speed = 0.05f, .min = CameraSpeed::MinMovement, .max = CameraSpeed::MaxMovement });
+			Reverie::Tooltip(_gui, "How many units the camera moves in 1 second.");
+			if (Reverie::Button(_gui, "Reset")) speed = {};
+			editorCamera->SetSpeed(speed);
 		}
 	}
 
