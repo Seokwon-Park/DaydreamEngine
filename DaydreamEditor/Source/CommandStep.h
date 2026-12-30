@@ -32,6 +32,7 @@ namespace Daydream
 		String resultName;   // "as"
 
 		bool Read(const DataValue& _data, String& _outError);
+		bool ReadLine(StringView _json, String& _outError);   // JSON 한 줄
 		// 실패하면 이유를 _call.error에 쓴다. 다 끝나면 NameResult를 부른다. 명령이 finish를 남겼으면 그 뒤다
 		bool Run(const EditorCommandList& _commands, EntityNames& _names, CommandCall& _call) const;
 		bool NameResult(EntityNames& _names, CommandCall& _call) const;

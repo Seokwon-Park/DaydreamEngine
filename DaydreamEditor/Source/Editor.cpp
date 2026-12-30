@@ -69,8 +69,10 @@ namespace Daydream
 			action();
 		}
 
+		RunReceivedCommands();
 		UpdateScene(_deltaTime);
 		DrawGui();
+		frameCount++;
 
 		timeUntilSave -= _deltaTime;
 		// 창이나 카메라를 움직이는 중이면 놓을 때까지 기다린다
@@ -79,6 +81,21 @@ namespace Daydream
 			SaveSettingsIfChanged();
 			timeUntilSave = SaveInterval;
 		}
+	}
+
+	bool Editor::Listen(const String& _name, String& _error)
+	{
+		listenName = _name;
+		return commandServer.Open(_name, _error);
+	}
+
+	void Editor::RunReceivedCommands()
+	{
+		CommandServer::PersonState person;
+		person.isHolding = gui.GetActiveId() != Reverie::InvalidWidgetId || viewportPanel->IsControllingCamera();
+		person.question = dialogs.GetTitle();
+		if (person.question.IsEmpty()) person.question = fileDialog->GetTitle();
+		commandServer.Update(frameCount, person);
 	}
 
 	EditorSettings Editor::GetSettings() const
@@ -305,6 +322,8 @@ namespace Daydream
 			commandMenu.DrawItem(_gui, "SaveScene");
 			commandMenu.DrawItem(_gui, "ChooseWhereToSaveScene");
 			Reverie::Separator(_gui);
+			commandMenu.DrawItem(_gui, "AllowConnections");
+			Reverie::Separator(_gui);
 			commandMenu.DrawItem(_gui, "ExitAfterSaving");
 		}
 		if (const Reverie::MenuScope menu(_gui, "Edit"); menu)
@@ -320,6 +339,11 @@ namespace Daydream
 			commandMenu.DrawItem(_gui, "ToggleVSync");
 			Reverie::Separator(_gui);
 			commandMenu.DrawItem(_gui, "ResetLayout");
+		}
+		if (commandServer.IsOpen())
+		{
+			Reverie::Spacer(_gui);
+			Reverie::Text(_gui, commandServer.GetConnectionCount() > 0 ? "Connected " : "Listening ");
 		}
 	}
 

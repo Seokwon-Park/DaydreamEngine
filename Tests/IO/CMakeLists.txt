@@ -55,10 +55,12 @@ add_executable(SceneTests
 	Source/CommandTests.cpp
 	Source/CommandListTests.cpp
 	Source/CommandScriptTests.cpp
+	Source/CommandServerTests.cpp
 	${DREAMTL}/Tests/Source/main.cpp
 	${ROOT}/DaydreamEditor/Source/Commands.cpp
 	${ROOT}/DaydreamEditor/Source/CommandRunner.cpp
 	${ROOT}/DaydreamEditor/Source/CommandScript.cpp
+	${ROOT}/DaydreamEditor/Source/CommandServer.cpp
 	${ROOT}/DaydreamEditor/Source/CommandStep.cpp
 	${ROOT}/DaydreamEditor/Source/EditorCommandList.cpp
 	${ROOT}/DaydreamEditor/Source/SceneCommands.cpp
@@ -67,8 +69,11 @@ add_executable(SceneTests
 	${SOURCE}/Base/Unicode.cpp
 	${SOURCE}/Base/Data/DataValue.cpp
 	${SOURCE}/Base/Data/Json.cpp
+	${SOURCE}/Base/IO/LocalConnection.cpp
 	${SOURCE}/Base/IO/Path.cpp
 	${SOURCE}/Base/Math/Transform.cpp
+	${SOURCE}/Platform/OSWindows/WindowsLocalConnection.cpp
+	${SOURCE}/Platform/OSPosix/PosixLocalConnection.cpp
 	${SOURCE}/Daydream/Asset/AssetDefaults.cpp
 	${SOURCE}/Daydream/Asset/AssetHandle.cpp
 	${SOURCE}/Daydream/Asset/AssetMetadata.cpp

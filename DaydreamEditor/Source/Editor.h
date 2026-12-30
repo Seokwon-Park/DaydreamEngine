@@ -4,6 +4,7 @@
 #include "Base/Data/DataValue.h"
 #include "DialogQueue.h"
 #include "CommandMenu.h"
+#include "CommandServer.h"
 #include "EditorCommandList.h"
 #include "FileDialog.h"
 #include "EditorPanels/SceneHierarchyPanel.h"
@@ -40,6 +41,10 @@ namespace Daydream
 		void NewScene();   // 빛과 하늘만 있는 씬
 		void Exit();       // 저장하지 않은 변경이 있으면 먼저 묻는다
 
+		// 다른 프로그램이 이 이름으로 연결해서 명령을 보낼 수 있게 한다
+		bool Listen(const String& _name, String& _error);
+		void ShowError(const String& _title, const String& _message) { dialogs.ShowError(_title, _message); }
+
 		const EditorCommandList& GetCommands() const { return commands; }
 
 		// 씬을 갱신하고 그린 뒤 패널을 그린다. Engine의 BeginFrame과 EndFrame 사이에서 부른다
@@ -64,6 +69,7 @@ namespace Daydream
 		bool ReadCapture(CommandCall& _call);
 		bool SaveCapture(CommandCall& _call, const TextureReadback& _picture);
 
+		void RunReceivedCommands();
 		void UpdateScene(Float32 _deltaTime);
 		void DrawGui();
 
@@ -110,6 +116,9 @@ namespace Daydream
 				
 		Workspace workspace;
 		EditorCommandList commands;
+		CommandServer commandServer{ commands, workspace };
+		String listenName = "DaydreamEditor";   // 메뉴에서 켤 때 여는 이름. 켠 것은 설정에 저장하지 않는다
+		UInt32 frameCount = 0;
 		Path scenePath;          // 저장할 곳. 새 씬이면 아직 파일이 없다
 		DataValue savedScene;    // 마지막으로 열거나 저장했을 때의 내용
 

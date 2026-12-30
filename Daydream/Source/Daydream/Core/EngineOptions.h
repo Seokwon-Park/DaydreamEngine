@@ -18,6 +18,7 @@ namespace Daydream
 		String scenePath;                                      // --scene. 앱이 연다. 비어 있으면 앱이 정한다
 		String scriptPath;                                     // --script. 앱이 실행하고 끝낸다
 		String reportPath;                                     // --report. 앱이 결과를 적는다
+		String listenName;                                     // --listen. 앱이 이 이름으로 다른 프로그램의 명령을 받는다
 		bool isHidden = false;                                 // --hidden. 창을 보이지 않게 연다. 저절로 끝나는 실행에서만 쓸 수 있다
 		bool useRenderThread = true;                           // --no-render-thread. 끄면 메인 스레드가 그린다. 그리는 순서는 같다
 		bool isHelpRequested = false;                          // --help

@@ -356,3 +356,22 @@ TEST(DataValue, Equality)
 		CHECK(value != read(other));
 	}
 }
+
+// 다른 프로그램에 보내는 한 줄
+TEST(Json, Line)
+{
+	DataValue data;
+	String text;
+	String error;
+	CHECK(ReadJson(R"({ "a": [1, 2.5, "x\ny"], "b": { "c": [], "d": {}, "e": [{ "f": null }, [true]] } })", data, error));
+	CHECK(WriteJsonLine(data, text, error));
+	CHECK(text == R"({"a":[1,2.5,"x\ny"],"b":{"c":[],"d":{},"e":[{"f":null},[true]]}})");
+	DataValue again;
+	CHECK(ReadJson(text, again, error));
+	CHECK(again == data);
+
+	data.Set("bad", std::numeric_limits<Float64>::infinity());
+	CHECK(!WriteJsonLine(data, text, error));
+	CHECK(text.IsEmpty());
+	CHECK(error == "bad is not a finite number");
+}

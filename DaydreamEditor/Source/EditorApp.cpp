@@ -69,6 +69,15 @@ namespace Daydream
 					return StartFailed;
 				}
 			}
+			if (!_options.listenName.IsEmpty() && !editor.Listen(_options.listenName, error))
+			{
+				editor.ShowError("Other programs can't connect", error);
+				if (_options.IsAutomatic())
+				{
+					_report.reason = error;
+					return StartFailed;
+				}
+			}
 			// 스크립트가 바꾼 것은 저장할지 묻지 않는다. 저장하려면 스크립트에 SaveScene을 적는다
 			if (!hasScript) engine.SetCloseHandler([&editor]() { editor.Exit(); });
 

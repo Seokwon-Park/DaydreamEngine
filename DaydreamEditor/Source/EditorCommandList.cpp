@@ -165,7 +165,7 @@ namespace Daydream
 	{
 		const EditorCommand* command = Find(_name);
 		if (command == nullptr) _call.error = "there is no command " + String(_name);
-		else if (command->waitsForUser) _call.error = command->name + " waits for a person to answer";
+		else if (command->isOnlyForPerson) _call.error = "only a person can use " + command->name;
 		else _call.error = FindMistake(*command, _call.arguments);
 		if (!_call.error.IsEmpty()) return false;
 
@@ -182,7 +182,7 @@ namespace Daydream
 		DataValue list = DataValue::MakeList();
 		for (const EditorCommand& command : commands)
 		{
-			if (command.waitsForUser) continue;
+			if (command.isOnlyForPerson) continue;
 
 			DataValue data;
 			data.Set("name", command.name);

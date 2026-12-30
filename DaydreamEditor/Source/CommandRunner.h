@@ -15,7 +15,7 @@ namespace Daydream
 	class CommandRunner
 	{
 	public:
-		CommandRunner() = default;
+		explicit CommandRunner(bool _isShared = false) : isShared(_isShared) {}   // 명령에 CommandCall::isShared로 알려 준다
 		CommandRunner(const CommandRunner&) = delete;
 		CommandRunner& operator=(const CommandRunner&) = delete;
 
@@ -29,6 +29,7 @@ namespace Daydream
 		const String& GetError() const { return call.error; }
 		void WriteResult(DataValue& _outResult) const;   // { "ok": true, "frame": 0, "result": { ... } }. 실패했으면 result 대신 error를 넣는다
 	private:
+		bool isShared;
 		CommandCall call;         // finish가 있으면 아직 끝나지 않았다
 		bool isOk = true;
 		UInt32 startFrame = 0;    // call을 처음 부른 프레임

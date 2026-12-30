@@ -16,6 +16,7 @@ namespace Daydream
 				_call.result = commands.Describe();
 				return true;
 			})
+			.ReadOnly()
 			.Description("List the commands and their arguments.");
 
 		AddFileCommands();
@@ -32,18 +33,26 @@ namespace Daydream
 		commands.Add("NewSceneAfterSaving", [this] { DoAfterSaving([this] { NewScene(); }); })
 			.Label("New Scene")
 			.Shortcut("Ctrl+N")
-			.WaitsForUser();
+			.OnlyForPerson();
 		commands.Add("ChooseSceneToOpen", [this] { ChooseSceneToOpen(); })
 			.Label("Open Scene...")
 			.Shortcut("Ctrl+O")
-			.WaitsForUser();
+			.OnlyForPerson();
 		commands.Add("ChooseWhereToSaveScene", [this] { ChooseWhereToSaveScene(); })
 			.Label("Save Scene As...")
 			.Shortcut("Ctrl+Shift+S")
-			.WaitsForUser();
+			.OnlyForPerson();
+		commands.Add("AllowConnections", [this](CommandCall& _call)
+			{
+				if (!commandServer.IsOpen()) return Listen(listenName, _call.error);
+				commandServer.Close();
+				return true;
+			})
+			.CheckedIf([this] { return commandServer.IsOpen(); })
+			.OnlyForPerson();
 		commands.Add("ExitAfterSaving", [this] { Exit(); })
 			.Label("Exit")
-			.WaitsForUser();
+			.OnlyForPerson();
 
 		commands.Add("SaveScene", [this](CommandCall& _call)
 			{
@@ -57,8 +66,8 @@ namespace Daydream
 		// 열려 있던 씬을 버리므로 패널을 그리는 동안에는 부르지 않는다
 		const auto canDiscard = [this](CommandCall& _call)
 			{
-				if (_call.GetBool("discardChanges") || !HasUnsavedChanges()) return true;
-				_call.error = "the scene has unsaved changes. Save it or set discardChanges to true";
+				if (!HasUnsavedChanges() || (_call.GetBool("discardChanges") && !_call.isShared)) return true;
+				_call.error = _call.isShared ? "the scene has unsaved changes. Save it, or ask the person to discard them" : "the scene has unsaved changes. Save it or set discardChanges to true";
 				return false;
 			};
 		commands.Add("NewScene", [this, canDiscard](CommandCall& _call)
@@ -96,6 +105,7 @@ namespace Daydream
 				}
 				return true;
 			})
+			.ReadOnly()
 			.Description("List the models, meshes, materials, textures and scenes with their paths and handles. Fields and commands take the handle.");
 
 		commands.Add("CreateEntityFromModel", [this](CommandCall& _call)
@@ -133,6 +143,7 @@ namespace Daydream
 				return true;
 			})
 			.Parameter("count", ParameterType::Count)
+			.ReadOnly()
 			.Description("Draw this many frames before the next command.");
 
 		commands.Add("ShowRenderGraph", [this] { renderGraphPanel->SetOpen(!renderGraphPanel->IsOpen()); })
@@ -168,6 +179,7 @@ namespace Daydream
 				const String& target = _call.GetString("target");
 				if (Path(_call.GetString("path")).GetExtension() != ".png") _call.error = "the path must end with .png";
 				else if (!target.IsEmpty() && target != "viewport" && target != "window") _call.error = "target must be \"viewport\" or \"window\"";
+				else if (window.GetWidth() == 0) _call.error = "the editor is minimized";
 				if (!_call.error.IsEmpty()) return false;
 
 				_call.framesToWait = 4;   // 앞의 명령이 패널의 배치를 바꿨으면 패널의 크기, 씬의 크기가 한 프레임씩 늦게 따라온다
@@ -176,6 +188,7 @@ namespace Daydream
 			})
 			.Parameter("path", ParameterType::String, "Like \"box.png\". It replaces the file.")
 			.OptionalParameter("target", ParameterType::String, "\"viewport\" for only the scene or \"window\" for the whole editor. Without it, \"viewport\".")
+			.ReadOnly()
 			.Description("Save a picture of what the editor shows as a PNG file.");
 	}
 
@@ -211,7 +224,7 @@ namespace Daydream
 			_call.error = path + ": cannot write the file";
 			return false;
 		}
-		_call.result.Set("path", path);
+		_call.result.Set("path", FileSystem::GetAbsolutePath(path).ToString());   // 명령을 보낸 프로그램은 작업 폴더가 다를 수 있다
 		_call.result.Set("width", _picture.GetWidth());
 		_call.result.Set("height", _picture.GetHeight());
 		return true;

@@ -130,7 +130,7 @@ TEST(CommandList, WhatCannotRun)
 	EditorCommandList commands;
 	bool isEnabled = false;
 	UInt32 runCount = 0;
-	commands.Add("ChooseFile", [&runCount] { runCount++; }).WaitsForUser();
+	commands.Add("ChooseFile", [&runCount] { runCount++; }).OnlyForPerson();
 	commands.Add("Save", [&runCount] { runCount++; }).EnabledIf([&isEnabled] { return isEnabled; });
 
 	const auto run = [&commands](StringView _name)
@@ -140,7 +140,7 @@ TEST(CommandList, WhatCannotRun)
 		};
 	CHECK(run("Load") == "there is no command Load");
 	CHECK(run("save") == "there is no command save");
-	CHECK(run("ChooseFile") == "ChooseFile waits for a person to answer");
+	CHECK(run("ChooseFile") == "only a person can use ChooseFile");
 	CHECK(run("Save") == "Save can't be used now");
 	CHECK(runCount == 0u);
 	isEnabled = true;
@@ -151,7 +151,7 @@ TEST(CommandList, WhatCannotRun)
 TEST(CommandList, Describe)
 {
 	EditorCommandList commands;
-	commands.Add("ChooseFile", [] {}).WaitsForUser();
+	commands.Add("ChooseFile", [] {}).OnlyForPerson();
 	commands.Add("OpenScene", [] {}).Parameter("path", ParameterType::String).OptionalParameter("force", ParameterType::Bool, "Without it, it asks.").Description("Open a file.");
 	CHECK(commands.Find("OpenScene")->label == "Open Scene");
 	CHECK(commands.Describe() == Parse(R"([ { "name": "OpenScene", "description": "Open a file.", "parameters": [

@@ -16,6 +16,7 @@ namespace Daydream
 		else
 		{
 			call = CommandCall();
+			call.isShared = isShared;
 			startFrame = _frame;
 			isOk = _step.Run(_commands, names, call);
 		}

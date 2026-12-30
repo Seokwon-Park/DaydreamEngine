@@ -37,6 +37,7 @@ namespace Daydream
 		DataValue arguments;   // { "entity": "5f0c1d9ab37e4821", "name": "Sun" }
 		DataValue result;      // 돌려줄 것이 없으면 null
 		String error;          // 실패한 이유
+		bool isShared = false;   // 사람이 쓰고 있는 에디터에 다른 프로그램이 보낸 것이다. 사람이 한 일을 버리면 안 된다
 		EntityNames* names = nullptr;   // 스크립트에서 "as"로 붙인 이름들. 다른 곳에서 불렀으면 nullptr. 명령 안에서 다른 명령을 부를 때 쓴다
 		UInt32 framesToWait = 0;   // 스크립트는 이만큼 그린 뒤에 finish나 다음 명령을 부른다
 		// 그림을 그려야 끝나는 명령이 나머지 일을 여기에 넣는다. run처럼 결과나 이유를 쓰고, framesToWait와 finish를 다시 정하면 또 기다린다.
@@ -61,7 +62,8 @@ namespace Daydream
 		Array<CommandParameter> parameters;
 		Array<Reverie::Shortcut> shortcuts;   // 메뉴에는 첫 번째 것이 보인다
 		bool repeats = false;
-		bool waitsForUser = false;
+		bool isOnlyForPerson = false;
+		bool isReadOnly = false;
 		bool editsScene = false;
 		Function<bool(CommandCall&)> run;     // 실패하면 이유를 error에 쓰고 false를 돌려준다. 그때는 아무것도 바뀌지 않아야 한다
 		Function<bool()> isEnabled;
@@ -75,7 +77,8 @@ namespace Daydream
 		EditorCommand& OptionalParameter(const String& _name, ParameterType _type, const String& _description);   // 적지 않으면 어떻게 되는지 설명에 쓴다
 		EditorCommand& Shortcut(Reverie::Shortcut _shortcut) { shortcuts.Add(_shortcut); return *this; }
 		EditorCommand& Repeats() { repeats = true; return *this; }              // 단축키를 누르고 있으면 반복한다
-		EditorCommand& WaitsForUser() { waitsForUser = true; return *this; }    // 창을 띄우고 답을 기다린다. 스크립트에서는 부를 수 없다
+		EditorCommand& OnlyForPerson() { isOnlyForPerson = true; return *this; }   // 메뉴와 단축키로만 부른다. 창을 띄우고 답을 기다리는 명령은 스크립트가 끝나지 않는다
+		EditorCommand& ReadOnly() { isReadOnly = true; return *this; }          // 에디터의 상태를 바꾸지 않는다. 사람이 무언가를 하는 중에도 불러도 된다
 		EditorCommand& EditsScene() { editsScene = true; return *this; }        // SceneEdit으로 씬을 고치기만 한다. Group에 넣을 수 있다
 		EditorCommand& EnabledIf(Function<bool()> _isEnabled) { isEnabled = Move(_isEnabled); return *this; }
 		EditorCommand& CheckedIf(Function<bool()> _isChecked) { isChecked = Move(_isChecked); return *this; }     // 켜고 끄는 것이면 메뉴에 체크로 보인다

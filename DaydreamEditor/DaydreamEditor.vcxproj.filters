@@ -9,6 +9,7 @@
     <ClInclude Include="Source\CommandMenu.h" />
     <ClInclude Include="Source\CommandRunner.h" />
     <ClInclude Include="Source\CommandScript.h" />
+    <ClInclude Include="Source\CommandServer.h" />
     <ClInclude Include="Source\CommandStep.h" />
     <ClInclude Include="Source\Commands.h" />
     <ClInclude Include="Source\DialogQueue.h" />
@@ -52,6 +53,7 @@
     <ClCompile Include="Source\CommandMenu.cpp" />
     <ClCompile Include="Source\CommandRunner.cpp" />
     <ClCompile Include="Source\CommandScript.cpp" />
+    <ClCompile Include="Source\CommandServer.cpp" />
     <ClCompile Include="Source\CommandStep.cpp" />
     <ClCompile Include="Source\Commands.cpp" />
     <ClCompile Include="Source\DialogQueue.cpp" />

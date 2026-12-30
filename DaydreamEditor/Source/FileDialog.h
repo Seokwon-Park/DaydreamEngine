@@ -37,6 +37,7 @@ namespace Daydream
 		explicit FileDialog(DialogQueue& _dialogs) : dialogs(_dialogs) {}
 
 		void Show(FileDialogDesc _desc);
+		String GetTitle() const { return isOpen ? desc.title : String(); }   // 떠 있지 않으면 비어 있다
 		void Draw(Reverie::Context& _gui);   // DialogQueue::Draw보다 먼저 매 프레임 부른다
 
 		const Path& GetLastFolder() const { return lastFolder; }   // 마지막으로 파일을 고른 폴더

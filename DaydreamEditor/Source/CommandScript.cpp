@@ -1,8 +1,6 @@
 #include "DaydreamPCH.h"
 #include "CommandScript.h"
 
-#include "Base/Data/Json.h"
-
 namespace Daydream
 {
 	bool CommandScript::Read(const String& _name, StringView _text, String& _outError)
@@ -17,18 +15,10 @@ namespace Daydream
 			lineNumber++;
 			if (text.Trim().IsEmpty()) continue;
 
-			DataValue data;
 			Line line;
 			line.number = lineNumber;
 			String message;
-			if (!ReadJson(text, data, message))
-			{
-				const StringView lineInMessage = " (line 1)";   // 한 줄씩 읽으므로 언제나 1이다. 진짜 줄은 앞에 붙인다
-				if (message.EndsWith(lineInMessage)) message = String(StringView(message).Left(message.Size() - lineInMessage.Size()));
-			}
-			else line.step.Read(data, message);
-
-			if (!message.IsEmpty())
+			if (!line.step.ReadLine(text, message))
 			{
 				_outError = name + ":" + ToString(lineNumber) + ": " + message;
 				return false;

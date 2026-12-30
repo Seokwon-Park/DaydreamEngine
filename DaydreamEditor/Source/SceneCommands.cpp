@@ -105,6 +105,7 @@ namespace Daydream
 					_call.result = DescribeScene(_workspace);
 					return true;
 				})
+				.ReadOnly()
 				.Description("List the entities of the scene with their IDs, names, parents and the names of their components.");
 
 			_commands.Add("GetEntity", [&_workspace](CommandCall& _call)
@@ -120,6 +121,7 @@ namespace Daydream
 					return true;
 				})
 				.Parameter("entity", ParameterType::Entity)
+				.ReadOnly()
 				.Description("Get the components of an entity with all their values, its parent and its children.");
 
 			_commands.Add("ListComponents", [&_workspace](CommandCall& _call)
@@ -127,6 +129,7 @@ namespace Daydream
 					_call.result = DescribeComponents(_workspace.GetComponents());
 					return true;
 				})
+				.ReadOnly()
 				.Description("List the components an entity can have and their fields. An entity can have only one component of a group.");
 		}
 

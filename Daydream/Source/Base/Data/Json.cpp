@@ -242,7 +242,7 @@ namespace Daydream
 		class JsonWriter
 		{
 		public:
-			JsonWriter(String& _outText, String& _outError) : text(_outText), error(_outError) {}
+			JsonWriter(String& _outText, String& _outError, bool _isLine) : text(_outText), error(_outError), isLine(_isLine) {}
 
 			// On failure error is where the value is. The callers put their own key or index in front.
 			bool Write(const DataValue& _value, UInt32 _depth)
@@ -270,6 +270,7 @@ namespace Daydream
 
 			void StartLine(UInt32 _depth)
 			{
+				if (isLine) return;
 				text += '\n';
 				for (UInt32 i = 0; i < _depth; i++) text += '\t';
 			}
@@ -316,7 +317,7 @@ namespace Daydream
 			bool WriteList(const DataValue& _list, UInt32 _depth)
 			{
 				bool isOneLine = true;
-				for (UInt32 i = 0; i < _list.GetSize(); i++)
+				for (UInt32 i = 0; i < _list.GetSize() && !isLine; i++)
 				{
 					const DataValue::Type type = _list.At(i).GetType();
 					if (type == DataValue::Type::List || type == DataValue::Type::Object) isOneLine = false;
@@ -325,7 +326,7 @@ namespace Daydream
 				text += '[';
 				for (UInt32 i = 0; i < _list.GetSize(); i++)
 				{
-					if (i > 0) text += isOneLine ? ", " : ",";
+					if (i > 0) text += isOneLine && !isLine ? ", " : ",";
 					if (!isOneLine) StartLine(_depth + 1);
 					if (!Write(_list.At(i), _depth + 1))
 					{
@@ -346,7 +347,7 @@ namespace Daydream
 					if (i > 0) text += ',';
 					StartLine(_depth + 1);
 					WriteString(_object.GetKey(i));
-					text += ": ";
+					text += isLine ? ":" : ": ";
 					if (!Write(_object.At(i), _depth + 1))
 					{
 						error = "." + _object.GetKey(i) + error;
@@ -360,7 +361,18 @@ namespace Daydream
 
 			String& text;
 			String& error;
+			bool isLine;
 		};
+
+		bool Write(const DataValue& _value, bool _isLine, String& _outText, String& _outError)
+		{
+			_outText.Clear();
+			if (JsonWriter(_outText, _outError, _isLine).Write(_value, 0)) return true;
+
+			_outText.Clear();
+			_outError = _outError.StartsWith(".") ? String(_outError.Substring(1)) : "the value" + _outError;
+			return false;
+		}
 	}
 
 	bool ReadJson(StringView _text, DataValue& _outValue, String& _outError)
@@ -371,15 +383,13 @@ namespace Daydream
 
 	bool WriteJson(const DataValue& _value, String& _outText, String& _outError)
 	{
-		_outText.Clear();
-		if (JsonWriter(_outText, _outError).Write(_value, 0))
-		{
-			_outText += '\n';
-			return true;
-		}
+		if (!Write(_value, false, _outText, _outError)) return false;
+		_outText += '\n';
+		return true;
+	}
 
-		_outText.Clear();
-		_outError = _outError.StartsWith(".") ? String(_outError.Substring(1)) : "the value" + _outError;
-		return false;
+	bool WriteJsonLine(const DataValue& _value, String& _outText, String& _outError)
+	{
+		return Write(_value, true, _outText, _outError);
 	}
 }

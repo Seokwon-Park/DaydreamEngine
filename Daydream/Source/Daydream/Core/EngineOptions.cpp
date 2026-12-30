@@ -4,6 +4,8 @@
 #include <charconv>
 #include <cstdio>
 
+#include "Base/IO/LocalConnection.h"
+
 namespace Daydream
 {
 	namespace
@@ -93,6 +95,18 @@ namespace Daydream
 			_outOptions.reportPath = _value;
 			return true;
 		}
+
+		bool ParseListen(StringView _value, EngineOptions& _outOptions)
+		{
+			String error;
+			if (!LocalConnection::CheckName(_value, error))
+			{
+				DAYDREAM_CORE_ERROR("--listen: {0}", error);
+				return false;
+			}
+			_outOptions.listenName = _value;
+			return true;
+		}
 	}
 
 	bool ParseArguments(int _count, const char* const* _arguments, EngineOptions& _outOptions)
@@ -124,6 +138,7 @@ namespace Daydream
 			else if (name == "--scene") parseValue = ParseScene;
 			else if (name == "--script") parseValue = ParseScript;
 			else if (name == "--report") parseValue = ParseReport;
+			else if (name == "--listen") parseValue = ParseListen;
 
 			if (parseValue == nullptr)
 			{
@@ -143,6 +158,11 @@ namespace Daydream
 			}
 		}
 
+		if (!_outOptions.listenName.IsEmpty() && !_outOptions.scriptPath.IsEmpty())
+		{
+			DAYDREAM_CORE_ERROR("--listen can't be used with --script. The editor closes when the script ends");
+			return false;
+		}
 		if (_outOptions.isHidden && !_outOptions.IsAutomatic())
 		{
 			DAYDREAM_CORE_ERROR("--hidden needs --frames or --script. Nobody could close a window that can't be seen");
@@ -162,6 +182,8 @@ namespace Daydream
 			"  --script <path>   Run the commands in this file, one JSON object per line, then exit.\n"
 			"                    { \"do\": \"ListCommands\" } lists them in the report\n"
 			"  --report <path>   Write the result to this JSON file\n"
+			"  --listen <name>   Let other programs of the same user send commands to the editor.\n"
+			"                    They connect to this name, for example DaydreamEditor\n"
 			"  --hidden          Don't show the window. Needs --frames or --script\n"
 			"  --no-render-thread\n"
 			"                    Draw on the main thread, to look for problems\n"

@@ -33,6 +33,7 @@ namespace Daydream
 		void Show(Dialog _dialog);   // 제목과 내용이 같은 창이 이미 있으면 새로 띄우지 않고 버튼만 바꾼다
 		void ShowError(const String& _title, const String& _message);   // 로그에도 남긴다
 
+		String GetTitle() const { return dialogs.IsEmpty() ? String() : dialogs[0].title; }   // 떠 있는 창. 없으면 비어 있다
 		void Draw(Reverie::Context& _gui);   // 다른 것을 모두 그린 뒤에 매 프레임 부른다
 	private:
 		Array<Dialog> dialogs;   // 맨 앞의 것이 떠 있다
