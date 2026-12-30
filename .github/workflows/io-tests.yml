@@ -26,6 +26,7 @@ on:
       - "DaydreamEditor/Source/SceneCommands.*"
       - "DaydreamEditor/Source/SceneEdit.*"
       - "DaydreamEditor/Source/Workspace.*"
+      - "DaydreamRemote/Source/**"
       - "Tests/IO/**"
       - ".github/workflows/io-tests.yml"
   pull_request:
@@ -53,6 +54,7 @@ on:
       - "DaydreamEditor/Source/SceneCommands.*"
       - "DaydreamEditor/Source/SceneEdit.*"
       - "DaydreamEditor/Source/Workspace.*"
+      - "DaydreamRemote/Source/**"
       - "Tests/IO/**"
       - ".github/workflows/io-tests.yml"
 

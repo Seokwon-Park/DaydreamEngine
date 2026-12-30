@@ -16,6 +16,12 @@
     <Platform Solution="Debug|x64" Project="x64" />
     <Platform Solution="Release|x64" Project="x64" />
   </Project>
+  <Project Path="DaydreamRemote\DaydreamRemote.vcxproj" Id="78EBA8EB-64B9-9CF1-4D4D-0D1839BA7856">
+    <BuildType Solution="Debug|x64" Project="Debug" />
+    <BuildType Solution="Release|x64" Project="Release" />
+    <Platform Solution="Debug|x64" Project="x64" />
+    <Platform Solution="Release|x64" Project="x64" />
+  </Project>
   <Project Path="Daydream\Vendor\DreamECS\DreamECS.vcxproj" Id="E9275077-D5F4-AA82-FE0D-992AEA39E010">
     <BuildType Solution="Debug|x64" Project="Debug" />
     <BuildType Solution="Release|x64" Project="Release" />

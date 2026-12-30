@@ -62,4 +62,21 @@ cd DaydreamEditor
 | `--size <WxH>` | Window size (default `1280x720`) |
 | `--frames <count>` | Exit after this many frames |
 | `--scene <path>` | Scene to open, `Asset/Scene/Main.ddscene` by default |
+| `--script <path>` | Run the commands in this file, then exit |
+| `--listen <name>` | Let other programs of the same user send commands |
 | `--help` | Show options |
+
+### Send commands to a running editor
+Turn on `File > Allow Connections` in the editor, then send a script with one command on each line:
+
+```bat
+Build\Bin\Release\DaydreamRemote\DaydreamRemote.exe box.jsonl
+echo { "do": "ListCommands" } | Build\Bin\Release\DaydreamRemote\DaydreamRemote.exe
+```
+
+```json
+{ "do": "CreateEntity", "name": "Box", "as": "box" }
+{ "do": "AddComponent", "entity": "@box", "component": "PointLight" }
+```
+
+It prints one answer per line and stops at the first command that fails.

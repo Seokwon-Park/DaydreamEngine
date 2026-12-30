@@ -62,11 +62,7 @@ namespace Daydream
 	bool CommandStep::ReadLine(StringView _json, String& _outError)
 	{
 		DataValue data;
-		if (ReadJson(_json, data, _outError)) return Read(data, _outError);
-
-		const StringView lineInMessage = " (line 1)";   // 언제나 1이다. 몇 번째 줄인지는 부른 쪽이 안다
-		if (_outError.EndsWith(lineInMessage)) _outError = String(StringView(_outError).Left(_outError.Size() - lineInMessage.Size()));
-		return false;
+		return ReadJsonLine(_json, data, _outError) && Read(data, _outError);
 	}
 
 	bool CommandStep::Run(const EditorCommandList& _commands, EntityNames& _names, CommandCall& _call) const

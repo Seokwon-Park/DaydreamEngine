@@ -15,7 +15,7 @@ namespace Daydream
 		class JsonParser
 		{
 		public:
-			JsonParser(StringView _text, String& _outError) : text(_text), error(_outError) {}
+			JsonParser(StringView _text, String& _outError, bool _isLine) : text(_text), error(_outError), isLine(_isLine) {}
 
 			bool ParseDocument(DataValue& _outValue)
 			{
@@ -29,8 +29,8 @@ namespace Daydream
 		private:
 			bool Fail(StringView _message)
 			{
-				const UInt64 line = 1 + DreamTL::Count(text.begin(), text.begin() + position, '\n');
-				error = String(_message) + " (line " + ToString(line) + ")";
+				error = _message;
+				if (!isLine) error += " (line " + ToString(1 + DreamTL::Count(text.begin(), text.begin() + position, '\n')) + ")";
 				return false;
 			}
 
@@ -236,6 +236,7 @@ namespace Daydream
 
 			StringView text;
 			String& error;
+			bool isLine;
 			UInt32 position = 0;
 		};
 
@@ -378,7 +379,13 @@ namespace Daydream
 	bool ReadJson(StringView _text, DataValue& _outValue, String& _outError)
 	{
 		_outValue = DataValue();
-		return JsonParser(_text, _outError).ParseDocument(_outValue);
+		return JsonParser(_text, _outError, false).ParseDocument(_outValue);
+	}
+
+	bool ReadJsonLine(StringView _line, DataValue& _outValue, String& _outError)
+	{
+		_outValue = DataValue();
+		return JsonParser(_line, _outError, true).ParseDocument(_outValue);
 	}
 
 	bool WriteJson(const DataValue& _value, String& _outText, String& _outError)

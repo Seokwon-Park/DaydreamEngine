@@ -287,3 +287,50 @@ project "DaydreamEditor"
 		symbols "On"
 		optimize "Speed"
 		runtime "Release"
+
+-- Sends commands to a running editor. Uses only the files and the JSON of the engine, and starts none of it.
+project "DaydreamRemote"
+	location "DaydreamRemote"
+	kind "ConsoleApp"
+	language "C++"
+	cppdialect "C++20"
+	staticruntime "off"
+
+	targetdir ("Build/Bin/%{cfg.buildcfg}/%{prj.name}")
+	objdir ("Build/Intermediate/%{cfg.buildcfg}/%{prj.name}")
+
+	files
+	{
+		"%{prj.name}/Source/**.h",
+		"%{prj.name}/Source/**.cpp",
+		"DaydreamEditor/Source/Utf8.manifest"
+	}
+	includedirs
+	{
+		"Daydream/Source",
+		"%{IncludeDir.DaydreamMath}",
+		"%{IncludeDir.DreamTL}",
+		"%{IncludeDir.DreamECS}",
+	}
+	links
+	{
+		"Daydream",
+	}
+	filter "system:windows"
+		cppdialect "C++20"
+		systemversion "latest"
+		defines
+		{
+			"DAYDREAM_PLATFORM_WINDOWS",
+		}
+		buildoptions { "/utf-8" }
+		multiprocessorcompile "On"
+	filter "configurations:Debug"
+		defines "DAYDREAM_DEBUG"
+		symbols "On"
+		runtime "Debug"
+	filter "configurations:Release"
+		defines "DAYDREAM_RELEASE"
+		symbols "On"
+		optimize "Speed"
+		runtime "Release"

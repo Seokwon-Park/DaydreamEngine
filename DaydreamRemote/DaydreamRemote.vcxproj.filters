@@ -1,0 +1,38 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup>
+    <Filter Include="DaydreamEditor">
+      <UniqueIdentifier>{F3A541CD-DF73-35D3-C807-A6F9B4741138}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="DaydreamEditor\Source">
+      <UniqueIdentifier>{93247BD6-FF90-36D1-C884-CE2E34B05839}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source">
+      <UniqueIdentifier>{56EB95D1-428D-C0A7-2B48-D4FB178947F8}</UniqueIdentifier>
+    </Filter>
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="Source\Remote.h">
+      <Filter>Source</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\RemoteEditor.h">
+      <Filter>Source</Filter>
+    </ClInclude>
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="Source\Main.cpp">
+      <Filter>Source</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Remote.cpp">
+      <Filter>Source</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\RemoteEditor.cpp">
+      <Filter>Source</Filter>
+    </ClCompile>
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="..\DaydreamEditor\Source\Utf8.manifest">
+      <Filter>DaydreamEditor\Source</Filter>
+    </None>
+  </ItemGroup>
+</Project>
