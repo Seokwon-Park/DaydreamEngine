@@ -295,7 +295,7 @@ namespace Daydream
 		if (isTestOpen) DrawTestWindow(gui);
 		fileDialog->Draw(gui);
 		dialogs.Draw(gui);
-		workspace.SetEditSource(GetEditingWidget(gui));
+		workspace.UpdateEditSource(GetEditingWidget(gui));
 	}
 
 	void Editor::SetDefaultDockLayout(Reverie::Context& _gui)

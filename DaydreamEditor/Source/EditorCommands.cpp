@@ -146,6 +146,12 @@ namespace Daydream
 			.ReadOnly()
 			.Description("Draw this many frames before the next command.");
 
+		commands.Add("StartRenaming", [this] { sceneHierarchyPanel->StartRenaming(); })
+			.Label("Rename")
+			.Shortcut("F2")
+			.EnabledIf([this] { return !workspace.GetSelection().IsNull(); })
+			.OnlyForPerson();
+
 		commands.Add("ShowRenderGraph", [this] { renderGraphPanel->SetOpen(!renderGraphPanel->IsOpen()); })
 			.Label("Render Graph")
 			.CheckedIf([this] { return renderGraphPanel->IsOpen(); })

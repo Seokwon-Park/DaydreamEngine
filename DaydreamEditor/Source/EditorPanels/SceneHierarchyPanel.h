@@ -19,6 +19,7 @@ namespace Daydream
 		SceneHierarchyPanel(Workspace& _workspace, CommandMenu& _commandMenu) : workspace(_workspace), commandMenu(_commandMenu) {}
 
 		void OnGuiRender(Reverie::Context& _gui) override;
+		void StartRenaming() { isRenameRequested = true; }   // 선택한 엔티티의 줄에 이름을 치는 칸을 띄운다
 	private:
 		struct ParentChange
 		{
@@ -42,6 +43,9 @@ namespace Daydream
 		void DrawRow(Reverie::Context& _gui, const Row& _row);
 		void DrawMenu(Reverie::Context& _gui);
 		void OpenMenu(EntityId _entity, Reverie::WidgetId _node);
+		void ExpandParents(Reverie::Context& _gui);
+		void OpenRename(Reverie::Context& _gui);
+		void DrawRename(Reverie::Context& _gui);
 
 		Workspace& workspace;
 		CommandMenu& commandMenu;
@@ -51,8 +55,15 @@ namespace Daydream
 		EntityId menuEntity;   // 우클릭한 엔티티. 비어 있으면 빈 곳을 눌렀다
 		Reverie::WidgetId menuNode = Reverie::InvalidWidgetId;   // 그 엔티티의 줄
 
+		bool isRenameRequested = false;
+		EntityId renamedEntity;
+		float renameWidth = 0.0f;
+		bool shouldFocusRename = false;
+
 		std::string searchQuery;
 		Array<Row> rows;        // 매 프레임 다시 모은다. 위젯은 이 가운데 보이는 것만 만든다
 		int selectedRow = -1;   // 고른 엔티티가 접힌 부모 안에 있으면 -1
+		Reverie::WidgetId selectedNode = Reverie::InvalidWidgetId;   // 고른 줄. selectedRow가 -1이면 예전 것이다
+		Reverie::WidgetId listNode = Reverie::InvalidWidgetId;
 	};
 }

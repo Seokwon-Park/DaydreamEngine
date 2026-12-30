@@ -1,5 +1,6 @@
 #include "PropertyPanel.h"
 #include "AssetBrowserPanel.h"
+#include "NameField.h"
 #include "../Commands.h"
 
 #include "Daydream/Graphics/Resources/Material.h"
@@ -154,24 +155,12 @@ namespace Daydream
 		}
 
 		const Reverie::ScrollScope list(_gui, "Fields", { .gap = RowGap });
-		DrawName(_gui);
-		DrawComponents(_gui);
-		DrawAddComponent(_gui);
-	}
-
-	void PropertyPanel::DrawName(Reverie::Context& _gui)
-	{
-		_gui.PushId(selectedId.value);
-		const NameComponent* component = workspace.GetScene().store.Find<NameComponent>(selectedEntity);
-		std::string name(ToStdView(component != nullptr ? StringView(component->name) : StringView()));
-		const String hint = GetDisplayName(workspace.GetScene(), selectedEntity);
-		if (Reverie::InputText(_gui, "Name", name, { .hint = ToStdView(hint) }))
-		{
-			workspace.SetEditSource(GetEditingWidget(_gui));
-			String error;
-			if (!RenameEntity(workspace, selectedId, name.c_str(), error)) DAYDREAM_ERROR("Could not rename: {}", error);
-		}
+		_gui.PushId(selectedId.value);   // 치던 글자가 다른 엔티티로 넘어가지 않는다
+		(void)DrawNameField(_gui, "Name", workspace, selectedId);
 		_gui.PopId();
+		DrawComponents(_gui);
+		DrawComponentMenu(_gui);
+		DrawAddComponent(_gui);
 	}
 
 	void PropertyPanel::DrawComponents(Reverie::Context& _gui)
@@ -184,6 +173,11 @@ namespace Daydream
 
 			// 다른 엔티티를 골라도 접은 것은 접힌 채로 있다
 			const Reverie::SectionScope section(_gui, ToStdView(type.name), { .gap = RowGap });
+			if (_gui.IsRightClicked(section.GetId()))
+			{
+				menuType = &type;
+				shouldOpenMenu = true;
+			}
 			if (!section) continue;
 
 			if (const ComponentType* chosen = DrawGroup(_gui, type))
@@ -266,6 +260,24 @@ namespace Daydream
 		case FieldType::Material:  return drawAsset("Material", materials, AssetType::Material);
 		case FieldType::Texture:   return drawAsset(label, textures, AssetType::Texture2D);
 		default:                   return {};   // String은 아직 고칠 수 없다
+		}
+	}
+
+	void PropertyPanel::DrawComponentMenu(Reverie::Context& _gui)
+	{
+		if (shouldOpenMenu)
+		{
+			_gui.OpenPopup(_gui.GetId("Component Menu"));
+			shouldOpenMenu = false;
+		}
+
+		const Reverie::PopupScope popup(_gui, "Component Menu", { .minWidth = 180.0f });
+		if (!popup) return;
+
+		if (Reverie::MenuItem(_gui, "Remove Component", { .enabled = !menuType->isRequired }))
+		{
+			String error;
+			if (!RemoveComponent(workspace, selectedId, menuType->name, error)) DAYDREAM_ERROR("Could not remove the component: {}", error);
 		}
 	}
 

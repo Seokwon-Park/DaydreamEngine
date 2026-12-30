@@ -23,6 +23,9 @@
     <ClInclude Include="Source\EditorPanels\ConsolePanel.h">
       <Filter>EditorPanels</Filter>
     </ClInclude>
+    <ClInclude Include="Source\EditorPanels\NameField.h">
+      <Filter>EditorPanels</Filter>
+    </ClInclude>
     <ClInclude Include="Source\EditorPanels\PropertyPanel.h">
       <Filter>EditorPanels</Filter>
     </ClInclude>
@@ -67,6 +70,9 @@
       <Filter>EditorPanels</Filter>
     </ClCompile>
     <ClCompile Include="Source\EditorPanels\ConsolePanel.cpp">
+      <Filter>EditorPanels</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\EditorPanels\NameField.cpp">
       <Filter>EditorPanels</Filter>
     </ClCompile>
     <ClCompile Include="Source\EditorPanels\PropertyPanel.cpp">

@@ -56,8 +56,11 @@ namespace Daydream
 
 		// mergeKey가 같은 편집들은 이것을 부를 때까지 기록 하나가 된다
 		void EndMerging();
-		// 값을 바꾸고 있는 위젯. 값을 바꾸기 직전과 매 프레임 끝에 부른다. 다른 위젯으로 옮겼거나, 놓아서 0이면 EndMerging을 부른다
+		// 값을 바꾸고 있는 위젯. 값을 바꾸기 직전에 부른다. 다른 위젯으로 옮겼으면 EndMerging을 부른다
+		// 0이면 방금 놓았거나 Enter나 Esc로 끝낸 것이라 그 위젯의 편집에 이어진다
 		void SetEditSource(UInt64 _widget);
+		// 매 프레임 끝에 부른다. 바꾸고 있는 위젯이 없으면(0) EndMerging을 부른다
+		void UpdateEditSource(UInt64 _widget);
 
 	private:
 		friend class SceneEdit;

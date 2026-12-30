@@ -11,6 +11,7 @@ namespace Daydream
 	{
 		String name;
 		String group;   // An entity gets only one component of a group in an editor, which offers to switch to the others. Empty: no group
+		bool isRequired = false;   // Every entity has it. An editor doesn't remove it
 		bool (*has)(const DreamECS::EntityStore&, DreamECS::Entity);
 		Function<void(DreamECS::EntityStore&, DreamECS::Entity)> add;               // with its default values
 		void (*remove)(DreamECS::EntityStore&, DreamECS::Entity);
@@ -26,11 +27,12 @@ namespace Daydream
 	//   components.Add<FollowerComponent>("Follower");
 	//
 	// GetFields has to be in the same namespace as the component. Without it the component has no fields to edit.
+	// Add returns the new type to change the rest of it. The reference is good until the next Add.
 	class ComponentList
 	{
 	public:
 		template<typename T>
-		void Add(const String& _name, T _default = {}, const String& _group = "")
+		ComponentType& Add(const String& _name, T _default = {}, const String& _group = "")
 		{
 			ComponentType type;
 			type.name = _name;
@@ -49,7 +51,7 @@ namespace Daydream
 						return {};
 					}
 				};
-			types.Add(Move(type));
+			return types.Add(Move(type));
 		}
 
 		const Array<ComponentType>& GetTypes() const { return types; }

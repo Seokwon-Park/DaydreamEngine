@@ -289,7 +289,7 @@ TEST(Undo, EditSource)
 		{
 			test.workspace.SetEditSource(_widget);
 			test.SetX(a, _x, "x");
-			test.workspace.SetEditSource(_widget);
+			test.workspace.UpdateEditSource(_widget);
 		};
 	drag(1, 1.0f);
 	drag(1, 2.0f);
@@ -297,11 +297,23 @@ TEST(Undo, EditSource)
 	drag(2, 4.0f);
 	CHECK(test.CountUndo() == 3u);
 	drag(2, 5.0f);
-	test.workspace.SetEditSource(0);   // 놓았다
+	test.workspace.UpdateEditSource(0);   // 놓았다
 	drag(2, 6.0f);
+	test.workspace.UpdateEditSource(0);
 	drag(0, 7.0f);   // 위젯 없이 바꾼 것은 하나씩
 	drag(0, 8.0f);
 	CHECK(test.CountUndo() == 7u);
+
+	drag(3, 9.0f);
+	drag(0, 10.0f);   // 놓은 프레임에 바뀐 것까지 하나다
+	CHECK(test.CountUndo() == 8u);
+	drag(3, 11.0f);
+	drag(3, 12.0f);
+	drag(0, 10.0f);   // Esc로 처음 값이 되었다
+	CHECK(test.CountUndo() == 8u);
+	test.workspace.Undo();
+	CHECK(test.GetX(a) == 8.0f);
+
 	test.workspace.Undo();
 	CHECK(test.GetX(a) == 7.0f);
 }

@@ -19,6 +19,8 @@ namespace Daydream
 	EntityId CreateEntityFromModel(Workspace& _workspace, AssetManager& _assetManager, AssetHandle _model, String& _outError);
 	// 자식까지
 	bool DeleteEntity(Workspace& _workspace, EntityId _entity, String& _outError);
+	// 자식까지 복사해서 바로 다음 형제로 두고 선택한다. "Box"를 복사하면 "Box 2"가 된다. 실패하면 null
+	EntityId DuplicateEntity(Workspace& _workspace, EntityId _entity, String& _outError);
 
 	// 새 부모의 마지막 자식이 된다. _parent가 null이면 맨 위로 옮긴다
 	bool SetParent(Workspace& _workspace, EntityId _entity, EntityId _parent, String& _outError);
@@ -33,6 +35,8 @@ namespace Daydream
 	bool AddComponent(Workspace& _workspace, EntityId _entity, StringView _component, String& _outError);
 	// 이미 있거나 같은 그룹의 컴포넌트가 있으면 붙일 수 없다
 	bool CanAddComponent(const Workspace& _workspace, EntityId _entity, StringView _component, String& _outError);
+	// Transform처럼 꼭 있어야 하는 것은 뺄 수 없다
+	bool RemoveComponent(Workspace& _workspace, EntityId _entity, StringView _component, String& _outError);
 	// 같은 그룹의 컴포넌트로 바꾼다. 이름과 종류가 같은 필드의 값은 남는다
 	bool ReplaceComponent(Workspace& _workspace, EntityId _entity, StringView _from, StringView _to, String& _outError);
 }
