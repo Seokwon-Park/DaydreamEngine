@@ -39,7 +39,6 @@ namespace Daydream
 
 	void D3D11GPUBuffer::UpdateData(const void* _data, UInt32 _size)
 	{
-		DAYDREAM_CORE_ASSERT(_size <= desc.size, "New data size is bigger than buffer size!");
 		D3D11_MAP map;
 		switch (desc.memoryUsage)
 		{

@@ -39,7 +39,7 @@ namespace Daydream
 		void Alloc(D3D12_CPU_DESCRIPTOR_HANDLE* _outCpuDescriptorHandle)
 		{
 			ScopedLock lock(mutex);
-			DAYDREAM_CORE_ASSERT(freeIndices.Size() > 0, "Descriptor heap is full!");
+			DAYDREAM_CORE_CHECK(freeIndices.Size() > 0, "All {} descriptors of the heap are in use!", numDescriptors);
 			UInt64 idx = freeIndices.Last();
 			freeIndices.Pop();
 			_outCpuDescriptorHandle->ptr = heapStartCpu.ptr + (idx * heapHandleIncrement);
@@ -48,7 +48,7 @@ namespace Daydream
 		void Alloc(D3D12_CPU_DESCRIPTOR_HANDLE* _outCpuDescriptorHandle, D3D12_GPU_DESCRIPTOR_HANDLE* _outGpuDescriptorHandle)
 		{
 			ScopedLock lock(mutex);
-			DAYDREAM_CORE_ASSERT(freeIndices.Size() > 0, "Descriptor heap is full!");
+			DAYDREAM_CORE_CHECK(freeIndices.Size() > 0, "All {} descriptors of the heap are in use!", numDescriptors);
 			DAYDREAM_CORE_ASSERT(heapType != D3D12_DESCRIPTOR_HEAP_TYPE_RTV, "");
 			UInt64 idx = freeIndices.Last();
 			freeIndices.Pop();
@@ -103,7 +103,7 @@ namespace Daydream
 		UInt32 GetIndex(D3D12_CPU_DESCRIPTOR_HANDLE _cpuHandle) const
 		{
 			UInt64 index = (_cpuHandle.ptr - heapStartCpu.ptr) / heapHandleIncrement;
-			DAYDREAM_CORE_ASSERT(index < numDescriptors, "The descriptor is not from this heap!");
+			DAYDREAM_CORE_CHECK(index < numDescriptors, "The descriptor is not from this heap!");
 			return (UInt32)index;
 		}
 

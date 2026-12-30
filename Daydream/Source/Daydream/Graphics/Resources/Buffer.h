@@ -43,7 +43,12 @@ namespace Daydream
 		// UniquePtr이 삭제할 때 부른다. GPU가 다 쓴 뒤에 삭제
 		static void DeferredDestroy(Buffer* _buffer);
 
-		inline void UpdateData(const void* _data, UInt32 _size) { buffer->UpdateData(_data, _size); }
+		inline void UpdateData(const void* _data, UInt32 _size)
+		{
+			// The graphics APIs copy without looking at the size, so more data would overwrite other memory.
+			DAYDREAM_CORE_CHECK(_size <= buffer->GetSize(), "{} bytes don't fit in a buffer of {} bytes!", _size, buffer->GetSize());
+			buffer->UpdateData(_data, _size);
+		}
 		inline GPUBuffer* GetGPUBuffer() const { return buffer.Get(); }
 		inline UInt64 GetSize() const { return buffer->GetSize(); }
 	protected:
@@ -119,7 +124,11 @@ namespace Daydream
 		ReadbackBuffer(RenderDevice& _device, UniquePtr<GPUBuffer> _buffer);
 		~ReadbackBuffer();
 
-		bool ReadData(void* _outData, UInt32 _size) { return buffer->ReadData(_outData, _size); }
+		bool ReadData(void* _outData, UInt32 _size)
+		{
+			DAYDREAM_CORE_CHECK(_size <= buffer->GetSize(), "Can't read {} bytes from a buffer of {} bytes!", _size, buffer->GetSize());
+			return buffer->ReadData(_outData, _size);
+		}
 
 		static UniquePtr<ReadbackBuffer> Create(RenderDevice& _device, UInt32 _size);
 	protected:
