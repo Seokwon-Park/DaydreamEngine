@@ -38,7 +38,7 @@ namespace Daydream
 
 		// 실패하면 이유를 _error에 넣고 false를 돌려준다. 열려 있던 씬은 그대로다. 저장하지 않은 변경은 묻지 않고 버린다
 		bool OpenScene(const Path& _path, String& _error);
-		void NewScene();   // 빛과 하늘만 있는 씬
+		void NewScene();   // 빈 씬. 처음 켜면 이것이 열려 있다
 		void Exit();       // 저장하지 않은 변경이 있으면 먼저 묻는다
 
 		// 다른 프로그램이 이 이름으로 연결해서 명령을 보낼 수 있게 한다

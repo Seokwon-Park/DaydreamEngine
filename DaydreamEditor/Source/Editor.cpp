@@ -6,8 +6,6 @@
 #include "Base/Data/DataFile.h"
 #include "Base/IO/FileSystem.h"
 #include "Daydream/Scene/SceneFile.h"
-#include "Daydream/Scene/Components/LightComponents.h"
-#include "Daydream/Scene/Components/SkyComponent.h"
 
 namespace Daydream
 {
@@ -22,7 +20,7 @@ namespace Daydream
 		: window(_engine.GetWindow()), renderer(_engine.GetRenderer()), assetManager(_engine.GetAssetManager()), input(_engine.GetWindow()), gui(_engine.GetGuiContext()), consolePanel(_consolePanel), requestExit([&_engine]() { _engine.RequestExit(); }), keepsSettings(_keepsSettings), savedSettings(_settings), startCamera(_settings.camera), workspace(_components)
 	{
 		editorCamera = MakeUnique<EditorCamera>();
-		editorCamera->SetPosition({ 0.0f,0.0f,-2.0f });
+		editorCamera->LookAt({ 3.0f, 2.5f, -5.0f }, {});
 
 		sceneRenderer = MakeUnique<SceneRenderer>(_engine.GetRenderDevice(), renderer.GetFrameResources(), assetManager);
 
@@ -182,10 +180,6 @@ namespace Daydream
 
 		Scene scene;
 		scene.name = path.GetFileNameWithoutExt();
-		const Entity light = CreateEntity(scene, "Directional Light");
-		scene.store.Set(light, DirectionalLightComponent{});
-		scene.store.Set(light, TransformComponent{ Transform(Vector3(), Vector3(50.0f, 30.0f, 0.0f)) });
-		scene.store.Set(CreateEntity(scene, "Sky"), CreateDefaultSky());
 		SetScene(Move(scene), path);
 	}
 

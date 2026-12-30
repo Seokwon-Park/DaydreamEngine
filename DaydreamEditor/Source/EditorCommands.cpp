@@ -77,7 +77,7 @@ namespace Daydream
 				return true;
 			})
 			.OptionalParameter("discardChanges", ParameterType::Bool, "Without it the command fails if there are unsaved changes.")
-			.Description("Start a scene with only a light and a sky.");
+			.Description("Start an empty scene. Models are black in it until there is a light, like a DirectionalLight, or a Sky.");
 		commands.Add("OpenScene", [this, canDiscard](CommandCall& _call)
 			{
 				return canDiscard(_call) && OpenScene(_call.GetString("path"), _call.error);

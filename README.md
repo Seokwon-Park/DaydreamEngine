@@ -61,7 +61,7 @@ cd DaydreamEditor
 | `--api <name>` | `opengl` (default), `d3d11`, `d3d12`, `vulkan` |
 | `--size <WxH>` | Window size (default `1280x720`) |
 | `--frames <count>` | Exit after this many frames |
-| `--scene <path>` | Scene to open, `Asset/Scene/Main.ddscene` by default |
+| `--scene <path>` | Scene to open, for example `Asset/Scene/Main.ddscene`. Without it the editor starts with an empty scene |
 | `--script <path>` | Run the commands in this file, then exit |
 | `--listen <name>` | Let other programs of the same user send commands |
 | `--help` | Show options |
