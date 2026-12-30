@@ -287,7 +287,8 @@ namespace Daydream
 		commandMenu.HandleShortcuts(gui);
 
 		gui.BeginLayout("Main", gui.GetDisplayRect(), { .direction = Reverie::Direction::Column, .style = { .background = gui.GetTheme().background } });
-		DrawMenuBar(gui);
+		const char* status = !commandServer.IsOpen() ? "" : commandServer.GetConnectionCount() > 0 ? "Connected" : "Listening";
+		titleBar.Draw(gui, [this] { DrawMenuBar(gui); }, status);
 		Reverie::DockSpace(gui);
 		gui.EndLayout();
 
@@ -347,11 +348,6 @@ namespace Daydream
 			commandMenu.DrawItem(_gui, "ToggleVSync");
 			Reverie::Separator(_gui);
 			commandMenu.DrawItem(_gui, "ResetLayout");
-		}
-		if (commandServer.IsOpen())
-		{
-			Reverie::Spacer(_gui);
-			Reverie::Text(_gui, commandServer.GetConnectionCount() > 0 ? "Connected " : "Listening ");
 		}
 	}
 

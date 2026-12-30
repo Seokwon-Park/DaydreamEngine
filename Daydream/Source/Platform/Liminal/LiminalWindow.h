@@ -27,10 +27,17 @@ namespace Daydream
 
 		void OnUpdate() override;
 		void BringToFront() override;
+		void Minimize() override;
+		void ToggleMaximize() override;
+		void Close() override;
+		bool IsMaximized() const override;
 
 		UInt32 GetWidth() const override { return width; }
 		UInt32 GetHeight() const override { return height; }
 		WindowPlacement GetPlacement() const override { return placement; }
+
+		bool HasCustomTitleBar() const override;
+		void SetTitleBarHitTest(const TitleBarHitTestFn& _hitTestFn) override;
 
 		void SetEventCallback(const EventCallbackFn& _callbackFn) override { eventCallback = _callbackFn; }
 		void SetEventFilter(const EventFilterFn& _filterFn) override { eventFilter = _filterFn; }
@@ -68,6 +75,7 @@ namespace Daydream
 
 		EventCallbackFn eventCallback;
 		EventFilterFn eventFilter;
+		TitleBarHitTestFn titleBarHitTest;
 
 		Array<UInt16> keyStates;
 		Array<UInt16> mouseStates;

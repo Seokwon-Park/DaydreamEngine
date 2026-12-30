@@ -123,6 +123,25 @@ if(CMAKE_CXX_COMPILER_ID STREQUAL "GNU")
 	target_compile_options(SceneTests PRIVATE -Wno-maybe-uninitialized)
 endif()
 
+# 제목 줄이 마우스를 OS에 넘기는 자리. UI의 배치를 실제로 계산하므로 ReverieGUI를 함께 빌드한다. 화면에 그리지는 않는다
+set(REVERIEGUI ${ROOT}/Daydream/Vendor/ReverieGUI)
+file(GLOB REVERIEGUI_SOURCES ${REVERIEGUI}/Source/*.cpp)
+add_library(ReverieGUI STATIC ${REVERIEGUI_SOURCES})
+target_compile_features(ReverieGUI PUBLIC cxx_std_20)
+target_include_directories(ReverieGUI SYSTEM PUBLIC ${REVERIEGUI}/Include ${ROOT}/Daydream/Vendor/DaydreamMath PRIVATE ${REVERIEGUI}/Vendor)
+add_executable(TitleBarTests
+	Source/TitleBarTests.cpp
+	${DREAMTL}/Tests/Source/main.cpp
+	${ROOT}/DaydreamEditor/Source/TitleBarHitTest.cpp)
+target_link_libraries(TitleBarTests PRIVATE ReverieGUI)
+target_include_directories(TitleBarTests PRIVATE ${SOURCE} ${DREAMTL}/Include ${DREAMTL}/Tests/Source ${ROOT}/DaydreamEditor/Source)
+if(MSVC)
+	target_compile_options(ReverieGUI PRIVATE /utf-8 /permissive-)
+	target_compile_options(TitleBarTests PRIVATE /W4 /WX /utf-8 /permissive-)
+else()
+	target_compile_options(TitleBarTests PRIVATE -Wall -Wextra -Werror)
+endif()
+
 enable_testing()
 if(WIN32)
 	add_executable(CrashTests Source/CrashTests.cpp ${SOURCE}/Platform/OSWindows/WindowsCrashHandler.cpp)
@@ -134,3 +153,4 @@ if(WIN32)
 endif()
 add_test(NAME IOTests COMMAND IOTests)
 add_test(NAME SceneTests COMMAND SceneTests)
+add_test(NAME TitleBarTests COMMAND TitleBarTests)
