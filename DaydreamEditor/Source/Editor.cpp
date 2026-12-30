@@ -268,6 +268,7 @@ namespace Daydream
 		{
 			editorCamera->ControlCameraView(input, _deltaTime);
 		}
+		editorCamera->UpdateOrbit(_deltaTime);
 
 		workspace.UpdateWorldTransforms();
 

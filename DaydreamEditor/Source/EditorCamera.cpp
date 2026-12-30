@@ -5,6 +5,22 @@
 
 namespace Daydream
 {
+	namespace
+	{
+		constexpr Float32 OrbitDuration = 0.2f;   // 초
+
+		// 수직으로 보면 좌우의 각도가 정해지지 않는다. 그때는 지금 각도에서 가까운 축에 맞춘다
+		Vector3 GetLookRotation(const Vector3& _direction, Float32 _currentYaw)
+		{
+			const Float32 distance = std::sqrt(_direction.x * _direction.x + _direction.z * _direction.z);
+			const Float32 yaw = distance > 0.0f ? Math::RadianToDegree(std::atan2(_direction.x, _direction.z)) : std::round(_currentYaw / 90.0f) * 90.0f;
+			return { Math::RadianToDegree(std::atan2(-_direction.y, distance)), yaw, 0.0f };
+		}
+
+		// 반대쪽으로 한 바퀴 돌지 않게 한다
+		Float32 GetNearestAngle(Float32 _angle, Float32 _current) { return _current + std::remainder(_angle - _current, 360.0f); }
+	}
+
 	EditorCamera::EditorCamera()
 	{
 		fovy = 60.0f;
@@ -64,6 +80,7 @@ namespace Daydream
 	}
 	void EditorCamera::ControlCameraView(const Input& _input, Float32 _deltaTime)
 	{
+		orbitMove = {};
 		CameraRotate();
 		CameraMove(_input, _deltaTime);
 
@@ -79,12 +96,14 @@ namespace Daydream
 
 	void EditorCamera::SetPosition(Vector3 _position)
 	{
+		orbitMove = {};
 		transform.position = _position;
 		UpdateViewMatrix();
 	}
 
 	void EditorCamera::SetRotation(Vector3 _rotation)
 	{
+		orbitMove = {};
 		transform.rotation = _rotation;
 		UpdateViewMatrix();
 	}
@@ -92,13 +111,52 @@ namespace Daydream
 	bool EditorCamera::LookAt(Vector3 _position, Vector3 _target)
 	{
 		const Vector3 direction = _target - _position;
-		const Float32 distance = std::sqrt(direction.x * direction.x + direction.z * direction.z);   // 위에서 본 거리
-		if (distance == 0.0f && direction.y == 0.0f) return false;
+		if (direction == Vector3()) return false;
 
+		orbitMove = {};
 		transform.position = _position;
-		transform.rotation = { Math::RadianToDegree(std::atan2(-direction.y, distance)), Math::RadianToDegree(std::atan2(direction.x, direction.z)), 0.0f };
+		transform.rotation = GetLookRotation(direction, 0.0f);
 		UpdateViewMatrix();
 		return true;
+	}
+
+	void EditorCamera::Orbit(const Vector3& _pivot, const Vector3& _rotation)
+	{
+		orbitMove = {};
+		TurnAround(_pivot, _rotation);
+	}
+
+	void EditorCamera::StartOrbit(const Vector3& _pivot, const Vector3& _direction)
+	{
+		const Vector3 from = transform.rotation;
+		Vector3 to = GetLookRotation(_direction, from.y);
+		to.x = GetNearestAngle(to.x, from.x);
+		to.y = GetNearestAngle(to.y, from.y);
+		to.z = GetNearestAngle(to.z, from.z);
+		orbitMove = OrbitMove{ _pivot, from, to };
+	}
+
+	void EditorCamera::UpdateOrbit(Float32 _deltaTime)
+	{
+		if (!orbitMove) return;
+
+		orbitMove->time += _deltaTime;
+		const Float32 t = Math::Clamp(orbitMove->time / OrbitDuration, 0.0f, 1.0f);
+		const Float32 eased = t * t * (3.0f - 2.0f * t);
+		TurnAround(orbitMove->pivot, orbitMove->from + (orbitMove->to - orbitMove->from) * eased);
+		if (t >= 1.0f) orbitMove = {};
+	}
+
+	void EditorCamera::TurnAround(const Vector3& _pivot, const Vector3& _rotation)
+	{
+		// 카메라에서 본 _pivot의 위치는 그대로다
+		const Vector3 offset = _pivot - transform.position;
+		const Float32 right = Vector3::Dot(offset, GetRight());
+		const Float32 up = Vector3::Dot(offset, GetUp());
+		const Float32 forward = Vector3::Dot(offset, GetForward());
+		transform.rotation = _rotation;
+		transform.position = _pivot - GetRight() * right - GetUp() * up - GetForward() * forward;
+		UpdateViewMatrix();
 	}
 
 	void EditorCamera::UpdateAspectRatio(UInt32 _width, UInt32 _height)

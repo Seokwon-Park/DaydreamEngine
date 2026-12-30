@@ -25,7 +25,14 @@ namespace Daydream
 		UpdateCameraControl(_gui, view);
 		UpdateGizmo(_gui, state, rect);
 
-		const Reverie::BoxScope box(_gui, { .width = Reverie::Size::Grow(), .height = Reverie::Size::Grow() }, view);
+		const Reverie::BoxScope box(_gui,
+			{
+				.width = Reverie::Size::Grow(),
+				.height = Reverie::Size::Grow(),
+				.padding = Reverie::Padding::All(8.0f),
+				.alignX = Reverie::Align::End,
+				.style = { .clip = true },
+			}, view);
 		_gui.SetBoxDrawing([this, image = sceneRenderer->GetResultView()->GetGuiTextureId()](Reverie::DrawList& _draw, const Reverie::Rect& _rect)
 			{
 				_draw.AddImage(image, _rect, GetImageUV(_draw.GetPixelGrid().ToPixels(_rect)));
@@ -36,6 +43,7 @@ namespace Daydream
 			String error;
 			if (CreateEntityFromModel(workspace, assetManager, dropped->handle, error).IsNull()) DAYDREAM_ERROR("Could not create the model: {}", error);
 		}
+		DrawViewGizmo(_gui);
 	}
 
 	Reverie::Rect ViewportPanel::GetImageUV(const Reverie::Rect& _pixels) const
@@ -62,6 +70,30 @@ namespace Daydream
 			isControllingCamera = true;
 			_gui.SetFocus(Reverie::InvalidWidgetId);   // 글자를 치던 칸이 이동 키를 가져가지 않게 한다
 		}
+	}
+
+	void ViewportPanel::DrawViewGizmo(Reverie::Context& _gui)
+	{
+		const Reverie::ViewGizmoState state = Reverie::ViewGizmo(_gui, "Camera", { .right = camera->GetRight(), .up = camera->GetUp(), .forward = camera->GetForward() });
+		if (state.direction) camera->StartOrbit(FindOrbitPivot(), *state.direction);
+
+		if (!state.held) orbitPivot = {};
+		if (state.orbit == Reverie::Vec2()) return;
+		if (!orbitPivot) orbitPivot = FindOrbitPivot();
+		Vector3 rotation = camera->GetRotation();
+		rotation.x = Math::Clamp(rotation.x + Math::RadianToDegree(state.orbit.y), -90.0f, 90.0f);
+		rotation.y += Math::RadianToDegree(state.orbit.x);
+		camera->Orbit(*orbitPivot, rotation);
+	}
+
+	Vector3 ViewportPanel::FindOrbitPivot() const
+	{
+		// 화면이 갑자기 옮겨 가지 않게 늘 화면의 가운데에 두고, 거리만 고른 엔티티에 맞춘다. 고른 것이 없으면 원점에 맞춘다
+		const Scene& scene = workspace.GetScene();
+		const WorldTransformComponent* selected = scene.store.Find<WorldTransformComponent>(FindEntity(scene, workspace.GetSelection()));
+		const Vector3 target = selected != nullptr ? Matrix4x4::TransformPosition(Vector3(), selected->matrix) : Vector3();
+		const Float32 distance = Vector3::Dot(target - camera->GetPosition(), camera->GetForward());
+		return camera->GetPosition() + camera->GetForward() * (distance >= 1.0f ? distance : 10.0f);
 	}
 
 	void ViewportPanel::UpdateGizmo(const Reverie::Context& _gui, const Reverie::ButtonState& _view, const Reverie::Rect& _rect)
