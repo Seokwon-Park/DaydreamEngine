@@ -81,6 +81,9 @@ namespace Daydream
 	void ExitOnCrash()
 	{
 		SetErrorMode(SEM_FAILCRITICALERRORS | SEM_NOGPFAULTERRORBOX | SEM_NOOPENFILEERRORBOX);
+		// 스택이 넘쳐서 죽을 때 OnException이 쓸 스택. 기본으로 남는 양은 모자랄 수 있다. 부른 스레드에만 적용된다
+		ULONG stackSize = 64 * 1024;
+		SetThreadStackGuarantee(&stackSize);
 		SetUnhandledExceptionFilter(OnException);
 		_set_invalid_parameter_handler(OnInvalidParameter);
 
