@@ -134,6 +134,8 @@ namespace Daydream
 		settings.isVSync = data.Find("vsync").AsBool(settings.isVSync);
 		settings.isRenderGraphOpen = data.Find("renderGraph").AsBool(settings.isRenderGraphOpen);
 		settings.isTestOpen = data.Find("test").AsBool(settings.isTestOpen);
+		settings.isGridVisible = data.Find("grid").AsBool(settings.isGridVisible);
+		settings.isAxisVisible = data.Find("axes").AsBool(settings.isAxisVisible);
 		settings.lastFolder = Path(data.Find("lastFolder").AsString());
 		settings.fileOrder = ReadEnum(data.Find("fileOrder"), FileOrderNames, settings.fileOrder);
 		settings.isFileOrderDescending = data.Find("fileOrderDescending").AsBool(settings.isFileOrderDescending);
@@ -151,6 +153,8 @@ namespace Daydream
 		data.Set("vsync", _settings.isVSync);
 		data.Set("renderGraph", _settings.isRenderGraphOpen);
 		data.Set("test", _settings.isTestOpen);
+		data.Set("grid", _settings.isGridVisible);
+		data.Set("axes", _settings.isAxisVisible);
 		data.Set("lastFolder", _settings.lastFolder.ToString());
 		data.Set("fileOrder", FileOrderNames[static_cast<UInt32>(_settings.fileOrder)]);
 		data.Set("fileOrderDescending", _settings.isFileOrderDescending);

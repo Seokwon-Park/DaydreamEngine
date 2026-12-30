@@ -26,6 +26,8 @@ namespace Daydream
         // 그릴 크기. 결과 텍스처는 이보다 클 수 있다
         UInt32 width;
         UInt32 height;
+        bool isGridVisible = false;   // 높이 0인 바닥에 그리드를 그린다
+        bool isAxisVisible = false;   // 원점을 지나는 월드의 X, Y, Z축을 그린다
     };
 
     struct SceneLightingData

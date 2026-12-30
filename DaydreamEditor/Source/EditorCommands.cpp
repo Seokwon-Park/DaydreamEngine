@@ -160,6 +160,14 @@ namespace Daydream
 			.Label("Test")
 			.CheckedIf([this] { return isTestOpen; })
 			.Description("Show or hide the Test window with the frame rate and the shadow map.");
+		commands.Add("ShowGrid", [this] { isGridVisible = !isGridVisible; })
+			.Label("Grid")
+			.CheckedIf([this] { return isGridVisible; })
+			.Description("Show or hide the grid on the ground in the Viewport window. The smallest cell is 1 unit wide.");
+		commands.Add("ShowAxes", [this] { isAxisVisible = !isAxisVisible; })
+			.Label("Axes")
+			.CheckedIf([this] { return isAxisVisible; })
+			.Description("Show or hide the world axes through the origin in the Viewport window. X is red, Y is green, Z is blue.");
 		commands.Add("ToggleVSync", [this] { renderer.SetVSync(window, !window.IsVSync()); })
 			.Label("VSync")
 			.CheckedIf([this] { return window.IsVSync(); })

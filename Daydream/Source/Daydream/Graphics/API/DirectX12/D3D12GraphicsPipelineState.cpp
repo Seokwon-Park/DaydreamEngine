@@ -214,18 +214,7 @@ namespace Daydream
 		pipelineStateDesc.DSVFormat = GraphicsUtility::DirectX::ConvertToDSVFormat(desc.depthStencilFormat);
 		pipelineStateDesc.SampleMask = UINT_MAX;
 
-		pipelineStateDesc.BlendState.AlphaToCoverageEnable = FALSE;
-		pipelineStateDesc.BlendState.IndependentBlendEnable = FALSE;
-		const D3D12_RENDER_TARGET_BLEND_DESC defaultRenderTargetBlendDesc = {
-			FALSE,FALSE,
-			D3D12_BLEND_ONE, D3D12_BLEND_ZERO, D3D12_BLEND_OP_ADD,
-			D3D12_BLEND_ONE, D3D12_BLEND_ZERO, D3D12_BLEND_OP_ADD,
-			D3D12_LOGIC_OP_NOOP,
-			D3D12_COLOR_WRITE_ENABLE_ALL,
-		};
-		for (UINT i = 0; i < D3D12_SIMULTANEOUS_RENDER_TARGET_COUNT; ++i)
-			pipelineStateDesc.BlendState.RenderTarget[i] = defaultRenderTargetBlendDesc;
-
+		pipelineStateDesc.BlendState = GraphicsUtility::DirectX12::ConvertToD3D12BlendDesc(_desc.blendState);
 		pipelineStateDesc.DepthStencilState = GraphicsUtility::DirectX12::ConvertToD3D12DepthStencilDesc(_desc.depthStencilState);
 
 		hr = device->GetDevice()->CreateGraphicsPipelineState(&pipelineStateDesc, IID_PPV_ARGS(pipeline.GetAddressOf()));

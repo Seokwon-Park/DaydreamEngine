@@ -166,6 +166,19 @@ namespace Daydream
 		{
 			glDisable(GL_STENCIL_TEST);
 		}
+
+		///////////////////////////////// Blend State //////////////////////////////////////////////////
+		if (desc.blendState.mode == BlendMode::Alpha)
+		{
+			glEnable(GL_BLEND);
+			glBlendEquation(GL_FUNC_ADD);
+			glBlendFuncSeparate(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA, GL_ONE, GL_ONE_MINUS_SRC_ALPHA);
+		}
+		else
+		{
+			glDisable(GL_BLEND);
+		}
+
 		//// Scissor Enable
 		//if (rsDesc.scissorEnable)
 		//	glEnable(GL_SCISSOR_TEST);

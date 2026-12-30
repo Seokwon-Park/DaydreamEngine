@@ -10,6 +10,7 @@
 #include "Daydream/Graphics/Resources/Texture/Texture.h"
 #include "Daydream/Graphics/Resources/Sampler.h"
 #include "Daydream/Graphics/States/RasterizerState.h"
+#include "Daydream/Graphics/States/BlendState.h"
 #include "Daydream/Graphics/States/DepthStencilState.h"
 
 
@@ -54,5 +55,6 @@ namespace Daydream::GraphicsUtility::Vulkan
 	vk::SamplerCreateInfo TranslateToVkSamplerCreateInfo(const SamplerDesc& _desc);
 	vk::PipelineRasterizationStateCreateInfo TranslateToVkRasterizationStateCreateInfo(const RasterizerStateDesc& _desc);
 	vk::PipelineDepthStencilStateCreateInfo TranslateToVkDepthStencilStateCreateInfo(const DepthStencilStateDesc& _desc);
+	vk::PipelineColorBlendAttachmentState ConvertToVkBlendAttachmentState(const BlendStateDesc& _desc);
 
 }

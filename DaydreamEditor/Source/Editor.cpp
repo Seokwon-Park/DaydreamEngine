@@ -46,6 +46,8 @@ namespace Daydream
 		AddCommands();
 
 		isTestOpen = _settings.isTestOpen;
+		isGridVisible = _settings.isGridVisible;
+		isAxisVisible = _settings.isAxisVisible;
 		renderGraphPanel->SetOpen(_settings.isRenderGraphOpen);
 		renderer.SetVSync(window, _settings.isVSync);
 		if (!gui.LoadWindows(ToStdView(_settings.panelLayout))) SetDefaultDockLayout(gui);
@@ -105,6 +107,8 @@ namespace Daydream
 			.isVSync = window.IsVSync(),
 			.isRenderGraphOpen = renderGraphPanel->IsOpen(),
 			.isTestOpen = isTestOpen,
+			.isGridVisible = isGridVisible,
+			.isAxisVisible = isAxisVisible,
 			.lastFolder = fileDialog->GetLastFolder(),
 			.fileOrder = fileDialog->GetOrder(),
 			.isFileOrderDescending = fileDialog->IsOrderDescending(),
@@ -270,6 +274,8 @@ namespace Daydream
 		sceneData.scene = &workspace.GetScene();
 		sceneData.width = static_cast<UInt32>(viewportPanel->GetSize().x);
 		sceneData.height = static_cast<UInt32>(viewportPanel->GetSize().y);
+		sceneData.isGridVisible = isGridVisible;
+		sceneData.isAxisVisible = isAxisVisible;
 		sceneRenderer->RenderScene(renderer.GetRecorder(), sceneData);
 	}
 
@@ -330,6 +336,8 @@ namespace Daydream
 			commandMenu.DrawItem(_gui, "ShowRenderGraph");
 			commandMenu.DrawItem(_gui, "ShowTest");
 			Reverie::Separator(_gui);
+			commandMenu.DrawItem(_gui, "ShowGrid");
+			commandMenu.DrawItem(_gui, "ShowAxes");
 			commandMenu.DrawItem(_gui, "ToggleVSync");
 			Reverie::Separator(_gui);
 			commandMenu.DrawItem(_gui, "ResetLayout");

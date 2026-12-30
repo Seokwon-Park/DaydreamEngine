@@ -382,4 +382,22 @@ namespace Daydream::GraphicsUtility::DirectX12
 		return desc;
 	}
 
+	D3D12_BLEND_DESC ConvertToD3D12BlendDesc(const BlendStateDesc& _desc)
+	{
+		// IndependentBlendEnable이 꺼져 있으면 모든 렌더 타겟이 첫 번째 것을 쓴다
+		D3D12_BLEND_DESC desc{};
+		D3D12_RENDER_TARGET_BLEND_DESC& target = desc.RenderTarget[0];
+		target.BlendEnable = _desc.mode == BlendMode::Alpha;
+		target.SrcBlend = D3D12_BLEND_SRC_ALPHA;
+		target.DestBlend = D3D12_BLEND_INV_SRC_ALPHA;
+		target.BlendOp = D3D12_BLEND_OP_ADD;
+		target.SrcBlendAlpha = D3D12_BLEND_ONE;
+		target.DestBlendAlpha = D3D12_BLEND_INV_SRC_ALPHA;
+		target.BlendOpAlpha = D3D12_BLEND_OP_ADD;
+		target.LogicOp = D3D12_LOGIC_OP_NOOP;
+		target.RenderTargetWriteMask = D3D12_COLOR_WRITE_ENABLE_ALL;
+
+		return desc;
+	}
+
 }

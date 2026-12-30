@@ -75,7 +75,8 @@ namespace Daydream
 		D3D11_DEPTH_STENCIL_DESC dsDesc = GraphicsUtility::DirectX11::ConvertToD3D11DepthStencilDesc(shaderPipeline->GetDSS());
 		_device->GetDevice()->CreateDepthStencilState(&dsDesc, depthStencil.GetAddressOf());
 
-		//D3D11_BLEND_DESC blendDesc;
+		D3D11_BLEND_DESC blendDesc = GraphicsUtility::DirectX11::ConvertToD3D11BlendDesc(shaderPipeline->GetBS());
+		_device->GetDevice()->CreateBlendState(&blendDesc, blend.GetAddressOf());
 	}
 
 	void D3D11GraphicsPipelineState::BindPipelineState() const 
@@ -87,7 +88,7 @@ namespace Daydream
 		device->GetContext()->GSSetShader(geometryShader, nullptr, 0);
 
 		device->GetContext()->OMSetDepthStencilState(depthStencil.Get(), 0);
-		//device->GetContext()->OMSetBlendState(nullptr, nullptr, 0);
+		device->GetContext()->OMSetBlendState(blend.Get(), nullptr, 0xffffffff);
 
 		device->GetContext()->IASetInputLayout(inputLayout.Get());
 		device->GetContext()->IASetPrimitiveTopology(D3D11_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
