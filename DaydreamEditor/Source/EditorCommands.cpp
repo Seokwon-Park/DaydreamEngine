@@ -160,6 +160,10 @@ namespace Daydream
 			.Label("Test")
 			.CheckedIf([this] { return isTestOpen; })
 			.Description("Show or hide the Test window with the frame rate and the shadow map.");
+		commands.Add("ShowSettings", [this] { isSettingsOpen = !isSettingsOpen; })
+			.Label("Settings")
+			.CheckedIf([this] { return isSettingsOpen; })
+			.Description("Show or hide the Settings window with the speed of the camera.");
 		commands.Add("ShowGrid", [this] { isGridVisible = !isGridVisible; })
 			.Label("Grid")
 			.CheckedIf([this] { return isGridVisible; })

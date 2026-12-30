@@ -21,6 +21,7 @@ namespace Daydream
 	{
 		editorCamera = MakeUnique<EditorCamera>();
 		editorCamera->LookAt({ 3.0f, 2.5f, -5.0f }, {});
+		editorCamera->SetSpeed(_settings.cameraSpeed);
 
 		sceneRenderer = MakeUnique<SceneRenderer>(_engine.GetRenderDevice(), renderer.GetFrameResources(), assetManager);
 
@@ -115,6 +116,7 @@ namespace Daydream
 			.assetFolder = assetBrowserPanel->GetCurrentFolder(),
 			.consoleLevel = consolePanel.GetMinimumLevel(),
 			.camera = SavedCamera{ scenePath, editorCamera->GetPosition(), editorCamera->GetRotation() },
+			.cameraSpeed = editorCamera->GetSpeed(),
 		};
 	}
 
@@ -293,6 +295,7 @@ namespace Daydream
 			panel->OnGuiRender(gui);
 		}
 		if (isTestOpen) DrawTestWindow(gui);
+		if (isSettingsOpen) DrawSettingsWindow(gui);
 		fileDialog->Draw(gui);
 		dialogs.Draw(gui);
 		workspace.UpdateEditSource(GetEditingWidget(gui));
@@ -330,6 +333,8 @@ namespace Daydream
 		{
 			commandMenu.DrawItem(_gui, "Undo");
 			commandMenu.DrawItem(_gui, "Redo");
+			Reverie::Separator(_gui);
+			commandMenu.DrawItem(_gui, "ShowSettings");
 		}
 		if (const Reverie::MenuScope menu(_gui, "View"); menu)
 		{
@@ -346,6 +351,23 @@ namespace Daydream
 		{
 			Reverie::Spacer(_gui);
 			Reverie::Text(_gui, commandServer.GetConnectionCount() > 0 ? "Connected " : "Listening ");
+		}
+	}
+
+	void Editor::DrawSettingsWindow(Reverie::Context& _gui)
+	{
+		const Reverie::WindowScope window(_gui, "Settings", { .rect = { 440.0f, 200.0f, 400.0f, 200.0f }, .open = &isSettingsOpen });
+		if (!window) return;
+
+		if (const Reverie::SectionScope section(_gui, "Camera"); section)
+		{
+			CameraSpeed speed = editorCamera->GetSpeed();
+			Reverie::Slider(_gui, "Rotation Speed", speed.rotation, { .min = CameraSpeed::MinRotation, .max = CameraSpeed::MaxRotation });
+			Reverie::Tooltip(_gui, "How many degrees the camera turns when the mouse moves 1 pixel.");
+			Reverie::DragFloat(_gui, "Move Speed", speed.movement, { .speed = 0.05f, .min = CameraSpeed::MinMovement, .max = CameraSpeed::MaxMovement });
+			Reverie::Tooltip(_gui, "How many units the camera moves in 1 second.");
+			if (Reverie::Button(_gui, "Reset")) speed = {};
+			editorCamera->SetSpeed(speed);
 		}
 	}
 

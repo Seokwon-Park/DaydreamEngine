@@ -79,6 +79,7 @@ namespace Daydream
 		void SetDefaultDockLayout(Reverie::Context& _gui);
 		void DrawMenuBar(Reverie::Context& _gui);
 		void DrawTestWindow(Reverie::Context& _gui);
+		void DrawSettingsWindow(Reverie::Context& _gui);
 
 		DaydreamWindow& window;
 		Renderer& renderer;
@@ -89,6 +90,7 @@ namespace Daydream
 		Function<void()> requestExit;   // 물을 것을 다 물은 뒤에 부른다
 
 		bool isTestOpen = true;
+		bool isSettingsOpen = false;   // 켤 때는 언제나 닫혀 있다
 		bool isGridVisible = true;
 		bool isAxisVisible = true;
 		bool keepsSettings = false;

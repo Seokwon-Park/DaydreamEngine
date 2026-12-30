@@ -27,39 +27,40 @@ namespace Daydream
 
 	void EditorCamera::CameraRotate()
 	{
-		transform.rotation.y += mouseDelta.x * rotationSpeed;
-		transform.rotation.x += mouseDelta.y * rotationSpeed;
+		transform.rotation.y += mouseDelta.x * speed.rotation;
+		transform.rotation.x += mouseDelta.y * speed.rotation;
 	}
 
 	void EditorCamera::CameraMove(const Input& _input, Float32 _deltaTime)
 	{
+		const Float32 distance = speed.movement * _deltaTime;
 		if (_input.GetKeyPressed(Key::Q))
 		{
-			SetPosition(transform.position - transform.GetUp() * _deltaTime);
+			SetPosition(transform.position - transform.GetUp() * distance);
 		}
 		if (_input.GetKeyPressed(Key::E))
 		{
-			SetPosition(transform.position + transform.GetUp() * _deltaTime);
+			SetPosition(transform.position + transform.GetUp() * distance);
 		}
 
 		if (_input.GetKeyPressed(Key::W))
 		{
-			SetPosition(transform.position + transform.GetForward() * _deltaTime);
+			SetPosition(transform.position + transform.GetForward() * distance);
 		}
 
 		if (_input.GetKeyPressed(Key::A))
 		{
-			SetPosition(transform.position - transform.GetRight() * _deltaTime);
+			SetPosition(transform.position - transform.GetRight() * distance);
 		}
 
 		if (_input.GetKeyPressed(Key::S))
 		{
-			SetPosition(transform.position - transform.GetForward() * _deltaTime);
+			SetPosition(transform.position - transform.GetForward() * distance);
 		}
 
 		if (_input.GetKeyPressed(Key::D))
 		{
-			SetPosition(transform.position + transform.GetRight() * _deltaTime);
+			SetPosition(transform.position + transform.GetRight() * distance);
 		}
 	}
 	void EditorCamera::ControlCameraView(const Input& _input, Float32 _deltaTime)

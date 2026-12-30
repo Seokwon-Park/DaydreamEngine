@@ -3,6 +3,7 @@
 #include "Base/IO/Path.h"
 #include "Daydream/Core/Logger.h"
 #include "Daydream/Core/WindowPlacement.h"
+#include "EditorCamera.h"
 #include "FileList.h"
 
 namespace Daydream
@@ -33,10 +34,11 @@ namespace Daydream
 		Path assetFolder;          // 에셋 브라우저에서 보던 폴더
 		LogLevel consoleLevel = LogLevel::Trace;   // 콘솔에 보이는 가장 낮은 레벨
 		Optional<SavedCamera> camera;
+		CameraSpeed cameraSpeed;
 
 		bool operator==(const EditorSettings& _other) const
 		{
-			return IsSame(window, _other.window) && IsSame(camera, _other.camera)
+			return IsSame(window, _other.window) && IsSame(camera, _other.camera) && cameraSpeed == _other.cameraSpeed
 				&& panelLayout == _other.panelLayout && isVSync == _other.isVSync
 				&& isRenderGraphOpen == _other.isRenderGraphOpen && isTestOpen == _other.isTestOpen && lastFolder == _other.lastFolder
 				&& isGridVisible == _other.isGridVisible && isAxisVisible == _other.isAxisVisible

@@ -81,6 +81,23 @@ namespace Daydream
 			return data;
 		}
 
+		// 파일을 직접 고쳐서 범위를 벗어났으면 가까운 끝의 값이다
+		CameraSpeed ReadCameraSpeed(const DataValue& _data)
+		{
+			CameraSpeed speed;
+			speed.rotation = Math::Clamp(_data.Find("rotation").AsFloat(speed.rotation), CameraSpeed::MinRotation, CameraSpeed::MaxRotation);
+			speed.movement = Math::Clamp(_data.Find("movement").AsFloat(speed.movement), CameraSpeed::MinMovement, CameraSpeed::MaxMovement);
+			return speed;
+		}
+
+		DataValue WriteCameraSpeed(const CameraSpeed& _speed)
+		{
+			DataValue data;
+			data.Set("rotation", _speed.rotation);
+			data.Set("movement", _speed.movement);
+			return data;
+		}
+
 		// 모르는 이름이면 _default
 		template<typename Enum, UInt64 Count>
 		Enum ReadEnum(const DataValue& _data, const char* const (&_names)[Count], Enum _default)
@@ -142,6 +159,7 @@ namespace Daydream
 		settings.assetFolder = Path(data.Find("assetFolder").AsString());
 		settings.consoleLevel = ReadEnum(data.Find("consoleLevel"), LevelNames, settings.consoleLevel);
 		settings.camera = ReadCamera(data.Find("camera"));
+		settings.cameraSpeed = ReadCameraSpeed(data.Find("cameraSpeed"));
 		settings.panelLayout = JoinLines(data.Find("panels"));
 		return settings;
 	}
@@ -161,6 +179,7 @@ namespace Daydream
 		data.Set("assetFolder", _settings.assetFolder.ToString());
 		data.Set("consoleLevel", LevelNames[static_cast<UInt32>(_settings.consoleLevel)]);
 		if (_settings.camera) data.Set("camera", WriteCamera(*_settings.camera));
+		data.Set("cameraSpeed", WriteCameraSpeed(_settings.cameraSpeed));
 		data.Set("panels", SplitLines(_settings.panelLayout));
 
 		String error;
