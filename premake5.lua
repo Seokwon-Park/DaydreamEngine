@@ -62,7 +62,6 @@ workspace "Daydream"
 	-- ReverieGUI must use the engine's DaydreamMath, not its own submodule.
 	RV_DAYDREAMMATH_DIR = path.getabsolute(IncludeDir["DaydreamMath"])
 	include "Daydream/Vendor/ReverieGUI"
-	include "Daydream/Vendor/ReverieGUI/Backends"
 		
 project "Daydream"
 	location "Daydream"
@@ -128,11 +127,6 @@ project "Daydream"
 		"glad",
 		"DreamECS",
 		"ReverieGUI",
-		"ReverieGUI.OpenGL",
-		"ReverieGUI.DX11",
-		"ReverieGUI.DX12",
-		"ReverieGUI.Vulkan",
-		"ReverieGUI.Liminal",
 		"vulkan-1.lib",
 		"dxcompiler.lib",
 		"dxil.lib",

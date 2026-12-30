@@ -571,21 +571,6 @@
     <ProjectReference Include="Vendor\ReverieGUI\ReverieGUI.vcxproj">
       <Project>{3CC9CBCC-2881-0D1A-9188-E6757D5FA80A}</Project>
     </ProjectReference>
-    <ProjectReference Include="Vendor\ReverieGUI\Backends\ReverieGUI.OpenGL.vcxproj">
-      <Project>{2FFA5FBF-9B10-5E55-E487-E97650DD2EDD}</Project>
-    </ProjectReference>
-    <ProjectReference Include="Vendor\ReverieGUI\Backends\ReverieGUI.DX11.vcxproj">
-      <Project>{881CEEEF-F4A7-5BB4-FDB8-DEA869C3B7B4}</Project>
-    </ProjectReference>
-    <ProjectReference Include="Vendor\ReverieGUI\Backends\ReverieGUI.DX12.vcxproj">
-      <Project>{891CEEEF-F5A7-5BB4-FEB8-DEA86AC3B7B4}</Project>
-    </ProjectReference>
-    <ProjectReference Include="Vendor\ReverieGUI\Backends\ReverieGUI.Vulkan.vcxproj">
-      <Project>{7B5E12D0-E774-1066-30EC-9B879C41E1ED}</Project>
-    </ProjectReference>
-    <ProjectReference Include="Vendor\ReverieGUI\Backends\ReverieGUI.Liminal.vcxproj">
-      <Project>{901CABB4-7C00-6C0A-E560-665DD163568C}</Project>
-    </ProjectReference>
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">
