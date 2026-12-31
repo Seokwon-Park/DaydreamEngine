@@ -1,5 +1,6 @@
 #pragma once
 
+#include "TitleBarArea.h"
 #include "WindowDefine.h"
 #include "WindowPlacement.h"
 #include "Daydream/Event/Event.h"
@@ -15,6 +16,7 @@ namespace Daydream
 		UInt32 width;	// 테두리를 뺀 안쪽 크기, 픽셀
 		UInt32 height;
 		bool isVisible = true;
+		bool hasCustomTitleBar = false;	// 앱이 제목 줄을 직접 그린다. 지금은 Windows에서만 되고 다른 OS에서는 OS의 것이 나온다
 		Optional<WindowPlacement> placement;	// 있으면 크기 대신 쓴다. 모니터가 없어져서 잡을 수 없는 자리면 크기만 쓴다
 
 		WindowDesc(const String& _title = "Daydream Engine",
@@ -33,19 +35,30 @@ namespace Daydream
 	public:
 		using EventCallbackFn = Function<void(Event&)>;
 		using EventFilterFn = Function<bool(const Liminal::Event&)>;
+		using TitleBarHitTestFn = Function<TitleBarArea(Vector2 _position)>;	// 안쪽 왼쪽 위 기준 픽셀
 
 		DaydreamWindow() {};
 		virtual ~DaydreamWindow() {}
 
 		virtual void OnUpdate() = 0;
 		virtual void BringToFront() = 0;   // 최소화했으면 되돌린다. 다른 프로그램을 쓰는 중이면 작업 표시줄만 깜빡일 수 있다
+		virtual void Minimize() = 0;
+		virtual void ToggleMaximize() = 0; // 최대화했으면 원래 크기로 되돌린다
+		virtual void Close() = 0;          // OS의 닫기 버튼을 누른 것과 같다. WindowCloseEvent를 바로 보낸다
+		virtual bool IsMaximized() const = 0;
 
 		virtual UInt32 GetWidth() const = 0;
 		virtual UInt32 GetHeight() const = 0;
 		virtual WindowPlacement GetPlacement() const = 0;
 		// 최대화했거나 최소화했으면 먼저 되돌린다. 모니터가 없어져서 잡을 수 없는 자리면 크기만 바꾼다. 스왑체인은 다음 OnUpdate에서 맞춘다
 		virtual void SetPlacement(const WindowPlacement& _placement) = 0;
+		const String& GetTitle() const { return desc.title; }
 		virtual void SetTitle(const String& _title) = 0;
+
+		// 앱이 제목 줄을 그려야 하는지. 거짓이면 OS가 그린다
+		virtual bool HasCustomTitleBar() const = 0;
+		// 마우스가 움직일 때마다 창을 만든 스레드에서 불린다. 정하지 않으면 창을 끌어서 옮길 수 없다
+		virtual void SetTitleBarHitTest(const TitleBarHitTestFn& _hitTestFn) = 0;
 
 		// Window attributes
 		virtual void SetEventCallback(const EventCallbackFn& _callbackFn) = 0;

@@ -99,7 +99,7 @@ namespace Daydream
 		}
 
 		// 저장한 자리의 제목 줄을 지금 있는 모니터에서 잡을 수 있는지
-		bool IsReachable(const WindowPlacement& _placement)
+		bool IsReachable(const WindowPlacement& _placement, bool _hasCustomTitleBar)
 		{
 			constexpr Int32 TitleHeight = 30;
 			constexpr Int32 MinVisible = 100;
@@ -111,10 +111,22 @@ namespace Daydream
 				const Liminal::MonitorInfo& monitor = monitors[i];
 				const Int32 left = Math::Max(_placement.x, monitor.workX);
 				const Int32 right = Math::Min(_placement.x + static_cast<Int32>(_placement.width), monitor.workX + monitor.workWidth);
-				const Int32 titleTop = _placement.y - TitleHeight;
+				const Int32 titleTop = _hasCustomTitleBar ? _placement.y : _placement.y - TitleHeight;   // 직접 그린 제목 줄은 안쪽에 있다
 				if (right - left >= MinVisible && titleTop >= monitor.workY - TitleHeight / 2 && titleTop + TitleHeight <= monitor.workY + monitor.workHeight) return true;
 			}
 			return false;
+		}
+
+		// _userData는 LiminalWindow의 titleBarHitTest다
+		Liminal::WindowArea OnHitTest(const Liminal::Window& _window, float _x, float _y, void* _userData)
+		{
+			const Float32 scale = _window.GetContentScale();
+			switch ((*static_cast<const DaydreamWindow::TitleBarHitTestFn*>(_userData))(Vector2(_x * scale, _y * scale)))
+			{
+			case TitleBarArea::Caption: return Liminal::WindowArea::Caption;
+			case TitleBarArea::MaximizeButton: return Liminal::WindowArea::MaximizeButton;
+			default: return Liminal::WindowArea::Client;
+			}
 		}
 	}
 
@@ -138,6 +150,7 @@ namespace Daydream
 		windowDesc.title = desc.title.CStr();
 		windowDesc.visible = false;
 		windowDesc.systemImeUI = false; // 조합 중인 글자는 ReverieGUI의 입력란이 그린다
+		windowDesc.customTitleBar = desc.hasCustomTitleBar;
 		window = Liminal::Window::Create(windowDesc);
 		if (window == nullptr)
 		{
@@ -151,7 +164,7 @@ namespace Daydream
 		openWindows.Add(this);
 
 		// Create에 넘기는 크기는 배율을 곱하기 전의 값이다. desc는 픽셀이므로 만든 뒤에 맞춘다
-		if (desc.placement && IsReachable(*desc.placement))
+		if (desc.placement && IsReachable(*desc.placement, window->HasCustomTitleBar()))
 		{
 			window->SetContentRect(desc.placement->x, desc.placement->y, { static_cast<Int32>(desc.placement->width), static_cast<Int32>(desc.placement->height) });
 		}
@@ -235,6 +248,27 @@ namespace Daydream
 		window->Focus();
 	}
 
+	void LiminalWindow::Minimize()
+	{
+		window->Minimize();
+	}
+
+	void LiminalWindow::ToggleMaximize()
+	{
+		if (window->IsMaximized()) window->Restore();
+		else window->Maximize();
+	}
+
+	void LiminalWindow::Close()
+	{
+		Dispatch(WindowCloseEvent());
+	}
+
+	bool LiminalWindow::IsMaximized() const
+	{
+		return window->IsMaximized();
+	}
+
 	void LiminalWindow::SetPlacement(const WindowPlacement& _placement)
 	{
 		// 최대화한 창을 최소화했으면 한 번 되돌려도 최대화 상태다
@@ -242,7 +276,7 @@ namespace Daydream
 		if (window->IsMaximized()) window->Restore();
 
 		const Liminal::Extent size = { static_cast<Int32>(_placement.width), static_cast<Int32>(_placement.height) };
-		if (IsReachable(_placement)) window->SetContentRect(_placement.x, _placement.y, size);
+		if (IsReachable(_placement, window->HasCustomTitleBar())) window->SetContentRect(_placement.x, _placement.y, size);
 		else window->SetFramebufferSize(size);
 		placement = ReadPlacement();
 		if (_placement.isMaximized) window->Maximize();
@@ -252,6 +286,17 @@ namespace Daydream
 	{
 		desc.title = _title;
 		window->SetTitle(desc.title.CStr());
+	}
+
+	bool LiminalWindow::HasCustomTitleBar() const
+	{
+		return window->HasCustomTitleBar();
+	}
+
+	void LiminalWindow::SetTitleBarHitTest(const TitleBarHitTestFn& _hitTestFn)
+	{
+		titleBarHitTest = _hitTestFn;
+		window->SetHitTest(titleBarHitTest ? OnHitTest : nullptr, &titleBarHitTest);
 	}
 
 	void LiminalWindow::HandleEvent(const Liminal::Event& _event)

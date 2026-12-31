@@ -150,6 +150,7 @@ namespace Daydream
 		WindowDesc desc(_options.windowTitle, _options.width, _options.height);
 		desc.placement = _options.windowPlacement;
 		desc.isVisible = !_options.isHidden;
+		desc.hasCustomTitleBar = _options.hasCustomTitleBar;
 		window = DaydreamWindow::Create(desc);
 		if (window == nullptr)
 		{

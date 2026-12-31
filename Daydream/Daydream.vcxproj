@@ -166,6 +166,7 @@
     <ClInclude Include="Source\Daydream\Core\MouseCodes.h" />
     <ClInclude Include="Source\Daydream\Core\Platform.h" />
     <ClInclude Include="Source\Daydream\Core\PlatformDetection.h" />
+    <ClInclude Include="Source\Daydream\Core\TitleBarArea.h" />
     <ClInclude Include="Source\Daydream\Core\Window.h" />
     <ClInclude Include="Source\Daydream\Core\WindowDefine.h" />
     <ClInclude Include="Source\Daydream\Core\WindowPlacement.h" />

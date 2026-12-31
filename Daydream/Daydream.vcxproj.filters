@@ -309,6 +309,9 @@
     <ClInclude Include="Source\Daydream\Core\PlatformDetection.h">
       <Filter>Source\Daydream\Core</Filter>
     </ClInclude>
+    <ClInclude Include="Source\Daydream\Core\TitleBarArea.h">
+      <Filter>Source\Daydream\Core</Filter>
+    </ClInclude>
     <ClInclude Include="Source\Daydream\Core\Window.h">
       <Filter>Source\Daydream\Core</Filter>
     </ClInclude>

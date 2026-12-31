@@ -14,6 +14,7 @@ namespace Daydream
 		UInt32 height = 720;
 		bool isSizeSpecified = false;                          // --size를 적었다
 		Optional<WindowPlacement> windowPlacement;             // 있으면 크기 대신 이 자리에 연다
+		bool hasCustomTitleBar = false;                        // 앱이 제목 줄을 직접 그린다
 		UInt32 frameCount = 0;                                 // --frames. 이만큼 그리고 끝낸다. 0이면 창을 닫을 때까지 그린다
 		String projectPath;                                    // --project. 앱이 연다. 비어 있으면 앱이 정한다
 		String scenePath;                                      // --scene. 앱이 연다. 비어 있으면 앱이 정한다

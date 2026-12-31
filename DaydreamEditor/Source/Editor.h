@@ -15,6 +15,7 @@
 #include "EditorPanels/RenderGraphPanel.h"
 #include "EditorCamera.h"
 #include "EditorSettings.h"
+#include "TitleBar.h"
 #include "Workspace.h"
 
 namespace Daydream
@@ -132,6 +133,7 @@ namespace Daydream
 		Function<void()> nextAction;      // 패널을 그리는 도중에 씬이 바뀌지 않게 미룬 일
 		DialogQueue dialogs;
 		CommandMenu commandMenu{ commands, workspace, dialogs };
+		TitleBar titleBar{ window, gui };
 		UniquePtr<FileDialog> fileDialog;
 
 		UniquePtr<EditorCamera> editorCamera;

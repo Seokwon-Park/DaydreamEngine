@@ -210,6 +210,7 @@ int main(int argc, char** argv)
 
 	EngineOptions options;
 	options.windowTitle = "Daydream Engine Editor";
+	options.hasCustomTitleBar = true;
 	if (!ParseArguments(argc, argv, options)) return BadOption;
 	if (options.isHelpRequested)
 	{
