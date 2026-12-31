@@ -174,9 +174,6 @@
     <ClInclude Include="Source\Base\Container\Queue.h">
       <Filter>Source\Base\Container</Filter>
     </ClInclude>
-    <ClInclude Include="Source\Base\Container\SortedMap.h">
-      <Filter>Source\Base\Container</Filter>
-    </ClInclude>
     <ClInclude Include="Source\Base\Data\DataFile.h">
       <Filter>Source\Base\Data</Filter>
     </ClInclude>

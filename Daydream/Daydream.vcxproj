@@ -121,7 +121,6 @@
     <ClInclude Include="Source\Base\Container\HashMap.h" />
     <ClInclude Include="Source\Base\Container\HashSet.h" />
     <ClInclude Include="Source\Base\Container\Queue.h" />
-    <ClInclude Include="Source\Base\Container\SortedMap.h" />
     <ClInclude Include="Source\Base\Data\DataFile.h" />
     <ClInclude Include="Source\Base\Data\DataValue.h" />
     <ClInclude Include="Source\Base\Data\Json.h" />
