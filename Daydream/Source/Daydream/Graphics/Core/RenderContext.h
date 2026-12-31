@@ -58,7 +58,7 @@ namespace Daydream
 		virtual void SetViewport(UInt32 _x, UInt32 _y, UInt32 _width, UInt32 _height) = 0;
 		virtual void DrawIndexed(UInt32 _indexCount, UInt32 _startIndex = 0, UInt32 _baseVertex = 0) = 0;
 
-		virtual void EnableThreadedRendering() {};
+		virtual bool EnableThreadedRendering() { return true; }   // false면 렌더 스레드를 쓸 수 없다
 		virtual void DisableThreadedRendering() {};
 
 		// 메인 스레드에서 만들거나 고친 리소스를 렌더 스레드에 넘긴다. 스레드마다 컨텍스트가 다른 OpenGL에서만 할 일이 있다

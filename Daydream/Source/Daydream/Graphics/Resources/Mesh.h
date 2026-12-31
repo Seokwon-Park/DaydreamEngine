@@ -72,6 +72,7 @@ namespace Daydream
 		void Bind();
 
 		static SharedPtr<Mesh> Create();
+		// nullptr if there are no triangles or a buffer could not be created
 		static SharedPtr<Mesh> Create(RenderDevice& _device, const MeshData& _meshData);
 		static SharedPtr<Mesh> Create(UniquePtr<VertexBuffer> _vertexBuffer, UniquePtr<IndexBuffer> _indexBuffer);
 	private:

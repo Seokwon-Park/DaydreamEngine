@@ -713,4 +713,10 @@ namespace Daydream::GraphicsUtility::Vulkan
 		return state;
 	}
 
+
+	void ThrowIfFailed(vk::Result _result, const char* _action)
+	{
+		if (static_cast<VkResult>(_result) >= 0) return;
+		throw std::runtime_error(DreamTL::Format("could not {} ({})", _action, vk::to_string(_result).c_str()).CStr());
+	}
 }

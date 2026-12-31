@@ -11,6 +11,8 @@ namespace Daydream
 		D3D12Sampler(D3D12RenderDevice* _device, const SamplerDesc& _desc);
 		virtual ~D3D12Sampler();
 
+		bool IsValid() const { return samplerCpuHandle.ptr != 0; } // 만들지 못했으면 false
+
 		inline D3D12_GPU_DESCRIPTOR_HANDLE GetSamplerHandle() const { return samplerGpuHandle; }
 	protected:
 

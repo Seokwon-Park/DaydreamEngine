@@ -141,9 +141,10 @@ namespace Daydream
 		for (RenderGraphPass& pass : passes)
 		{
 			WarnMissingBindings(pass);
-			CreatePipelineState(pass);
+			isValid &= CreatePipelineState(pass);
 		}
-		return true;
+		if (!isValid) executionOrder.Clear();
+		return isValid;
 	}
 
 	void RenderGraph::Execute(CommandRecorder& _recorder)
@@ -155,20 +156,23 @@ namespace Daydream
 			const RenderGraphPass& pass = passes[passId];
 			CapturePreview(_recorder, pass, true);
 
+			if (!AllocateTargets(passId))
+			{
+				// The passes after this one read what it draws, so none of them can run.
+				for (ResourceNode& resource : resources)
+				{
+					if (!resource.isExternal) frameResources.GetTextures().ReturnAllocation(resource.allocation);
+				}
+				return;
+			}
+
 			RenderingInfo renderingInfo{};
 
 			auto prepareTarget = [&](const RenderGraphWrite& _write) -> const Texture2DAllocation&
 				{
-					ResourceNode& resource = resources[_write.resource];
+					const ResourceNode& resource = resources[_write.resource];
 					renderingInfo.renderArea.width = resource.drawWidth;
 					renderingInfo.renderArea.height = resource.drawHeight;
-
-					if (!resource.isExternal && resource.firstPass == passId)
-					{
-						resource.allocation = frameResources.GetTextures().AllocateTexture2DHandle(
-							resource.width, resource.height, resource.format
-						);
-					}
 					return resource.GetAllocation();
 				};
 
@@ -214,16 +218,18 @@ namespace Daydream
 			{
 				_recorder.BindShaderResourceView(read.bindName, resources[read.resource].GetAllocation().texture.Get());
 			}
-			blackboard.BindFor(_recorder, frameResources, pass.GetPipeline(), &pass.GetDesc().overrides);
-
-			// A shader that uses "World" draws meshes even when there are none this frame.
-			if (pass.GetPipeline()->GetPipelineType() == PipelineType::Geometry || !pass.GetDesc().drawList.IsEmpty())
+			// Without its values the pass only clears its targets.
+			if (blackboard.BindFor(_recorder, frameResources, pass.GetPipeline(), &pass.GetDesc().overrides))
 			{
-				DrawItems(_recorder, pass);
-			}
-			else
-			{
-				DrawFullScreen(_recorder);
+				// A shader that uses "World" draws meshes even when there are none this frame.
+				if (pass.GetPipeline()->GetPipelineType() == PipelineType::Geometry || !pass.GetDesc().drawList.IsEmpty())
+				{
+					DrawItems(_recorder, pass);
+				}
+				else
+				{
+					DrawFullScreen(_recorder);
+				}
 			}
 
 			_recorder.EndRendering(renderingInfo);
@@ -434,7 +440,7 @@ namespace Daydream
 		}
 	}
 
-	void RenderGraph::CreatePipelineState(RenderGraphPass& _pass) const
+	bool RenderGraph::CreatePipelineState(RenderGraphPass& _pass) const
 	{
 		GraphicsPipelineStateDesc psoDesc = _pass.GetDesc().psoDesc;
 
@@ -447,7 +453,23 @@ namespace Daydream
 		const UInt32 depthResource = _pass.GetDepthWrite().resource;
 		psoDesc.depthStencilFormat = depthResource != UINT32_MAX ? resources[depthResource].format : RenderFormat::UNKNOWN;
 
-		_pass.SetPipelineState(device.RequestPipelineState(psoDesc));
+		const GraphicsPipelineState* pipelineState = device.RequestPipelineState(psoDesc);
+		_pass.SetPipelineState(pipelineState);
+		return pipelineState != nullptr;
+	}
+
+	bool RenderGraph::AllocateTargets(UInt32 _passId)
+	{
+		bool isAllocated = true;
+		ForEachWrite(passes[_passId], [&](const RenderGraphWrite& _write)
+			{
+				ResourceNode& resource = resources[_write.resource];
+				if (resource.isExternal || resource.firstPass != _passId) return;
+
+				resource.allocation = frameResources.GetTextures().AllocateTexture2DHandle(resource.width, resource.height, resource.format);
+				isAllocated &= resource.allocation.texture != nullptr;
+			});
+		return isAllocated;
 	}
 
 	void RenderGraph::DrawItems(CommandRecorder& _recorder, const RenderGraphPass& _pass) const
@@ -467,6 +489,7 @@ namespace Daydream
 
 				const UInt32 size = sizeof(TransformConstantBufferData);
 				UniquePtr<ConstantBuffer> constantBuffer = frameResources.GetConstantBuffers().RequestBuffer(size);
+				if (constantBuffer == nullptr) continue;
 				_recorder.UpdateConstantBuffer(constantBuffer.Get(), transformData);
 				_recorder.BindConstantBuffer(world, constantBuffer.Get());
 				frameResources.GetConstantBuffers().ReturnResource(size, Move(constantBuffer));

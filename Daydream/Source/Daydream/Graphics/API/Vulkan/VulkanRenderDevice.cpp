@@ -138,7 +138,8 @@ namespace Daydream
 
 	void VulkanRenderDevice::WaitIdle()
 	{
-		graphicsQueue.waitIdle();
+		// 멈춘 장치는 기다릴 것이 없으므로 결과를 보지 않는다. graphicsQueue.waitIdle은 예외를 던져서 소멸자에서 부를 수 없다
+		vkQueueWaitIdle(graphicsQueue);
 	}
 
 
@@ -154,18 +155,42 @@ namespace Daydream
 
 	UniquePtr<GPUBuffer> VulkanRenderDevice::CreateGPUBuffer(const BufferDesc& _desc)
 	{
-		return MakeUnique<VulkanGPUBuffer>(this, _desc);
+		try
+		{
+			return MakeUnique<VulkanGPUBuffer>(this, _desc);
+		}
+		catch (const std::exception& _exception)
+		{
+			ReportCreateFailure(_desc, _exception.what());
+			return nullptr;
+		}
 	}
 
 	UniquePtr<GPUTexture> VulkanRenderDevice::CreateGPUTexture(const TextureDesc& _desc)
 	{
-		return MakeUnique<VulkanGPUTexture>(this, _desc);
+		try
+		{
+			return MakeUnique<VulkanGPUTexture>(this, _desc);
+		}
+		catch (const std::exception& _exception)
+		{
+			ReportCreateFailure(_desc, _exception.what());
+			return nullptr;
+		}
 	}
 
 	UniquePtr<TextureView> VulkanRenderDevice::CreateTextureView(Texture* _texture, const TextureViewDesc& _desc)
 	{
 		VulkanGPUTexture* texture = Cast<VulkanGPUTexture*>(_texture->GetGPUTexture());
-		return MakeUnique<VulkanTextureView>(this, texture, _desc);
+		try
+		{
+			return MakeUnique<VulkanTextureView>(this, texture, _desc);
+		}
+		catch (const std::exception& _exception)
+		{
+			ReportCreateFailure(_desc, _exception.what());
+			return nullptr;
+		}
 	}
 
 	//SharedPtr<VertexBuffer> VulkanRenderDevice::CreateDynamicVertexBuffer(UInt32 _size, UInt32 _stride, UInt32 _initialDataSize, const void* _initialData)
@@ -234,7 +259,15 @@ namespace Daydream
 
 	UniquePtr<GraphicsPipelineState> VulkanRenderDevice::CreatePipelineState(const GraphicsPipelineStateDesc& _desc)
 	{
-		return MakeUnique<VulkanGraphicsPipelineState>(this, _desc);
+		try
+		{
+			return MakeUnique<VulkanGraphicsPipelineState>(this, _desc);
+		}
+		catch (const std::exception& _exception)
+		{
+			ReportCreateFailure(_desc, _exception.what());
+			return nullptr;
+		}
 	}
 
 	SharedPtr<Shader> VulkanRenderDevice::CreateShader(const ShaderType& _type)
@@ -403,12 +436,22 @@ namespace Daydream
 
 	UniquePtr<Sampler> VulkanRenderDevice::CreateSampler(const SamplerDesc& _desc)
 	{
-		return MakeUnique<VulkanSampler>(this, _desc);
+		try
+		{
+			return MakeUnique<VulkanSampler>(this, _desc);
+		}
+		catch (const std::exception& _exception)
+		{
+			ReportFailure(DreamTL::Format("Could not create a sampler: {}", _exception.what()));
+			return nullptr;
+		}
 	}
 
 	UniquePtr<GuiRenderer> VulkanRenderDevice::CreateGuiRenderer()
 	{
-		return MakeUnique<VulkanGuiRenderer>(this);
+		UniquePtr<VulkanGuiRenderer> result = MakeUnique<VulkanGuiRenderer>(this);
+		if (!result->IsValid()) return nullptr;
+		return result;
 	}
 
 	//void VulkanRenderDevice::CopyTexture2D(SharedPtr<Texture2D> _src, SharedPtr<Texture2D> _dst)

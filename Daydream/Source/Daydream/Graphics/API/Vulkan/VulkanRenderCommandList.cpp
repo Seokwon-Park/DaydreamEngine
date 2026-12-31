@@ -1,6 +1,8 @@
 #include "DaydreamPCH.h"
 #include "VulkanRenderCommandList.h"
 
+#include "VulkanUtility.h"
+
 namespace Daydream
 {
 	VulkanRenderCommandList::VulkanRenderCommandList(VulkanRenderDevice* _device)
@@ -25,6 +27,7 @@ namespace Daydream
 	void VulkanRenderCommandList::Begin()
 	{
 		vk::Result result = device->GetDevice().waitForFences(1, &inFlightFence.get(), VK_FALSE, UINT64_MAX);
+		GraphicsUtility::Vulkan::ThrowIfFailed(result, "wait for the GPU");
 
 		//완료 됐으면 펜스 상태는 신호받기 전으로
 		result = device->GetDevice().resetFences(1, &inFlightFence.get());

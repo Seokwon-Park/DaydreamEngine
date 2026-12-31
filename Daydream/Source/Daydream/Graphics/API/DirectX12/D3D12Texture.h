@@ -14,6 +14,8 @@ namespace Daydream
 		D3D12GPUTexture(D3D12RenderDevice* _device, const TextureDesc& _desc, ComPtr<ID3D12Resource> _d3d12BackBuffer);
 		virtual ~D3D12GPUTexture() = default;
 
+		bool IsValid() const { return texture != nullptr; } // 만들지 못했으면 false
+
 		inline ID3D12Resource* GetID3D12Resource() const { return texture.Get(); }
 	private:
 		D3D12RenderDevice* device;

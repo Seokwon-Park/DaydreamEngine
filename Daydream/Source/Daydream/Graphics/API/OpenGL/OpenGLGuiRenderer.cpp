@@ -14,7 +14,11 @@ namespace Daydream
 	{
 		// 장치를 만든 스레드에 컨텍스트가 붙어 있을 때 만든다. 그리는 것은 렌더 스레드에서 해도 된다
 		const bool initialized = renderer->Initialize(Platform::GetGLProcAddress);
-		DAYDREAM_CORE_ASSERT(initialized, "Failed to initialize the GUI renderer!");
+		if (!initialized)
+		{
+			device->ReportFailure("Could not create what draws the GUI");
+			renderer = nullptr;
+		}
 	}
 
 	OpenGLGuiRenderer::~OpenGLGuiRenderer()

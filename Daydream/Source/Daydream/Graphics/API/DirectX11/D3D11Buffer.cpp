@@ -15,7 +15,11 @@ namespace Daydream
 
 		HRESULT result = 0;
 		result = device->GetDevice()->CreateBuffer(&bufferDesc, nullptr, buffer.GetAddressOf());
-		DAYDREAM_CORE_ASSERT(SUCCEEDED(result), "Failed to create GPUBuffer");
+		if (FAILED(result))
+		{
+			device->ReportCreateFailure(_desc, GraphicsUtility::DirectX::DescribeResult(result));
+			return;
+		}
 
 		if (GraphicsUtility::HasFlag(_desc.bufferUsage, BufferUsage::ShaderResource))
 		{
@@ -27,7 +31,11 @@ namespace Daydream
 			srvDesc.BufferEx.Flags = D3D11_BUFFEREX_SRV_FLAG_RAW;
 
 			result = device->GetDevice()->CreateShaderResourceView(buffer.Get(), &srvDesc, srv.GetAddressOf());
-			DAYDREAM_CORE_ASSERT(SUCCEEDED(result), "Failed to create a view of GPUBuffer");
+			if (FAILED(result))
+			{
+				device->ReportCreateFailure(_desc, GraphicsUtility::DirectX::DescribeResult(result));
+				buffer = nullptr;
+			}
 		}
 	}
 
@@ -39,7 +47,6 @@ namespace Daydream
 
 	void D3D11GPUBuffer::UpdateData(const void* _data, UInt32 _size)
 	{
-		DAYDREAM_CORE_ASSERT(_size <= desc.size, "New data size is bigger than buffer size!");
 		D3D11_MAP map;
 		switch (desc.memoryUsage)
 		{
@@ -57,7 +64,12 @@ namespace Daydream
 			break;
 		}
 		D3D11_MAPPED_SUBRESOURCE data;
-		device->GetContext()->Map(buffer.Get(), 0, map, 0, &data);
+		const HRESULT result = device->GetContext()->Map(buffer.Get(), 0, map, 0, &data);
+		if (FAILED(result))
+		{
+			device->ReportFailure("Could not write to a buffer: " + GraphicsUtility::DirectX::DescribeResult(result));
+			return;
+		}
 		memcpy(data.pData, _data, _size);
 		device->GetContext()->Unmap(buffer.Get(), 0);
 	}

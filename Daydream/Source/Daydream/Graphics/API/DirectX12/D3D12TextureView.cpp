@@ -57,14 +57,14 @@ namespace Daydream
 
 			// Allocate descriptor and create view
 			heapAlloc = &_device->GetCBVSRVUAVHeapAlloc();
-			heapAlloc->Alloc(&cpuHandle, &gpuHandle);
+			if (!heapAlloc->Alloc(&cpuHandle, &gpuHandle)) break;
 			device->CreateShaderResourceView(resource, &srvDesc, cpuHandle);
 
 			// 셰이더에서 보이는 힙의 디스크립터는 복사할 수 없어서 하나 더 만든다. UI는 2D 텍스처만 그린다
 			if (srvDesc.ViewDimension == D3D12_SRV_DIMENSION_TEXTURE2D)
 			{
 				guiHeapAlloc = &_device->GetGuiSRVHeapAlloc();
-				guiHeapAlloc->Alloc(&guiHandle);
+				if (!guiHeapAlloc->Alloc(&guiHandle)) break;
 				device->CreateShaderResourceView(resource, &srvDesc, guiHandle);
 			}
 			break;
@@ -89,7 +89,7 @@ namespace Daydream
 
 			// RTV heap allocation
 			heapAlloc = &_device->GetRTVHeapAlloc();
-			heapAlloc->Alloc(&cpuHandle);
+			if (!heapAlloc->Alloc(&cpuHandle)) break;
 			device->CreateRenderTargetView(resource, &rtvDesc, cpuHandle);
 			break;
 		}
@@ -114,7 +114,7 @@ namespace Daydream
 
 			// DSV heap allocation
 			heapAlloc = &_device->GetDSVHeapAlloc();
-			heapAlloc->Alloc(&cpuHandle);
+			if (!heapAlloc->Alloc(&cpuHandle)) break;
 			device->CreateDepthStencilView(resource, &dsvDesc, cpuHandle);
 			break;
 		}
@@ -138,7 +138,7 @@ namespace Daydream
 
 			// Allocate descriptor and create view
 			heapAlloc = &_device->GetCBVSRVUAVHeapAlloc();
-			heapAlloc->Alloc(&cpuHandle, &gpuHandle);
+			if (!heapAlloc->Alloc(&cpuHandle, &gpuHandle)) break;
 			device->CreateUnorderedAccessView(resource, nullptr, &uavDesc, cpuHandle);
 			break;
 		}
@@ -149,6 +149,7 @@ namespace Daydream
 			break;
 		}
 		}
+		if (!IsValid()) _device->ReportCreateFailure(_desc, "all descriptors are in use");
 	}
 
 	D3D12TextureView::~D3D12TextureView()

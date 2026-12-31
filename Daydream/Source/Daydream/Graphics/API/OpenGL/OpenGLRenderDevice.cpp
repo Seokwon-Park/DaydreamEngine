@@ -10,6 +10,7 @@
 #include "OpenGLRenderContext.h"
 #include "OpenGLGraphicsPipelineState.h"
 #include "OpenGLGuiRenderer.h"
+#include "OpenGLUtility.h"
 
 #include "glad/glad.h"
 #include "Daydream/Core/Platform.h"
@@ -51,10 +52,11 @@ namespace Daydream
 			{
 				if (type == GL_DEBUG_TYPE_ERROR)
 				{
-					printf("GL ERROR: %s\n", message);
-					__debugbreak();
+					static_cast<OpenGLRenderDevice*>(const_cast<void*>(userParam))->ReportFailure(DreamTL::Format("OpenGL error: {}", message));
+					// 메모리가 모자란 것은 코드 잘못이 아니다. 만들던 쪽이 처리한다. 번호를 오류 코드로 주는 드라이버에서만 구별된다
+					if (id != GL_OUT_OF_MEMORY) DAYDREAM_CORE_DEBUGBREAK("OpenGL error: {}", message);
 				}
-			}, nullptr);
+			}, this);
 
 		glClipControl(GL_UPPER_LEFT, GL_ZERO_TO_ONE);
 		//GLint count;
@@ -77,16 +79,24 @@ namespace Daydream
 	{
 	}
 
-	void OpenGLRenderDevice::SwitchToSharedContext()
+	bool OpenGLRenderDevice::SwitchToSharedContext()
 	{
+		Platform::GLContext* previousContext = Platform::GetCurrentGLContext();
+		Platform::GLSurface* previousSurface = Platform::GetCurrentGLSurface();
+
 		// 스레드에 붙어 있는 컨텍스트와는 공유하지 못할 수 있으므로 먼저 떼어 낸다
 		Platform::MakeGLContextCurrent(nullptr);
 		if (sharedContext == nullptr)
 		{
 			sharedContext = Platform::CreateGLContext(glContext);
-			DAYDREAM_CORE_ASSERT(sharedContext, "Could not create the shared OpenGL context!");
+			if (sharedContext == nullptr)
+			{
+				Platform::MakeGLContextCurrent(previousContext, previousSurface);
+				return false;
+			}
 		}
 		Platform::MakeGLContextCurrent(sharedContext);
+		return true;
 	}
 
 	UniquePtr<RenderContext> OpenGLRenderDevice::CreateContext()
@@ -101,18 +111,39 @@ namespace Daydream
 
 	UniquePtr<GPUBuffer> OpenGLRenderDevice::CreateGPUBuffer(const BufferDesc& _desc)
 	{
-		return MakeUnique<OpenGLGPUBuffer>(_desc);
+		GraphicsUtility::OpenGL::ClearErrors();
+		UniquePtr<OpenGLGPUBuffer> result = MakeUnique<OpenGLGPUBuffer>(_desc);
+		if (const GLenum error = glGetError(); error != GL_NO_ERROR)
+		{
+			ReportCreateFailure(_desc, GraphicsUtility::OpenGL::DescribeError(error));
+			return nullptr;
+		}
+		return result;
 	}
 
 	UniquePtr<GPUTexture> OpenGLRenderDevice::CreateGPUTexture(const TextureDesc& _desc)
 	{
-		return MakeUnique<OpenGLGPUTexture>(_desc);
+		GraphicsUtility::OpenGL::ClearErrors();
+		UniquePtr<OpenGLGPUTexture> result = MakeUnique<OpenGLGPUTexture>(_desc);
+		if (const GLenum error = glGetError(); error != GL_NO_ERROR)
+		{
+			ReportCreateFailure(_desc, GraphicsUtility::OpenGL::DescribeError(error));
+			return nullptr;
+		}
+		return result;
 	}
 
 	UniquePtr<TextureView> OpenGLRenderDevice::CreateTextureView(Texture* _texture, const TextureViewDesc& _desc)
 	{
 		OpenGLGPUTexture* texture = Cast<OpenGLGPUTexture*>(_texture->GetGPUTexture());
-		return MakeUnique<OpenGLTextureView>(this, texture, _desc);
+		GraphicsUtility::OpenGL::ClearErrors();
+		UniquePtr<OpenGLTextureView> result = MakeUnique<OpenGLTextureView>(this, texture, _desc);
+		if (const GLenum error = glGetError(); error != GL_NO_ERROR)
+		{
+			ReportCreateFailure(_desc, GraphicsUtility::OpenGL::DescribeError(error));
+			return nullptr;
+		}
+		return result;
 	}
 
 	//SharedPtr<VertexBuffer> OpenGLRenderDevice::CreateDynamicVertexBuffer(UInt32 _size, UInt32 _stride, UInt32 _initialDataSize, const void* _initialData)
@@ -214,7 +245,9 @@ namespace Daydream
 
 	UniquePtr<GuiRenderer> OpenGLRenderDevice::CreateGuiRenderer()
 	{
-		return MakeUnique<OpenGLGuiRenderer>(this);
+		UniquePtr<OpenGLGuiRenderer> result = MakeUnique<OpenGLGuiRenderer>(this);
+		if (!result->IsValid()) return nullptr;
+		return result;
 	}
 
 	//void OpenGLRenderDevice::CopyTexture2D(SharedPtr<Texture2D> _src, SharedPtr<Texture2D> _dst)

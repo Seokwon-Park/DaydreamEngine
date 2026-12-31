@@ -15,18 +15,20 @@ namespace Daydream
 		Stop();
 	}
 
-	void RenderThread::Start()
+	bool RenderThread::Start()
 	{
 		//true로 덮어쓰기 전의 값이 true였으면 함수 종료
 		if (isRunning.exchange(true))
 		{
-			return;
+			return true;
 		}
 
-		workerThread.Start("Render", [this]()
+		const bool isStarted = workerThread.Start("Render", [this]()
 			{
 				WorkerLoop();
 			});
+		if (!isStarted) isRunning = false;
+		return isStarted;
 	}
 	void RenderThread::Stop()
 	{

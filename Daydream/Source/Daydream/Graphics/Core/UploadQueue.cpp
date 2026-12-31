@@ -36,12 +36,15 @@ namespace Daydream
 
 	UploadQueue::~UploadQueue() = default;
 
-	void UploadQueue::UploadToBuffer(GPUBuffer& _buffer, const void* _data, UInt32 _size, ResourceState _finalState)
+	bool UploadQueue::UploadToBuffer(GPUBuffer& _buffer, const void* _data, UInt32 _size, ResourceState _finalState)
 	{
-		pending.Add({ .source = CopyToUploadBuffer(_data, _size), .buffer = &_buffer, .size = _size, .finalState = _finalState });
+		const GPUBuffer* source = CopyToUploadBuffer(_data, _size);
+		if (source == nullptr) return false;
+		pending.Add({ .source = source, .buffer = &_buffer, .size = _size, .finalState = _finalState });
+		return true;
 	}
 
-	void UploadQueue::UploadToTexture(GPUTexture& _texture, const void* _pixels)
+	bool UploadQueue::UploadToTexture(GPUTexture& _texture, const void* _pixels)
 	{
 		// API마다 한 줄의 크기를 맞춰야 하는 단위가 다르다
 		const UInt32 height = _texture.GetHeight();
@@ -56,7 +59,10 @@ namespace Daydream
 		}
 
 		const UInt32 size = static_cast<UInt32>(alignedPixels.Size());
-		pending.Add({ .source = CopyToUploadBuffer(alignedPixels.Data(), size), .texture = &_texture, .size = size, .finalState = ResourceState::ShaderResource });
+		const GPUBuffer* source = CopyToUploadBuffer(alignedPixels.Data(), size);
+		if (source == nullptr) return false;
+		pending.Add({ .source = source, .texture = &_texture, .size = size, .finalState = ResourceState::ShaderResource });
+		return true;
 	}
 
 	void UploadQueue::RecordPending(CommandRecorder& _recorder)
@@ -106,6 +112,7 @@ namespace Daydream
 	const GPUBuffer* UploadQueue::CopyToUploadBuffer(const void* _data, UInt32 _size)
 	{
 		UniquePtr<UploadBuffer> uploadBuffer = bufferPool->RequestBuffer(_size);
+		if (uploadBuffer == nullptr) return nullptr;
 		uploadBuffer->UpdateData(_data, _size);
 
 		// 바로 돌려줘도 GPU가 다 읽을 때까지 풀이 다시 내주지 않는다. 받는 쪽이 먼저 버려져도 DeletionQueue가 살려 둔다

@@ -287,7 +287,8 @@ namespace Daydream
 		commandMenu.HandleShortcuts(gui);
 
 		gui.BeginLayout("Main", gui.GetDisplayRect(), { .direction = Reverie::Direction::Column, .style = { .background = gui.GetTheme().background } });
-		DrawMenuBar(gui);
+		const char* status = !commandServer.IsOpen() ? "" : commandServer.GetConnectionCount() > 0 ? "Connected" : "Listening";
+		titleBar.Draw(gui, [this] { DrawMenuBar(gui); }, status);
 		Reverie::DockSpace(gui);
 		gui.EndLayout();
 
@@ -348,11 +349,6 @@ namespace Daydream
 			Reverie::Separator(_gui);
 			commandMenu.DrawItem(_gui, "ResetLayout");
 		}
-		if (commandServer.IsOpen())
-		{
-			Reverie::Spacer(_gui);
-			Reverie::Text(_gui, commandServer.GetConnectionCount() > 0 ? "Connected " : "Listening ");
-		}
 	}
 
 	void Editor::DrawSettingsWindow(Reverie::Context& _gui)
@@ -386,7 +382,10 @@ namespace Daydream
 
 		const Reverie::Size width = Reverie::Size::Fixed(viewportPanel->GetSize().x / _gui.GetScale() / 3.0f);
 		const Reverie::Size height = Reverie::Size::Fixed(viewportPanel->GetSize().y / _gui.GetScale() / 3.0f);
-		Reverie::Image(_gui, assetManager.GetAssetByPath<Texture2D>("Resource/skybox.hdr")->GetDefaultSRV()->GetGuiTextureId(), width, height);
+		if (const Texture2D* sky = assetManager.GetAssetByPath<Texture2D>("Resource/skybox.hdr"))
+		{
+			Reverie::Image(_gui, sky->GetDefaultSRV()->GetGuiTextureId(), width, height);
+		}
 		Reverie::Image(_gui, sceneRenderer->GetShadowMapView()->GetGuiTextureId(), width, height);
 	}
 }

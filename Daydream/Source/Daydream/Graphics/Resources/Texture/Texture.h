@@ -53,6 +53,7 @@ namespace Daydream
 		TextureDesc desc;
 	};
 
+	// Texture2D와 TextureCube의 Create는 만들지 못하면 nullptr을 돌려준다. 이유는 RenderDevice가 로그에 남긴다
 	class Texture : public Asset
 	{
 	public:
@@ -76,6 +77,8 @@ namespace Daydream
 
 		inline const Sampler* GetSampler() const { return sampler; }
 	protected:
+		bool IsValid() const { return defaultSRV != nullptr && sampler != nullptr; }
+
 		UniquePtr<GPUTexture> gpuTexture = nullptr;
 		UniquePtr<TextureView> defaultSRV = nullptr;
 		Sampler* sampler = nullptr;

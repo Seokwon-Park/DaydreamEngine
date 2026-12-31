@@ -37,11 +37,12 @@ namespace Daydream
 		// 실패하면 이유를 로그에 남기고 false를 돌려준다. 만든 것까지는 소멸자가 정리한다
 		bool Start(const EngineOptions& _options);
 
-		// 끝낼 때가 되면 렌더 스레드를 멈추고 false를 돌려준다. 그 뒤에는 그리는 데 쓰던 것을 지워도 된다.
+		// 끝낼 때가 되거나 GPU가 멈추면 렌더 스레드를 멈추고 false를 돌려준다. 그 뒤에는 그리는 데 쓰던 것을 지워도 된다.
 		// true를 돌려줬으면 반드시 EndFrame을 부른다. 그 사이에 씬과 GUI를 그린다
 		bool BeginFrame();
 		void EndFrame();
 
+		bool IsDeviceLost() const;   // GPU가 멈춰서 더 그릴 수 없다. 이유는 로그에 있다
 		void RequestExit() { isRunning = false; }   // 이번 프레임을 마치고 끝낸다
 		// 창의 닫기 버튼을 눌렀을 때 부른다. 정하지 않으면 바로 끝낸다. 끝내려면 여기서나 나중에 RequestExit을 부른다
 		void SetCloseHandler(Function<void()> _handler) { closeHandler = Move(_handler); }

@@ -365,5 +365,15 @@ namespace Daydream::GraphicsUtility::OpenGL
 		}
 	}
 
-}
 
+	void ClearErrors()
+	{
+		// 컨텍스트가 없으면 오류가 끝없이 나오므로 횟수를 정해 둔다
+		for (int i = 0; i < 16 && glGetError() != GL_NO_ERROR; i++) {}
+	}
+
+	String DescribeError(GLenum _error)
+	{
+		return DreamTL::Format("{} (0x{:04X})", _error == GL_OUT_OF_MEMORY ? "there is not enough memory" : "the GPU does not support it", static_cast<UInt32>(_error));
+	}
+}

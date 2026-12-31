@@ -31,22 +31,54 @@ namespace Daydream
 			}
 			return true;
 		}
+
+		// For a slot without a texture and for textures that can't be loaded
+		AssetHandle GetDefaultTexture(const String& _slot)
+		{
+			if (_slot == "mat_NormalMap") return AssetDefaults::NormalHandle;
+			if (_slot == "mat_RoughnessMap") return AssetDefaults::RoughnessHandle;
+			if (_slot == "mat_MetallicMap") return AssetDefaults::MetallicHandle;
+			if (_slot == "mat_AOMap") return AssetDefaults::AOHandle;
+			return AssetDefaults::AlbedoHandle;
+		}
+
+		SharedPtr<Material> CreateMaterial(const ShaderPipeline& _pipeline, const MaterialFile& _file, AssetManager& _assetManager)
+		{
+			SharedPtr<Material> material = Material::Create(&_pipeline);
+			// No slot stays empty. Drawing with an empty one crashes or shows the texture of another material.
+			for (const auto& [slot, type] : _pipeline.GetMaterialMap())
+			{
+				if (type != ShaderReflectionDataType::Texture) continue;
+				material->SetTextureBinding(slot, _assetManager.GetAsset<Texture2D>(GetDefaultTexture(slot.ToString())));
+			}
+			for (const auto& [slot, handle] : _file.textures)
+			{
+				// A texture that can't be loaded is in the log already
+				if (Texture2D* texture = _assetManager.GetAsset<Texture2D>(handle)) material->SetTextureBinding(slot, texture);
+			}
+			return material;
+		}
 	}
 
 	UniquePtr<Texture2D> AssetImporter::LoadTexture2D(const AssetMetadata& _metaData, RenderDevice& _device)
 	{
 		Path texturePath = _metaData.filePath;
 		String pathString = texturePath.ToString();
-		String extension = texturePath.GetExtension();
 
 		bool isSRGB = IsSRGBTexture(pathString);
 
-		ImageData data = ImageLoader::LoadImageFile(pathString);
+		ImageData data;
+		String error;
+		if (!ImageLoader::LoadImageFile(texturePath, data, error))
+		{
+			DAYDREAM_ASSET_ERROR("{}: {}", pathString, error);
+			return nullptr;
+		}
 		Texture2DDesc desc{};
 		desc.textureUsage = TextureUsage::ShaderResource;
 		desc.width = data.width;
 		desc.height = data.height;
-		if (extension == ".hdr")
+		if (data.isFloat)
 		{
 			desc.format = RenderFormat::R32G32B32A32_FLOAT;
 		}
@@ -122,11 +154,17 @@ namespace Daydream
 				_assetManager.Register(meshMetadata);
 			}
 
+			// The model keeps the handle of a mesh that can't be created now, so nothing that points to it is lost.
+			newModel->AddMesh(meshHandle);
 			SharedPtr<Mesh> mesh = Mesh::Create(_device, meshData);
+			if (mesh == nullptr)
+			{
+				DAYDREAM_ASSET_ERROR("{}: the mesh {} could not be created", pathString, meshName);
+				continue;
+			}
 			mesh->SetAssetHandle(meshHandle);
 			mesh->SetAssetName(meshName);
 			_assetManager.AddLoadedAsset(meshHandle, mesh);
-			newModel->AddMesh(meshHandle);
 		}
 
 		if (hasNewMeshes) _assetManager.SaveMetadata(metadata);
@@ -166,42 +204,20 @@ namespace Daydream
 			}
 			else
 			{
-				SharedPtr<Material> newMaterial = Material::Create(_assetManager.GetAsset<ShaderPipeline>(AssetDefaults::GBufferPipelineHandle));
-				AssetHandle albedo = _assetManager.GetAssetHandleByPath(modelData->materials[i].albedoMapPath);
-				AssetHandle normal = _assetManager.GetAssetHandleByPath(modelData->materials[i].normalMapPath);
-				AssetHandle roughness = _assetManager.GetAssetHandleByPath(modelData->materials[i].roughnessMapPath);
-				AssetHandle metallic = _assetManager.GetAssetHandleByPath(modelData->materials[i].metallicMapPath);
-				AssetHandle ao = _assetManager.GetAssetHandleByPath(modelData->materials[i].AOMapPath);
+				MaterialFile file;
+				file.shaderPipeline = "GBufferPipeline";
+				const auto addTexture = [&](const String& _slot, const String& _path)
+					{
+						const AssetHandle texture = _assetManager.GetAssetHandleByPath(_path);
+						file.textures.Add({ _slot, texture.IsValid() ? texture : GetDefaultTexture(_slot) });
+					};
+				addTexture("mat_AlbedoMap", materialData.albedoMapPath);
+				addTexture("mat_NormalMap", materialData.normalMapPath);
+				addTexture("mat_RoughnessMap", materialData.roughnessMapPath);
+				addTexture("mat_MetallicMap", materialData.metallicMapPath);
+				addTexture("mat_AOMap", materialData.AOMapPath);
 
-				if (!albedo.IsValid())
-				{
-					albedo = AssetDefaults::AlbedoHandle;
-				}
-
-				if (!normal.IsValid())
-				{
-					normal = AssetDefaults::NormalHandle;
-				}
-
-				if (!roughness.IsValid())
-				{
-					roughness = AssetDefaults::RoughnessHandle;
-				}
-
-				if (!metallic.IsValid())
-				{
-					metallic = AssetDefaults::MetallicHandle;
-				}
-				if (!ao.IsValid())
-				{
-					ao = AssetDefaults::AOHandle;
-				}
-
-				newMaterial->SetTextureBinding("mat_AlbedoMap", _assetManager.GetAsset<Texture2D>(albedo));
-				newMaterial->SetTextureBinding("mat_NormalMap", _assetManager.GetAsset<Texture2D>(normal));
-				newMaterial->SetTextureBinding("mat_RoughnessMap", _assetManager.GetAsset<Texture2D>(roughness));
-				newMaterial->SetTextureBinding("mat_MetallicMap", _assetManager.GetAsset<Texture2D>(metallic));
-				newMaterial->SetTextureBinding("mat_AOMap", _assetManager.GetAsset<Texture2D>(ao));
+				SharedPtr<Material> newMaterial = CreateMaterial(*_assetManager.GetAsset<ShaderPipeline>(AssetDefaults::GBufferPipelineHandle), file, _assetManager);
 
 				// If only the .ddmat file was deleted, the material gets the handle it had
 				materialHandle = _assetManager.RegisterFile(matFilePath, AssetType::Material);
@@ -209,12 +225,7 @@ namespace Daydream
 				newMaterial->SetAssetName(materialName);
 				if (materialHandle.IsValid()) _assetManager.AddLoadedAsset(materialHandle, newMaterial);
 
-				MaterialFile file;
-				file.shaderPipeline = "GBufferPipeline";
-				for (const auto& [name, texture] : newMaterial->GetTextureBindings())
-				{
-					file.textures.Add({ name.ToString(), texture ? texture->GetAssetHandle() : AssetHandle() });
-				}
+				// The file keeps textures that can't be loaded now, so they are back when they are repaired
 				String error;
 				if (!WriteDataFile(matFilePath, WriteMaterial(file), error))
 				{
@@ -273,12 +284,6 @@ namespace Daydream
 			return nullptr;
 		}
 
-		SharedPtr<Material> material = Material::Create(pipeline);
-		for (const auto& [slot, handle] : file.textures)
-		{
-			// A texture that can't be loaded is in the log already. The slot stays empty.
-			if (Texture2D* texture = _assetManager.GetAsset<Texture2D>(handle)) material->SetTextureBinding(slot, texture);
-		}
-		return material;
+		return CreateMaterial(*pipeline, file, _assetManager);
 	}
 }

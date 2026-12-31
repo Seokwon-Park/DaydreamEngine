@@ -10,9 +10,9 @@ namespace Daydream
 
 	bool D3D11PixelShader::CreateNativeShader(const Array<UInt8>& _bytecode)
 	{
-		device->GetDevice()->CreatePixelShader(_bytecode.Data(), _bytecode.Size(), nullptr, pixelShader.GetAddressOf());
+		HRESULT hr = device->GetDevice()->CreatePixelShader(_bytecode.Data(), _bytecode.Size(), nullptr, pixelShader.GetAddressOf());
 
-		return true;
+		return SUCCEEDED(hr);
 	}
 
 

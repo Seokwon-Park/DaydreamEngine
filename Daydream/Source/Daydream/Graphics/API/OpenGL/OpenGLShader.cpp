@@ -253,12 +253,11 @@ namespace Daydream
 			GLint maxLength = 0;
 			glGetShaderiv(shaderID, GL_INFO_LOG_LENGTH, &maxLength);
 
-			Array<GLchar> infoLog(maxLength);
-			glGetShaderInfoLog(shaderID, maxLength, &maxLength, &infoLog[0]);
+			Array<GLchar> infoLog(maxLength + 1);   // 드라이버가 이유를 안 주면 길이가 0이다
+			glGetShaderInfoLog(shaderID, maxLength, &maxLength, infoLog.Data());
 			glDeleteShader(shaderID);
 
 			DAYDREAM_CORE_ERROR("{0}", infoLog.Data());
-			DAYDREAM_CORE_ASSERT(false, "Shader compilation failure!");
 			return false;
 		}
 
@@ -271,17 +270,16 @@ namespace Daydream
 			GLint maxLength = 0;
 			glGetProgramiv(shaderProgramID, GL_INFO_LOG_LENGTH, &maxLength);
 
-			// The maxLength includes the NULL character
-			Array<GLchar> infoLog(maxLength);
-			glGetProgramInfoLog(shaderProgramID, maxLength, &maxLength, &infoLog[0]);
+			Array<GLchar> infoLog(maxLength + 1);
+			glGetProgramInfoLog(shaderProgramID, maxLength, &maxLength, infoLog.Data());
 
 			// We don't need the program anymore.
 			glDeleteProgram(shaderProgramID);
+			shaderProgramID = 0;   // 소멸자가 다시 지우지 않게
 			// Don't leak shaders either.
 			glDeleteShader(shaderID);
 
 			DAYDREAM_CORE_ERROR("{0}", infoLog.Data());
-			DAYDREAM_CORE_ASSERT(false, "Shader link failure!");
 			return false;
 		}
 

@@ -110,7 +110,7 @@ namespace Daydream
 
 	VulkanSwapchain::~VulkanSwapchain()
 	{
-		device->GetDevice().waitIdle();
+		vkDeviceWaitIdle(device->GetDevice()); // GetDevice().waitIdle은 장치가 멈췄으면 예외를 던진다
 	}
 	void VulkanSwapchain::SetVSync(bool _enabled)
 	{
@@ -168,12 +168,13 @@ namespace Daydream
 		vk::Result result = AcquireImage();
 
 		// 그리는 사이에 창 크기가 바뀌면 이미지를 받지 못하므로, 새로 만들고 다시 요청한다
-		if (result == vk::Result::eErrorOutOfDateKHR)
+		constexpr int MaxRetries = 3;
+		for (int i = 0; i < MaxRetries && result == vk::Result::eErrorOutOfDateKHR; i++)
 		{
 			ResizeSwapchain();
 			result = AcquireImage();
 		}
-		DAYDREAM_CORE_ASSERT(result == vk::Result::eSuccess || result == vk::Result::eSuboptimalKHR, "Failed to acquire swapchain image!");
+		GraphicsUtility::Vulkan::ThrowIfFailed(result, "get the picture of the window");
 
 		vk::ImageMemoryBarrier barrier{};
 		barrier.image = backBufferTextures[imageIndex]->GetVkImage();
@@ -257,6 +258,7 @@ namespace Daydream
 		submitInfo.pSignalSemaphores = &renderFinishedSemaphores[imageIndex].get();
 
 		vk::Result result = device->GetGraphicsQueue().submit(1, &submitInfo, fence);
+		GraphicsUtility::Vulkan::ThrowIfFailed(result, "send the frame to the GPU");
 	}
 
 	void VulkanSwapchain::ResizeSwapchain()

@@ -134,6 +134,11 @@ namespace Daydream
 			return false;
 		}
 
+		void LogFailure(const char* _message, const Path& _path, HRESULT _result)
+		{
+			DAYDREAM_CORE_ERROR("{}: {} (0x{:08X})", _message, _path.ToString(), static_cast<UInt32>(_result));
+		}
+
 		// Use this instead of IDxcUtils::LoadFile. With DXC_CP_UTF8 that one corrupts the heap when the file starts with a BOM,
 		// and without it, files that have no BOM are read with the code page of the system.
 		HRESULT LoadSourceFile(IDxcUtils* _utils, const Path& _path, IDxcBlobEncoding** _outSource)
@@ -201,11 +206,15 @@ namespace Daydream
 		return true;
 	}
 
-	void ShaderCompileHelper::CompileToDXIL(const Path& _filePath, ShaderType _type, ComPtr<IDxcBlob>& _shaderBlob, Array<ShaderSourceFile>& _outSources)
+	bool ShaderCompileHelper::CompileToDXIL(const Path& _filePath, ShaderType _type, ComPtr<IDxcBlob>& _shaderBlob, Array<ShaderSourceFile>& _outSources)
 	{
 		ComPtr<IDxcBlobEncoding> sourceBlob;
 		HRESULT hr = LoadSourceFile(utils.Get(), _filePath, sourceBlob.GetAddressOf());
-		DAYDREAM_CORE_ASSERT(SUCCEEDED(hr), "Failed to load File! {0}", _filePath.ToString());
+		if (FAILED(hr))
+		{
+			LogFailure("The shader can't be read", _filePath, hr);
+			return false;
+		}
 
 		// 2. DxcBuffer 설정
 		DxcBuffer sourceBuffer{};
@@ -241,7 +250,11 @@ namespace Daydream
 			&includeHandler,
 			IID_PPV_ARGS(&result));
 
-		DAYDREAM_CORE_ASSERT(SUCCEEDED(hr), "Failed to compile shader!");
+		if (FAILED(hr))
+		{
+			LogFailure("The shader can't be compiled", _filePath, hr);
+			return false;
+		}
 
 		// 에러 확인
 		ComPtr<IDxcBlobUtf8> errors;
@@ -254,12 +267,17 @@ namespace Daydream
 
 			HRESULT status;
 			result->GetStatus(&status);
-			if (FAILED(status)) return;
+			if (FAILED(status)) return false;
 		}
 
 		// SPIR-V 결과
 		hr = result->GetOutput(DXC_OUT_OBJECT, IID_PPV_ARGS(_shaderBlob.GetAddressOf()), nullptr);
-		DAYDREAM_CORE_ASSERT(SUCCEEDED(hr), "Failed to compile shader!");
+		if (FAILED(hr) || _shaderBlob == nullptr)
+		{
+			LogFailure("The compiler returned no code", _filePath, hr);
+			return false;
+		}
+		return true;
 	}
 
 	Array<UInt32> ShaderCompileHelper::CompileHLSLToSPIRV(const Path& _filePath, ShaderType _type, Array<ShaderSourceFile>& _outSources)
@@ -268,7 +286,11 @@ namespace Daydream
 
 		DxcComPtr<IDxcBlobEncoding> sourceBlob;
 		HRESULT hr = LoadSourceFile(utils.Get(), _filePath, sourceBlob.GetAddressOf());
-		DAYDREAM_CORE_ASSERT(SUCCEEDED(hr), "Failed to load File! {0}", _filePath.ToString());
+		if (FAILED(hr))
+		{
+			LogFailure("The shader can't be read", _filePath, hr);
+			return output;
+		}
 
 		// 2. DxcBuffer 설정
 		DxcBuffer sourceBuffer;
@@ -312,7 +334,11 @@ namespace Daydream
 			&includeHandler,
 			IID_PPV_ARGS(&result));
 
-		if (FAILED(hr)) return output;
+		if (FAILED(hr))
+		{
+			LogFailure("The shader can't be compiled", _filePath, hr);
+			return output;
+		}
 
 		// 에러 확인
 		DxcComPtr<IDxcBlobUtf8> errors;
@@ -330,10 +356,10 @@ namespace Daydream
 
 		// SPIR-V 결과
 		DxcComPtr<IDxcBlob> spirvBlob;
-		result->GetOutput(DXC_OUT_OBJECT, IID_PPV_ARGS(&spirvBlob), nullptr);
+		hr = result->GetOutput(DXC_OUT_OBJECT, IID_PPV_ARGS(&spirvBlob), nullptr);
 		if (!spirvBlob)
 		{
-			DAYDREAM_CORE_ERROR("Fuck");
+			LogFailure("The compiler returned no code", _filePath, hr);
 			return output;
 		}
 
@@ -366,7 +392,7 @@ namespace Daydream
 		}
 		catch (const spirv_cross::CompilerError& e)
 		{
-			std::cerr << "SPIRV-Cross Error: " << e.what() << std::endl;
+			DAYDREAM_CORE_ERROR("SPIRV-Cross can't make HLSL: {}", e.what());
 		}
 		return hlslSource;
 	}
@@ -392,7 +418,7 @@ namespace Daydream
 		}
 		catch (const spirv_cross::CompilerError& e)
 		{
-			std::cerr << "SPIRV-Cross Error: " << e.what() << std::endl;
+			DAYDREAM_CORE_ERROR("SPIRV-Cross can't make GLSL: {}", e.what());
 		}
 		return glslSource;
 	}
@@ -403,7 +429,7 @@ namespace Daydream
 		result.type = _type;
 		// 공통 HLSL -> SPIR-V로 변환
 		Array<UInt32> spirvData = CompileHLSLToSPIRV(_filePath, _type, _outSources);
-		DAYDREAM_CORE_ASSERT(!spirvData.IsEmpty(), "Failed To Compile Shader! : {0}", _filePath.ToString());
+		if (spirvData.IsEmpty()) return result;
 		spirv_cross::Compiler compiler(spirvData.Data(), spirvData.Size());
 		spirv_cross::ShaderResources res = compiler.get_shader_resources();
 		// Buffers and textures this stage really uses. The file also declares those of its other stages.
@@ -414,6 +440,7 @@ namespace Daydream
 		case RendererAPIType::OpenGL:
 		{
 			String glsl = ConvertSPIRVtoGLSL(spirvData, _type);
+			if (glsl.IsEmpty()) return result;
 
 			// 문자열 nullptr 포함
 			result.bytecode.Resize(glsl.Size() + 1);
@@ -462,7 +489,7 @@ namespace Daydream
 		{
 			ComPtr<IDxcBlob> dxilBlob;
 			ComPtr<ID3D12ShaderReflection> reflection;
-			CompileToDXIL(_filePath, _type, dxilBlob, _outSources);
+			if (!CompileToDXIL(_filePath, _type, dxilBlob, _outSources)) return result;
 
 			result.bytecode.Resize(static_cast<UInt32>(dxilBlob->GetBufferSize()));
 			std::memcpy(result.bytecode.Data(), dxilBlob->GetBufferPointer(), dxilBlob->GetBufferSize());
@@ -473,11 +500,13 @@ namespace Daydream
 			reflectionBuffer.Size = dxilBlob->GetBufferSize();
 
 			HRESULT hr = utils->CreateReflection(&reflectionBuffer, IID_PPV_ARGS(reflection.GetAddressOf()));
-			DAYDREAM_CORE_ASSERT(SUCCEEDED(hr), "Failed to create reflection!");
-
-			D3D12_SHADER_DESC shaderDesc;
-			hr = reflection->GetDesc(&shaderDesc);
-			DAYDREAM_CORE_ASSERT(SUCCEEDED(hr), "Failed to get shader description");
+			D3D12_SHADER_DESC shaderDesc{};
+			if (SUCCEEDED(hr)) hr = reflection->GetDesc(&shaderDesc);
+			if (FAILED(hr))
+			{
+				LogFailure("The inputs of the shader can't be read", _filePath, hr);
+				return {};
+			}
 
 			// 각 입력 파라미터에 대해 순회
 			for (UInt32 i = 0; i < shaderDesc.InputParameters; i++)
@@ -562,6 +591,7 @@ namespace Daydream
 			String entryPoint = GraphicsUtility::GetShaderEntryPointName(_type);
 
 			String src = ConvertSPIRVtoDXBC(spirvData, _type);
+			if (src.IsEmpty()) return result;
 
 			ComPtr<ID3DBlob> shaderBlob;
 			ComPtr<ID3DBlob> errorBlob;
@@ -569,7 +599,8 @@ namespace Daydream
 
 			if (FAILED(hr))
 			{
-				DAYDREAM_CORE_ERROR("DX11 Compile Failed: {0}", (char*)errorBlob->GetBufferPointer());
+				LogFailure("D3DCompile failed", _filePath, hr);
+				if (errorBlob != nullptr) DAYDREAM_CORE_ERROR("{}", static_cast<const char*>(errorBlob->GetBufferPointer()));
 				return result;
 			}
 
@@ -580,11 +611,15 @@ namespace Daydream
 			ComPtr<ID3D11ShaderReflection> reflection;
 
 			hr = D3DReflect(shaderBlob->GetBufferPointer(), shaderBlob->GetBufferSize(), IID_PPV_ARGS(reflection.GetAddressOf()));
-			DAYDREAM_CORE_ASSERT(SUCCEEDED(hr), "Failed to reflection");
 
 			// 셰이더 입력 시그니처 정보 얻기
-			D3D11_SHADER_DESC shaderDesc;
-			reflection->GetDesc(&shaderDesc);
+			D3D11_SHADER_DESC shaderDesc{};
+			if (SUCCEEDED(hr)) hr = reflection->GetDesc(&shaderDesc);
+			if (FAILED(hr))
+			{
+				LogFailure("The inputs of the shader can't be read", _filePath, hr);
+				return {};
+			}
 
 			for (UINT i = 0; i < shaderDesc.InputParameters; i++)
 			{
@@ -687,7 +722,11 @@ namespace Daydream
 
 		DxcComPtr<IDxcBlobEncoding> sourceBlob;
 		HRESULT hr = LoadSourceFile(utils.Get(), _filePath, sourceBlob.GetAddressOf());
-		DAYDREAM_CORE_ASSERT(SUCCEEDED(hr), "Failed to load File! {0}", _filePath.ToString());
+		if (FAILED(hr))
+		{
+			LogFailure("The shader can't be read", _filePath, hr);
+			return stages;
+		}
 
 		DxcBuffer sourceBuffer{};
 		sourceBuffer.Ptr = sourceBlob->GetBufferPointer();
@@ -702,7 +741,11 @@ namespace Daydream
 
 		DxcComPtr<IDxcResult> result;
 		hr = compiler->Compile(&sourceBuffer, args, (UINT32)std::size(args), &includeHandler, IID_PPV_ARGS(&result));
-		if (FAILED(hr)) return stages;
+		if (FAILED(hr))
+		{
+			LogFailure("The shader can't be preprocessed", _filePath, hr);
+			return stages;
+		}
 
 		DxcComPtr<IDxcBlobUtf8> errors;
 		result->GetOutput(DXC_OUT_ERRORS, IID_PPV_ARGS(&errors), nullptr);

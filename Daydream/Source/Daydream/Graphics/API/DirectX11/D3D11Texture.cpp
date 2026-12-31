@@ -13,6 +13,7 @@ namespace Daydream
 		DXGI_FORMAT format = GraphicsUtility::DirectX::ConvertToDXGIFormat(_desc.format);
 		UInt32 bindFlags = GraphicsUtility::DirectX11::ConvertToD3D11TextureBindFlags(_desc.textureUsage);
 
+		HRESULT hr = E_INVALIDARG;
 		switch (_desc.type)
 		{
 		case TextureType::Unknown:
@@ -29,8 +30,7 @@ namespace Daydream
 			textureDesc.BindFlags = bindFlags;
 
 			ComPtr<ID3D11Texture1D> texture1D;
-			HRESULT hr = _device->GetDevice()->CreateTexture1D(&textureDesc, nullptr, texture1D.GetAddressOf());
-			DAYDREAM_CORE_ASSERT(SUCCEEDED(hr), "Failed to create Texture1D!");
+			hr = _device->GetDevice()->CreateTexture1D(&textureDesc, nullptr, texture1D.GetAddressOf());
 
 			texture = texture1D; // ComPtr 업캐스팅
 			break;
@@ -80,8 +80,7 @@ namespace Daydream
 			}
 
 			ComPtr<ID3D11Texture2D> texture2D;
-			HRESULT hr = _device->GetDevice()->CreateTexture2D(&textureDesc, nullptr, texture2D.GetAddressOf());
-			DAYDREAM_CORE_ASSERT(SUCCEEDED(hr), "Failed to create Texture2D!");
+			hr = _device->GetDevice()->CreateTexture2D(&textureDesc, nullptr, texture2D.GetAddressOf());
 
 			texture = texture2D;
 			break;
@@ -99,8 +98,7 @@ namespace Daydream
 			textureDesc.BindFlags = bindFlags;
 
 			ComPtr<ID3D11Texture3D> texture3D;
-			HRESULT hr = _device->GetDevice()->CreateTexture3D(&textureDesc, nullptr, texture3D.GetAddressOf());
-			DAYDREAM_CORE_ASSERT(SUCCEEDED(hr), "Failed to create Texture3D!");
+			hr = _device->GetDevice()->CreateTexture3D(&textureDesc, nullptr, texture3D.GetAddressOf());
 
 			texture = texture3D;
 			break;
@@ -108,6 +106,7 @@ namespace Daydream
 		default:
 			break;
 		}
+		if (FAILED(hr)) _device->ReportCreateFailure(_desc, GraphicsUtility::DirectX::DescribeResult(hr));
 	}
 
 	D3D11GPUTexture::D3D11GPUTexture(D3D11RenderDevice* _device, const TextureDesc& _desc, ComPtr<ID3D11Texture2D> _d3d11BackBuffer)

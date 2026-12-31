@@ -50,9 +50,11 @@ namespace Daydream
 			_recorder.TransitionTextureState(_target.texture.Get(), ResourceState::RenderTarget);
 			_recorder.BeginRendering(renderingInfo);
 			_recorder.BindPipelineState(_pipelineState);
-			_values.BindFor(_recorder, _frameResources, _pipelineState->GetShaderPipeline());
-			_recorder.BindMesh(_quad);
-			_recorder.DrawIndexed(_quad->GetIndexCount());
+			if (_values.BindFor(_recorder, _frameResources, _pipelineState->GetShaderPipeline()))
+			{
+				_recorder.BindMesh(_quad);
+				_recorder.DrawIndexed(_quad->GetIndexCount());
+			}
 			_recorder.EndRendering(renderingInfo);
 			_recorder.TransitionTextureState(_target.texture.Get(), ResourceState::ShaderResource);
 		}
@@ -95,6 +97,12 @@ namespace Daydream
 			range = textures.AllocateTexture2DHandle(1, 1, RangeFormat);
 			previewPSO = RequestPipeline(device, assets.previewPipeline, PictureFormat);
 			rangePSO = RequestPipeline(device, assets.rangePipeline, RangeFormat);
+			if (picture.texture == nullptr || range.texture == nullptr || previewPSO == nullptr || rangePSO == nullptr)
+			{
+				textures.ReturnAllocation(picture);
+				textures.ReturnAllocation(range);
+				return;
+			}
 		}
 
 		const Float32 sourceWidth = static_cast<Float32>(_resource.drawWidth);

@@ -6,6 +6,7 @@
 
 #define STB_IMAGE_IMPLEMENTATION
 #define STBI_ONLY_PNG
+#define STBI_ONLY_HDR   // ImageLoaderTests가 쓴다
 #define STBI_NO_STDIO
 #include <stb_image.h>
 

@@ -34,11 +34,19 @@ namespace Daydream
 
 	SharedPtr<Mesh> Mesh::Create(RenderDevice& _device, const MeshData& _meshData)
 	{
-		return MakeShared<Mesh>(_device, _meshData);
+		if (_meshData.vertices.IsEmpty() || _meshData.indices.IsEmpty())
+		{
+			DAYDREAM_CORE_ERROR("The mesh {} has no triangles!", _meshData.name);
+			return nullptr;
+		}
+		SharedPtr<Mesh> mesh = MakeShared<Mesh>(_device, _meshData);
+		if (mesh->vertexBuffer == nullptr || mesh->indexBuffer == nullptr) return nullptr;
+		return mesh;
 	}
 
 	SharedPtr<Mesh> Mesh::Create(UniquePtr<VertexBuffer> _vertexBuffer, UniquePtr<IndexBuffer> _indexBuffer)
 	{
+		if (_vertexBuffer == nullptr || _indexBuffer == nullptr) return nullptr;
 		return MakeShared<Mesh>(Move(_vertexBuffer), Move(_indexBuffer));
 	}
 }

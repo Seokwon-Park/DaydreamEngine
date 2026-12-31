@@ -15,7 +15,7 @@ namespace Daydream
 		OpenGLSwapchain(OpenGLRenderDevice* _device, void* _osWindow, const SwapchainDesc& _desc);
 		virtual ~OpenGLSwapchain() override;
 
-		bool IsValid() const { return surface != nullptr; }
+		bool IsValid() const { return backBufferRTV != nullptr; } // 생성자가 마지막으로 만드는 것
 
 		virtual void SetVSync(bool _enabled) override;
 		virtual void Present() override;
@@ -30,7 +30,7 @@ namespace Daydream
 		virtual RenderCommandList* GetCurrentCommandList() const { return nullptr; };
 
 	private:
-		void CreateBackBufferView();
+		bool CreateBackBufferView();
 
 		OpenGLRenderDevice* device;
 		Platform::GLSurface* surface = nullptr;

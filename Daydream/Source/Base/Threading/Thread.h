@@ -21,7 +21,8 @@ namespace Daydream
 		Thread& operator=(const Thread&) = delete;
 
 		// _name은 디버거에 보이는 이름이다. Linux에서는 15바이트까지만 보인다
-		void Start(StringView _name, UniqueFunction<void()> _function);
+		// OS가 스레드를 만들지 못하면 false. 그때 _function은 불리지 않는다
+		bool Start(StringView _name, UniqueFunction<void()> _function);
 
 		// 끝날 때까지 기다린다. 그 뒤에는 다시 Start할 수 있다. 시작하지 않았으면 바로 돌아온다
 		void Join();

@@ -12,6 +12,8 @@ namespace Daydream
 		explicit D3D12TextureView(D3D12RenderDevice* _device, D3D12GPUTexture* _texture,const TextureViewDesc& _desc);
 		virtual ~D3D12TextureView();
 
+		bool IsValid() const { return cpuHandle.ptr != 0 && (guiHeapAlloc == nullptr || guiHandle.ptr != 0); } // 만들지 못했으면 false
+
 		// A copy would return the same descriptor twice.
 		D3D12TextureView(const D3D12TextureView&) = delete;
 		D3D12TextureView& operator=(const D3D12TextureView&) = delete;

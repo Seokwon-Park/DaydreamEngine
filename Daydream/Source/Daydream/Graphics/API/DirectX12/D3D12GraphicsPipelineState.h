@@ -13,6 +13,8 @@ namespace Daydream
 		D3D12GraphicsPipelineState(D3D12RenderDevice* _device, GraphicsPipelineStateDesc _desc);
 		virtual ~D3D12GraphicsPipelineState();
 
+		bool IsValid() const { return pipeline != nullptr; } // 만들지 못했으면 false
+
 		ID3D12RootSignature* GetID3D12RootSignature() const { return rootSignature.Get(); }
 		ID3D12PipelineState* GetID3D12PipelineState() const { return pipeline.Get(); }
 		// 셰이더에 없는 이름이면 UINT32_MAX

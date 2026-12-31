@@ -22,15 +22,22 @@ namespace Daydream
 			allocation.GetAddressOf(),
 			IID_PPV_ARGS(buffer.GetAddressOf()));
 
-		if (_desc.memoryUsage == MemoryUsage::Dynamic || _desc.memoryUsage == MemoryUsage::Upload)
+		if (SUCCEEDED(hr) && (_desc.memoryUsage == MemoryUsage::Dynamic || _desc.memoryUsage == MemoryUsage::Upload))
 		{
-			buffer->Map(0, nullptr, &mappedData);
+			hr = buffer->Map(0, nullptr, &mappedData);
+		}
+
+		if (FAILED(hr))
+		{
+			device->ReportCreateFailure(_desc, GraphicsUtility::DirectX::DescribeResult(hr));
+			mappedData = nullptr;
+			buffer = nullptr;
 		}
 	}
 
 	D3D12GPUBuffer::~D3D12GPUBuffer()
 	{
-		if (desc.memoryUsage == MemoryUsage::Dynamic || desc.memoryUsage == MemoryUsage::Upload)
+		if (mappedData != nullptr)
 		{
 			buffer->Unmap(0, nullptr);
 		}

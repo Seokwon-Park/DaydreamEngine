@@ -41,7 +41,8 @@ namespace Daydream
 
 		// Binds every constant, buffer and texture the pipeline's shaders ask for by name.
 		// A name found in _overrides wins. Names found in neither are skipped.
-		void BindFor(CommandRecorder& _recorder, FrameResources& _frameResources, const ShaderPipeline* _pipeline, const RenderGraphBlackboard* _overrides = nullptr) const;
+		// Returns false if a buffer could not be created. The pass must not draw then.
+		bool BindFor(CommandRecorder& _recorder, FrameResources& _frameResources, const ShaderPipeline* _pipeline, const RenderGraphBlackboard* _overrides = nullptr) const;
 	private:
 		struct TextureBinding
 		{

@@ -11,6 +11,8 @@ namespace Daydream
 		D3D12RenderCommandList(D3D12RenderDevice* _device);
 		~D3D12RenderCommandList();
 
+		bool IsValid() const { return commandList != nullptr; } // 만들지 못했으면 false
+
 		virtual void Begin() override;
 		virtual void End() override;
 		virtual void WaitForCompletion() override;

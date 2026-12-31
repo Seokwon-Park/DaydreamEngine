@@ -19,6 +19,7 @@ add_executable(IOTests
 	Source/DataTests.cpp
 	Source/FileListTests.cpp
 	Source/PngTests.cpp
+	Source/ImageLoaderTests.cpp
 	Source/LocalConnectionTests.cpp
 	Source/RemoteTests.cpp
 	Source/McpServerTests.cpp
@@ -37,6 +38,7 @@ add_executable(IOTests
 	${SOURCE}/Base/IO/File.cpp
 	${SOURCE}/Base/IO/FileSystem.cpp
 	${SOURCE}/Base/IO/LocalConnection.cpp
+	${SOURCE}/Daydream/Graphics/Utility/ImageLoader.cpp
 	${SOURCE}/Platform/OSWindows/WindowsFileSystem.cpp
 	${SOURCE}/Platform/OSPosix/PosixFileSystem.cpp
 	${SOURCE}/Platform/OSWindows/WindowsLocalConnection.cpp
@@ -112,7 +114,7 @@ foreach(target IOTests SceneTests)
 		endif()
 	endif()
 endforeach()
-target_include_directories(IOTests SYSTEM PRIVATE ${ROOT}/Daydream/Vendor/stb)   # 만든 PNG를 읽어 본다
+target_include_directories(IOTests SYSTEM PRIVATE ${ROOT}/Daydream/Vendor/stb)   # 이미지를 읽는다
 target_include_directories(SceneTests PRIVATE ${ROOT}/Daydream/Vendor/ReverieGUI/Include)   # 단축키의 헤더만 쓴다
 if(MSVC)
 	target_compile_options(SceneTests PRIVATE /wd4201)   # Color.h의 이름 없는 구조체
@@ -121,6 +123,25 @@ endif()
 if(CMAKE_CXX_COMPILER_ID STREQUAL "GNU")
 	# DreamTL::Function을 옮길 때 저장 공간을 안 쓴 부분까지 통째로 복사하는데, GCC가 최적화할 때 이것을 경고한다
 	target_compile_options(SceneTests PRIVATE -Wno-maybe-uninitialized)
+endif()
+
+# 제목 줄이 마우스를 OS에 넘기는 자리. UI의 배치를 실제로 계산하므로 ReverieGUI를 함께 빌드한다. 화면에 그리지는 않는다
+set(REVERIEGUI ${ROOT}/Daydream/Vendor/ReverieGUI)
+file(GLOB REVERIEGUI_SOURCES ${REVERIEGUI}/Source/*.cpp)
+add_library(ReverieGUI STATIC ${REVERIEGUI_SOURCES})
+target_compile_features(ReverieGUI PUBLIC cxx_std_20)
+target_include_directories(ReverieGUI SYSTEM PUBLIC ${REVERIEGUI}/Include ${ROOT}/Daydream/Vendor/DaydreamMath PRIVATE ${REVERIEGUI}/Vendor)
+add_executable(TitleBarTests
+	Source/TitleBarTests.cpp
+	${DREAMTL}/Tests/Source/main.cpp
+	${ROOT}/DaydreamEditor/Source/TitleBarHitTest.cpp)
+target_link_libraries(TitleBarTests PRIVATE ReverieGUI)
+target_include_directories(TitleBarTests PRIVATE ${SOURCE} ${DREAMTL}/Include ${DREAMTL}/Tests/Source ${ROOT}/DaydreamEditor/Source)
+if(MSVC)
+	target_compile_options(ReverieGUI PRIVATE /utf-8 /permissive-)
+	target_compile_options(TitleBarTests PRIVATE /W4 /WX /utf-8 /permissive-)
+else()
+	target_compile_options(TitleBarTests PRIVATE -Wall -Wextra -Werror)
 endif()
 
 enable_testing()
@@ -134,3 +155,4 @@ if(WIN32)
 endif()
 add_test(NAME IOTests COMMAND IOTests)
 add_test(NAME SceneTests COMMAND SceneTests)
+add_test(NAME TitleBarTests COMMAND TitleBarTests)

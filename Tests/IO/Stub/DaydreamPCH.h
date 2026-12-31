@@ -12,6 +12,8 @@
 #define DAYDREAM_CORE_WARN(...) ((void)0)
 #define DAYDREAM_CORE_ERROR(...) ((void)0)
 #define DAYDREAM_CORE_ASSERT(_condition, ...) ((_condition) ? (void)0 : std::abort())
+#define DAYDREAM_CORE_CHECK(_condition, ...) DAYDREAM_CORE_ASSERT(_condition, __VA_ARGS__)
 #define DAYDREAM_ERROR(...) DAYDREAM_CORE_ERROR(__VA_ARGS__)
 #define DAYDREAM_INFO(...) DAYDREAM_CORE_ERROR(__VA_ARGS__)
 #define DAYDREAM_ASSERT(_condition, ...) DAYDREAM_CORE_ASSERT(_condition, __VA_ARGS__)
+#define DAYDREAM_CHECK(_condition, ...) DAYDREAM_CORE_ASSERT(_condition, __VA_ARGS__)

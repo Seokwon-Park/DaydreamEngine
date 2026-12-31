@@ -42,6 +42,12 @@ namespace Daydream
 			allocation.GetAddressOf(),
 			IID_PPV_ARGS(texture.GetAddressOf()));
 
+		if (FAILED(hr))
+		{
+			device->ReportCreateFailure(_desc, GraphicsUtility::DirectX::DescribeResult(hr));
+			return;
+		}
+
 		if (_desc.type == TextureType::TextureCube)
 			texture->SetName(L"TextureCube");
 		else if (_desc.type == TextureType::TextureCubeArray)

@@ -24,7 +24,7 @@ namespace Daydream
 	private:
 		void Compile(const String& _src);
 	private:
-		GLuint shaderProgramID;
+		GLuint shaderProgramID = 0;
 	};
 }
 

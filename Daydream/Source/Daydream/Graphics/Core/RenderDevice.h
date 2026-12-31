@@ -1,5 +1,7 @@
 #pragma once
 
+#include "Base/Container/HashSet.h"
+#include "Base/Threading/Mutex.h"
 #include "Daydream/Enum/RendererEnums.h"
 #include "Daydream/Gui/GuiRenderer.h"
 
@@ -61,6 +63,7 @@ namespace Daydream
 
 		virtual UniquePtr<RenderContext> CreateContext() = 0;
 		virtual SharedPtr<RenderCommandList> CreateRenderCommandList() = 0;
+		// 아래의 것들은 GPU 메모리가 모자라는 등의 이유로 만들지 못할 수 있다. 그때는 이유를 로그에 남기고 nullptr을 돌려준다
 		virtual UniquePtr<GPUBuffer> CreateGPUBuffer(const BufferDesc& _desc) = 0;
 		virtual UniquePtr<GPUTexture> CreateGPUTexture(const TextureDesc& _desc) = 0;
 		virtual UniquePtr<TextureView> CreateTextureView(Texture* _texture, const TextureViewDesc& _desc) = 0;
@@ -78,8 +81,20 @@ namespace Daydream
 		virtual UniquePtr<GuiRenderer> CreateGuiRenderer() = 0;
 
 		// 같은 설정으로 만든 것이 있으면 그것을 돌려주고, 없으면 만들어서 보관한다. 돌려준 것은 장치의 것이므로 지우지 않는다
-		GraphicsPipelineState* RequestPipelineState(const GraphicsPipelineStateDesc& _desc);
-		Sampler* RequestSampler(const SamplerDesc& _desc);
+		GraphicsPipelineState* RequestPipelineState(const GraphicsPipelineStateDesc& _desc); // 만들지 못했으면 nullptr
+		Sampler* RequestSampler(const SamplerDesc& _desc); // 만들지 못했으면 nullptr
+
+		// 실패한 이유를 로그에 남긴다. 그리기는 매 프레임 다시 시도하므로 같은 내용은 한 번만 남긴다. 어느 스레드에서나 부를 수 있다
+		void ReportFailure(const String& _message);
+		void ReportCreateFailure(const BufferDesc& _desc, const String& _reason);
+		void ReportCreateFailure(const TextureDesc& _desc, const String& _reason);
+		void ReportCreateFailure(const TextureViewDesc& _desc, const String& _reason);
+		void ReportCreateFailure(const GraphicsPipelineStateDesc& _desc, const String& _reason);
+
+		// 드라이버가 GPU를 다시 시작한 것처럼, 이 장치로는 더 그릴 수 없을 때 부른다. 어느 스레드에서나 부를 수 있다.
+		// 그 뒤의 렌더 명령은 실행하지 않고 버리며, Engine::BeginFrame이 false를 돌려준다
+		void ReportLost(const String& _reason);
+		bool IsLost() const { return isLost; }
 
 		// 버퍼와 텍스처를 만들 때 넣은 데이터를 모아 두는 곳
 		UploadQueue& GetUploadQueue() { return *uploadQueue; }
@@ -107,5 +122,9 @@ namespace Daydream
 		UniquePtr<PipelineStateCache> pipelineStateCache;
 		UniquePtr<SamplerCache> samplerCache;
 		UniquePtr<UploadQueue> uploadQueue;
+
+		Mutex reportMutex;
+		HashSet<String> reportedFailures;
+		std::atomic<bool> isLost = false;
 	};
 }

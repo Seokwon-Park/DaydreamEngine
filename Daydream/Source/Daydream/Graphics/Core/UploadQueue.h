@@ -18,9 +18,9 @@ namespace Daydream
 		explicit UploadQueue(RenderDevice& _device);
 		~UploadQueue();
 
-		// 데이터는 바로 복사해 두므로 부른 뒤에 지워도 된다
-		void UploadToBuffer(GPUBuffer& _buffer, const void* _data, UInt32 _size, ResourceState _finalState);
-		void UploadToTexture(GPUTexture& _texture, const void* _pixels); // 가장 큰 밉 하나. 줄 사이에 빈 곳이 없는 픽셀을 받는다
+		// 데이터는 바로 복사해 두므로 부른 뒤에 지워도 된다. 복사해 둘 버퍼를 만들지 못하면 아무것도 하지 않고 false
+		bool UploadToBuffer(GPUBuffer& _buffer, const void* _data, UInt32 _size, ResourceState _finalState);
+		bool UploadToTexture(GPUTexture& _texture, const void* _pixels); // 가장 큰 밉 하나. 줄 사이에 빈 곳이 없는 픽셀을 받는다
 
 		// 모아 둔 것을 모두 올린다. 그것을 쓰는 그리기보다 먼저, BeginRendering과 EndRendering 사이가 아닐 때 부른다
 		void RecordPending(CommandRecorder& _recorder);
@@ -41,6 +41,7 @@ namespace Daydream
 			ResourceState finalState = ResourceState::Undefined; // 복사한 뒤의 상태
 		};
 
+		// 버퍼를 만들지 못하면 nullptr
 		const GPUBuffer* CopyToUploadBuffer(const void* _data, UInt32 _size);
 
 		RenderDevice& device;

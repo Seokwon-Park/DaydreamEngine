@@ -24,7 +24,7 @@ namespace Daydream
 		Mesh* quadMesh = nullptr;
 		Mesh* boxMesh = nullptr;
 
-		Texture2D* defaultPanorama = nullptr;
+		Texture2D* defaultPanorama = nullptr;   // Has to be set
 	};
 
 	class Skybox
@@ -32,6 +32,9 @@ namespace Daydream
 	public:
 		Skybox(RenderDevice& _device, const SkyboxAssets& _assets);
 		~Skybox();
+
+		// False if a texture, buffer or pipeline of it could not be created. Then it can only be destroyed.
+		bool IsValid() const { return isValid; }
 
 		// Makes the sky from a 2:1 panorama texture, together with the light that comes from it. nullptr keeps the last one.
 		// Does nothing if it is already the sky, so it can be called every frame.
@@ -55,7 +58,7 @@ namespace Daydream
 			return prefilterTextureCube.Get();
 		}
 	private:
-		void CreateResources(const SkyboxAssets& _assets);
+		bool CreateResources(const SkyboxAssets& _assets);
 		void GenerateEnvironment(CommandRecorder& _recorder);
 		void GenerateSkyboxCubemap(CommandRecorder& _recorder);
 		void GenerateIrradianceCubemap(CommandRecorder& _recorder);
@@ -63,6 +66,7 @@ namespace Daydream
 		void GenerateBRDF(CommandRecorder& _recorder);
 
 		RenderDevice& device;
+		bool isValid = false;
 
 		UInt32 skyboxMipLevels = 0;
 		UInt32 prefilterMipLevels = 0;

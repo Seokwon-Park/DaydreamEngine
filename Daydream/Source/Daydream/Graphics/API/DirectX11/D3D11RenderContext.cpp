@@ -276,7 +276,11 @@ namespace Daydream
 		const D3D11GPUTexture* dst = Cast<const D3D11GPUTexture*>(_dst);
 
 		HRESULT hr = device->GetContext()->Map(src->GetID3D11Buffer(), 0, D3D11_MAP_READ, 0, &mappedData);
-		DAYDREAM_CORE_ASSERT(SUCCEEDED(hr), "Failed to map source buffer for reading in DX11!");
+		if (FAILED(hr))
+		{
+			device->ReportFailure("Could not read a buffer: " + GraphicsUtility::DirectX::DescribeResult(hr));
+			return;
+		}
 
 		UInt32 bytesPerPixel = GraphicsUtility::GetRenderFormatSize(_dst->GetDesc().format);
 		UInt32 rowPitch = _dst->GetWidth() * bytesPerPixel;
@@ -301,7 +305,11 @@ namespace Daydream
 		stagingDesc.CPUAccessFlags = D3D11_CPU_ACCESS_READ;
 		ComPtr<ID3D11Texture2D> staging;
 		HRESULT hr = device->GetDevice()->CreateTexture2D(&stagingDesc, nullptr, staging.GetAddressOf());
-		DAYDREAM_CORE_ASSERT(SUCCEEDED(hr), "Failed to create a texture to read from!");
+		if (FAILED(hr))
+		{
+			device->ReportFailure("Could not create a texture to read from: " + GraphicsUtility::DirectX::DescribeResult(hr));
+			return;
+		}
 
 		ID3D11DeviceContext* context = device->GetContext();
 		const D3D11_BOX box{ 0, 0, 0, _width, _height, 1 };
@@ -309,8 +317,11 @@ namespace Daydream
 
 		D3D11_MAPPED_SUBRESOURCE mapped;
 		hr = context->Map(staging.Get(), 0, D3D11_MAP_READ, 0, &mapped);
-		DAYDREAM_CORE_ASSERT(SUCCEEDED(hr), "Failed to read a texture!");
-		if (FAILED(hr)) return;
+		if (FAILED(hr))
+		{
+			device->ReportFailure("Could not read a texture: " + GraphicsUtility::DirectX::DescribeResult(hr));
+			return;
+		}
 
 		const UInt32 rowPitch = device->GetAlignedRowPitch(_width, _src->GetFormat());
 		Array<UInt8> rows(rowPitch * _height);
@@ -328,8 +339,11 @@ namespace Daydream
 		const D3D11_SUBRESOURCE_DATA data{ rows.Data(), 0, 0 };
 		ComPtr<ID3D11Buffer> buffer;
 		hr = device->GetDevice()->CreateBuffer(&bufferDesc, &data, buffer.GetAddressOf());
-		DAYDREAM_CORE_ASSERT(SUCCEEDED(hr), "Failed to create a buffer to copy from!");
-		if (FAILED(hr)) return;
+		if (FAILED(hr))
+		{
+			device->ReportFailure("Could not create a buffer to copy from: " + GraphicsUtility::DirectX::DescribeResult(hr));
+			return;
+		}
 		context->CopySubresourceRegion(Cast<const D3D11GPUBuffer*>(_dst)->GetID3D11Buffer(), 0, 0, 0, 0, buffer.Get(), 0, nullptr);
 	}
 

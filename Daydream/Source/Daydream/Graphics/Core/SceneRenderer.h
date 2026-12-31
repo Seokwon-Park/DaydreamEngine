@@ -75,6 +75,9 @@ namespace Daydream
         SceneRenderer(RenderDevice& _device, FrameResources& _frameResources, AssetManager& _assetManager);   // all of them have to outlive this
         virtual ~SceneRenderer();
 
+        // False if a texture, buffer or pipeline it draws with could not be created. Then it can only be destroyed.
+        bool IsValid() const { return isValid; }
+
         virtual void RenderScene(CommandRecorder& _recorder, const SceneData& _sceneData);
         
 
@@ -93,12 +96,14 @@ namespace Daydream
         RenderGraphDrawList CreateDrawListFromScene(const Scene* _scene, const CameraData& _cameraData);
         Texture2D* FindPanorama(const Scene* _scene);   // nullptr if the scene has no sky. Sets the sky intensity too
         void PrepareLighting(const Scene* _scene, const CameraData& _cameraData);
-        // 결과 텍스처가 작으면 더 큰 것으로 바꾼다. 크면 그대로 둔다
+        Texture2DAllocation CreateResultTexture(UInt32 _width, UInt32 _height) const;   // 만들지 못했으면 비어 있다
+        // 결과 텍스처가 작으면 더 큰 것으로 바꾼다. 크거나 새것을 만들지 못하면 그대로 둔다
         void GrowResultTexture(UInt32 _width, UInt32 _height);
 
         RenderDevice& device;
         FrameResources& frameResources;
         AssetManager& assetManager;
+        bool isValid = false;
 
         Texture2DAllocation result;
         UInt32 drawWidth = 1;

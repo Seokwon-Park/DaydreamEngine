@@ -15,6 +15,7 @@ namespace Daydream
 
         bool isArray = (_texture->GetDesc().type == TextureType::TextureCube || _texture->GetDesc().layerCount > 1);
 
+        HRESULT hr = E_INVALIDARG;
         switch (_desc.type)
         {
         case TextureViewType::ShaderResource:
@@ -53,8 +54,7 @@ namespace Daydream
             }
 
             ComPtr<ID3D11ShaderResourceView> srv = nullptr;
-            HRESULT hr = d3dDevice->CreateShaderResourceView(d3dResource, &srvDesc, srv.GetAddressOf());
-            DAYDREAM_CORE_ASSERT(SUCCEEDED(hr), "Failed to create D3D11 Shader Resource View!");
+            hr = d3dDevice->CreateShaderResourceView(d3dResource, &srvDesc, srv.GetAddressOf());
             view = Move(srv);
             break;
         }
@@ -78,8 +78,7 @@ namespace Daydream
             }
 
             ComPtr<ID3D11RenderTargetView> rtv = nullptr;
-            HRESULT hr = d3dDevice->CreateRenderTargetView(d3dResource, &rtvDesc, rtv.GetAddressOf());
-            DAYDREAM_CORE_ASSERT(SUCCEEDED(hr), "Failed to create D3D11 Render Target View!");
+            hr = d3dDevice->CreateRenderTargetView(d3dResource, &rtvDesc, rtv.GetAddressOf());
             view = Move(rtv);
             break;
         }
@@ -103,8 +102,7 @@ namespace Daydream
             }
 
             ComPtr<ID3D11DepthStencilView> dsv = nullptr;
-            HRESULT hr = d3dDevice->CreateDepthStencilView(d3dResource, &dsvDesc, dsv.GetAddressOf());
-            DAYDREAM_CORE_ASSERT(SUCCEEDED(hr), "Failed to create D3D11 Depth Stencil View!");
+            hr = d3dDevice->CreateDepthStencilView(d3dResource, &dsvDesc, dsv.GetAddressOf());
             view = Move(dsv);
             break;
         }
@@ -128,8 +126,7 @@ namespace Daydream
             }
 
             ComPtr<ID3D11UnorderedAccessView> uav = nullptr;
-            HRESULT hr = d3dDevice->CreateUnorderedAccessView(d3dResource, &uavDesc, uav.GetAddressOf());
-            DAYDREAM_CORE_ASSERT(SUCCEEDED(hr), "Failed to create D3D11 Unordered Access View!");
+            hr = d3dDevice->CreateUnorderedAccessView(d3dResource, &uavDesc, uav.GetAddressOf());
             view = Move(uav);
             break;
         }
@@ -138,7 +135,7 @@ namespace Daydream
             DAYDREAM_CORE_ASSERT(false, "Unknown TextureViewType!");
             break;
         }
-
+        if (FAILED(hr)) _device->ReportCreateFailure(_desc, GraphicsUtility::DirectX::DescribeResult(hr));
 	}
     D3D11TextureView::~D3D11TextureView()
     {

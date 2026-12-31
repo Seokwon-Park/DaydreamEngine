@@ -191,7 +191,8 @@ namespace Daydream
 			"\n"
 			"Exit codes: 0 = finished, 1 = failed to start, 2 = bad option,\n"
 			"            3 = a command of the script failed,\n"
-			"            4 = crashed, with --frames or --script. The reason is in the last lines\n");
+			"            4 = crashed, with --frames or --script. The reason is in the last lines,\n"
+			"            5 = the GPU stopped working\n");
 	}
 
 	StringView GetAPIName(RendererAPIType _type)

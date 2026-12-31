@@ -25,7 +25,7 @@ namespace Daydream
 		bool Init();   // Creates the shader compiler. False if that fails, and the log has the reason.
 
 		void LoadAssetMetadataFromDirectory(const Path& _directoryPath, bool _isRecursive = true);
-		void CreateBuiltinAssets();
+		bool CreateBuiltinAssets();   // False if a shader, texture or mesh of the engine could not be created. The log has the reason. Nothing can be drawn then
 
 		const AssetMetadata& GetAssetMetadata(AssetHandle _handle) const;
 		AssetHandle GetAssetHandleByPath(const Path& _path) const;
@@ -47,7 +47,7 @@ namespace Daydream
 			auto itr = assetPathMap.Find(path);
 			if (itr == assetPathMap.end())
 			{
-				DAYDREAM_CORE_WARN("Wrong Path");
+				DAYDREAM_CORE_WARN("[Asset] There is no asset {}", path);
 				return nullptr;
 			}
 			AssetHandle uuid = itr->GetValue();

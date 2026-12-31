@@ -11,6 +11,13 @@ namespace Daydream
 
 	SharedPtr<ShaderPipeline> ShaderPipeline::Create(const ShaderPipelineDesc& _desc)
 	{
+		if (_desc.shader == nullptr) return nullptr;   // Loading it wrote the reason to the log
+		if (_desc.shader->GetStage(ShaderType::Vertex) == nullptr)
+		{
+			DAYDREAM_CORE_ERROR("{} has no vertex shader!", _desc.shader->GetAssetName());
+			return nullptr;
+		}
+
 		SharedPtr<ShaderPipeline> shaderPipeline = MakeShared<ShaderPipeline>(_desc);
 
 		shaderPipeline->SetIOLayoutData();

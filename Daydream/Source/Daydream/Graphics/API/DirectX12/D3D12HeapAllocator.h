@@ -36,24 +36,27 @@ namespace Daydream
 			retiredDescriptors.Clear();
 		}
 
-		void Alloc(D3D12_CPU_DESCRIPTOR_HANDLE* _outCpuDescriptorHandle)
+		// 자리가 없으면 아무것도 바꾸지 않고 false
+		bool Alloc(D3D12_CPU_DESCRIPTOR_HANDLE* _outCpuDescriptorHandle)
 		{
 			ScopedLock lock(mutex);
-			DAYDREAM_CORE_ASSERT(freeIndices.Size() > 0, "Descriptor heap is full!");
+			if (freeIndices.IsEmpty()) return false;
 			UInt64 idx = freeIndices.Last();
 			freeIndices.Pop();
 			_outCpuDescriptorHandle->ptr = heapStartCpu.ptr + (idx * heapHandleIncrement);
+			return true;
 		}
 
-		void Alloc(D3D12_CPU_DESCRIPTOR_HANDLE* _outCpuDescriptorHandle, D3D12_GPU_DESCRIPTOR_HANDLE* _outGpuDescriptorHandle)
+		bool Alloc(D3D12_CPU_DESCRIPTOR_HANDLE* _outCpuDescriptorHandle, D3D12_GPU_DESCRIPTOR_HANDLE* _outGpuDescriptorHandle)
 		{
 			ScopedLock lock(mutex);
-			DAYDREAM_CORE_ASSERT(freeIndices.Size() > 0, "Descriptor heap is full!");
+			if (freeIndices.IsEmpty()) return false;
 			DAYDREAM_CORE_ASSERT(heapType != D3D12_DESCRIPTOR_HEAP_TYPE_RTV, "");
 			UInt64 idx = freeIndices.Last();
 			freeIndices.Pop();
 			_outCpuDescriptorHandle->ptr = heapStartCpu.ptr + (idx * heapHandleIncrement);
 			_outGpuDescriptorHandle->ptr = heapStartGpu.ptr + (idx * heapHandleIncrement);
+			return true;
 		}
 		void Free(D3D12_CPU_DESCRIPTOR_HANDLE _outCpuDescriptorHandle)
 		{
@@ -103,7 +106,7 @@ namespace Daydream
 		UInt32 GetIndex(D3D12_CPU_DESCRIPTOR_HANDLE _cpuHandle) const
 		{
 			UInt64 index = (_cpuHandle.ptr - heapStartCpu.ptr) / heapHandleIncrement;
-			DAYDREAM_CORE_ASSERT(index < numDescriptors, "The descriptor is not from this heap!");
+			DAYDREAM_CORE_CHECK(index < numDescriptors, "The descriptor is not from this heap!");
 			return (UInt32)index;
 		}
 

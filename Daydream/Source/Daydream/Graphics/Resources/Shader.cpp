@@ -34,7 +34,11 @@ namespace Daydream
 		for (const ShaderCompileResult& result : _cache.stages)
 		{
 			SharedPtr<Shader> stage = _device.CreateShader(result.type);
-			if (stage == nullptr || !stage->Load(result)) return nullptr;
+			if (stage == nullptr || !stage->Load(result))
+			{
+				DAYDREAM_CORE_ERROR("The graphics device can't use the {} of the shader!", GraphicsUtility::GetShaderEntryPointName(result.type));
+				return nullptr;
+			}
 			file->stages.Add(stage);
 		}
 		return file;

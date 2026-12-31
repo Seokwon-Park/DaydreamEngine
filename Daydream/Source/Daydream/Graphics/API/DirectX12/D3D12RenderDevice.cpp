@@ -228,9 +228,10 @@ namespace Daydream
 		// 메인 커맨드 큐에 "여기까지 완료하면 신호 줘!" 하고 깃발(Fence) 꽂기
 		commandQueue->Signal(deviceFence.Get(), deviceFenceValue);
 		// 큐가 내 깃발을 처리할 때까지 현재 스레드 강제 정지(Block)
-		if (deviceFence->GetCompletedValue() < deviceFenceValue)
+		// 장치가 멈췄으면 펜스가 가장 큰 값이 되므로 기다리지 않는다
+		if (deviceFence->GetCompletedValue() < deviceFenceValue
+			&& SUCCEEDED(deviceFence->SetEventOnCompletion(deviceFenceValue, deviceFenceEvent)))
 		{
-			deviceFence->SetEventOnCompletion(deviceFenceValue, deviceFenceEvent);
 			WaitForSingleObjectEx(deviceFenceEvent, INFINITE, FALSE);
 		}
 	}
@@ -261,18 +262,24 @@ namespace Daydream
 
 	UniquePtr<GPUBuffer> D3D12RenderDevice::CreateGPUBuffer(const BufferDesc& _desc)
 	{
-		return MakeUnique<D3D12GPUBuffer>(this, _desc);
+		UniquePtr<D3D12GPUBuffer> result = MakeUnique<D3D12GPUBuffer>(this, _desc);
+		if (!result->IsValid()) return nullptr;
+		return result;
 	}
 
 	UniquePtr<GPUTexture> D3D12RenderDevice::CreateGPUTexture(const TextureDesc& _desc)
 	{
-		return MakeUnique<D3D12GPUTexture>(this, _desc);
+		UniquePtr<D3D12GPUTexture> result = MakeUnique<D3D12GPUTexture>(this, _desc);
+		if (!result->IsValid()) return nullptr;
+		return result;
 	}
 
 	UniquePtr<TextureView> D3D12RenderDevice::CreateTextureView(Texture* _texture, const TextureViewDesc& _desc)
 	{
 		D3D12GPUTexture* texture = Cast<D3D12GPUTexture*>(_texture->GetGPUTexture());
-		return MakeUnique<D3D12TextureView>(this, texture, _desc);
+		UniquePtr<D3D12TextureView> result = MakeUnique<D3D12TextureView>(this, texture, _desc);
+		if (!result->IsValid()) return nullptr;
+		return result;
 	}
 
 	//SharedPtr<VertexBuffer> D3D12RenderDevice::CreateDynamicVertexBuffer(UInt32 _size, UInt32 _stride, UInt32 _initialDataSize, const void* _initialData)
@@ -361,7 +368,9 @@ namespace Daydream
 
 	UniquePtr<GraphicsPipelineState> D3D12RenderDevice::CreatePipelineState(const GraphicsPipelineStateDesc& _desc)
 	{
-		return MakeUnique<D3D12GraphicsPipelineState>(this, _desc);
+		UniquePtr<D3D12GraphicsPipelineState> result = MakeUnique<D3D12GraphicsPipelineState>(this, _desc);
+		if (!result->IsValid()) return nullptr;
+		return result;
 	}
 
 	SharedPtr<Shader> D3D12RenderDevice::CreateShader(const ShaderType& _type)
@@ -513,12 +522,16 @@ namespace Daydream
 
 	UniquePtr<Sampler> D3D12RenderDevice::CreateSampler(const SamplerDesc& _desc)
 	{
-		return MakeUnique<D3D12Sampler>(this, _desc);
+		UniquePtr<D3D12Sampler> result = MakeUnique<D3D12Sampler>(this, _desc);
+		if (!result->IsValid()) return nullptr;
+		return result;
 	}
 
 	UniquePtr<GuiRenderer> D3D12RenderDevice::CreateGuiRenderer()
 	{
-		return MakeUnique<D3D12GuiRenderer>(this);
+		UniquePtr<D3D12GuiRenderer> result = MakeUnique<D3D12GuiRenderer>(this);
+		if (!result->IsValid()) return nullptr;
+		return result;
 	}
 
 	UInt32 D3D12RenderDevice::GetAlignedRowPitch(UInt32 _width, RenderFormat _format) const

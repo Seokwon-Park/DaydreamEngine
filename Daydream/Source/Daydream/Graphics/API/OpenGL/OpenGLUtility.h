@@ -28,4 +28,8 @@ namespace Daydream::GraphicsUtility::OpenGL
 
 	GLenum ConvertToGLCompareFunc(const CompareFunction& _compareFunc);
 	GLenum ConvertToGLStencilOp(const StencilOperation& _stencilOp);
+
+	// glGetError는 앞에서 난 오류도 돌려준다. 검사할 함수를 부르기 전에 ClearErrors로 비운다
+	void ClearErrors();
+	String DescribeError(GLenum _error);   // 로그에 쓸 실패 이유
 }

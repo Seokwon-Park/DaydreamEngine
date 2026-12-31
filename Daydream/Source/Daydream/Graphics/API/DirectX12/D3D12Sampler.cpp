@@ -11,7 +11,11 @@ namespace Daydream
 
 		D3D12_SAMPLER_DESC samplerDesc = GraphicsUtility::DirectX12::ConvertToD3D12SamplerDesc(_desc);
 
-		device->GetSamplerHeapAlloc().Alloc(&samplerCpuHandle, &samplerGpuHandle);
+		if (!device->GetSamplerHeapAlloc().Alloc(&samplerCpuHandle, &samplerGpuHandle))
+		{
+			device->ReportFailure("Could not create a sampler: all descriptors are in use");
+			return;
+		}
 
 		device->GetDevice()->CreateSampler(&samplerDesc, samplerCpuHandle);
 	}

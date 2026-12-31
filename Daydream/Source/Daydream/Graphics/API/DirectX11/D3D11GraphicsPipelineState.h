@@ -10,6 +10,8 @@ namespace Daydream
 	public:
 		D3D11GraphicsPipelineState(D3D11RenderDevice* _device, GraphicsPipelineStateDesc _desc);
 
+		bool IsValid() const { return blend != nullptr; } // 만들지 못했으면 false. 생성자가 마지막으로 만드는 것
+
 		void BindPipelineState() const;
 		//virtual SharedPtr<Material> CreateMaterial() override;
 	private:
