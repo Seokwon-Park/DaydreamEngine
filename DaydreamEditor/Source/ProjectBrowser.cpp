@@ -49,8 +49,8 @@ namespace Daydream
 		SaveOrWarn(projects);
 	}
 
-	ProjectBrowser::ProjectBrowser(Reverie::Context& _gui, OpenFn _open)
-		: gui(_gui), open(Move(_open))
+	ProjectBrowser::ProjectBrowser(DaydreamWindow& _window, Reverie::Context& _gui, OpenFn _open)
+		: gui(_gui), open(Move(_open)), titleBar(_window, _gui)
 	{
 		LoadList();
 		if (recentProjects.newProjectFolder.IsEmpty())
@@ -126,6 +126,7 @@ namespace Daydream
 	void ProjectBrowser::Update()
 	{
 		gui.BeginLayout("ProjectBrowser", gui.GetDisplayRect(), { .direction = Reverie::Direction::Column, .style = { .background = gui.GetTheme().background } });
+		titleBar.Draw(gui, [] {}, "");
 		{
 			const Reverie::BoxScope page(gui,
 			{

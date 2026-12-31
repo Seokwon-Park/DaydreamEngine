@@ -6,6 +6,7 @@
 #include "DialogQueue.h"
 #include "FileDialog.h"
 #include "RecentProjects.h"
+#include "TitleBar.h"
 
 namespace Daydream
 {
@@ -17,8 +18,8 @@ namespace Daydream
 		// 프로젝트 폴더나 .ddproj 파일을 받아 연다. 실패하면 이유를 _error에 넣고 false를 돌려준다
 		using OpenFn = Function<bool(const Path& _path, String& _error)>;
 
-		// _gui는 이것보다 오래 살아야 한다
-		ProjectBrowser(Reverie::Context& _gui, OpenFn _open);
+		// _window와 _gui는 이것보다 오래 살아야 한다
+		ProjectBrowser(DaydreamWindow& _window, Reverie::Context& _gui, OpenFn _open);
 
 		ProjectBrowser(const ProjectBrowser&) = delete;
 		ProjectBrowser& operator=(const ProjectBrowser&) = delete;
@@ -48,6 +49,7 @@ namespace Daydream
 
 		Reverie::Context& gui;
 		OpenFn open;
+		TitleBar titleBar;
 		DialogQueue dialogs;
 		FileDialog fileDialog{ dialogs };
 

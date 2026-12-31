@@ -58,7 +58,7 @@ namespace Daydream
 		// 탐색 창을 보여 주고 프로젝트를 고를 때까지 기다린다. 고르지 않고 창을 닫았으면 false
 		bool ChooseProject(Engine& _engine, Project& _project)
 		{
-			ProjectBrowser browser(_engine.GetGuiContext(), [&_project](const Path& _path, String& _error) { return EnterProject(_path.ToString(), _project, _error); });
+			ProjectBrowser browser(_engine.GetWindow(), _engine.GetGuiContext(), [&_project](const Path& _path, String& _error) { return EnterProject(_path.ToString(), _project, _error); });
 			while (_engine.BeginFrame())
 			{
 				browser.Update();
