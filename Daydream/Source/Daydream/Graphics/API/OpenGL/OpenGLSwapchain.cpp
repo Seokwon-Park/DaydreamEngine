@@ -1,6 +1,7 @@
 #include "DaydreamPCH.h"
 #include "OpenGLSwapchain.h"
 #include "OpenGLRenderDevice.h"
+#include "OpenGLUtility.h"
 
 #include "Daydream/Core/Platform.h"
 
@@ -71,7 +72,12 @@ namespace Daydream
 
 		if(isSwapchainResized)
 		{
-			CreateBackBufferView();
+			if (!CreateBackBufferView())
+			{
+				Platform::MakeGLContextCurrent(previousContext, previousSurface);
+				device->ReportLost("the picture of the window could not be created");
+				return;
+			}
 			isSwapchainResized = false;
 		}
 	}
@@ -89,8 +95,10 @@ namespace Daydream
 		Platform::MakeGLContextCurrent(previousContext, previousSurface);
 	}
 
-	void OpenGLSwapchain::CreateBackBufferView()
+	bool OpenGLSwapchain::CreateBackBufferView()
 	{
+		GraphicsUtility::OpenGL::ClearErrors();
+
 		TextureDesc textureDesc{};
 		textureDesc.width = desc.width;
 		textureDesc.height = desc.height;
@@ -109,5 +117,14 @@ namespace Daydream
 		backBufferRTV = MakeShared<OpenGLTextureView>(device, backBufferTexture.Get(), viewDesc);
 
 		glNamedFramebufferTexture(blitFBO, GL_COLOR_ATTACHMENT0, backBufferRTV->GetTextureViewID(), 0);
+
+		if (const GLenum error = glGetError(); error != GL_NO_ERROR)
+		{
+			device->ReportCreateFailure(textureDesc, GraphicsUtility::OpenGL::DescribeError(error));
+			backBufferRTV = nullptr;
+			backBufferTexture = nullptr;
+			return false;
+		}
+		return true;
 	}
 }

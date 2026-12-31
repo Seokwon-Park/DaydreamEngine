@@ -17,6 +17,7 @@ namespace Daydream
 		constexpr int StartFailed = 1;
 		constexpr int BadOption = 2;
 		constexpr int ScriptFailed = 3;
+		constexpr int GPUStopped = 5;   // 4는 ExitOnCrash가 쓴다
 
 		bool ReadScript(const String& _path, CommandScript& _script, String& _error)
 		{
@@ -96,9 +97,14 @@ namespace Daydream
 			}
 
 			_report.frameCount = engine.GetFrameCount();
+			if (hasScript) _report.commands = script.GetResults();
+			if (engine.IsDeviceLost())
+			{
+				_report.reason = "the GPU stopped working";
+				return GPUStopped;
+			}
 			if (!hasScript) return 0;
 
-			_report.commands = script.GetResults();
 			if (!script.IsDone()) _report.reason = script.GetPosition() + ": the editor was closed before the script ended";
 			else _report.reason = script.GetError();
 			if (_report.reason.IsEmpty()) return 0;
@@ -133,6 +139,7 @@ int main(int argc, char** argv)
 	// 엔진과 에디터가 모두 지워진 뒤에 적는다. 끄다가 난 오류도 들어간다
 	const int exitCode = Run(options, report);
 	if (exitCode == StartFailed && !options.IsAutomatic()) ShowErrorBox("Daydream Engine could not start", report.GetErrors());
+	if (exitCode == GPUStopped && !options.IsAutomatic()) ShowErrorBox("Daydream Engine had to close", report.GetErrors());
 	if (!report.Finish(exitCode) && exitCode == 0) return StartFailed;
 	return exitCode;
 }

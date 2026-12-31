@@ -231,7 +231,9 @@ namespace Daydream
 
 	UniquePtr<GraphicsPipelineState> D3D11RenderDevice::CreatePipelineState(const GraphicsPipelineStateDesc& _desc)
 	{
-		return MakeUnique<D3D11GraphicsPipelineState>(this, _desc);
+		UniquePtr<D3D11GraphicsPipelineState> result = MakeUnique<D3D11GraphicsPipelineState>(this, _desc);
+		if (!result->IsValid()) return nullptr;
+		return result;
 	}
 
 	SharedPtr<Shader> D3D11RenderDevice::CreateShader(const ShaderType& _type)
@@ -308,6 +310,8 @@ namespace Daydream
 
 	UniquePtr<GuiRenderer> D3D11RenderDevice::CreateGuiRenderer()
 	{
-		return MakeUnique<D3D11GuiRenderer>(this);
+		UniquePtr<D3D11GuiRenderer> result = MakeUnique<D3D11GuiRenderer>(this);
+		if (!result->IsValid()) return nullptr;
+		return result;
 	}
 }

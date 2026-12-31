@@ -71,6 +71,11 @@ namespace Daydream
 		}
 
 		gui = MakeUnique<Gui>(*window, *renderDevice);
+		if (!gui->IsValid())
+		{
+			DAYDREAM_CORE_ERROR("Failed To Initialize The GUI!");
+			return false;
+		}
 
 		renderer->PostInit(assetManager->GetAsset<ShaderPipeline>(AssetDefaults::ResizePipelineHandle), assetManager->GetAsset<Mesh>(AssetDefaults::QuadMeshHandle));
 
@@ -81,7 +86,7 @@ namespace Daydream
 
 	bool Engine::BeginFrame()
 	{
-		if (!isRunning)
+		if (!isRunning || IsDeviceLost())
 		{
 			// 렌더 스레드가 아직 그리는 중일 수 있으므로, 부른 쪽이 쓰던 것을 지우기 전에 멈춘다
 			renderer->StopRenderThread();
@@ -95,6 +100,11 @@ namespace Daydream
 
 		gui->BeginGui(timeStep.GetDeltaTime());
 		return true;
+	}
+
+	bool Engine::IsDeviceLost() const
+	{
+		return renderDevice->IsLost();
 	}
 
 	void Engine::EndFrame()

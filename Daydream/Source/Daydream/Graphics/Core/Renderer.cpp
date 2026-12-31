@@ -21,13 +21,14 @@ namespace Daydream
 		commandQueues.Resize(MaxCommandListsInFlight);
 		for (auto& commandQueue : commandQueues)
 		{
-			commandQueue = MakeUnique<RenderCommandQueue>();
+			commandQueue = MakeUnique<RenderCommandQueue>(device);
 		}
 		recorder.queue = commandQueues[recordingQueueIndex].Get();
 
-		if (useRenderThread)
+		if (useRenderThread && !renderThread.Start())
 		{
-			renderThread.Start();
+			DAYDREAM_CORE_WARN("Could not create the render thread. Everything is drawn on the main thread");
+			useRenderThread = false;
 		}
 	}
 
@@ -52,9 +53,10 @@ namespace Daydream
 
 	void Renderer::PostInit(ShaderPipeline* _resizePipeline, const Mesh* _quadMesh)
 	{
-		if (useRenderThread)
+		if (useRenderThread && !context->EnableThreadedRendering())
 		{
-			context->EnableThreadedRendering();
+			DAYDREAM_CORE_WARN("The render thread can't be used. Everything is drawn on the main thread");
+			StopRenderThread();
 		}
 
 		context->SetMipGenerationAssets(_resizePipeline, _quadMesh);

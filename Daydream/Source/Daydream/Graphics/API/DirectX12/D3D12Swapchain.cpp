@@ -55,10 +55,11 @@ namespace Daydream
 		for (UInt32 i = 0; i < _desc.imageCount; i++)
 		{
 			commandLists[i] = MakeShared<D3D12RenderCommandList>(device);
+			if (!commandLists[i]->IsValid()) return;
 		}
 
 		// 여기서부터 스왑체인이 사용할 백버퍼로 렌더타겟 뷰 생성
-		CreateBackBufferView();
+		if (!CreateBackBufferView()) return;
 
 		//}
 
@@ -98,7 +99,15 @@ namespace Daydream
 
 	void D3D12Swapchain::Present()
 	{
-		swapchain->Present(desc.isVSync, 0);
+		const HRESULT hr = swapchain->Present(desc.isVSync, 0);
+		if (hr == DXGI_ERROR_DEVICE_REMOVED || hr == DXGI_ERROR_DEVICE_RESET)
+		{
+			device->ReportLost(GraphicsUtility::DirectX::DescribeResult(device->GetDevice()->GetDeviceRemovedReason()));
+		}
+		else if (FAILED(hr))
+		{
+			device->ReportFailure("Could not show the picture in the window: " + GraphicsUtility::DirectX::DescribeResult(hr));
+		}
 		//frameIndex = 0->1
 		frameIndex = swapchain->GetCurrentBackBufferIndex();
 	}
@@ -114,9 +123,17 @@ namespace Daydream
 			backBufferRTVs.Clear();
 			backBufferTextures.Clear();
 
-			swapchain->ResizeBuffers(desc.imageCount, desc.width, desc.height, format, DXGI_SWAP_CHAIN_FLAG_ALLOW_MODE_SWITCH | DXGI_SWAP_CHAIN_FLAG_ALLOW_TEARING);
-
-			CreateBackBufferView();
+			const HRESULT hr = swapchain->ResizeBuffers(desc.imageCount, desc.width, desc.height, format, DXGI_SWAP_CHAIN_FLAG_ALLOW_MODE_SWITCH | DXGI_SWAP_CHAIN_FLAG_ALLOW_TEARING);
+			if (FAILED(hr))
+			{
+				// 크기는 그대로다. 받을 수 있으면 그것에 계속 그린다
+				device->ReportFailure("Could not resize the picture of the window: " + GraphicsUtility::DirectX::DescribeResult(hr));
+			}
+			if (!CreateBackBufferView())
+			{
+				device->ReportLost("the picture of the window could not be created");
+				return;
+			}
 
 			frameIndex = swapchain->GetCurrentBackBufferIndex();
 			for (UInt32 i = 0; i < desc.imageCount; i++)
@@ -128,11 +145,7 @@ namespace Daydream
 		}
 
 		// frameIndex의 작업이 끝난상태인지 확인
-		if (fence->GetCompletedValue() < fenceValues[frameIndex])
-		{
-			fence->SetEventOnCompletion(fenceValues[frameIndex], fenceEvent.Get());
-			WaitForSingleObjectEx(fenceEvent.Get(), INFINITE, FALSE);
-		}
+		WaitForFence(fenceValues[frameIndex]);
 
 		device->ReclaimDescriptors();
 
@@ -188,34 +201,17 @@ namespace Daydream
 		device->GetCommandQueue()->Signal(fence.Get(), currentFenceValue);
 
 		//currentFenceValue값 받을때까지 기다려
-		fence->SetEventOnCompletion(currentFenceValue, fenceEvent.Get());
-		WaitForSingleObjectEx(fenceEvent.Get(), INFINITE, FALSE);
+		WaitForFence(currentFenceValue);
 	}
 
-	// GPU가 이전 프레임 작업을 끝낼 때까지 기다림
-	void D3D12Swapchain::MoveToNextFrame()
+	void D3D12Swapchain::WaitForFence(UInt64 _value)
 	{
-		// 현재 프레임의 커맨드 제출이 완료되면 fenceValues[frameIndex]를 펜스에 signal 해라
-		const UINT64 currentFenceValue = fenceValues[frameIndex]; // 현재 프레임의 고유 펜스 값
-		HRESULT hr = device->GetCommandQueue()->Signal(fence.Get(), currentFenceValue);
-		DAYDREAM_CORE_ASSERT(SUCCEEDED(hr), "Failed to signal!");
-
-		// 다음 백 버퍼 인덱스 획득 (GPU가 렌더링을 마친 버퍼) Present이후 호출이므로 바뀜
-		frameIndex = swapchain->GetCurrentBackBufferIndex();
-
-		// 다음 프레임에 사용될 백 버퍼의 펜스 값 확인 및 대기
-		// 새 프레임의 fenceValue보다 완료된 value가 높으면 넘어감
-		if (fence->GetCompletedValue() < fenceValues[frameIndex])
-		{
-			// 완료되지 않았다면, 해당 펜스 값이 시그널될 때까지 CPU 대기
-			fence->SetEventOnCompletion(fenceValues[frameIndex], fenceEvent.Get());
-			WaitForSingleObjectEx(fenceEvent.Get(), INFINITE, FALSE);
-		}
-		// 현재 프레임이 다음에 signal 할 값 = 이전 프레임의 펜스값 + 1
-		fenceValues[frameIndex] = currentFenceValue + 1;
+		// 장치가 멈췄으면 펜스가 가장 큰 값이 되므로 기다리지 않는다
+		if (fence->GetCompletedValue() >= _value) return;
+		if (SUCCEEDED(fence->SetEventOnCompletion(_value, fenceEvent.Get()))) WaitForSingleObjectEx(fenceEvent.Get(), INFINITE, FALSE);
 	}
 
-	void D3D12Swapchain::CreateBackBufferView()
+	bool D3D12Swapchain::CreateBackBufferView()
 	{
 		TextureDesc textureDesc{};
 		textureDesc.width = desc.width;
@@ -235,11 +231,22 @@ namespace Daydream
 		for (UInt32 i = 0; i < desc.imageCount; i++)
 		{
 			ComPtr<ID3D12Resource> backBuffer;
-			swapchain->GetBuffer(i, IID_PPV_ARGS(backBuffer.GetAddressOf()));
+			const HRESULT hr = swapchain->GetBuffer(i, IID_PPV_ARGS(backBuffer.GetAddressOf()));
+			if (FAILED(hr))
+			{
+				device->ReportFailure("Could not get the picture of the window: " + GraphicsUtility::DirectX::DescribeResult(hr));
+				return false;
+			}
+			// 크기를 바꾸지 못했으면 부탁한 크기와 다르다
+			const D3D12_RESOURCE_DESC backBufferDesc = backBuffer->GetDesc();
+			textureDesc.width = desc.width = static_cast<UInt32>(backBufferDesc.Width);
+			textureDesc.height = desc.height = backBufferDesc.Height;
 			backBuffer->SetName(L"Swapchain Buffer");
 			backBufferTextures[i] = MakeShared<D3D12GPUTexture>(device, textureDesc, backBuffer);
 			backBufferTextures[i]->SetState(ResourceState::RenderTarget);
 			backBufferRTVs[i] = MakeShared<D3D12TextureView>(device, backBufferTextures[i].Get(), viewDesc);
+			if (!backBufferRTVs[i]->IsValid()) return false;
 		}
+		return true;
 	}
 }

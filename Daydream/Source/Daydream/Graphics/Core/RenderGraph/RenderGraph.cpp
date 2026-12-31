@@ -141,9 +141,10 @@ namespace Daydream
 		for (RenderGraphPass& pass : passes)
 		{
 			WarnMissingBindings(pass);
-			CreatePipelineState(pass);
+			isValid &= CreatePipelineState(pass);
 		}
-		return true;
+		if (!isValid) executionOrder.Clear();
+		return isValid;
 	}
 
 	void RenderGraph::Execute(CommandRecorder& _recorder)
@@ -439,7 +440,7 @@ namespace Daydream
 		}
 	}
 
-	void RenderGraph::CreatePipelineState(RenderGraphPass& _pass) const
+	bool RenderGraph::CreatePipelineState(RenderGraphPass& _pass) const
 	{
 		GraphicsPipelineStateDesc psoDesc = _pass.GetDesc().psoDesc;
 
@@ -452,7 +453,9 @@ namespace Daydream
 		const UInt32 depthResource = _pass.GetDepthWrite().resource;
 		psoDesc.depthStencilFormat = depthResource != UINT32_MAX ? resources[depthResource].format : RenderFormat::UNKNOWN;
 
-		_pass.SetPipelineState(device.RequestPipelineState(psoDesc));
+		const GraphicsPipelineState* pipelineState = device.RequestPipelineState(psoDesc);
+		_pass.SetPipelineState(pipelineState);
+		return pipelineState != nullptr;
 	}
 
 	bool RenderGraph::AllocateTargets(UInt32 _passId)

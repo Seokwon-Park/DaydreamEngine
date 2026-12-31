@@ -95,14 +95,14 @@ namespace Daydream
 		{
 			picture = textures.AllocateTexture2DHandle(PictureSize, PictureSize, PictureFormat);
 			range = textures.AllocateTexture2DHandle(1, 1, RangeFormat);
-			if (picture.texture == nullptr || range.texture == nullptr)
+			previewPSO = RequestPipeline(device, assets.previewPipeline, PictureFormat);
+			rangePSO = RequestPipeline(device, assets.rangePipeline, RangeFormat);
+			if (picture.texture == nullptr || range.texture == nullptr || previewPSO == nullptr || rangePSO == nullptr)
 			{
 				textures.ReturnAllocation(picture);
 				textures.ReturnAllocation(range);
 				return;
 			}
-			previewPSO = RequestPipeline(device, assets.previewPipeline, PictureFormat);
-			rangePSO = RequestPipeline(device, assets.rangePipeline, RangeFormat);
 		}
 
 		const Float32 sourceWidth = static_cast<Float32>(_resource.drawWidth);

@@ -138,7 +138,8 @@ namespace Daydream
 
 	void VulkanRenderDevice::WaitIdle()
 	{
-		graphicsQueue.waitIdle();
+		// 멈춘 장치는 기다릴 것이 없으므로 결과를 보지 않는다. graphicsQueue.waitIdle은 예외를 던져서 소멸자에서 부를 수 없다
+		vkQueueWaitIdle(graphicsQueue);
 	}
 
 
@@ -258,7 +259,15 @@ namespace Daydream
 
 	UniquePtr<GraphicsPipelineState> VulkanRenderDevice::CreatePipelineState(const GraphicsPipelineStateDesc& _desc)
 	{
-		return MakeUnique<VulkanGraphicsPipelineState>(this, _desc);
+		try
+		{
+			return MakeUnique<VulkanGraphicsPipelineState>(this, _desc);
+		}
+		catch (const std::exception& _exception)
+		{
+			ReportCreateFailure(_desc, _exception.what());
+			return nullptr;
+		}
 	}
 
 	SharedPtr<Shader> VulkanRenderDevice::CreateShader(const ShaderType& _type)
@@ -440,7 +449,9 @@ namespace Daydream
 
 	UniquePtr<GuiRenderer> VulkanRenderDevice::CreateGuiRenderer()
 	{
-		return MakeUnique<VulkanGuiRenderer>(this);
+		UniquePtr<VulkanGuiRenderer> result = MakeUnique<VulkanGuiRenderer>(this);
+		if (!result->IsValid()) return nullptr;
+		return result;
 	}
 
 	//void VulkanRenderDevice::CopyTexture2D(SharedPtr<Texture2D> _src, SharedPtr<Texture2D> _dst)

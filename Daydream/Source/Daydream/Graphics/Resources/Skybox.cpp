@@ -67,6 +67,7 @@ namespace Daydream
 		desc.InitWithShaderPipeline(_assets.brdfPipeline);
 		desc.renderTargetFormats = { RenderFormat::R16G16B16A16_FLOAT };
 		brdfPSO = device.RequestPipelineState(desc);
+		if (equirectangularPSO == nullptr || irradiancePSO == nullptr || prefilterPSO == nullptr || brdfPSO == nullptr) return false;
 
 		quadMesh = _assets.quadMesh;
 		boxMesh = _assets.boxMesh;

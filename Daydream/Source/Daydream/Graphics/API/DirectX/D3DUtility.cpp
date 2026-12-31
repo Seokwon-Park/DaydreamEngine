@@ -248,7 +248,8 @@ namespace Daydream::GraphicsUtility::DirectX
 		case E_INVALIDARG: text = "the GPU does not support it"; break;
 		case DXGI_ERROR_DEVICE_REMOVED:
 		case DXGI_ERROR_DEVICE_HUNG:
-		case DXGI_ERROR_DEVICE_RESET: text = "the GPU stopped working"; break;
+		case DXGI_ERROR_DEVICE_RESET:
+		case DXGI_ERROR_DRIVER_INTERNAL_ERROR: text = "the GPU stopped working"; break;
 		}
 		return DreamTL::Format("{} (0x{:08X})", text, static_cast<UInt32>(_result));
 	}

@@ -19,6 +19,8 @@ namespace Daydream
 		Gui(DaydreamWindow& _window, RenderDevice& _device); // 장치는 이것보다 오래 살아야 한다
 		~Gui(); // GPU가 GUI를 다 그린 뒤에 지운다
 
+		bool IsValid() const { return guiRenderer != nullptr; } // false면 그릴 수 없다. 지우기만 한다
+
 		Gui(const Gui&) = delete;
 		Gui& operator=(const Gui&) = delete;
 

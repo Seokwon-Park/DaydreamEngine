@@ -46,7 +46,11 @@ namespace Daydream
 					vs->GetBytecode().Size(),
 					inputLayout.GetAddressOf()
 				);
-				DAYDREAM_CORE_ASSERT(SUCCEEDED(hr), "Failed to create inputlayout!");
+				if (FAILED(hr))
+				{
+					device->ReportCreateFailure(desc, GraphicsUtility::DirectX::DescribeResult(hr));
+					return;
+				}
 
 				vertexShader = vs->GetID3D11VertexShader();
 				break;
@@ -70,13 +74,15 @@ namespace Daydream
 
 		//CW
 		D3D11_RASTERIZER_DESC rastDesc = GraphicsUtility::DirectX11::ConvertToD3D11RasterizerDesc(shaderPipeline->GetRS());
-		_device->GetDevice()->CreateRasterizerState(&rastDesc, rasterizer.GetAddressOf());
+		HRESULT hr = _device->GetDevice()->CreateRasterizerState(&rastDesc, rasterizer.GetAddressOf());
 
 		D3D11_DEPTH_STENCIL_DESC dsDesc = GraphicsUtility::DirectX11::ConvertToD3D11DepthStencilDesc(shaderPipeline->GetDSS());
-		_device->GetDevice()->CreateDepthStencilState(&dsDesc, depthStencil.GetAddressOf());
+		if (SUCCEEDED(hr)) hr = _device->GetDevice()->CreateDepthStencilState(&dsDesc, depthStencil.GetAddressOf());
 
 		D3D11_BLEND_DESC blendDesc = GraphicsUtility::DirectX11::ConvertToD3D11BlendDesc(shaderPipeline->GetBS());
-		_device->GetDevice()->CreateBlendState(&blendDesc, blend.GetAddressOf());
+		if (SUCCEEDED(hr)) hr = _device->GetDevice()->CreateBlendState(&blendDesc, blend.GetAddressOf());
+
+		if (FAILED(hr)) device->ReportCreateFailure(desc, GraphicsUtility::DirectX::DescribeResult(hr));
 	}
 
 	void D3D11GraphicsPipelineState::BindPipelineState() const 

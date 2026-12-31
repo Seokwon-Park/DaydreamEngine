@@ -349,9 +349,24 @@ namespace Daydream
 
 		bool isArray = (_texture->GetDesc().type == TextureType::TextureCube || _texture->GetDesc().layerCount > 1);
 
+		// Without these the smaller mips stay empty. The device has logged why.
+		GraphicsPipelineStateDesc resizeDesc;
+		resizeDesc.InitWithShaderPipeline(mipPipeline);
+		resizeDesc.renderTargetFormats = { _texture->GetFormat() };
+		GraphicsPipelineState* resizePSO = device->RequestPipelineState(resizeDesc);
+		const D3D12Sampler* sampler = Cast<const D3D12Sampler*>(device->RequestSampler({}));
+		if (resizePSO == nullptr || sampler == nullptr) return;
+
 		Array<D3D12_CPU_DESCRIPTOR_HANDLE> rtvHandles(mipLevels * layerCount);
 		Array<D3D12_CPU_DESCRIPTOR_HANDLE> srvCPUHandles(mipLevels * layerCount);
 		Array<D3D12_GPU_DESCRIPTOR_HANDLE> srvGPUHandles(mipLevels * layerCount);
+
+		// The views are only for this function.
+		const auto retireViews = [&]()
+			{
+				for (const D3D12_CPU_DESCRIPTOR_HANDLE& srvHandle : srvCPUHandles) device->GetCBVSRVUAVHeapAlloc().Retire(srvHandle);
+				for (const D3D12_CPU_DESCRIPTOR_HANDLE& rtvHandle : rtvHandles) device->GetRTVHeapAlloc().Retire(rtvHandle);
+			};
 
 		D3D12_RENDER_TARGET_VIEW_DESC rtvDesc{};
 		D3D12_SHADER_RESOURCE_VIEW_DESC srvDesc{};
@@ -380,8 +395,13 @@ namespace Daydream
 					srvDesc.Texture2D.MipLevels = 1;
 				}
 
-				const bool isSRVAllocated = device->GetCBVSRVUAVHeapAlloc().Alloc(&srvCPUHandles[currentIndex], &srvGPUHandles[currentIndex]);
-				DAYDREAM_CORE_CHECK(isSRVAllocated, "All SRV descriptors are in use!");
+				if (!device->GetCBVSRVUAVHeapAlloc().Alloc(&srvCPUHandles[currentIndex], &srvGPUHandles[currentIndex])
+					|| (baseMip > 0 && !device->GetRTVHeapAlloc().Alloc(&rtvHandles[currentIndex])))
+				{
+					device->ReportFailure("Could not create the mips of a texture: all descriptors are in use");
+					retireViews();
+					return;
+				}
 				device->GetDevice()->CreateShaderResourceView(d3d12Texture->GetID3D12Resource(), &srvDesc, srvCPUHandles[currentIndex]);
 
 				if (baseMip > 0)
@@ -399,23 +419,13 @@ namespace Daydream
 						rtvDesc.Texture2D.MipSlice = baseMip;
 					}
 
-					// RTV heap allocation
-					const bool isRTVAllocated = device->GetRTVHeapAlloc().Alloc(&rtvHandles[currentIndex]);
-					DAYDREAM_CORE_CHECK(isRTVAllocated, "All RTV descriptors are in use!");
 					device->GetDevice()->CreateRenderTargetView(d3d12Texture->GetID3D12Resource(), &rtvDesc, rtvHandles[currentIndex]);
 				}
 			}
 		}
 
-
-		GraphicsPipelineStateDesc resizeDesc;
-		resizeDesc.InitWithShaderPipeline(mipPipeline);
-		resizeDesc.renderTargetFormats = { _texture->GetFormat() };
-		auto resizePSO = device->RequestPipelineState(resizeDesc);
-
 		BindPipelineState(resizePSO);
 		D3D12GraphicsPipelineState* d3d12PipelineState = Cast<D3D12GraphicsPipelineState*>(resizePSO);
-		const D3D12Sampler* sampler = Cast<const D3D12Sampler*>(device->RequestSampler({}));
 		GetD3D12ActiveCommandList()->SetGraphicsRootDescriptorTable(d3d12PipelineState->GetDescriptorTableIndex("TextureSampler"), sampler->GetSamplerHandle());
 		BindVertexBuffer(mipQuad->GetVertexBuffer()->GetGPUBuffer(), mipQuad->GetVertexBuffer()->GetStride());
 		BindIndexBuffer(mipQuad->GetIndexBuffer()->GetGPUBuffer());
@@ -478,9 +488,7 @@ namespace Daydream
 			}
 		}
 
-		// The views are only for this function.
-		for (const D3D12_CPU_DESCRIPTOR_HANDLE& srvHandle : srvCPUHandles) device->GetCBVSRVUAVHeapAlloc().Retire(srvHandle);
-		for (const D3D12_CPU_DESCRIPTOR_HANDLE& rtvHandle : rtvHandles) device->GetRTVHeapAlloc().Retire(rtvHandle);
+		retireViews();
 	}
 	void D3D12RenderContext::TransitionTextureState(GPUTexture* _texture, ResourceState _afterState, UInt32 _baseMip, UInt32 _mipLevels, UInt32 _baseLayer, UInt32 _layerCount)
 	{

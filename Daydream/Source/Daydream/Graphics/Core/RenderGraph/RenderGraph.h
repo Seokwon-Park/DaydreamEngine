@@ -97,7 +97,7 @@ namespace Daydream
 
 		bool ValidatePass(const RenderGraphPass& _pass, const Array<bool>& _written);
 		void WarnMissingBindings(const RenderGraphPass& _pass);
-		void CreatePipelineState(RenderGraphPass& _pass) const;
+		bool CreatePipelineState(RenderGraphPass& _pass) const;
 
 		// Takes the textures the pass is the first to write. Returns false if one could not be created.
 		bool AllocateTargets(UInt32 _passId);

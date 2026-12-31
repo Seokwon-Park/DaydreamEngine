@@ -12,7 +12,6 @@ namespace Daydream
 	{
 	public:
 		D3D12Swapchain(D3D12RenderDevice* _device, void* _osWindow, const SwapchainDesc& _desc);
-		void CreateBackBufferView();
 		virtual ~D3D12Swapchain() override;
 
 		bool IsValid() const { return fence != nullptr; } // 생성자가 마지막으로 만드는 것
@@ -29,12 +28,14 @@ namespace Daydream
 		virtual RenderCommandList* GetCurrentCommandList() const { return commandLists[frameIndex].Get(); };
 
 		void WaitForGPU();
-		void MoveToNextFrame();
 
 		UInt32 GetBackbufferIndex() { return frameIndex; }
 
 		inline IDXGISwapChain3* GetDXGISwapchain() { return swapchain.Get(); }
 	private:
+		bool CreateBackBufferView();
+		void WaitForFence(UInt64 _value);
+
 		D3D12RenderDevice* device;
 		ComPtr<IDXGISwapChain3> swapchain;
 		Array<SharedPtr<D3D12RenderCommandList>> commandLists;

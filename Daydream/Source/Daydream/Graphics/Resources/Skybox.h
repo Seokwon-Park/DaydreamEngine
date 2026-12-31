@@ -33,7 +33,7 @@ namespace Daydream
 		Skybox(RenderDevice& _device, const SkyboxAssets& _assets);
 		~Skybox();
 
-		// False if a texture or buffer of it could not be created. Then it can only be destroyed.
+		// False if a texture, buffer or pipeline of it could not be created. Then it can only be destroyed.
 		bool IsValid() const { return isValid; }
 
 		// Makes the sky from a 2:1 panorama texture, together with the light that comes from it. nullptr keeps the last one.

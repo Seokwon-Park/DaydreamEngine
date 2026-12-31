@@ -9,7 +9,11 @@ namespace Daydream
 		: device(_device), renderer(MakeUnique<Reverie::DX11Renderer>())
 	{
 		const bool initialized = renderer->Initialize(device->GetDevice(), device->GetContext());
-		DAYDREAM_CORE_ASSERT(initialized, "Failed to initialize the GUI renderer!");
+		if (!initialized)
+		{
+			device->ReportFailure("Could not create what draws the GUI");
+			renderer = nullptr;
+		}
 	}
 
 	void D3D11GuiRenderer::Render(RenderCommandList* _activeCommandList, const Reverie::DrawData& _drawData, UInt32 _target)

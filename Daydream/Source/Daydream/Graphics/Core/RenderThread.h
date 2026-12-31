@@ -14,7 +14,7 @@ namespace Daydream
 		RenderThread();
 		~RenderThread();
 
-		void Start();
+		bool Start();   // 스레드를 만들지 못하면 false
 		void Stop();
 
 		void Submit(RenderCommandQueue* _queue, RenderContext* _context, UniqueFunction<void()> _onComplete);

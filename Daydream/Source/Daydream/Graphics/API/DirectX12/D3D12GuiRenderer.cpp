@@ -17,7 +17,11 @@ namespace Daydream
 		desc.colorFormat = GraphicsUtility::DirectX::ConvertToDXGIFormat(RenderFormat::R8G8B8A8_UNORM); // 스왑체인의 형식
 		desc.framesInFlight = Renderer::MaxFramesInFlight;
 		const bool initialized = renderer->Initialize(desc);
-		DAYDREAM_CORE_ASSERT(initialized, "Failed to initialize the GUI renderer!");
+		if (!initialized)
+		{
+			device->ReportFailure("Could not create what draws the GUI");
+			renderer = nullptr;
+		}
 	}
 
 	void D3D12GuiRenderer::Render(RenderCommandList* _activeCommandList, const Reverie::DrawData& _drawData, UInt32 _target)

@@ -16,6 +16,7 @@
 #include "Daydream/Graphics/Cache/SamplerCache.h"
 #include "Daydream/Graphics/Resources/Buffer.h"
 #include "Daydream/Graphics/Resources/Texture/TextureView.h"
+#include "Daydream/Graphics/States/PipelineState/GraphicsPipelineState.h"
 
 #include "Daydream/Graphics/Utility/GraphicsUtility.h"
 
@@ -68,6 +69,17 @@ namespace Daydream
 		else if (_desc.type == TextureViewType::DepthStencil) use = "write the depth of";
 		else if (_desc.type == TextureViewType::UnorderedAccess) use = "write to";
 		ReportFailure(DreamTL::Format("Could not create a view to {} a texture: {}", use, _reason));
+	}
+
+	void RenderDevice::ReportCreateFailure(const GraphicsPipelineStateDesc& _desc, const String& _reason)
+	{
+		ReportFailure(DreamTL::Format("Could not create the pipeline {}: {}", _desc.shaderPipeline->GetAssetName(), _reason));
+	}
+
+	void RenderDevice::ReportLost(const String& _reason)
+	{
+		if (isLost.exchange(true)) return;   // 처음 이유가 진짜 이유다
+		DAYDREAM_CORE_ERROR("[GPU] Nothing can be drawn any more: {}", _reason);
 	}
 
 	void RenderDevice::SetRecordingFrame(UInt32 _frame)

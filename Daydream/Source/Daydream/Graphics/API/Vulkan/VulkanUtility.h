@@ -22,6 +22,9 @@ namespace Daydream::GraphicsUtility::Vulkan
 		vk::PipelineStageFlags stage;
 		vk::AccessFlags access;
 	};
+	// 포인터를 받는 vulkan.hpp 함수는 예외를 던지지 않고 결과를 돌려준다. 렌더 명령에서 던지면 RenderCommandQueue가 받아 그리기를 멈춘다
+	void ThrowIfFailed(vk::Result _result, const char* _action);
+
 	StageAndAccess ConvertToVulkanStageAndAccess(ResourceState _state);
 	vk::ImageLayout ConvertToVulkanImageLayout(ResourceState _state);
 	vk::ImageAspectFlags GetImageAspectFlags(RenderFormat _format);

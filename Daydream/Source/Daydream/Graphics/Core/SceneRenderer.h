@@ -75,7 +75,7 @@ namespace Daydream
         SceneRenderer(RenderDevice& _device, FrameResources& _frameResources, AssetManager& _assetManager);   // all of them have to outlive this
         virtual ~SceneRenderer();
 
-        // False if a texture or buffer it draws with could not be created. Then it can only be destroyed.
+        // False if a texture, buffer or pipeline it draws with could not be created. Then it can only be destroyed.
         bool IsValid() const { return isValid; }
 
         virtual void RenderScene(CommandRecorder& _recorder, const SceneData& _sceneData);

@@ -79,16 +79,24 @@ namespace Daydream
 	{
 	}
 
-	void OpenGLRenderDevice::SwitchToSharedContext()
+	bool OpenGLRenderDevice::SwitchToSharedContext()
 	{
+		Platform::GLContext* previousContext = Platform::GetCurrentGLContext();
+		Platform::GLSurface* previousSurface = Platform::GetCurrentGLSurface();
+
 		// 스레드에 붙어 있는 컨텍스트와는 공유하지 못할 수 있으므로 먼저 떼어 낸다
 		Platform::MakeGLContextCurrent(nullptr);
 		if (sharedContext == nullptr)
 		{
 			sharedContext = Platform::CreateGLContext(glContext);
-			DAYDREAM_CORE_ASSERT(sharedContext, "Could not create the shared OpenGL context!");
+			if (sharedContext == nullptr)
+			{
+				Platform::MakeGLContextCurrent(previousContext, previousSurface);
+				return false;
+			}
 		}
 		Platform::MakeGLContextCurrent(sharedContext);
+		return true;
 	}
 
 	UniquePtr<RenderContext> OpenGLRenderDevice::CreateContext()
@@ -237,7 +245,9 @@ namespace Daydream
 
 	UniquePtr<GuiRenderer> OpenGLRenderDevice::CreateGuiRenderer()
 	{
-		return MakeUnique<OpenGLGuiRenderer>(this);
+		UniquePtr<OpenGLGuiRenderer> result = MakeUnique<OpenGLGuiRenderer>(this);
+		if (!result->IsValid()) return nullptr;
+		return result;
 	}
 
 	//void OpenGLRenderDevice::CopyTexture2D(SharedPtr<Texture2D> _src, SharedPtr<Texture2D> _dst)

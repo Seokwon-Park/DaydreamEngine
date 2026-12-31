@@ -12,7 +12,7 @@ namespace Daydream
 		D3D11Swapchain(D3D11RenderDevice* _device, void* _osWindow, const SwapchainDesc& _desc);
 		virtual ~D3D11Swapchain();
 
-		bool IsValid() const { return swapchain != nullptr; }
+		bool IsValid() const { return backBufferRTV != nullptr; } // 생성자가 마지막으로 만드는 것
 
 		virtual void SetVSync(bool _enabled) override;
 		virtual void Present() override;
@@ -28,7 +28,7 @@ namespace Daydream
 		inline IDXGISwapChain* GetDXGISwapchain() { return swapchain.Get(); }
 
 	private:
-		void CreateBackBufferView();
+		bool CreateBackBufferView();
 
 		D3D11RenderDevice* device;
 		ComPtr<IDXGISwapChain> swapchain;

@@ -54,7 +54,15 @@ namespace Daydream
 	}
 	void D3D11Swapchain::Present()
 	{
-		swapchain->Present(desc.isVSync, 0);
+		const HRESULT hr = swapchain->Present(desc.isVSync, 0);
+		if (hr == DXGI_ERROR_DEVICE_REMOVED || hr == DXGI_ERROR_DEVICE_RESET)
+		{
+			device->ReportLost(GraphicsUtility::DirectX::DescribeResult(device->GetDevice()->GetDeviceRemovedReason()));
+		}
+		else if (FAILED(hr))
+		{
+			device->ReportFailure("Could not show the picture in the window: " + GraphicsUtility::DirectX::DescribeResult(hr));
+		}
 	}
 
 	//}
@@ -67,9 +75,17 @@ namespace Daydream
 			backBufferRTV = nullptr;
 			backBufferTexture = nullptr;
 
-			swapchain->ResizeBuffers(0, desc.width, desc.height, GraphicsUtility::DirectX::ConvertToDXGIFormat(desc.format), 0);
-			
-			CreateBackBufferView();
+			const HRESULT hr = swapchain->ResizeBuffers(0, desc.width, desc.height, GraphicsUtility::DirectX::ConvertToDXGIFormat(desc.format), 0);
+			if (FAILED(hr))
+			{
+				// 크기는 그대로다. 받을 수 있으면 그것에 계속 그린다
+				device->ReportFailure("Could not resize the picture of the window: " + GraphicsUtility::DirectX::DescribeResult(hr));
+			}
+			if (!CreateBackBufferView())
+			{
+				device->ReportLost("the picture of the window could not be created");
+				return;
+			}
 			isSwapchainResized = false;
 		}
 
@@ -81,10 +97,21 @@ namespace Daydream
 		//device->GetContext()->OMSetRenderTargets(0, nullptr, nullptr);
 	}
 
-	void D3D11Swapchain::CreateBackBufferView()
+	bool D3D11Swapchain::CreateBackBufferView()
 	{
 		ComPtr<ID3D11Texture2D> backBuffer;
-		swapchain->GetBuffer(0, IID_PPV_ARGS(backBuffer.GetAddressOf()));
+		const HRESULT hr = swapchain->GetBuffer(0, IID_PPV_ARGS(backBuffer.GetAddressOf()));
+		if (FAILED(hr))
+		{
+			device->ReportFailure("Could not get the picture of the window: " + GraphicsUtility::DirectX::DescribeResult(hr));
+			return false;
+		}
+
+		// 크기를 바꾸지 못했으면 부탁한 크기와 다르다
+		D3D11_TEXTURE2D_DESC backBufferDesc{};
+		backBuffer->GetDesc(&backBufferDesc);
+		desc.width = backBufferDesc.Width;
+		desc.height = backBufferDesc.Height;
 
 		TextureDesc textureDesc{};
 		textureDesc.width = desc.width;
@@ -102,6 +129,8 @@ namespace Daydream
 		viewDesc.type = TextureViewType::RenderTarget;
 
 		backBufferRTV = MakeShared<D3D11TextureView>(device, backBufferTexture.Get(), viewDesc);
+		if (!backBufferRTV->IsValid()) backBufferRTV = nullptr;
+		return backBufferRTV != nullptr;
 	}
 
 }

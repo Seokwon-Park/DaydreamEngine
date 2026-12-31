@@ -7,7 +7,7 @@
 
 namespace Daydream
 {
-	void Thread::Start(StringView _name, UniqueFunction<void()> _function)
+	bool Thread::Start(StringView _name, UniqueFunction<void()> _function)
 	{
 		DAYDREAM_CORE_ASSERT(!isStarted, "Thread::Start - the thread is already started!");
 		name = _name;
@@ -20,7 +20,8 @@ namespace Daydream
 				return nullptr;
 			}, this);
 		isStarted = error == 0;
-		DAYDREAM_CORE_ASSERT(isStarted, "Thread::Start - failed to create a thread!");
+		if (!isStarted) function.Reset();
+		return isStarted;
 	}
 
 	void Thread::Join()

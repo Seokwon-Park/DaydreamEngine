@@ -38,7 +38,7 @@ namespace Daydream
 
 		Platform::GLContext* GetGLContext() const { return glContext; }
 		// 렌더 스레드가 glContext를 쓰는 동안 현재 스레드에서 리소스를 만들 수 있게, 공유 컨텍스트로 바꿔 붙인다
-		void SwitchToSharedContext();
+		bool SwitchToSharedContext(); // 공유 컨텍스트를 만들지 못하면 붙어 있던 것을 그대로 두고 false
 	protected:
 
 	private:

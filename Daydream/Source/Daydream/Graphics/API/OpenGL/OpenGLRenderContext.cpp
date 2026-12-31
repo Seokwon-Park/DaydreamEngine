@@ -26,9 +26,9 @@ namespace Daydream
 	{
 		glDrawElementsBaseVertex(GL_TRIANGLES, _indexCount, GL_UNSIGNED_INT, (void*)(_startIndex * sizeof(uint32_t)), _baseVertex);
 	}
-	void OpenGLRenderContext::EnableThreadedRendering()
+	bool OpenGLRenderContext::EnableThreadedRendering()
 	{
-		device->SwitchToSharedContext();
+		return device->SwitchToSharedContext();
 	}
 	void OpenGLRenderContext::DisableThreadedRendering()
 	{
