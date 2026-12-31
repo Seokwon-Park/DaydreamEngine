@@ -366,5 +366,5 @@ FodyWeavers.xsd
 *.ddshader
 
 # What the editor remembers between runs, such as its panel layout
-/DaydreamEditor/Saved/
+/Sample/Saved/
 

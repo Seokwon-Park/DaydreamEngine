@@ -282,6 +282,9 @@
     <ClInclude Include="Source\Daydream\Core\Engine.h">
       <Filter>Source\Daydream\Core</Filter>
     </ClInclude>
+    <ClInclude Include="Source\Daydream\Core\EngineFolder.h">
+      <Filter>Source\Daydream\Core</Filter>
+    </ClInclude>
     <ClInclude Include="Source\Daydream\Core\EngineOptions.h">
       <Filter>Source\Daydream\Core</Filter>
     </ClInclude>
@@ -1008,6 +1011,9 @@
       <Filter>Source\Daydream\Core</Filter>
     </ClCompile>
     <ClCompile Include="Source\Daydream\Core\Engine.cpp">
+      <Filter>Source\Daydream\Core</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Daydream\Core\EngineFolder.cpp">
       <Filter>Source\Daydream\Core</Filter>
     </ClCompile>
     <ClCompile Include="Source\Daydream\Core\EngineOptions.cpp">

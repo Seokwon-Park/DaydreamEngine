@@ -3,6 +3,7 @@
 
 #include "Base/IO/FileSystem.h"
 #include "Daydream/Asset/AssetManager.h"
+#include "Daydream/Core/EngineFolder.h"
 #include "Daydream/Graphics/Core/Renderer.h"
 #include "Daydream/Graphics/Core/UploadQueue.h"
 #include "Daydream/Graphics/Resources/Mesh.h"
@@ -37,10 +38,12 @@ namespace Daydream
 
 	bool Engine::Start(const EngineOptions& _options)
 	{
-		// 셰이더가 없으면 아무것도 그릴 수 없다. 작업 폴더를 잘못 잡고 켰을 때 여기서 걸린다
-		if (!FileSystem::IsDirectory("Asset"))
+		// 셰이더가 없으면 아무것도 그릴 수 없다. 실행 파일만 다른 곳으로 옮겼을 때 여기서 걸린다
+		const Path executable = FileSystem::GetExecutablePath();
+		Path engineAssets;
+		if (!FindEngineAssetFolder(executable, engineAssets))
 		{
-			DAYDREAM_CORE_ERROR("Asset folder not found: {0}", FileSystem::GetAbsolutePath("Asset").ToString());
+			DAYDREAM_CORE_ERROR("The files of the engine (Daydream/Asset) are not in any folder above {0}", executable.ToString());
 			return false;
 		}
 
@@ -62,15 +65,14 @@ namespace Daydream
 			DAYDREAM_CORE_ERROR("Failed To Initialize Asset Manager!");
 			return false;
 		}
-		assetManager->LoadAssetMetadataFromDirectory("Asset");
-		assetManager->LoadAssetMetadataFromDirectory("Resource");
-		if (!assetManager->CreateBuiltinAssets())
+		assetManager->LoadAssetMetadataFromDirectory(engineAssets);
+		if (!assetManager->CreateBuiltinAssets(engineAssets / "Shader"))
 		{
 			DAYDREAM_CORE_ERROR("Failed To Create The Shaders, Textures And Meshes Of The Engine!");
 			return false;
 		}
 
-		gui = MakeUnique<Gui>(*window, *renderDevice);
+		gui = MakeUnique<Gui>(*window, *renderDevice, engineAssets / "Font/NotoSansKR-Regular.ttf");
 		if (!gui->IsValid())
 		{
 			DAYDREAM_CORE_ERROR("Failed To Initialize The GUI!");
@@ -82,6 +84,12 @@ namespace Daydream
 		frameLimit = _options.frameCount;
 		isRunning = true;
 		return true;
+	}
+
+	void Engine::LoadProjectAssets()
+	{
+		renderer->WaitForRenderThread();
+		assetManager->LoadAssetMetadataFromDirectory("Asset");
 	}
 
 	bool Engine::BeginFrame()

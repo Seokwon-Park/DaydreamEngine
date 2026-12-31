@@ -157,6 +157,7 @@
     <ClInclude Include="Source\Daydream\Core\Core.h" />
     <ClInclude Include="Source\Daydream\Core\CrashHandler.h" />
     <ClInclude Include="Source\Daydream\Core\Engine.h" />
+    <ClInclude Include="Source\Daydream\Core\EngineFolder.h" />
     <ClInclude Include="Source\Daydream\Core\EngineOptions.h" />
     <ClInclude Include="Source\Daydream\Core\ErrorBox.h" />
     <ClInclude Include="Source\Daydream\Core\Input.h" />
@@ -401,6 +402,7 @@
     <ClCompile Include="Source\Daydream\Asset\MaterialFile.cpp" />
     <ClCompile Include="Source\Daydream\Core\ConsoleLogSink.cpp" />
     <ClCompile Include="Source\Daydream\Core\Engine.cpp" />
+    <ClCompile Include="Source\Daydream\Core\EngineFolder.cpp" />
     <ClCompile Include="Source\Daydream\Core\EngineOptions.cpp" />
     <ClCompile Include="Source\Daydream\Core\ErrorBox.cpp" />
     <ClCompile Include="Source\Daydream\Core\Input.cpp" />

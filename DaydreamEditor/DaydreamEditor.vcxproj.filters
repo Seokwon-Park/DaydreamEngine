@@ -47,6 +47,9 @@
     <ClInclude Include="Source\EditorSettings.h" />
     <ClInclude Include="Source\FileDialog.h" />
     <ClInclude Include="Source\FileList.h" />
+    <ClInclude Include="Source\NewProject.h" />
+    <ClInclude Include="Source\ProjectBrowser.h" />
+    <ClInclude Include="Source\RecentProjects.h" />
     <ClInclude Include="Source\RunReport.h" />
     <ClInclude Include="Source\SceneCommands.h" />
     <ClInclude Include="Source\SceneEdit.h" />
@@ -94,6 +97,9 @@
     <ClCompile Include="Source\FileDialog.cpp" />
     <ClCompile Include="Source\FileList.cpp" />
     <ClCompile Include="Source\ModelCommands.cpp" />
+    <ClCompile Include="Source\NewProject.cpp" />
+    <ClCompile Include="Source\ProjectBrowser.cpp" />
+    <ClCompile Include="Source\RecentProjects.cpp" />
     <ClCompile Include="Source\RunReport.cpp" />
     <ClCompile Include="Source\SceneCommands.cpp" />
     <ClCompile Include="Source\SceneEdit.cpp" />

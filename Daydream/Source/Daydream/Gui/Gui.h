@@ -1,5 +1,7 @@
 #pragma once
 
+#include "Base/IO/Path.h"
+
 namespace Reverie { class Context; class DrawDataSnapshot; class LiminalPlatform; }
 
 namespace Daydream
@@ -16,7 +18,7 @@ namespace Daydream
 	class Gui
 	{
 	public:
-		Gui(DaydreamWindow& _window, RenderDevice& _device); // 장치는 이것보다 오래 살아야 한다
+		Gui(DaydreamWindow& _window, RenderDevice& _device, const Path& _fontPath); // 장치는 이것보다 오래 살아야 한다
 		~Gui(); // GPU가 GUI를 다 그린 뒤에 지운다
 
 		bool IsValid() const { return guiRenderer != nullptr; } // false면 그릴 수 없다. 지우기만 한다

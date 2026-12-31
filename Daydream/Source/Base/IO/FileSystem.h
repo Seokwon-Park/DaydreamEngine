@@ -42,6 +42,7 @@ namespace Daydream
 		// 폴더를 고르는 화면이 시작할 곳. Windows는 드라이브마다 하나("C:/")이고 나머지는 "/" 하나다
 		static Array<Path> GetRootDirectories();                             // Platform
 		static Path GetHomeDirectory();                                      // Platform. 알 수 없으면 빈 경로
+		static Path GetUserDataDirectory();                                  // Platform. 프로그램이 사용자마다 기억할 것을 두는 곳. 알 수 없으면 빈 경로
 
 		// 없는 부모 폴더도 만든다. 끝났을 때 폴더가 있으면 true
 		static bool MakeDirectory(const Path& _dirPath);
@@ -50,6 +51,10 @@ namespace Daydream
 		static bool MakeTextFile(const Path& _filePath, StringView _text);
 		// 옆에 임시 파일로 다 쓴 뒤에 바꿔치기한다. 쓰다가 실패하거나 프로그램이 꺼져도 있던 파일은 그대로 남는다
 		static bool ReplaceWholeFile(const Path& _filePath, StringView _bytes);
+
+		static Path GetExecutablePath();                                     // Platform. 켜져 있는 이 프로그램의 파일. 알 수 없으면 빈 경로
+		// 상대 경로가 시작하는 곳을 바꾼다. 모든 스레드에 영향을 주므로 켤 때 다른 일을 하기 전에만 부른다
+		static bool SetWorkingDirectory(const Path& _dirPath);               // Platform
 
 		static Path GetAbsolutePath(const Path& _path);                      // Platform
 		// 디스크에 있는 이름 그대로의 절대 경로. 링크를 풀고 대소문자를 맞춘다. 없는 경로면 false

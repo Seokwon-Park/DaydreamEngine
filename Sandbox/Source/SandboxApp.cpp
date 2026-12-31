@@ -25,6 +25,7 @@ int main(int argc, char** argv)
 
 	Engine engine;
 	if (!engine.Start(options)) return 1;
+	engine.LoadProjectAssets();
 
 	Sandbox2D sandbox;
 	while (engine.BeginFrame())

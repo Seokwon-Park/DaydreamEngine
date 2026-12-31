@@ -235,6 +235,25 @@ namespace Daydream
 		window->Focus();
 	}
 
+	void LiminalWindow::SetPlacement(const WindowPlacement& _placement)
+	{
+		// 최대화한 창을 최소화했으면 한 번 되돌려도 최대화 상태다
+		if (window->IsMinimized()) window->Restore();
+		if (window->IsMaximized()) window->Restore();
+
+		const Liminal::Extent size = { static_cast<Int32>(_placement.width), static_cast<Int32>(_placement.height) };
+		if (IsReachable(_placement)) window->SetContentRect(_placement.x, _placement.y, size);
+		else window->SetFramebufferSize(size);
+		placement = ReadPlacement();
+		if (_placement.isMaximized) window->Maximize();
+	}
+
+	void LiminalWindow::SetTitle(const String& _title)
+	{
+		desc.title = _title;
+		window->SetTitle(desc.title.CStr());
+	}
+
 	void LiminalWindow::HandleEvent(const Liminal::Event& _event)
 	{
 		switch (_event.type)

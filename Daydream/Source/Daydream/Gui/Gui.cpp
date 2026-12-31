@@ -3,6 +3,7 @@
 
 #include "ReverieGUI/ReverieGUI.h"
 
+#include "Base/IO/File.h"
 #include "Daydream/Core/Window.h"
 #include "Daydream/Graphics/Core/Renderer.h"
 #include "GuiRenderer.h"
@@ -15,22 +16,21 @@ namespace Daydream
 {
 	namespace
 	{
-		Array<UInt8> ReadBinaryFile(const char* _path)
+		Array<UInt8> ReadBinaryFile(const Path& _path)
 		{
-			std::ifstream file(_path, std::ios::binary | std::ios::ate);   // 끝에서 열어 크기를 먼저 안다
-			if (!file) return {};
+			FileHandle file;
+			if (!file.OpenForRead(_path)) return {};
 
-			Array<UInt8> bytes(static_cast<UInt32>(file.tellg()));
-			file.seekg(0);
-			file.read(reinterpret_cast<char*>(bytes.Data()), bytes.Size());
+			Array<UInt8> bytes(static_cast<UInt32>(file.GetSize()));
+			if (file.Read(bytes.Data(), bytes.Size()) != bytes.Size()) return {};
 			return bytes;
 		}
 	}
 
-	Gui::Gui(DaydreamWindow& _window, RenderDevice& _device)
+	Gui::Gui(DaydreamWindow& _window, RenderDevice& _device, const Path& _fontPath)
 		: window(_window), device(_device), guiRenderer(_device.CreateGuiRenderer()), context(MakeUnique<Reverie::Context>())
 	{
-		if (context->AddFont(ReadBinaryFile("Asset/Font/NotoSansKR-Regular.ttf"), 18.0f) == nullptr)
+		if (context->AddFont(ReadBinaryFile(_fontPath), 18.0f) == nullptr)
 		{
 			DAYDREAM_CORE_ERROR("Failed to load the GUI font!");
 		}

@@ -43,6 +43,9 @@ namespace Daydream
 		virtual UInt32 GetWidth() const = 0;
 		virtual UInt32 GetHeight() const = 0;
 		virtual WindowPlacement GetPlacement() const = 0;
+		// 최대화했거나 최소화했으면 먼저 되돌린다. 모니터가 없어져서 잡을 수 없는 자리면 크기만 바꾼다. 스왑체인은 다음 OnUpdate에서 맞춘다
+		virtual void SetPlacement(const WindowPlacement& _placement) = 0;
+		virtual void SetTitle(const String& _title) = 0;
 
 		// Window attributes
 		virtual void SetEventCallback(const EventCallbackFn& _callbackFn) = 0;

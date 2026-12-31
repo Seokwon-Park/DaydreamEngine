@@ -18,7 +18,7 @@ namespace Daydream
 		bool operator==(const SavedCamera& _other) const { return scene == _other.scene && position == _other.position && rotation == _other.rotation; }
 	};
 
-	// 껐다 켜도 남는 에디터의 상태. 작업 폴더의 Saved/Editor.json에 있다. 지우면 처음 상태로 돌아간다
+	// 껐다 켜도 남는 에디터의 상태. 프로젝트 폴더의 Saved/Editor.json에 있다. 지우면 처음 상태로 돌아간다
 	struct EditorSettings
 	{
 		Optional<WindowPlacement> window;
