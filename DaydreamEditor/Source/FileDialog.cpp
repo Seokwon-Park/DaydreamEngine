@@ -224,7 +224,11 @@ namespace Daydream
 				Reverie::TextWrapped(_gui, ToStdView(error), ErrorColor);
 			}
 			const char* label = desc.kind == FileDialogKind::Open ? "Open" : desc.kind == FileDialogKind::Save ? "Save" : "Choose";
-			isSubmitted = Reverie::ModalButton(_gui, label, Reverie::ModalKey::Enter);
+			{
+				const bool hasTarget = desc.kind == FileDialogKind::Folder || !selected.IsEmpty() || !ResolveTypedPath(folder, FromStd(nameText)).IsEmpty();
+				const Reverie::DisabledScope disabled(_gui, !hasTarget);
+				isSubmitted = Reverie::ModalButton(_gui, label, Reverie::ModalKey::Enter);
+			}
 			if (Reverie::ModalButton(_gui, "Cancel", Reverie::ModalKey::Escape)) isOpen = false;
 		}
 		DrawNewFolder(_gui);
@@ -243,7 +247,11 @@ namespace Daydream
 	{
 		isPathSubmitted = false;
 		const Reverie::BoxScope row(_gui, { .width = Reverie::Size::Grow(), .gap = _gui.GetTheme().gap });
-		if (Reverie::Button(_gui, "Up")) OpenFolder(folder.GetParentPath());
+		{
+			const Path parent = folder.GetParentPath();
+			const Reverie::DisabledScope disabled(_gui, parent == folder || parent.IsEmpty());   // 드라이브의 맨 위다
+			if (Reverie::Button(_gui, "Up")) OpenFolder(parent);
+		}
 
 		if (!_gui.IsEditing(_gui.GetId("##Path"))) pathText = ToStd(folder.ToString());
 		if (Reverie::InputText(_gui, "##Path", pathText).submitted)
@@ -350,9 +358,14 @@ namespace Daydream
 
 		const Reverie::BoxScope row(_gui, { .width = Reverie::Size::Grow(), .gap = _gui.GetTheme().gap });
 		Reverie::Spacer(_gui);
-		if (Reverie::ModalButton(_gui, "Create", Reverie::ModalKey::Enter))
+		const String name = FromStd(newFolderName).Trim();
+		bool isCreated = false;
 		{
-			const String name = FromStd(newFolderName).Trim();
+			const Reverie::DisabledScope disabled(_gui, name.IsEmpty());
+			isCreated = Reverie::ModalButton(_gui, "Create", Reverie::ModalKey::Enter);
+		}
+		if (isCreated)
+		{
 			const Path path = folder / Path(name);
 			if (!IsValidFileName(name)) newFolderError = "This name can't be used for a folder.";
 			else if (FileSystem::IsExist(path)) newFolderError = name + " already exists.";
