@@ -68,8 +68,8 @@ namespace Daydream
 		{
 			OpenMenu({}, Reverie::InvalidWidgetId);
 		}
-		const Scene& scene = workspace.GetScene();
-		const auto hasParent = [&scene](const EntityDrag& _drag) { return !GetParent(scene, FindEntity(scene, _drag.entity)).IsNull(); };
+		const Scene& scene = workspace.GetShownScene();
+		const auto hasParent = [this, &scene](const EntityDrag& _drag) { return !workspace.IsPlaying() && !GetParent(scene, FindEntity(scene, _drag.entity)).IsNull(); };
 		if (const auto dropped = Reverie::DropTarget<EntityDrag>(_gui, listId, hasParent))
 		{
 			parentChange = ParentChange{ dropped->entity, {} };
@@ -99,10 +99,10 @@ namespace Daydream
 	{
 		for (const Entity entity : _entities)
 		{
-			const Array<Entity>& children = workspace.GetScene().store.Find<HierarchyComponent>(entity)->children;
+			const Array<Entity>& children = workspace.GetShownScene().store.Find<HierarchyComponent>(entity)->children;
 			const int row = static_cast<int>(rows.Size());
 			AddRow({ entity, _depth, _parent, children.IsEmpty() });
-			if (!children.IsEmpty() && _gui.IsExpanded(_gui.GetId(ToStdView(GetIdLabel(GetId(workspace.GetScene(), entity))))))
+			if (!children.IsEmpty() && _gui.IsExpanded(_gui.GetId(ToStdView(GetIdLabel(GetId(workspace.GetShownScene(), entity))))))
 			{
 				CollectRows(_gui, children, _depth + 1, row);
 			}
@@ -114,17 +114,17 @@ namespace Daydream
 	{
 		for (const Entity entity : _entities)
 		{
-			if (GetDisplayName(workspace.GetScene(), entity).Contains(searchQuery.c_str()))
+			if (GetDisplayName(workspace.GetShownScene(), entity).Contains(searchQuery.c_str()))
 			{
 				AddRow({ entity, 0, -1, true });
 			}
-			CollectSearchResult(workspace.GetScene().store.Find<HierarchyComponent>(entity)->children);
+			CollectSearchResult(workspace.GetShownScene().store.Find<HierarchyComponent>(entity)->children);
 		}
 	}
 
 	void SceneHierarchyPanel::AddRow(const Row& _row)
 	{
-		if (GetId(workspace.GetScene(), _row.entity) == workspace.GetSelection())
+		if (GetId(workspace.GetShownScene(), _row.entity) == workspace.GetSelection())
 		{
 			selectedRow = static_cast<int>(rows.Size());
 		}
@@ -133,7 +133,7 @@ namespace Daydream
 
 	void SceneHierarchyPanel::DrawRow(Reverie::Context& _gui, const Row& _row)
 	{
-		const Scene& scene = workspace.GetScene();
+		const Scene& scene = workspace.GetShownScene();
 		const Entity entity = _row.entity;
 		const EntityId id = GetId(scene, entity);
 		const String label = GetLabel(scene, entity);
@@ -141,10 +141,10 @@ namespace Daydream
 		if (id == workspace.GetSelection()) selectedNode = node.GetId();
 		Reverie::DragSource(_gui, EntityDrag{ id }, ToStdView(label));
 
-		const auto canBeChild = [&scene, entity](const EntityDrag& _drag)
+		const auto canBeChild = [this, &scene, entity](const EntityDrag& _drag)
 			{
 				const Entity dragged = FindEntity(scene, _drag.entity);
-				return !dragged.IsNull() && GetParent(scene, dragged) != entity && !IsInside(scene, entity, dragged);
+				return !workspace.IsPlaying() && !dragged.IsNull() && GetParent(scene, dragged) != entity && !IsInside(scene, entity, dragged);
 			};
 		if (const auto dropped = Reverie::DropTarget<EntityDrag>(_gui, canBeChild))
 		{
@@ -176,7 +176,7 @@ namespace Daydream
 
 	void SceneHierarchyPanel::ExpandParents(Reverie::Context& _gui)
 	{
-		const Scene& scene = workspace.GetScene();
+		const Scene& scene = workspace.GetShownScene();
 		for (Entity parent = GetParent(scene, FindEntity(scene, workspace.GetSelection())); !parent.IsNull(); parent = GetParent(scene, parent))
 		{
 			_gui.SetExpanded(_gui.GetId(ToStdView(GetIdLabel(GetId(scene, parent)))), true);

@@ -8,6 +8,7 @@ namespace Daydream
 	void Workspace::SetScene(Scene _scene)
 	{
 		DAYDREAM_ASSERT(currentEdit == nullptr, "The scene is being edited!");
+		play.Reset();
 		scene = Move(_scene);
 		selection = {};
 		records.Clear();
@@ -15,14 +16,35 @@ namespace Daydream
 		isMerging = false;
 	}
 
+	void Workspace::Play()
+	{
+		DAYDREAM_ASSERT(currentEdit == nullptr, "The scene is being edited!");
+		if (play != nullptr) return;
+		EndMerging();
+		play = MakeUnique<PlaySession>(scene);
+	}
+
+	void Workspace::Stop()
+	{
+		play.Reset();
+		Select(selection);   // 플레이 중에 만든 엔티티였을 수 있다
+	}
+
+	bool Workspace::CanEdit(String& _outError) const
+	{
+		if (play == nullptr) return true;
+		_outError = "the scene can't be edited while it is playing. Stop it first";
+		return false;
+	}
+
 	void Workspace::Select(EntityId _entity)
 	{
-		selection = FindEntity(scene, _entity).IsNull() ? EntityId{} : _entity;
+		selection = FindEntity(GetShownScene(), _entity).IsNull() ? EntityId{} : _entity;
 	}
 
 	bool Workspace::Undo()
 	{
-		if (currentEdit != nullptr) return false;
+		if (currentEdit != nullptr || play != nullptr) return false;
 		EndMerging();
 		if (!CanUndo()) return false;
 
@@ -34,7 +56,7 @@ namespace Daydream
 
 	bool Workspace::Redo()
 	{
-		if (currentEdit != nullptr) return false;
+		if (currentEdit != nullptr || play != nullptr) return false;
 		EndMerging();
 		if (!CanRedo()) return false;
 

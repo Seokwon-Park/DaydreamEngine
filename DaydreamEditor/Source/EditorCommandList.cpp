@@ -167,6 +167,7 @@ namespace Daydream
 		if (command == nullptr) _call.error = "there is no command " + String(_name);
 		else if (command->isOnlyForPerson) _call.error = "only a person can use " + command->name;
 		else _call.error = FindMistake(*command, _call.arguments);
+		if (_call.error.IsEmpty()) _call.error = command->GetObstacle();
 		if (!_call.error.IsEmpty()) return false;
 
 		if (!command->IsEnabled())

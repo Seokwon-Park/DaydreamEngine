@@ -38,7 +38,7 @@ namespace Daydream
 				_draw.AddImage(image, _rect, GetImageUV(_draw.GetPixelGrid().ToPixels(_rect)));
 				gizmo.Draw(_draw, _rect, *camera);
 			});
-		if (const auto dropped = Reverie::DropTarget<AssetDrag>(_gui, view, [](const AssetDrag& _drag) { return _drag.type == AssetType::Model; }))
+		if (const auto dropped = Reverie::DropTarget<AssetDrag>(_gui, view, [this](const AssetDrag& _drag) { return _drag.type == AssetType::Model && !workspace.IsPlaying(); }))
 		{
 			String error;
 			if (CreateEntityFromModel(workspace, assetManager, dropped->handle, error).IsNull()) DAYDREAM_ERROR("Could not create the model: {}", error);
@@ -89,7 +89,7 @@ namespace Daydream
 	Vector3 ViewportPanel::FindOrbitPivot() const
 	{
 		// 화면이 갑자기 옮겨 가지 않게 늘 화면의 가운데에 두고, 거리만 고른 엔티티에 맞춘다. 고른 것이 없으면 원점에 맞춘다
-		const Scene& scene = workspace.GetScene();
+		const Scene& scene = workspace.GetShownScene();
 		const WorldTransformComponent* selected = scene.store.Find<WorldTransformComponent>(FindEntity(scene, workspace.GetSelection()));
 		const Vector3 target = selected != nullptr ? Matrix4x4::TransformPosition(Vector3(), selected->matrix) : Vector3();
 		const Float32 distance = Vector3::Dot(target - camera->GetPosition(), camera->GetForward());
@@ -102,10 +102,10 @@ namespace Daydream
 		if (selection != gizmoEntity) gizmo.Hide();
 		gizmoEntity = selection;
 
-		const Scene& scene = workspace.GetScene();
+		const Scene& scene = workspace.GetShownScene();
 		const Entity entity = FindEntity(scene, selection);
 		const TransformComponent* transform = scene.store.Find<TransformComponent>(entity);
-		if (transform == nullptr)
+		if (transform == nullptr || workspace.IsPlaying())
 		{
 			gizmo.Hide();
 			return;

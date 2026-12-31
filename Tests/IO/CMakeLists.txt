@@ -70,6 +70,7 @@ add_executable(SceneTests
 	Source/CommandListTests.cpp
 	Source/CommandScriptTests.cpp
 	Source/CommandServerTests.cpp
+	Source/PlayTests.cpp
 	${DREAMTL}/Tests/Source/main.cpp
 	${ROOT}/DaydreamEditor/Source/Commands.cpp
 	${ROOT}/DaydreamEditor/Source/CommandRunner.cpp
@@ -77,6 +78,7 @@ add_executable(SceneTests
 	${ROOT}/DaydreamEditor/Source/CommandServer.cpp
 	${ROOT}/DaydreamEditor/Source/CommandStep.cpp
 	${ROOT}/DaydreamEditor/Source/EditorCommandList.cpp
+	${ROOT}/DaydreamEditor/Source/PlaySession.cpp
 	${ROOT}/DaydreamEditor/Source/SceneCommands.cpp
 	${ROOT}/DaydreamEditor/Source/SceneEdit.cpp
 	${ROOT}/DaydreamEditor/Source/Workspace.cpp

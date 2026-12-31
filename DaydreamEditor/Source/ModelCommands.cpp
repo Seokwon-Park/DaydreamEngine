@@ -9,6 +9,8 @@ namespace Daydream
 {
 	EntityId CreateEntityFromModel(Workspace& _workspace, AssetManager& _assetManager, AssetHandle _model, String& _outError)
 	{
+		if (!_workspace.CanEdit(_outError)) return {};
+
 		SceneEdit edit(_workspace, "Create Model");
 		const Entity entity = CreateEntityFromModel(edit.GetSceneToCreate(), _assetManager, _model);
 		if (entity.IsNull())

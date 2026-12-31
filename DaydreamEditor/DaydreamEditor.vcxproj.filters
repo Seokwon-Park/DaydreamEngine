@@ -48,6 +48,7 @@
     <ClInclude Include="Source\FileDialog.h" />
     <ClInclude Include="Source\FileList.h" />
     <ClInclude Include="Source\NewProject.h" />
+    <ClInclude Include="Source\PlaySession.h" />
     <ClInclude Include="Source\ProjectBrowser.h" />
     <ClInclude Include="Source\RecentProjects.h" />
     <ClInclude Include="Source\RunReport.h" />
@@ -100,6 +101,7 @@
     <ClCompile Include="Source\FileList.cpp" />
     <ClCompile Include="Source\ModelCommands.cpp" />
     <ClCompile Include="Source\NewProject.cpp" />
+    <ClCompile Include="Source\PlaySession.cpp" />
     <ClCompile Include="Source\ProjectBrowser.cpp" />
     <ClCompile Include="Source\RecentProjects.cpp" />
     <ClCompile Include="Source\RunReport.cpp" />

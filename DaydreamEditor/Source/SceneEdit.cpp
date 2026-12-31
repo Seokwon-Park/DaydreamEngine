@@ -21,6 +21,7 @@ namespace Daydream
 	SceneEdit::SceneEdit(Workspace& _workspace, StringView _name, StringView _mergeKey)
 		: workspace(_workspace), outer(_workspace.currentEdit), name(_name), mergeKey(_mergeKey), selectionBefore(_workspace.selection)
 	{
+		DAYDREAM_ASSERT(!workspace.IsPlaying(), "The scene can't be edited while it is playing!");
 		workspace.currentEdit = this;
 	}
 

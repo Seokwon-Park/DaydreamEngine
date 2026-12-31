@@ -67,6 +67,7 @@ namespace Daydream
 		bool editsScene = false;
 		Function<bool(CommandCall&)> run;     // 실패하면 이유를 error에 쓰고 false를 돌려준다. 그때는 아무것도 바뀌지 않아야 한다
 		Function<bool()> isEnabled;
+		Function<String()> findObstacle;
 		Function<bool()> isChecked;
 		Function<String()> getDetail;
 
@@ -81,10 +82,13 @@ namespace Daydream
 		EditorCommand& ReadOnly() { isReadOnly = true; return *this; }          // 에디터의 상태를 바꾸지 않는다. 사람이 무언가를 하는 중에도 불러도 된다
 		EditorCommand& EditsScene() { editsScene = true; return *this; }        // SceneEdit으로 씬을 고치기만 한다. Group에 넣을 수 있다
 		EditorCommand& EnabledIf(Function<bool()> _isEnabled) { isEnabled = Move(_isEnabled); return *this; }
+		// 지금 쓸 수 없는 이유를 돌려준다. 쓸 수 있으면 빈 글자. 메뉴에서는 흐리게 보이고, 스크립트와 AI는 이 이유를 받는다
+		EditorCommand& BlockedBy(Function<String()> _findObstacle) { findObstacle = Move(_findObstacle); return *this; }
 		EditorCommand& CheckedIf(Function<bool()> _isChecked) { isChecked = Move(_isChecked); return *this; }     // 켜고 끄는 것이면 메뉴에 체크로 보인다
 		EditorCommand& Detail(Function<String()> _getDetail) { getDetail = Move(_getDetail); return *this; }      // 메뉴의 글자 뒤에 붙는다. "Undo" 뒤의 "Change Parent"
 
-		bool IsEnabled() const { return !isEnabled || isEnabled(); }
+		String GetObstacle() const { return findObstacle ? findObstacle() : String(); }
+		bool IsEnabled() const { return (!isEnabled || isEnabled()) && GetObstacle().IsEmpty(); }
 	};
 
 	// 에디터의 명령을 한곳에 적은 목록. 메뉴, 단축키(CommandMenu), 스크립트가 모두 이것을 쓴다.

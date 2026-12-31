@@ -270,11 +270,12 @@ namespace Daydream
 		}
 		editorCamera->UpdateOrbit(_deltaTime);
 
-		workspace.UpdateWorldTransforms();
+		if (PlaySession* play = workspace.GetPlay()) play->Update();
+		else workspace.UpdateWorldTransforms();
 
 		SceneData sceneData;
 		sceneData.cameraData = editorCamera->GetCameraData();
-		sceneData.scene = &workspace.GetScene();
+		sceneData.scene = &workspace.GetShownScene();
 		sceneData.width = static_cast<UInt32>(viewportPanel->GetSize().x);
 		sceneData.height = static_cast<UInt32>(viewportPanel->GetSize().y);
 		sceneData.isGridVisible = isGridVisible;
@@ -287,7 +288,8 @@ namespace Daydream
 		commandMenu.HandleShortcuts(gui);
 
 		gui.BeginLayout("Main", gui.GetDisplayRect(), { .direction = Reverie::Direction::Column, .style = { .background = gui.GetTheme().background } });
-		const char* status = !commandServer.IsOpen() ? "" : commandServer.GetConnectionCount() > 0 ? "Connected" : "Listening";
+		String status = !commandServer.IsOpen() ? "" : commandServer.GetConnectionCount() > 0 ? "Connected" : "Listening";
+		if (workspace.IsPlaying()) status = status.IsEmpty() ? String("Playing") : "Playing, " + status;
 		titleBar.Draw(gui, [this] { DrawMenuBar(gui); }, status);
 		Reverie::DockSpace(gui);
 		gui.EndLayout();
@@ -337,6 +339,11 @@ namespace Daydream
 			commandMenu.DrawItem(_gui, "Redo");
 			Reverie::Separator(_gui);
 			commandMenu.DrawItem(_gui, "ShowSettings");
+		}
+		if (const Reverie::MenuScope menu(_gui, "Play"); menu)
+		{
+			commandMenu.DrawItem(_gui, "Play");
+			commandMenu.DrawItem(_gui, "Stop");
 		}
 		if (const Reverie::MenuScope menu(_gui, "View"); menu)
 		{

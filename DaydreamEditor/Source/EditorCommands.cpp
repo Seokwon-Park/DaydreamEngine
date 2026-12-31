@@ -117,6 +117,7 @@ namespace Daydream
 			})
 			.Parameter("model", ParameterType::Asset)
 			.EditsScene()
+			.BlockedBy([this] { String reason; (void)workspace.CanEdit(reason); return reason; })
 			.Description("Create the entities of a model at the top level and select the topmost one.");
 	}
 
@@ -149,7 +150,7 @@ namespace Daydream
 		commands.Add("StartRenaming", [this] { sceneHierarchyPanel->StartRenaming(); })
 			.Label("Rename")
 			.Shortcut("F2")
-			.EnabledIf([this] { return !workspace.GetSelection().IsNull(); })
+			.EnabledIf([this] { return !workspace.GetSelection().IsNull() && !workspace.IsPlaying(); })
 			.OnlyForPerson();
 
 		commands.Add("ShowRenderGraph", [this] { renderGraphPanel->SetOpen(!renderGraphPanel->IsOpen()); })

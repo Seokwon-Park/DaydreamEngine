@@ -14,6 +14,7 @@ namespace Daydream
 	class SceneEdit
 	{
 	public:
+		// 플레이 중에는 만들지 않는다. 명령은 먼저 Workspace::CanEdit을 부른다.
 		// _mergeKey가 같은 편집이 이어지면 Workspace::EndMerging까지 기록 하나로 합친다. 비어 있으면 합치지 않는다
 		SceneEdit(Workspace& _workspace, StringView _name, StringView _mergeKey = "");
 		~SceneEdit();
