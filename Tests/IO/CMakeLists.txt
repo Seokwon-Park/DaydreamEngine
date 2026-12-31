@@ -66,6 +66,7 @@ add_executable(SceneTests
 	Source/SceneFileTests.cpp
 	Source/AssetFileTests.cpp
 	Source/UndoTests.cpp
+	Source/UpdateTests.cpp
 	Source/CommandTests.cpp
 	Source/CommandListTests.cpp
 	Source/CommandScriptTests.cpp
@@ -103,10 +104,12 @@ add_executable(SceneTests
 	${SOURCE}/Daydream/Scene/EntityId.cpp
 	${SOURCE}/Daydream/Scene/Scene.cpp
 	${SOURCE}/Daydream/Scene/SceneFile.cpp
+	${SOURCE}/Daydream/Scene/UpdateList.cpp
 	${SOURCE}/Daydream/Scene/Components/CameraComponent.cpp
 	${SOURCE}/Daydream/Scene/Components/LightComponents.cpp
 	${SOURCE}/Daydream/Scene/Components/MeshRendererComponent.cpp
 	${SOURCE}/Daydream/Scene/Components/SkyComponent.cpp
+	${SOURCE}/Daydream/Scene/Components/SpinComponent.cpp
 	${SOURCE}/Daydream/Scene/Components/TransformComponent.cpp
 	${DREAMECS}/Source/EntityIdPool.cpp
 	${DREAMECS}/Source/EntitySet.cpp

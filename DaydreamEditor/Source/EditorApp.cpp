@@ -142,8 +142,10 @@ namespace Daydream
 
 			ComponentList components;
 			AddEngineComponents(components);
+			UpdateList updates;
+			AddEngineUpdates(updates);
 
-			Editor editor(engine, consolePanel, components, settings, keepsSettings);
+			Editor editor(engine, consolePanel, components, updates, settings, keepsSettings);
 			if (!editor.IsValid())
 			{
 				_report.reason = "the editor could not create what it draws the scene with";

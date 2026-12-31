@@ -30,9 +30,9 @@ namespace Daydream
 	class Editor
 	{
 	public:
-		// 앞의 셋은 에디터보다 오래 살아야 한다. 콘솔 패널은 엔진이 시작하면서 남기는 로그부터 모으려고 밖에서 먼저 만든다.
+		// 앞의 넷은 에디터보다 오래 살아야 한다. 콘솔 패널은 엔진이 시작하면서 남기는 로그부터 모으려고 밖에서 먼저 만든다.
 		// _keepsSettings면 바뀐 설정을 파일에 저장한다
-		Editor(Engine& _engine, ConsolePanel& _consolePanel, const ComponentList& _components, const EditorSettings& _settings, bool _keepsSettings);
+		Editor(Engine& _engine, ConsolePanel& _consolePanel, const ComponentList& _components, const UpdateList& _updates, const EditorSettings& _settings, bool _keepsSettings);
 		~Editor();
 
 		// 화면을 그리는 데 필요한 것을 만들지 못했으면 false. 그러면 지우기만 한다

@@ -16,8 +16,8 @@ namespace Daydream
 		constexpr Float32 SaveInterval = 1.0f;   // 초. 에디터가 갑자기 꺼져도 배치가 남도록 끌 때만이 아니라 중간에도 저장한다
 	}
 
-	Editor::Editor(Engine& _engine, ConsolePanel& _consolePanel, const ComponentList& _components, const EditorSettings& _settings, bool _keepsSettings)
-		: window(_engine.GetWindow()), renderer(_engine.GetRenderer()), assetManager(_engine.GetAssetManager()), input(_engine.GetWindow()), gui(_engine.GetGuiContext()), consolePanel(_consolePanel), requestExit([&_engine]() { _engine.RequestExit(); }), keepsSettings(_keepsSettings), savedSettings(_settings), startCamera(_settings.camera), workspace(_components)
+	Editor::Editor(Engine& _engine, ConsolePanel& _consolePanel, const ComponentList& _components, const UpdateList& _updates, const EditorSettings& _settings, bool _keepsSettings)
+		: window(_engine.GetWindow()), renderer(_engine.GetRenderer()), assetManager(_engine.GetAssetManager()), input(_engine.GetWindow()), gui(_engine.GetGuiContext()), consolePanel(_consolePanel), requestExit([&_engine]() { _engine.RequestExit(); }), keepsSettings(_keepsSettings), savedSettings(_settings), startCamera(_settings.camera), workspace(_components, _updates)
 	{
 		editorCamera = MakeUnique<EditorCamera>();
 		editorCamera->LookAt({ 3.0f, 2.5f, -5.0f }, {});
@@ -272,7 +272,7 @@ namespace Daydream
 		}
 		editorCamera->UpdateOrbit(_deltaTime);
 
-		if (PlaySession* play = workspace.GetPlay()) play->Update();
+		if (PlaySession* play = workspace.GetPlay()) play->Update(_deltaTime);
 		else workspace.UpdateWorldTransforms();
 
 		SceneData sceneData;

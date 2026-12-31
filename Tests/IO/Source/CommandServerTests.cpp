@@ -24,7 +24,8 @@ namespace
 	struct Fixture
 	{
 		ComponentList components = MakeComponents();
-		Workspace workspace{ components };
+		UpdateList updates;
+		Workspace workspace{ components, updates };
 		EditorCommandList commands;
 		CommandServer server{ commands, workspace };
 		CommandServer::PersonState person;

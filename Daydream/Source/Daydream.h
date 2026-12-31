@@ -19,6 +19,7 @@
 #include "Daydream/Scene/Scene.h"
 #include "Daydream/Scene/ModelEntities.h"
 #include "Daydream/Scene/ComponentList.h"
+#include "Daydream/Scene/UpdateList.h"
 #include "Daydream/Scene/Components/CameraComponent.h"
 #include "Daydream/Scene/Components/TransformComponent.h"
 

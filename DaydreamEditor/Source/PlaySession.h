@@ -1,6 +1,6 @@
 #pragma once
 
-#include "Daydream/Scene/Scene.h"
+#include "Daydream/Scene/UpdateList.h"
 
 namespace Daydream
 {
@@ -9,13 +9,16 @@ namespace Daydream
 	class PlaySession
 	{
 	public:
-		explicit PlaySession(const Scene& _scene);
+		static constexpr Float32 MaxDeltaTime = 0.1f;   // 초. 잠깐 멈췄다가 이어질 때 물체가 한 번에 멀리 가지 않는다
+
+		PlaySession(const Scene& _scene, const UpdateList& _updates);   // _updates는 이것보다 오래 살아야 한다
 		PlaySession(const PlaySession&) = delete;
 		PlaySession& operator=(const PlaySession&) = delete;
 
-		const Scene& GetScene() const { return scene; }   // 엔티티의 번호와 ID가 편집하던 씬과 같다
-		void Update();                                    // 매 프레임 그리기 전에 부른다
+		const Scene& GetScene() const { return scene; }   // 시작할 때는 엔티티의 번호와 ID가 편집하던 씬과 같다
+		void Update(Float32 _deltaTime);                  // 매 프레임 그리기 전에 부른다
 	private:
+		const UpdateList& updates;
 		Scene scene;
 	};
 }

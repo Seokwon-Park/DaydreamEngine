@@ -16,7 +16,8 @@ namespace
 	struct Fixture
 	{
 		ComponentList components = MakeComponents();
-		Workspace workspace{ components };
+		UpdateList updates;
+		Workspace workspace{ components, updates };
 		EditorCommandList commands;
 		String error;
 
@@ -73,7 +74,7 @@ TEST(Play, CopiesTheScene)
 	CHECK(FindEntity(played, child) == FindEntity(test.workspace.GetScene(), child));
 	CHECK(GetParent(played, FindEntity(played, child)) == FindEntity(played, parent));
 
-	test.workspace.GetPlay()->Update();
+	test.workspace.GetPlay()->Update(0.0f);
 	CHECK(played.store.Find<WorldTransformComponent>(FindEntity(played, child)) != nullptr);
 	CHECK(test.workspace.GetScene().store.Find<WorldTransformComponent>(FindEntity(test.workspace.GetScene(), child)) == nullptr);   // 원본은 건드리지 않는다
 

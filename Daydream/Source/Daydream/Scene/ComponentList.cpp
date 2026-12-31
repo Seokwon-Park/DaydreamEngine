@@ -5,6 +5,7 @@
 #include "Components/LightComponents.h"
 #include "Components/MeshRendererComponent.h"
 #include "Components/SkyComponent.h"
+#include "Components/SpinComponent.h"
 #include "Components/TransformComponent.h"
 
 namespace Daydream
@@ -71,5 +72,6 @@ namespace Daydream
 		_components.Add("PointLight", PointLightComponent{}, "Light");
 		_components.Add("SpotLight", SpotLightComponent{}, "Light");
 		_components.Add("Sky", CreateDefaultSky());
+		_components.Add<SpinComponent>("Spin");
 	}
 }

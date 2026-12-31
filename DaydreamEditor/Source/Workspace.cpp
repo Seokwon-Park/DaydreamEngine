@@ -21,7 +21,7 @@ namespace Daydream
 		DAYDREAM_ASSERT(currentEdit == nullptr, "The scene is being edited!");
 		if (play != nullptr) return;
 		EndMerging();
-		play = MakeUnique<PlaySession>(scene);
+		play = MakeUnique<PlaySession>(scene, updates);
 	}
 
 	void Workspace::Stop()

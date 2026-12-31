@@ -33,7 +33,8 @@ namespace Daydream
 	public:
 		static constexpr UInt32 MaxRecords = 500;   // 넘으면 오래된 것부터 버린다
 
-		explicit Workspace(const ComponentList& _components) : components(_components) {}
+		// _updates는 플레이할 때 돌리는 것. 둘 다 이것보다 오래 살아야 한다
+		Workspace(const ComponentList& _components, const UpdateList& _updates) : components(_components), updates(_updates) {}
 		Workspace(const Workspace&) = delete;
 		Workspace& operator=(const Workspace&) = delete;
 
@@ -89,6 +90,7 @@ namespace Daydream
 		void AddRecord(Record _record);   // after와 selectionAfter는 여기서 채운다
 
 		const ComponentList& components;
+		const UpdateList& updates;
 		Scene scene;
 		UniquePtr<PlaySession> play;     // 플레이하는 동안만 있다
 		EntityId selection;
