@@ -144,6 +144,20 @@ namespace Daydream
 				_painter.Line({ { 11.5f, 4.5f }, { 15.0f, 8.0f }, { 11.5f, 11.5f } });
 				_painter.Line({ { 9.5f, 3.0f }, { 6.5f, 13.0f } });
 				break;
+			case EditorIcon::MinimizeWindow:
+				_painter.Line({ { 3.0f, 8.5f }, { 13.0f, 8.5f } });
+				break;
+			case EditorIcon::MaximizeWindow:
+				_painter.Shape({ { 3.5f, 3.5f }, { 12.5f, 3.5f }, { 12.5f, 12.5f }, { 3.5f, 12.5f } }, 1.0f);
+				break;
+			case EditorIcon::RestoreWindow:   // 겹친 창 두 개
+				_painter.Shape({ { 3.5f, 5.5f }, { 10.5f, 5.5f }, { 10.5f, 12.5f }, { 3.5f, 12.5f } }, 1.0f);
+				_painter.Line({ { 5.5f, 3.5f }, { 12.5f, 3.5f }, { 12.5f, 10.5f } });
+				break;
+			case EditorIcon::CloseWindow:
+				_painter.Line({ { 3.5f, 3.5f }, { 12.5f, 12.5f } });
+				_painter.Line({ { 12.5f, 3.5f }, { 3.5f, 12.5f } });
+				break;
 			}
 		}
 	}

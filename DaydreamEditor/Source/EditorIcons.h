@@ -16,6 +16,10 @@ namespace Daydream
 		Model,
 		Material,
 		Shader,
+		MinimizeWindow,
+		MaximizeWindow,
+		RestoreWindow,   // 최대화한 창을 원래 크기로
+		CloseWindow,
 	};
 
 	EditorIcon GetAssetIcon(AssetType _type);
