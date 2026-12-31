@@ -49,6 +49,7 @@ namespace Daydream
 		isTestOpen = _settings.isTestOpen;
 		isGridVisible = _settings.isGridVisible;
 		isAxisVisible = _settings.isAxisVisible;
+		toolbar.SetHiddenGroups(_settings.hiddenToolbars);
 		renderGraphPanel->SetOpen(_settings.isRenderGraphOpen);
 		renderer.SetVSync(window, _settings.isVSync);
 		if (!gui.LoadWindows(ToStdView(_settings.panelLayout))) SetDefaultDockLayout(gui);
@@ -110,6 +111,7 @@ namespace Daydream
 			.isTestOpen = isTestOpen,
 			.isGridVisible = isGridVisible,
 			.isAxisVisible = isAxisVisible,
+			.hiddenToolbars = toolbar.GetHiddenGroups(),
 			.lastFolder = fileDialog->GetLastFolder(),
 			.fileOrder = fileDialog->GetOrder(),
 			.isFileOrderDescending = fileDialog->IsOrderDescending(),
@@ -285,12 +287,13 @@ namespace Daydream
 
 	void Editor::DrawGui()
 	{
-		commandMenu.HandleShortcuts(gui);
+		if (!viewportPanel->IsControllingCamera()) commandMenu.HandleShortcuts(gui);   // 카메라를 움직이는 동안 W와 E 같은 글자는 카메라의 키다
 
 		gui.BeginLayout("Main", gui.GetDisplayRect(), { .direction = Reverie::Direction::Column, .style = { .background = gui.GetTheme().background } });
 		String status = !commandServer.IsOpen() ? "" : commandServer.GetConnectionCount() > 0 ? "Connected" : "Listening";
 		if (workspace.IsPlaying()) status = status.IsEmpty() ? String("Playing") : "Playing, " + status;
 		titleBar.Draw(gui, [this] { DrawMenuBar(gui); }, status);
+		toolbar.Draw(gui, commandMenu);
 		Reverie::DockSpace(gui);
 		gui.EndLayout();
 
@@ -349,6 +352,7 @@ namespace Daydream
 		{
 			commandMenu.DrawItem(_gui, "ShowRenderGraph");
 			commandMenu.DrawItem(_gui, "ShowTest");
+			if (const Reverie::MenuScope toolbars(_gui, "Toolbars"); toolbars) toolbar.DrawMenu(_gui, commandMenu);
 			Reverie::Separator(_gui);
 			commandMenu.DrawItem(_gui, "ShowGrid");
 			commandMenu.DrawItem(_gui, "ShowAxes");

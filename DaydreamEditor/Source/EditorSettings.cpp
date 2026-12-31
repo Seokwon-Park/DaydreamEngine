@@ -153,6 +153,8 @@ namespace Daydream
 		settings.isTestOpen = data.Find("test").AsBool(settings.isTestOpen);
 		settings.isGridVisible = data.Find("grid").AsBool(settings.isGridVisible);
 		settings.isAxisVisible = data.Find("axes").AsBool(settings.isAxisVisible);
+		const DataValue& hiddenToolbars = data.Find("hiddenToolbars");
+		for (UInt32 i = 0; i < hiddenToolbars.GetSize(); i++) settings.hiddenToolbars.Add(hiddenToolbars.At(i).AsString());
 		settings.lastFolder = Path(data.Find("lastFolder").AsString());
 		settings.fileOrder = ReadEnum(data.Find("fileOrder"), FileOrderNames, settings.fileOrder);
 		settings.isFileOrderDescending = data.Find("fileOrderDescending").AsBool(settings.isFileOrderDescending);
@@ -173,6 +175,9 @@ namespace Daydream
 		data.Set("test", _settings.isTestOpen);
 		data.Set("grid", _settings.isGridVisible);
 		data.Set("axes", _settings.isAxisVisible);
+		DataValue hiddenToolbars = DataValue::MakeList();
+		for (const String& name : _settings.hiddenToolbars) hiddenToolbars.Add(name);
+		data.Set("hiddenToolbars", Move(hiddenToolbars));
 		data.Set("lastFolder", _settings.lastFolder.ToString());
 		data.Set("fileOrder", FileOrderNames[static_cast<UInt32>(_settings.fileOrder)]);
 		data.Set("fileOrderDescending", _settings.isFileOrderDescending);

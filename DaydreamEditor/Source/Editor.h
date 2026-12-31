@@ -16,6 +16,7 @@
 #include "EditorCamera.h"
 #include "EditorSettings.h"
 #include "TitleBar.h"
+#include "Toolbar.h"
 #include "Workspace.h"
 
 namespace Daydream
@@ -68,6 +69,7 @@ namespace Daydream
 		void AddAssetCommands();
 		void AddGizmoCommands();
 		void AddViewCommands();
+		void AddToolbar();
 		void AddCaptureCommands();
 		// Capture가 그림을 기다렸다가 차례로 하는 일
 		bool ReadCapture(CommandCall& _call);
@@ -134,6 +136,7 @@ namespace Daydream
 		DialogQueue dialogs;
 		CommandMenu commandMenu{ commands, workspace, dialogs };
 		TitleBar titleBar{ window, gui };
+		Toolbar toolbar;
 		UniquePtr<FileDialog> fileDialog;
 
 		UniquePtr<EditorCamera> editorCamera;

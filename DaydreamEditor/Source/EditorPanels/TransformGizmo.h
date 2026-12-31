@@ -21,6 +21,7 @@ namespace Daydream
 	public:
 		// 끄는 중에 바꾸면 놓은 뒤부터 적용된다
 		void SetMode(GizmoMode _mode) { nextMode = _mode; }
+		GizmoMode GetMode() const { return nextMode; }
 
 		// 마우스를 읽고 끌었으면 _local을 바꿔 true를 돌려준다. _viewport는 _rect에 놓인 위젯의 이번 프레임 상태다.
 		// 축마다 바꾸는 값만 건드리므로 옮기는 동안 회전값이 달라지지 않는다.

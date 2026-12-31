@@ -20,6 +20,15 @@ namespace Daydream
 		MaximizeWindow,
 		RestoreWindow,   // 최대화한 창을 원래 크기로
 		CloseWindow,
+		Save,
+		Undo,
+		Redo,
+		HideGizmo,       // 화살표. 고르기만 한다
+		MoveGizmo,
+		RotateGizmo,
+		ScaleGizmo,
+		Play,
+		Stop,
 	};
 
 	EditorIcon GetAssetIcon(AssetType _type);

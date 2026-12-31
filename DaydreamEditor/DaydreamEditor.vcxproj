@@ -155,6 +155,7 @@ copy /B /Y "..\Daydream\Vendor\dxcompiler\dxil.dll" "..\Build\Bin\Release\$(Proj
     <ClInclude Include="Source\SceneEdit.h" />
     <ClInclude Include="Source\TitleBar.h" />
     <ClInclude Include="Source\TitleBarHitTest.h" />
+    <ClInclude Include="Source\Toolbar.h" />
     <ClInclude Include="Source\Workspace.h" />
   </ItemGroup>
   <ItemGroup>
@@ -193,6 +194,8 @@ copy /B /Y "..\Daydream\Vendor\dxcompiler\dxil.dll" "..\Build\Bin\Release\$(Proj
     <ClCompile Include="Source\SceneEdit.cpp" />
     <ClCompile Include="Source\TitleBar.cpp" />
     <ClCompile Include="Source\TitleBarHitTest.cpp" />
+    <ClCompile Include="Source\Toolbar.cpp" />
+    <ClCompile Include="Source\ToolbarDrawing.cpp" />
     <ClCompile Include="Source\Workspace.cpp" />
   </ItemGroup>
   <ItemGroup>

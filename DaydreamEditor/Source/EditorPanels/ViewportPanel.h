@@ -19,6 +19,7 @@ namespace Daydream
 			: workspace(_workspace), camera(_camera), sceneRenderer(_sceneRenderer), assetManager(_assetManager), onPicked(Move(_onPicked)) {}
 
 		void SetGizmoMode(GizmoMode _mode) { gizmo.SetMode(_mode); }
+		GizmoMode GetGizmoMode() const { return gizmo.GetMode(); }
 
 		const Vector2& GetSize() const { return size; }   // 그릴 크기. 배율이 적용된 화면 픽셀이고 지난 프레임의 것이다. 아직 보인 적이 없으면 0이다
 		bool IsControllingCamera() const { return isControllingCamera; }

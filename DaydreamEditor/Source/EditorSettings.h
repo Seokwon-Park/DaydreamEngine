@@ -28,6 +28,7 @@ namespace Daydream
 		bool isTestOpen = true;
 		bool isGridVisible = true;
 		bool isAxisVisible = true;
+		Array<String> hiddenToolbars;   // Toolbar::GetHiddenGroups의 결과
 		Path lastFolder;           // 파일 창에서 마지막으로 파일을 고른 폴더
 		FileOrder fileOrder = FileOrder::Name;
 		bool isFileOrderDescending = false;
@@ -41,7 +42,7 @@ namespace Daydream
 			return IsSame(window, _other.window) && IsSame(camera, _other.camera) && cameraSpeed == _other.cameraSpeed
 				&& panelLayout == _other.panelLayout && isVSync == _other.isVSync
 				&& isRenderGraphOpen == _other.isRenderGraphOpen && isTestOpen == _other.isTestOpen && lastFolder == _other.lastFolder
-				&& isGridVisible == _other.isGridVisible && isAxisVisible == _other.isAxisVisible
+				&& isGridVisible == _other.isGridVisible && isAxisVisible == _other.isAxisVisible && hiddenToolbars == _other.hiddenToolbars
 				&& fileOrder == _other.fileOrder && isFileOrderDescending == _other.isFileOrderDescending
 				&& assetFolder == _other.assetFolder && consoleLevel == _other.consoleLevel;
 		}
