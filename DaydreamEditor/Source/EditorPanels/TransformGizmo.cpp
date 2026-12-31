@@ -102,10 +102,7 @@ namespace Daydream
 		// 카메라에서 _mouse 쪽으로 가는 방향
 		Vector3 GetRay(Vec2 _mouse) const
 		{
-			const Matrix4x4& projection = camera.GetProjectionMatrix();
-			const Float32 x = ((_mouse.x - rect.x) / rect.w * 2.0f - 1.0f) / projection[0][0];
-			const Float32 y = (1.0f - (_mouse.y - rect.y) / rect.h * 2.0f) / projection[1][1];
-			return (camera.GetForward() + camera.GetRight() * x + camera.GetUp() * y).Normalized();
+			return camera.GetRay({ (_mouse.x - rect.x) / rect.w * 2.0f - 1.0f, 1.0f - (_mouse.y - rect.y) / rect.h * 2.0f }).direction.Normalized();
 		}
 
 		// _point의 거리에서 화면의 1픽셀이 되는 길이

@@ -10,11 +10,16 @@ namespace Daydream
 		vertexBuffer = VertexBuffer::CreateStatic(_device, (UInt32)_meshData.vertices.Size() * sizeof(Vertex), sizeof(Vertex), _meshData.vertices.Data());
 		indexBuffer = IndexBuffer::Create(_device, _meshData.indices.Data(), (UInt32)_meshData.indices.Size());
 
+		Array<Vector3> positions;
+		positions.Reserve(_meshData.vertices.Size());
+		for (const Vertex& vertex : _meshData.vertices) positions.Add(vertex.position);
+		shape = MeshShape(Move(positions), _meshData.indices);
 	}
-	Mesh::Mesh(UniquePtr<VertexBuffer> _vertexBuffer, UniquePtr<IndexBuffer> _indexBuffer)
+	Mesh::Mesh(UniquePtr<VertexBuffer> _vertexBuffer, UniquePtr<IndexBuffer> _indexBuffer, MeshShape _shape)
 	{
 		vertexBuffer = Move(_vertexBuffer);
 		indexBuffer = Move(_indexBuffer);
+		shape = Move(_shape);
 	}
 
 	Mesh::~Mesh()
@@ -44,9 +49,9 @@ namespace Daydream
 		return mesh;
 	}
 
-	SharedPtr<Mesh> Mesh::Create(UniquePtr<VertexBuffer> _vertexBuffer, UniquePtr<IndexBuffer> _indexBuffer)
+	SharedPtr<Mesh> Mesh::Create(UniquePtr<VertexBuffer> _vertexBuffer, UniquePtr<IndexBuffer> _indexBuffer, MeshShape _shape)
 	{
 		if (_vertexBuffer == nullptr || _indexBuffer == nullptr) return nullptr;
-		return MakeShared<Mesh>(Move(_vertexBuffer), Move(_indexBuffer));
+		return MakeShared<Mesh>(Move(_vertexBuffer), Move(_indexBuffer), Move(_shape));
 	}
 }

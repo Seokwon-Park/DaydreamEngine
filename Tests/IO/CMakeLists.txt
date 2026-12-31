@@ -70,6 +70,7 @@ add_executable(SceneTests
 	Source/CommandListTests.cpp
 	Source/CommandScriptTests.cpp
 	Source/CommandServerTests.cpp
+	Source/PickingTests.cpp
 	Source/PlayTests.cpp
 	${DREAMTL}/Tests/Source/main.cpp
 	${ROOT}/DaydreamEditor/Source/Commands.cpp
@@ -78,6 +79,7 @@ add_executable(SceneTests
 	${ROOT}/DaydreamEditor/Source/CommandServer.cpp
 	${ROOT}/DaydreamEditor/Source/CommandStep.cpp
 	${ROOT}/DaydreamEditor/Source/EditorCommandList.cpp
+	${ROOT}/DaydreamEditor/Source/Picking.cpp
 	${ROOT}/DaydreamEditor/Source/PlaySession.cpp
 	${ROOT}/DaydreamEditor/Source/SceneCommands.cpp
 	${ROOT}/DaydreamEditor/Source/SceneEdit.cpp
@@ -94,6 +96,7 @@ add_executable(SceneTests
 	${SOURCE}/Daydream/Asset/AssetHandle.cpp
 	${SOURCE}/Daydream/Asset/AssetMetadata.cpp
 	${SOURCE}/Daydream/Asset/MaterialFile.cpp
+	${SOURCE}/Daydream/Graphics/Resources/MeshShape.cpp
 	${SOURCE}/Daydream/Scene/ComponentList.cpp
 	${SOURCE}/Daydream/Scene/EntityId.cpp
 	${SOURCE}/Daydream/Scene/Scene.cpp

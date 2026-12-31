@@ -2,6 +2,7 @@
 
 #include "Daydream/Graphics/Resources/Buffer.h"
 #include "Daydream/Graphics/Resources/Material.h"
+#include "Daydream/Graphics/Resources/MeshShape.h"
 
 
 
@@ -62,21 +63,23 @@ namespace Daydream
 		ASSET_CLASS_TYPE(Mesh)
 		Mesh() {};
 		Mesh(RenderDevice& _device, const MeshData& _meshData);
-		Mesh(UniquePtr<VertexBuffer> _vertexBuffer, UniquePtr<IndexBuffer> _indexBuffer);
+		Mesh(UniquePtr<VertexBuffer> _vertexBuffer, UniquePtr<IndexBuffer> _indexBuffer, MeshShape _shape);   // _shape has the same triangles as the buffers
 		~Mesh();
 
 		VertexBuffer* GetVertexBuffer() const { return vertexBuffer.Get(); }
 		IndexBuffer* GetIndexBuffer() const { return indexBuffer.Get(); }
 		UInt32 GetIndexCount() const { return indexBuffer->GetIndexCount(); }
+		const MeshShape& GetShape() const { return shape; }
 
 		void Bind();
 
-		static SharedPtr<Mesh> Create();
 		// nullptr if there are no triangles or a buffer could not be created
+		static SharedPtr<Mesh> Create();
 		static SharedPtr<Mesh> Create(RenderDevice& _device, const MeshData& _meshData);
-		static SharedPtr<Mesh> Create(UniquePtr<VertexBuffer> _vertexBuffer, UniquePtr<IndexBuffer> _indexBuffer);
+		static SharedPtr<Mesh> Create(UniquePtr<VertexBuffer> _vertexBuffer, UniquePtr<IndexBuffer> _indexBuffer, MeshShape _shape);
 	private:
 		UniquePtr<VertexBuffer> vertexBuffer;
 		UniquePtr<IndexBuffer> indexBuffer;
+		MeshShape shape;
 	};
 }

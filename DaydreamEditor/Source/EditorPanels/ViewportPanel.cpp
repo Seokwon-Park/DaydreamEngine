@@ -4,9 +4,16 @@
 #include "AssetBrowserPanel.h"
 #include "../Commands.h"
 #include "../EditorCamera.h"
+#include "../Picking.h"
+#include "Daydream/Scene/Components/MeshRendererComponent.h"
 
 namespace Daydream
 {
+	namespace
+	{
+		constexpr Float32 MaxClickDistance = 4.0f;   // 누른 뒤에 이보다 멀리 끌면 클릭이 아니다
+	}
+
 	void ViewportPanel::OnGuiRender(Reverie::Context& _gui)
 	{
 		const Reverie::WindowScope window(_gui, "Viewport", { .rect = { 60.0f, 60.0f, 960.0f, 570.0f }, .minSize = { 240.0f, 160.0f }, .padding = {}, .gap = 0.0f });
@@ -24,6 +31,7 @@ namespace Daydream
 		size = { pixels.w, pixels.h };
 		UpdateCameraControl(_gui, view);
 		UpdateGizmo(_gui, state, rect);
+		UpdatePicking(_gui.GetInput(), state, rect);
 
 		const Reverie::BoxScope box(_gui,
 			{
@@ -119,5 +127,28 @@ namespace Daydream
 		String error;
 		const DataValue value = WriteField({ "local", FieldType::Transform, &local });
 		if (!SetField(workspace, selection, "Transform", "local", value, error)) DAYDREAM_ERROR("Could not move the entity: {}", error);
+	}
+
+	void ViewportPanel::UpdatePicking(const Reverie::InputState& _input, const Reverie::ButtonState& _view, const Reverie::Rect& _rect)
+	{
+		if (_input.IsPressed(Reverie::MouseButton::Left))
+		{
+			pickStart.Reset();
+			if (_view.hovered && !gizmo.IsUsed() && !isControllingCamera) pickStart = _input.mousePosition;
+		}
+		if (!_view.clicked || !pickStart) return;
+
+		const Reverie::Vec2 mouse = _input.mousePosition;
+		const bool isClick = Reverie::Vec2::Distance(mouse, *pickStart) <= MaxClickDistance;
+		pickStart.Reset();
+		if (!isClick || _rect.IsEmpty()) return;
+
+		const Ray ray = camera->GetRay({ (mouse.x - _rect.x) / _rect.w * 2.0f - 1.0f, 1.0f - (mouse.y - _rect.y) / _rect.h * 2.0f });
+		workspace.Select(FindEntityOnRay(workspace.GetShownScene(), ray, camera->GetFarPlane(), [this](const MeshRendererComponent& _renderer) -> const MeshShape*
+			{
+				const Mesh* mesh = assetManager.GetAsset<Mesh>(_renderer.mesh);
+				return mesh != nullptr && assetManager.GetAsset<Material>(_renderer.material) != nullptr ? &mesh->GetShape() : nullptr;
+			}));
+		onPicked();
 	}
 }

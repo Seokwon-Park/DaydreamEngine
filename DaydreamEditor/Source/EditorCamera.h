@@ -1,6 +1,7 @@
 #pragma once
 
 #include "Daydream.h"
+#include "Base/Math/Ray.h"
 
 namespace Daydream
 {
@@ -49,6 +50,11 @@ namespace Daydream
 
 		inline Vector3 GetPosition() const { return transform.position; }
 		inline Vector3 GetRotation() const { return transform.rotation; }
+
+		// 화면의 한 점을 지나는 광선. _point는 왼쪽 아래가 (-1, -1), 오른쪽 위가 (1, 1)이다. 원근 투영에서만 쓴다
+		// direction은 앞으로 1만큼 간다. 그래서 광선 위의 거리가 곧 깊이이고, GetFarPlane보다 멀면 그려지지 않는다
+		Ray GetRay(Vector2 _point) const;
+		Float32 GetFarPlane() const { return farPlane; }
 
 		void UpdateAspectRatio(UInt32 _width, UInt32 _height);
 		const CameraSpeed& GetSpeed() const { return speed; }

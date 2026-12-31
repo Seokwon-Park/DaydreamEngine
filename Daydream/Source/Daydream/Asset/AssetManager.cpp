@@ -309,7 +309,8 @@ namespace Daydream
 		UniquePtr<IndexBuffer> indexBuffer = IndexBuffer::Create(device, indices, 6);
 
 		assetPathMap["DefaultQuadMesh"] = AssetDefaults::QuadMeshHandle;
-		loadedAssetCache[AssetDefaults::QuadMeshHandle] = Mesh::Create(Move(vertexBuffer), Move(indexBuffer));
+		MeshShape shape({ Vector3(-1.0f, -1.0f, 0.0f), Vector3(-1.0f, 1.0f, 0.0f), Vector3(1.0f, 1.0f, 0.0f), Vector3(1.0f, -1.0f, 0.0f) }, { 0, 1, 2, 2, 3, 0 });
+		loadedAssetCache[AssetDefaults::QuadMeshHandle] = Mesh::Create(Move(vertexBuffer), Move(indexBuffer), Move(shape));
 
 		MeshData meshData = MeshGenerator::CreateCube();
 		Array<Vector3> positions;
@@ -320,7 +321,7 @@ namespace Daydream
 		vertexBuffer = VertexBuffer::CreateStatic(device, sizeof(Vector3) * (UInt32)positions.Size(), 12, positions.Data());
 		indexBuffer = IndexBuffer::Create(device, meshData.indices.Data(), (UInt32)meshData.indices.Size());
 		assetPathMap["DefaultBoxMesh"] = AssetDefaults::BoxMeshHandle;
-		loadedAssetCache[AssetDefaults::BoxMeshHandle] = Mesh::Create(Move(vertexBuffer), Move(indexBuffer));
+		loadedAssetCache[AssetDefaults::BoxMeshHandle] = Mesh::Create(Move(vertexBuffer), Move(indexBuffer), MeshShape(positions, meshData.indices));
 
 		meshData = MeshGenerator::CreateSphere(1.0f, 20, 20);
 		positions.Clear();
@@ -332,7 +333,7 @@ namespace Daydream
 		vertexBuffer = VertexBuffer::CreateStatic(device, sizeof(Vector3) * positions.Size(), 12, positions.Data());
 		indexBuffer = IndexBuffer::Create(device, meshData.indices.Data(), meshData.indices.Size());
 		assetPathMap["DefaultSkyboxSphereMesh"] = AssetDefaults::SkyboxSphereHandle;
-		loadedAssetCache[AssetDefaults::SkyboxSphereHandle] = Mesh::Create(Move(vertexBuffer), Move(indexBuffer));
+		loadedAssetCache[AssetDefaults::SkyboxSphereHandle] = Mesh::Create(Move(vertexBuffer), Move(indexBuffer), MeshShape(positions, meshData.indices));
 	}
 
 	void AssetManager::CreateBuiltinMaterial()

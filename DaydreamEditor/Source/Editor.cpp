@@ -25,7 +25,7 @@ namespace Daydream
 
 		sceneRenderer = MakeUnique<SceneRenderer>(_engine.GetRenderDevice(), renderer.GetFrameResources(), assetManager);
 
-		viewportPanel = MakeUnique<ViewportPanel>(workspace, editorCamera.Get(), sceneRenderer.Get(), assetManager);
+		viewportPanel = MakeUnique<ViewportPanel>(workspace, editorCamera.Get(), sceneRenderer.Get(), assetManager, [this] { sceneHierarchyPanel->ShowSelection(); });
 		propertyPanel = MakeUnique<PropertyPanel>(workspace, assetManager);
 		sceneHierarchyPanel = MakeUnique<SceneHierarchyPanel>(workspace, commandMenu);
 		assetBrowserPanel = MakeUnique<AssetBrowserPanel>(assetManager);
