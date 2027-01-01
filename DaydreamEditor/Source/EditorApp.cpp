@@ -7,6 +7,7 @@
 #include "CommandScript.h"
 #include "Editor.h"
 #include "EditorSettings.h"
+#include "ProjectBrowser.h"
 #include "RunReport.h"
 
 namespace Daydream
@@ -19,6 +20,9 @@ namespace Daydream
 		constexpr int ScriptFailed = 3;
 		constexpr int GPUStopped = 5;   // 4는 ExitOnCrash가 쓴다
 
+		constexpr UInt32 BrowserWidth = 960;    // 프로젝트 탐색 창. 픽셀
+		constexpr UInt32 BrowserHeight = 600;
+
 		bool ReadScript(const String& _path, CommandScript& _script, String& _error)
 		{
 			String text;
@@ -28,6 +32,53 @@ namespace Daydream
 				return false;
 			}
 			return _script.Read(_path, text, _error);
+		}
+
+		// 에셋과 씬, 설정은 "Asset/Scene/Main.ddscene"처럼 프로젝트 폴더에서 시작하는 경로로 다룬다. 그래서 작업 폴더를 그곳으로 옮긴다
+		bool EnterProject(const String& _path, Project& _project, String& _error)
+		{
+			if (!OpenProject(_path.IsEmpty() ? Path(".") : Path(_path), _project, _error))
+			{
+				if (_path.IsEmpty()) _error += ". Choose a project with --project";
+				return false;
+			}
+			if (!FileSystem::SetWorkingDirectory(_project.folder))
+			{
+				_error = _project.folder.ToString() + ": cannot use the folder";
+				return false;
+			}
+			if (!FileSystem::MakeDirectory(_project.GetAssetFolder()))
+			{
+				_error = _project.GetAssetFolder().ToString() + ": cannot create the folder";
+				return false;
+			}
+			return true;
+		}
+
+		// 탐색 창을 보여 주고 프로젝트를 고를 때까지 기다린다. 고르지 않고 창을 닫았으면 false
+		bool ChooseProject(Engine& _engine, Project& _project)
+		{
+			ProjectBrowser browser(_engine.GetWindow(), _engine.GetGuiContext(), [&_project](const Path& _path, String& _error) { return EnterProject(_path.ToString(), _project, _error); });
+			while (_engine.BeginFrame())
+			{
+				browser.Update();
+				_engine.EndFrame();
+				if (browser.IsDone()) return true;
+			}
+			return false;
+		}
+
+		// 지난번에 에디터가 있던 자리. 처음 여는 프로젝트면 탐색 창이 있던 곳에서 넓힌다
+		WindowPlacement GetEditorPlacement(const DaydreamWindow& _window, const EngineOptions& _options, const EditorSettings& _settings)
+		{
+			if (_settings.window && !_options.isSizeSpecified) return *_settings.window;
+
+			WindowPlacement placement = _window.GetPlacement();
+			placement.x -= (static_cast<Int32>(_options.width) - static_cast<Int32>(placement.width)) / 2;
+			placement.y -= (static_cast<Int32>(_options.height) - static_cast<Int32>(placement.height)) / 2;
+			placement.width = _options.width;
+			placement.height = _options.height;
+			return placement;
 		}
 
 		int Run(EngineOptions _options, RunReport& _report)
@@ -40,25 +91,61 @@ namespace Daydream
 				return ScriptFailed;
 			}
 
-			// 저절로 끝나는 자동 실행은 언제나 같은 화면이어야 하므로 설정을 읽지도 쓰지도 않는다
+			// 저절로 끝나는 자동 실행은 언제나 같은 화면이어야 하므로 설정을 읽지도 쓰지도 않는다. 물어볼 사람도 없다
 			const bool keepsSettings = !_options.IsAutomatic();
-			const EditorSettings settings = keepsSettings ? LoadEditorSettings() : EditorSettings();
-			if (!_options.isSizeSpecified) _options.windowPlacement = settings.window;
+			const bool asksForProject = keepsSettings && _options.projectPath.IsEmpty();
+			Project project;
+			EditorSettings settings;
+			EngineOptions startOptions = _options;
+			if (asksForProject)
+			{
+				startOptions.width = BrowserWidth;
+				startOptions.height = BrowserHeight;
+			}
+			else
+			{
+				// 명령줄의 다른 상대 경로를 모두 읽은 뒤에 연다. --scene은 프로젝트 폴더에서 시작한다
+				if (!EnterProject(_options.projectPath, project, _report.reason))
+				{
+					DAYDREAM_ERROR("Could not open the project. {0}", _report.reason);
+					return StartFailed;
+				}
+				if (keepsSettings) settings = LoadEditorSettings();
+				if (!_options.isSizeSpecified) startOptions.windowPlacement = settings.window;
+				startOptions.windowTitle = project.name + " - " + _options.windowTitle;
+			}
 
 			ConsolePanel consolePanel; // 엔진이 시작하면서 남기는 로그도 받을 수 있게 먼저 만든다
 
 			_report.api = GetAPIName(_options.rendererAPI);
 			Engine engine;
-			if (!engine.Start(_options))
+			if (!engine.Start(startOptions))
 			{
 				_report.reason = "the engine could not start";
 				return StartFailed;
 			}
 
+			if (asksForProject)
+			{
+				if (!ChooseProject(engine, project))
+				{
+					if (!engine.IsDeviceLost()) return 0;
+					_report.reason = "the GPU stopped working";
+					return GPUStopped;
+				}
+				settings = LoadEditorSettings();
+				engine.GetWindow().SetTitle(project.name + " - " + _options.windowTitle);
+				engine.GetWindow().SetPlacement(GetEditorPlacement(engine.GetWindow(), _options, settings));
+			}
+			if (keepsSettings) RememberProject(project.folder);
+			engine.LoadProjectAssets();
+
 			ComponentList components;
 			AddEngineComponents(components);
+			UpdateList updates;
+			AddEngineUpdates(updates);
 
-			Editor editor(engine, consolePanel, components, settings, keepsSettings);
+			Editor editor(engine, consolePanel, components, updates, settings, keepsSettings);
 			if (!editor.IsValid())
 			{
 				_report.reason = "the editor could not create what it draws the scene with";

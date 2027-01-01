@@ -121,6 +121,12 @@ namespace Daydream
 		return true;
 	}
 
+	Ray EditorCamera::GetRay(Vector2 _point) const
+	{
+		const Matrix4x4& projection = viewProjData.projectionMatrix;
+		return { transform.position, GetForward() + GetRight() * (_point.x / projection[0][0]) + GetUp() * (_point.y / projection[1][1]) };
+	}
+
 	void EditorCamera::Orbit(const Vector3& _pivot, const Vector3& _rotation)
 	{
 		orbitMove = {};

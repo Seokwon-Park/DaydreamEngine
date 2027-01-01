@@ -1,4 +1,4 @@
-# Base의 IO, Data, StringID, Threading, Scene과 에셋 파일, 에디터의 파일 목록, 편집 명령, DaydreamRemote만 따로 빌드해서 모든 플랫폼에서 테스트한다. 엔진 빌드는 premake가 한다.
+# Base의 IO, Data, StringID, Threading, Scene과 에셋 파일, 에디터의 파일 목록, 프로젝트, 편집 명령, DaydreamRemote만 따로 빌드해서 모든 플랫폼에서 테스트한다. 엔진 빌드는 premake가 한다.
 #   cmake -S Tests/IO -B Build/IOTests
 #   cmake --build Build/IOTests --config Debug
 #   ctest --test-dir Build/IOTests -C Debug --output-on-failure
@@ -18,6 +18,9 @@ add_executable(IOTests
 	Source/ThreadTests.cpp
 	Source/DataTests.cpp
 	Source/FileListTests.cpp
+	Source/ProjectTests.cpp
+	Source/RecentProjectsTests.cpp
+	Source/EngineFolderTests.cpp
 	Source/PngTests.cpp
 	Source/ImageLoaderTests.cpp
 	Source/LocalConnectionTests.cpp
@@ -25,6 +28,8 @@ add_executable(IOTests
 	Source/McpServerTests.cpp
 	${DREAMTL}/Tests/Source/main.cpp
 	${ROOT}/DaydreamEditor/Source/FileList.cpp
+	${ROOT}/DaydreamEditor/Source/NewProject.cpp
+	${ROOT}/DaydreamEditor/Source/RecentProjects.cpp
 	${ROOT}/DaydreamRemote/Source/McpServer.cpp
 	${ROOT}/DaydreamRemote/Source/Remote.cpp
 	${ROOT}/DaydreamRemote/Source/RemoteEditor.cpp
@@ -39,6 +44,8 @@ add_executable(IOTests
 	${SOURCE}/Base/IO/FileSystem.cpp
 	${SOURCE}/Base/IO/LocalConnection.cpp
 	${SOURCE}/Daydream/Graphics/Utility/ImageLoader.cpp
+	${SOURCE}/Daydream/Core/EngineFolder.cpp
+	${SOURCE}/Daydream/Project/Project.cpp
 	${SOURCE}/Platform/OSWindows/WindowsFileSystem.cpp
 	${SOURCE}/Platform/OSPosix/PosixFileSystem.cpp
 	${SOURCE}/Platform/OSWindows/WindowsLocalConnection.cpp
@@ -59,10 +66,14 @@ add_executable(SceneTests
 	Source/SceneFileTests.cpp
 	Source/AssetFileTests.cpp
 	Source/UndoTests.cpp
+	Source/UpdateTests.cpp
 	Source/CommandTests.cpp
 	Source/CommandListTests.cpp
 	Source/CommandScriptTests.cpp
 	Source/CommandServerTests.cpp
+	Source/PickingTests.cpp
+	Source/PlayTests.cpp
+	Source/ToolbarTests.cpp
 	${DREAMTL}/Tests/Source/main.cpp
 	${ROOT}/DaydreamEditor/Source/Commands.cpp
 	${ROOT}/DaydreamEditor/Source/CommandRunner.cpp
@@ -70,8 +81,11 @@ add_executable(SceneTests
 	${ROOT}/DaydreamEditor/Source/CommandServer.cpp
 	${ROOT}/DaydreamEditor/Source/CommandStep.cpp
 	${ROOT}/DaydreamEditor/Source/EditorCommandList.cpp
+	${ROOT}/DaydreamEditor/Source/Picking.cpp
+	${ROOT}/DaydreamEditor/Source/PlaySession.cpp
 	${ROOT}/DaydreamEditor/Source/SceneCommands.cpp
 	${ROOT}/DaydreamEditor/Source/SceneEdit.cpp
+	${ROOT}/DaydreamEditor/Source/Toolbar.cpp
 	${ROOT}/DaydreamEditor/Source/Workspace.cpp
 	${SOURCE}/Base/Unicode.cpp
 	${SOURCE}/Base/Data/DataValue.cpp
@@ -85,14 +99,17 @@ add_executable(SceneTests
 	${SOURCE}/Daydream/Asset/AssetHandle.cpp
 	${SOURCE}/Daydream/Asset/AssetMetadata.cpp
 	${SOURCE}/Daydream/Asset/MaterialFile.cpp
+	${SOURCE}/Daydream/Graphics/Resources/MeshShape.cpp
 	${SOURCE}/Daydream/Scene/ComponentList.cpp
 	${SOURCE}/Daydream/Scene/EntityId.cpp
 	${SOURCE}/Daydream/Scene/Scene.cpp
 	${SOURCE}/Daydream/Scene/SceneFile.cpp
+	${SOURCE}/Daydream/Scene/UpdateList.cpp
 	${SOURCE}/Daydream/Scene/Components/CameraComponent.cpp
 	${SOURCE}/Daydream/Scene/Components/LightComponents.cpp
 	${SOURCE}/Daydream/Scene/Components/MeshRendererComponent.cpp
 	${SOURCE}/Daydream/Scene/Components/SkyComponent.cpp
+	${SOURCE}/Daydream/Scene/Components/SpinComponent.cpp
 	${SOURCE}/Daydream/Scene/Components/TransformComponent.cpp
 	${DREAMECS}/Source/EntityIdPool.cpp
 	${DREAMECS}/Source/EntitySet.cpp

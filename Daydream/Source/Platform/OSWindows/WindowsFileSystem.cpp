@@ -42,6 +42,16 @@ namespace Daydream
 			return StringToWide("\\\\?\\" + full);
 		}
 
+		// 환경 변수에 적힌 경로. 없으면 빈 경로
+		Path ReadPathVariable(const wchar_t* _name)
+		{
+			const DWORD needed = GetEnvironmentVariableW(_name, nullptr, 0);
+			WideString value(needed);
+			const DWORD length = needed > 0 ? GetEnvironmentVariableW(_name, value.Data(), needed) : 0;
+			if (length == 0 || length >= needed) return Path();
+			return Path(WideToString(value.CStr(), length));
+		}
+
 		UInt64 Combine(DWORD _high, DWORD _low)
 		{
 			return (static_cast<UInt64>(_high) << 32) | _low;
@@ -134,11 +144,12 @@ namespace Daydream
 
 	Path FileSystem::GetHomeDirectory()
 	{
-		const DWORD needed = GetEnvironmentVariableW(L"USERPROFILE", nullptr, 0);
-		WideString home(needed);
-		const DWORD length = needed > 0 ? GetEnvironmentVariableW(L"USERPROFILE", home.Data(), needed) : 0;
-		if (length == 0 || length >= needed) return Path();
-		return Path(WideToString(home.CStr(), length));
+		return ReadPathVariable(L"USERPROFILE");
+	}
+
+	Path FileSystem::GetUserDataDirectory()
+	{
+		return ReadPathVariable(L"LOCALAPPDATA");
 	}
 
 	bool FileSystem::MakeSingleDirectory(const Path& _dirPath)
@@ -154,6 +165,24 @@ namespace Daydream
 	bool FileSystem::RemoveFile(const Path& _filePath)
 	{
 		return DeleteFileW(ToNativePath(_filePath).CStr());
+	}
+
+	Path FileSystem::GetExecutablePath()
+	{
+		constexpr DWORD MaxLength = 32768;   // Windows의 경로는 이보다 길 수 없다
+		for (DWORD size = MAX_PATH; size <= MaxLength; size *= 2)
+		{
+			WideString path(size);
+			const DWORD length = GetModuleFileNameW(nullptr, path.Data(), size);
+			if (length == 0) return Path();
+			if (length < size) return Path(WideToString(path.CStr(), length));   // 모자라면 잘라서 size를 돌려준다
+		}
+		return Path();
+	}
+
+	bool FileSystem::SetWorkingDirectory(const Path& _dirPath)
+	{
+		return !_dirPath.IsEmpty() && SetCurrentDirectoryW(_dirPath.ToWString().CStr());
 	}
 
 	Path FileSystem::GetAbsolutePath(const Path& _path)

@@ -145,7 +145,7 @@ namespace Daydream
 	{
 		const Reverie::WindowScope window(_gui, "Properties", { .rect = { 330.0f, 80.0f, 390.0f, 380.0f }, .minSize = { 280.0f, 160.0f } });
 		selectedId = workspace.GetSelection();
-		selectedEntity = FindEntity(workspace.GetScene(), selectedId);
+		selectedEntity = FindEntity(workspace.GetShownScene(), selectedId);
 		if (!window || selectedEntity.IsNull()) return;
 
 		// 콤보는 누르는 순간 열리므로 그때의 목록이면 늘 최신이다
@@ -155,12 +155,13 @@ namespace Daydream
 		}
 
 		const Reverie::ScrollScope list(_gui, "Fields", { .gap = RowGap });
+		if (workspace.IsPlaying()) Reverie::Text(_gui, "Playing. Stop to change values.", _gui.GetTheme().textDim);
 		_gui.PushId(selectedId.value);   // 치던 글자가 다른 엔티티로 넘어가지 않는다
 		(void)DrawNameField(_gui, "Name", workspace, selectedId);
 		_gui.PopId();
 		DrawComponents(_gui);
 		DrawComponentMenu(_gui);
-		DrawAddComponent(_gui);
+		if (!workspace.IsPlaying()) DrawAddComponent(_gui);
 	}
 
 	void PropertyPanel::DrawComponents(Reverie::Context& _gui)
@@ -169,7 +170,7 @@ namespace Daydream
 		const ComponentType* to = nullptr;
 		for (const ComponentType& type : workspace.GetComponents().GetTypes())
 		{
-			if (!type.has(workspace.GetScene().store, selectedEntity)) continue;
+			if (!type.has(workspace.GetShownScene().store, selectedEntity)) continue;
 
 			// 다른 엔티티를 골라도 접은 것은 접힌 채로 있다
 			const Reverie::SectionScope section(_gui, ToStdView(type.name), { .gap = RowGap });
@@ -189,7 +190,7 @@ namespace Daydream
 		}
 
 		String error;
-		if (to != nullptr && !ReplaceComponent(workspace, selectedId, from->name, to->name, error))
+		if (to != nullptr && !workspace.IsPlaying() && !ReplaceComponent(workspace, selectedId, from->name, to->name, error))
 		{
 			DAYDREAM_ERROR("Could not change the component: {}", error);
 		}
@@ -199,7 +200,7 @@ namespace Daydream
 	{
 		if (_type.group.IsEmpty()) return nullptr;
 
-		const DreamECS::EntityStore& store = workspace.GetScene().store;
+		const DreamECS::EntityStore& store = workspace.GetShownScene().store;
 		int index = 0;
 		Array<const ComponentType*> choices;
 		for (const ComponentType& type : workspace.GetComponents().GetTypes())
@@ -227,11 +228,11 @@ namespace Daydream
 		// 칸은 엔티티마다 달라야 편집하던 글자가 다른 엔티티로 넘어가지 않는다
 		_gui.PushId(selectedId.value);
 		// getFields는 쓸 수 있는 주소를 주지만 여기서는 읽기만 한다
-		DreamECS::EntityStore& store = const_cast<DreamECS::EntityStore&>(workspace.GetScene().store);
+		DreamECS::EntityStore& store = const_cast<DreamECS::EntityStore&>(workspace.GetShownScene().store);
 		for (const Field& field : _type.getFields(store, selectedEntity))
 		{
 			const Optional<DataValue> value = DrawField(_gui, field);
-			if (!value) continue;
+			if (!value || workspace.IsPlaying()) continue;   // 플레이 중에는 보기만 한다
 
 			workspace.SetEditSource(GetEditingWidget(_gui));
 			String error;
@@ -274,7 +275,7 @@ namespace Daydream
 		const Reverie::PopupScope popup(_gui, "Component Menu", { .minWidth = 180.0f });
 		if (!popup) return;
 
-		if (Reverie::MenuItem(_gui, "Remove Component", { .enabled = !menuType->isRequired }))
+		if (Reverie::MenuItem(_gui, "Remove Component", { .enabled = !menuType->isRequired && !workspace.IsPlaying() }))
 		{
 			String error;
 			if (!RemoveComponent(workspace, selectedId, menuType->name, error)) DAYDREAM_ERROR("Could not remove the component: {}", error);

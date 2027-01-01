@@ -37,6 +37,10 @@ namespace Daydream
 		// 실패하면 이유를 로그에 남기고 false를 돌려준다. 만든 것까지는 소멸자가 정리한다
 		bool Start(const EngineOptions& _options);
 
+		// 작업 폴더의 Asset에 있는 에셋을 등록한다. 작업 폴더를 프로젝트로 옮긴 뒤에 한 번만, BeginFrame과 EndFrame의 밖에서 부른다.
+		// 돌아오면 렌더 스레드가 쉬고 있으므로 그리는 데 쓸 것을 이어서 만들어도 된다
+		void LoadProjectAssets();
+
 		// 끝낼 때가 되거나 GPU가 멈추면 렌더 스레드를 멈추고 false를 돌려준다. 그 뒤에는 그리는 데 쓰던 것을 지워도 된다.
 		// true를 돌려줬으면 반드시 EndFrame을 부른다. 그 사이에 씬과 GUI를 그린다
 		bool BeginFrame();

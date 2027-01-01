@@ -49,11 +49,11 @@ Default configuration: Debug
 4. Build
 
 ## Run
-Working directory: `DaydreamEditor`
+The editor opens a project: a folder with a `.ddproj` file, its assets in `Asset` and the editor settings in `Saved`.
+`Sample` is one. The shaders and the font of the engine are in `Daydream/Asset`.
 
 ```bat
-cd DaydreamEditor
-..\Build\Bin\Release\DaydreamEditor\DaydreamEditor.exe --api vulkan
+Build\Bin\Release\DaydreamEditor\DaydreamEditor.exe --project Sample --api vulkan
 ```
 
 | Option | Description |
@@ -61,7 +61,8 @@ cd DaydreamEditor
 | `--api <name>` | `opengl` (default), `d3d11`, `d3d12`, `vulkan` |
 | `--size <WxH>` | Window size (default `1280x720`) |
 | `--frames <count>` | Exit after this many frames |
-| `--scene <path>` | Scene to open, for example `Asset/Scene/Main.ddscene`. Without it the editor starts with an empty scene |
+| `--project <path>` | Project to open: its folder or its `.ddproj` file. Without it, the editor starts with a window to choose or make one. With `--frames` or `--script`, the project in the current folder |
+| `--scene <path>` | Scene to open, from the folder of the project, for example `Asset/Scene/Main.ddscene`. Without it the editor starts with an empty scene |
 | `--script <path>` | Run the commands in this file, then exit |
 | `--listen <name>` | Let other programs of the same user send commands |
 | `--help` | Show options |

@@ -49,7 +49,7 @@ namespace Daydream
 		for (const FileFilter& filter : desc.filters) filterNames.Add(MakeFilterName(filter));
 
 		places.Clear();
-		places.Add({ "Asset", FileSystem::GetAbsolutePath("Asset") });
+		if (FileSystem::IsDirectory("Asset")) places.Add({ "Asset", FileSystem::GetAbsolutePath("Asset") });   // 프로젝트를 열기 전에는 없다
 		if (const Path home = FileSystem::GetHomeDirectory(); !home.IsEmpty()) places.Add({ "Home", home });
 		for (const Path& root : FileSystem::GetRootDirectories()) places.Add({ root.ToString(), root });
 
@@ -58,7 +58,7 @@ namespace Daydream
 		items.Clear();
 		if (desc.folder.IsEmpty() || !OpenFolder(desc.folder))
 		{
-			if (!OpenFolder(lastFolder)) OpenFolder("Asset");
+			if (!OpenFolder(lastFolder) && !OpenFolder("Asset")) OpenFolder(FileSystem::GetHomeDirectory());
 		}
 		error.Clear();
 	}

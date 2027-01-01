@@ -24,6 +24,7 @@ namespace Daydream
 		AddAssetCommands();
 		AddGizmoCommands();
 		AddViewCommands();
+		AddToolbar();
 		AddCaptureCommands();
 		commands.CheckShortcuts();
 	}
@@ -117,6 +118,7 @@ namespace Daydream
 			})
 			.Parameter("model", ParameterType::Asset)
 			.EditsScene()
+			.BlockedBy([this] { String reason; (void)workspace.CanEdit(reason); return reason; })
 			.Description("Create the entities of a model at the top level and select the topmost one.");
 	}
 
@@ -126,13 +128,22 @@ namespace Daydream
 			{
 				commands.Add(_name, [this, _mode] { viewportPanel->SetGizmoMode(_mode); })
 					.Shortcut(_shortcut)
-					.EnabledIf([this] { return !viewportPanel->IsControllingCamera(); })   // 카메라를 움직이는 동안 W와 E는 카메라의 키다
+					.CheckedIf([this, _mode] { return viewportPanel->GetGizmoMode() == _mode; })
 					.Description(_description);
 			};
 		add("HideGizmo", GizmoMode::None, "Q", "Show no gizmo on the selected entity.");
 		add("MoveGizmo", GizmoMode::Translate, "W", "Show the gizmo that moves the selected entity.");
 		add("RotateGizmo", GizmoMode::Rotate, "E", "Show the gizmo that rotates the selected entity.");
 		add("ScaleGizmo", GizmoMode::Scale, "R", "Show the gizmo that scales the selected entity.");
+	}
+
+	void Editor::AddToolbar()
+	{
+		toolbar.AddGroup("File", { { "SaveScene", EditorIcon::Save } });
+		toolbar.AddGroup("Edit", { { "Undo", EditorIcon::Undo }, { "Redo", EditorIcon::Redo } });
+		toolbar.AddGroup("Gizmo", { { "HideGizmo", EditorIcon::HideGizmo }, { "MoveGizmo", EditorIcon::MoveGizmo }, { "RotateGizmo", EditorIcon::RotateGizmo }, { "ScaleGizmo", EditorIcon::ScaleGizmo } });
+		toolbar.AddGroup("Play", { { "Play", EditorIcon::Play }, { "Stop", EditorIcon::Stop } });
+		toolbar.AddCommands(commands);
 	}
 
 	void Editor::AddViewCommands()
@@ -149,7 +160,7 @@ namespace Daydream
 		commands.Add("StartRenaming", [this] { sceneHierarchyPanel->StartRenaming(); })
 			.Label("Rename")
 			.Shortcut("F2")
-			.EnabledIf([this] { return !workspace.GetSelection().IsNull(); })
+			.EnabledIf([this] { return !workspace.GetSelection().IsNull() && !workspace.IsPlaying(); })
 			.OnlyForPerson();
 
 		commands.Add("ShowRenderGraph", [this] { renderGraphPanel->SetOpen(!renderGraphPanel->IsOpen()); })

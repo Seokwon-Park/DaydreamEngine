@@ -16,8 +16,8 @@ namespace Daydream
 		constexpr Float32 SaveInterval = 1.0f;   // 초. 에디터가 갑자기 꺼져도 배치가 남도록 끌 때만이 아니라 중간에도 저장한다
 	}
 
-	Editor::Editor(Engine& _engine, ConsolePanel& _consolePanel, const ComponentList& _components, const EditorSettings& _settings, bool _keepsSettings)
-		: window(_engine.GetWindow()), renderer(_engine.GetRenderer()), assetManager(_engine.GetAssetManager()), input(_engine.GetWindow()), gui(_engine.GetGuiContext()), consolePanel(_consolePanel), requestExit([&_engine]() { _engine.RequestExit(); }), keepsSettings(_keepsSettings), savedSettings(_settings), startCamera(_settings.camera), workspace(_components)
+	Editor::Editor(Engine& _engine, ConsolePanel& _consolePanel, const ComponentList& _components, const UpdateList& _updates, const EditorSettings& _settings, bool _keepsSettings)
+		: window(_engine.GetWindow()), renderer(_engine.GetRenderer()), assetManager(_engine.GetAssetManager()), input(_engine.GetWindow()), gui(_engine.GetGuiContext()), consolePanel(_consolePanel), requestExit([&_engine]() { _engine.RequestExit(); }), keepsSettings(_keepsSettings), savedSettings(_settings), startCamera(_settings.camera), workspace(_components, _updates)
 	{
 		editorCamera = MakeUnique<EditorCamera>();
 		editorCamera->LookAt({ 3.0f, 2.5f, -5.0f }, {});
@@ -25,7 +25,7 @@ namespace Daydream
 
 		sceneRenderer = MakeUnique<SceneRenderer>(_engine.GetRenderDevice(), renderer.GetFrameResources(), assetManager);
 
-		viewportPanel = MakeUnique<ViewportPanel>(workspace, editorCamera.Get(), sceneRenderer.Get(), assetManager);
+		viewportPanel = MakeUnique<ViewportPanel>(workspace, editorCamera.Get(), sceneRenderer.Get(), assetManager, [this] { sceneHierarchyPanel->ShowSelection(); });
 		propertyPanel = MakeUnique<PropertyPanel>(workspace, assetManager);
 		sceneHierarchyPanel = MakeUnique<SceneHierarchyPanel>(workspace, commandMenu);
 		assetBrowserPanel = MakeUnique<AssetBrowserPanel>(assetManager);
@@ -49,6 +49,7 @@ namespace Daydream
 		isTestOpen = _settings.isTestOpen;
 		isGridVisible = _settings.isGridVisible;
 		isAxisVisible = _settings.isAxisVisible;
+		toolbar.SetHiddenGroups(_settings.hiddenToolbars);
 		renderGraphPanel->SetOpen(_settings.isRenderGraphOpen);
 		renderer.SetVSync(window, _settings.isVSync);
 		if (!gui.LoadWindows(ToStdView(_settings.panelLayout))) SetDefaultDockLayout(gui);
@@ -110,6 +111,7 @@ namespace Daydream
 			.isTestOpen = isTestOpen,
 			.isGridVisible = isGridVisible,
 			.isAxisVisible = isAxisVisible,
+			.hiddenToolbars = toolbar.GetHiddenGroups(),
 			.lastFolder = fileDialog->GetLastFolder(),
 			.fileOrder = fileDialog->GetOrder(),
 			.isFileOrderDescending = fileDialog->IsOrderDescending(),
@@ -270,11 +272,12 @@ namespace Daydream
 		}
 		editorCamera->UpdateOrbit(_deltaTime);
 
-		workspace.UpdateWorldTransforms();
+		if (PlaySession* play = workspace.GetPlay()) play->Update(_deltaTime);
+		else workspace.UpdateWorldTransforms();
 
 		SceneData sceneData;
 		sceneData.cameraData = editorCamera->GetCameraData();
-		sceneData.scene = &workspace.GetScene();
+		sceneData.scene = &workspace.GetShownScene();
 		sceneData.width = static_cast<UInt32>(viewportPanel->GetSize().x);
 		sceneData.height = static_cast<UInt32>(viewportPanel->GetSize().y);
 		sceneData.isGridVisible = isGridVisible;
@@ -284,11 +287,13 @@ namespace Daydream
 
 	void Editor::DrawGui()
 	{
-		commandMenu.HandleShortcuts(gui);
+		if (!viewportPanel->IsControllingCamera()) commandMenu.HandleShortcuts(gui);   // 카메라를 움직이는 동안 W와 E 같은 글자는 카메라의 키다
 
 		gui.BeginLayout("Main", gui.GetDisplayRect(), { .direction = Reverie::Direction::Column, .style = { .background = gui.GetTheme().background } });
-		const char* status = !commandServer.IsOpen() ? "" : commandServer.GetConnectionCount() > 0 ? "Connected" : "Listening";
+		String status = !commandServer.IsOpen() ? "" : commandServer.GetConnectionCount() > 0 ? "Connected" : "Listening";
+		if (workspace.IsPlaying()) status = status.IsEmpty() ? String("Playing") : "Playing, " + status;
 		titleBar.Draw(gui, [this] { DrawMenuBar(gui); }, status);
+		toolbar.Draw(gui, commandMenu);
 		Reverie::DockSpace(gui);
 		gui.EndLayout();
 
@@ -338,10 +343,16 @@ namespace Daydream
 			Reverie::Separator(_gui);
 			commandMenu.DrawItem(_gui, "ShowSettings");
 		}
+		if (const Reverie::MenuScope menu(_gui, "Play"); menu)
+		{
+			commandMenu.DrawItem(_gui, "Play");
+			commandMenu.DrawItem(_gui, "Stop");
+		}
 		if (const Reverie::MenuScope menu(_gui, "View"); menu)
 		{
 			commandMenu.DrawItem(_gui, "ShowRenderGraph");
 			commandMenu.DrawItem(_gui, "ShowTest");
+			if (const Reverie::MenuScope toolbars(_gui, "Toolbars"); toolbars) toolbar.DrawMenu(_gui, commandMenu);
 			Reverie::Separator(_gui);
 			commandMenu.DrawItem(_gui, "ShowGrid");
 			commandMenu.DrawItem(_gui, "ShowAxes");
@@ -382,7 +393,7 @@ namespace Daydream
 
 		const Reverie::Size width = Reverie::Size::Fixed(viewportPanel->GetSize().x / _gui.GetScale() / 3.0f);
 		const Reverie::Size height = Reverie::Size::Fixed(viewportPanel->GetSize().y / _gui.GetScale() / 3.0f);
-		if (const Texture2D* sky = assetManager.GetAssetByPath<Texture2D>("Resource/skybox.hdr"))
+		if (const Texture2D* sky = assetManager.GetAsset<Texture2D>(AssetDefaults::SkyPanoramaHandle))
 		{
 			Reverie::Image(_gui, sky->GetDefaultSRV()->GetGuiTextureId(), width, height);
 		}

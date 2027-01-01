@@ -30,9 +30,10 @@ namespace Daydream
 		// 컴포넌트는 이름만 준다. 값까지 주면 엔티티가 많을 때 너무 길다
 		DataValue DescribeScene(const Workspace& _workspace)
 		{
-			const DataValue scene = WriteScene(_workspace.GetScene(), _workspace.GetComponents());
+			const DataValue scene = WriteScene(_workspace.GetShownScene(), _workspace.GetComponents());
 			DataValue result;
 			result.Set("name", scene.Find("name"));
+			if (_workspace.IsPlaying()) result.Set("isPlaying", true);
 			if (!_workspace.GetSelection().IsNull()) result.Set("selection", _workspace.GetSelection().ToString());
 
 			DataValue entities = DataValue::MakeList();
@@ -50,7 +51,7 @@ namespace Daydream
 
 		DataValue DescribeEntity(const Workspace& _workspace, Entity _entity)
 		{
-			const Scene& scene = _workspace.GetScene();
+			const Scene& scene = _workspace.GetShownScene();
 			DataValue result = WriteEntity(scene, _entity, _workspace.GetComponents());
 			if (const Entity parent = GetParent(scene, _entity); !parent.IsNull()) result.Set("parent", GetId(scene, parent).ToString());
 
@@ -107,12 +108,12 @@ namespace Daydream
 					return true;
 				})
 				.ReadOnly()
-				.Description("List the entities of the scene with their IDs, names, parents and the names of their components.");
+				.Description("List the entities of the scene with their IDs, names, parents and the names of their components. While it is playing, this is the copy that is playing.");
 
 			_commands.Add("GetEntity", [&_workspace](CommandCall& _call)
 				{
 					const EntityId id = _call.GetEntity("entity");
-					const Entity entity = FindEntity(_workspace.GetScene(), id);
+					const Entity entity = FindEntity(_workspace.GetShownScene(), id);
 					if (entity.IsNull())
 					{
 						_call.error = "there is no entity " + id.ToString();
@@ -167,8 +168,28 @@ namespace Daydream
 			return true;
 		}
 
+		void AddPlayCommands(EditorCommandList& _commands, Workspace& _workspace)
+		{
+			_commands.Add("Play", [&_workspace] { _workspace.Play(); })
+				.Shortcut("F5")
+				.BlockedBy([&_workspace] { return _workspace.IsPlaying() ? "the scene is playing already" : ""; })
+				.Description("Play a copy of the scene. Commands that edit the scene fail until Stop. SaveScene saves the scene as it was before Play.");
+
+			_commands.Add("Stop", [&_workspace] { _workspace.Stop(); })
+				.Shortcut("Shift+F5")
+				.BlockedBy([&_workspace] { return _workspace.IsPlaying() ? "" : "the scene is not playing"; })
+				.Description("Stop playing and throw the copy away. The scene is as it was before Play.");
+		}
+
 		void AddEditCommands(EditorCommandList& _commands, Workspace& _workspace)
 		{
+			const auto whilePlaying = [&_workspace]
+				{
+					String reason;
+					(void)_workspace.CanEdit(reason);
+					return reason;
+				};
+
 			_commands.Add("Undo", [&_workspace](CommandCall& _call)
 				{
 					_workspace.EndMerging();   // 처음 값으로 돌아온 편집은 여기서 없어진다. 그 앞의 것을 되돌린다
@@ -179,6 +200,7 @@ namespace Daydream
 				.Shortcut("Ctrl+Z")
 				.Repeats()
 				.EnabledIf([&_workspace] { return _workspace.CanUndo(); })
+				.BlockedBy(whilePlaying)
 				.Detail([&_workspace] { return String(_workspace.GetUndoName()); })
 				.Description("Undo the last edit of the scene, even if a person made it. Returns its name.");
 
@@ -193,18 +215,20 @@ namespace Daydream
 				.Shortcut("Ctrl+Shift+Z")
 				.Repeats()
 				.EnabledIf([&_workspace] { return _workspace.CanRedo(); })
+				.BlockedBy(whilePlaying)
 				.Detail([&_workspace] { return String(_workspace.GetRedoName()); })
 				.Description("Do the last undone edit again. Returns its name.");
 
 			_commands.Add("Group", [&_commands, &_workspace](CommandCall& _call) { return RunGroup(_commands, _workspace, _call); })
 				.Parameter("name", ParameterType::String, "What Undo shows, like \"Build a room\".")
 				.Parameter("commands", ParameterType::Commands, "Only commands with editsScene.")
+				.BlockedBy(whilePlaying)
 				.Description("Run commands as one edit that one Undo takes back. If one fails, none of them changes the scene. Returns the entities named with \"as\".");
 
 			_commands.Add("Select", [&_workspace](CommandCall& _call)
 				{
 					const EntityId id = _call.GetEntity("entity");
-					if (!id.IsNull() && FindEntity(_workspace.GetScene(), id).IsNull())
+					if (!id.IsNull() && FindEntity(_workspace.GetShownScene(), id).IsNull())
 					{
 						_call.error = "there is no entity " + id.ToString();
 						return false;
@@ -222,10 +246,12 @@ namespace Daydream
 				.Parameter("name", ParameterType::String)
 				.OptionalParameter("parent", ParameterType::Entity, "Without it the entity is at the top level.")
 				.EditsScene()
+				.BlockedBy(whilePlaying)
 				.Description("Create an entity with a Transform and select it.");
 
 			_commands.Add("CreateCamera", [&_workspace](CommandCall& _call) { return ReturnEntity(_call, CreateCamera(_workspace, _call.error)); })
 				.EditsScene()
+				.BlockedBy(whilePlaying)
 				.Description("Create an entity with a Camera at the top level and select it.");
 
 			_commands.Add("DeleteEntity", [&_workspace](CommandCall& _call) { return DeleteEntity(_workspace, _call.GetEntity("entity"), _call.error); })
@@ -233,6 +259,7 @@ namespace Daydream
 				.Shortcut("Del")
 				.Parameter("entity", ParameterType::Entity)
 				.EditsScene()
+				.BlockedBy(whilePlaying)
 				.Description("Delete an entity and its children.");
 
 			_commands.Add("DuplicateEntity", [&_workspace](CommandCall& _call)
@@ -243,6 +270,7 @@ namespace Daydream
 				.Shortcut("Ctrl+D")
 				.Parameter("entity", ParameterType::Entity)
 				.EditsScene()
+				.BlockedBy(whilePlaying)
 				.Description("Copy an entity and its children, put the copy after it and select it. The copy of \"Box\" is named \"Box 2\".");
 
 			_commands.Add("SetParent", [&_workspace](CommandCall& _call)
@@ -252,6 +280,7 @@ namespace Daydream
 				.Parameter("entity", ParameterType::Entity)
 				.OptionalParameter("parent", ParameterType::Entity, "Without it the entity moves to the top level.")
 				.EditsScene()
+				.BlockedBy(whilePlaying)
 				.Description("Make an entity the last child of another one. Its Transform stays the same, so it can move in the world.");
 
 			// 이어서 부르면 합쳐지는 것은 앞뒤에서 끊는다. 한 번 부른 것이 기록 하나다
@@ -265,6 +294,7 @@ namespace Daydream
 				.Parameter("entity", ParameterType::Entity)
 				.Parameter("name", ParameterType::String, "An empty text removes the name.")
 				.EditsScene()
+				.BlockedBy(whilePlaying)
 				.Description("Change the name of an entity.");
 
 			_commands.Add("SetField", [&_workspace](CommandCall& _call)
@@ -279,6 +309,7 @@ namespace Daydream
 				.Parameter("field", ParameterType::String)
 				.Parameter("value", ParameterType::Value, "Looks like the default that ListComponents gives. A Transform can have only the parts to change.")
 				.EditsScene()
+				.BlockedBy(whilePlaying)
 				.Description("Change one field of a component.");
 
 			_commands.Add("AddComponent", [&_workspace](CommandCall& _call)
@@ -288,6 +319,7 @@ namespace Daydream
 				.Parameter("entity", ParameterType::Entity)
 				.Parameter("component", ParameterType::String)
 				.EditsScene()
+				.BlockedBy(whilePlaying)
 				.Description("Add a component with its default values.");
 
 			_commands.Add("RemoveComponent", [&_workspace](CommandCall& _call)
@@ -297,6 +329,7 @@ namespace Daydream
 				.Parameter("entity", ParameterType::Entity)
 				.Parameter("component", ParameterType::String)
 				.EditsScene()
+				.BlockedBy(whilePlaying)
 				.Description("Remove a component.");
 
 			_commands.Add("ReplaceComponent", [&_workspace](CommandCall& _call)
@@ -307,6 +340,7 @@ namespace Daydream
 				.Parameter("from", ParameterType::String)
 				.Parameter("to", ParameterType::String)
 				.EditsScene()
+				.BlockedBy(whilePlaying)
 				.Description("Change a component into another one of its group. Fields with the same name and type keep their values.");
 		}
 	}
@@ -314,6 +348,7 @@ namespace Daydream
 	void AddSceneCommands(EditorCommandList& _commands, Workspace& _workspace)
 	{
 		AddReadCommands(_commands, _workspace);
+		AddPlayCommands(_commands, _workspace);
 		AddEditCommands(_commands, _workspace);
 	}
 }

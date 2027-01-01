@@ -13,9 +13,10 @@ namespace Daydream
 			return false;
 		}
 
-		// 없으면 null을 돌려주고 이유를 쓴다
-		Entity Find(const Workspace& _workspace, EntityId _id, String& _outError)
+		// 고칠 엔티티를 찾는다. 없거나 지금 고칠 수 없으면 null을 돌려주고 이유를 쓴다
+		Entity FindToEdit(const Workspace& _workspace, EntityId _id, String& _outError)
 		{
+			if (!_workspace.CanEdit(_outError)) return {};
 			const Entity entity = FindEntity(_workspace.GetScene(), _id);
 			if (entity.IsNull()) Fail(_outError, "there is no entity " + _id.ToString());
 			return entity;
@@ -98,7 +99,8 @@ namespace Daydream
 
 	EntityId CreateEntity(Workspace& _workspace, const String& _name, EntityId _parent, String& _outError)
 	{
-		const Entity parent = _parent.IsNull() ? Entity{} : Find(_workspace, _parent, _outError);
+		if (!_workspace.CanEdit(_outError)) return {};
+		const Entity parent = _parent.IsNull() ? Entity{} : FindToEdit(_workspace, _parent, _outError);
 		if (parent.IsNull() && !_parent.IsNull()) return {};
 
 		SceneEdit edit(_workspace, "Create Entity");
@@ -112,6 +114,8 @@ namespace Daydream
 
 	EntityId CreateCamera(Workspace& _workspace, String& _outError)
 	{
+		if (!_workspace.CanEdit(_outError)) return {};
+
 		SceneEdit edit(_workspace, "Create Camera");
 		const EntityId camera = CreateEntity(_workspace, "Camera", {}, _outError);
 		if (camera.IsNull() || !AddComponent(_workspace, camera, "Camera", _outError)) return {};
@@ -122,7 +126,7 @@ namespace Daydream
 
 	bool DeleteEntity(Workspace& _workspace, EntityId _entity, String& _outError)
 	{
-		const Entity entity = Find(_workspace, _entity, _outError);
+		const Entity entity = FindToEdit(_workspace, _entity, _outError);
 		if (entity.IsNull()) return false;
 
 		SceneEdit edit(_workspace, "Delete Entity");
@@ -133,7 +137,7 @@ namespace Daydream
 
 	EntityId DuplicateEntity(Workspace& _workspace, EntityId _entity, String& _outError)
 	{
-		const Entity entity = Find(_workspace, _entity, _outError);
+		const Entity entity = FindToEdit(_workspace, _entity, _outError);
 		if (entity.IsNull()) return {};
 
 		const Scene& scene = _workspace.GetScene();
@@ -153,9 +157,9 @@ namespace Daydream
 
 	bool SetParent(Workspace& _workspace, EntityId _entity, EntityId _parent, String& _outError)
 	{
-		const Entity entity = Find(_workspace, _entity, _outError);
+		const Entity entity = FindToEdit(_workspace, _entity, _outError);
 		if (entity.IsNull()) return false;
-		const Entity parent = _parent.IsNull() ? Entity{} : Find(_workspace, _parent, _outError);
+		const Entity parent = _parent.IsNull() ? Entity{} : FindToEdit(_workspace, _parent, _outError);
 		if (parent.IsNull() && !_parent.IsNull()) return false;
 		if (IsInside(_workspace.GetScene(), parent, entity)) return Fail(_outError, "an entity cannot be moved into itself or its children");
 
@@ -167,7 +171,7 @@ namespace Daydream
 
 	bool RenameEntity(Workspace& _workspace, EntityId _entity, const String& _name, String& _outError)
 	{
-		const Entity entity = Find(_workspace, _entity, _outError);
+		const Entity entity = FindToEdit(_workspace, _entity, _outError);
 		if (entity.IsNull()) return false;
 
 		SceneEdit edit(_workspace, "Rename Entity", "name");
@@ -180,7 +184,7 @@ namespace Daydream
 
 	bool SetField(Workspace& _workspace, EntityId _entity, StringView _component, StringView _field, const DataValue& _value, String& _outError)
 	{
-		const Entity entity = Find(_workspace, _entity, _outError);
+		const Entity entity = FindToEdit(_workspace, _entity, _outError);
 		if (entity.IsNull()) return false;
 		const ComponentType* type = FindOwnType(_workspace, entity, _component, _outError);
 		if (type == nullptr) return false;
@@ -216,7 +220,7 @@ namespace Daydream
 
 	bool CanAddComponent(const Workspace& _workspace, EntityId _entity, StringView _component, String& _outError)
 	{
-		const Entity entity = Find(_workspace, _entity, _outError);
+		const Entity entity = FindToEdit(_workspace, _entity, _outError);
 		if (entity.IsNull()) return false;
 		const ComponentType* type = FindType(_workspace, _component, _outError);
 		if (type == nullptr) return false;
@@ -243,7 +247,7 @@ namespace Daydream
 
 	bool RemoveComponent(Workspace& _workspace, EntityId _entity, StringView _component, String& _outError)
 	{
-		const Entity entity = Find(_workspace, _entity, _outError);
+		const Entity entity = FindToEdit(_workspace, _entity, _outError);
 		if (entity.IsNull()) return false;
 		const ComponentType* type = FindOwnType(_workspace, entity, _component, _outError);
 		if (type == nullptr) return false;
@@ -257,7 +261,7 @@ namespace Daydream
 
 	bool ReplaceComponent(Workspace& _workspace, EntityId _entity, StringView _from, StringView _to, String& _outError)
 	{
-		const Entity entity = Find(_workspace, _entity, _outError);
+		const Entity entity = FindToEdit(_workspace, _entity, _outError);
 		if (entity.IsNull()) return false;
 		const ComponentType* from = FindOwnType(_workspace, entity, _from, _outError);
 		if (from == nullptr) return false;

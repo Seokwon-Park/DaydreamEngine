@@ -35,6 +35,8 @@ namespace Daydream
 		UInt32 GetWidth() const override { return width; }
 		UInt32 GetHeight() const override { return height; }
 		WindowPlacement GetPlacement() const override { return placement; }
+		void SetPlacement(const WindowPlacement& _placement) override;
+		void SetTitle(const String& _title) override;
 
 		bool HasCustomTitleBar() const override;
 		void SetTitleBarHitTest(const TitleBarHitTestFn& _hitTestFn) override;

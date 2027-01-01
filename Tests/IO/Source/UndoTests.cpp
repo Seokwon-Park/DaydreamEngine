@@ -12,7 +12,8 @@ namespace
 	struct Fixture
 	{
 		ComponentList components = MakeComponents();
-		Workspace workspace{ components };
+		UpdateList updates;
+		Workspace workspace{ components, updates };
 
 		static ComponentList MakeComponents()
 		{

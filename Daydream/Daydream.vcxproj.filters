@@ -174,9 +174,6 @@
     <ClInclude Include="Source\Base\Container\Queue.h">
       <Filter>Source\Base\Container</Filter>
     </ClInclude>
-    <ClInclude Include="Source\Base\Container\SortedMap.h">
-      <Filter>Source\Base\Container</Filter>
-    </ClInclude>
     <ClInclude Include="Source\Base\Data\DataFile.h">
       <Filter>Source\Base\Data</Filter>
     </ClInclude>
@@ -208,6 +205,9 @@
       <Filter>Source\Base\IO</Filter>
     </ClInclude>
     <ClInclude Include="Source\Base\Math\Color.h">
+      <Filter>Source\Base\Math</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Base\Math\Ray.h">
       <Filter>Source\Base\Math</Filter>
     </ClInclude>
     <ClInclude Include="Source\Base\Math\Transform.h">
@@ -280,6 +280,9 @@
       <Filter>Source\Daydream\Core</Filter>
     </ClInclude>
     <ClInclude Include="Source\Daydream\Core\Engine.h">
+      <Filter>Source\Daydream\Core</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Daydream\Core\EngineFolder.h">
       <Filter>Source\Daydream\Core</Filter>
     </ClInclude>
     <ClInclude Include="Source\Daydream\Core\EngineOptions.h">
@@ -618,6 +621,9 @@
     <ClInclude Include="Source\Daydream\Graphics\Resources\Mesh.h">
       <Filter>Source\Daydream\Graphics\Resources</Filter>
     </ClInclude>
+    <ClInclude Include="Source\Daydream\Graphics\Resources\MeshShape.h">
+      <Filter>Source\Daydream\Graphics\Resources</Filter>
+    </ClInclude>
     <ClInclude Include="Source\Daydream\Graphics\Resources\Model.h">
       <Filter>Source\Daydream\Graphics\Resources</Filter>
     </ClInclude>
@@ -741,6 +747,9 @@
     <ClInclude Include="Source\Daydream\Scene\Components\SkyComponent.h">
       <Filter>Source\Daydream\Scene\Components</Filter>
     </ClInclude>
+    <ClInclude Include="Source\Daydream\Scene\Components\SpinComponent.h">
+      <Filter>Source\Daydream\Scene\Components</Filter>
+    </ClInclude>
     <ClInclude Include="Source\Daydream\Scene\Components\TransformComponent.h">
       <Filter>Source\Daydream\Scene\Components</Filter>
     </ClInclude>
@@ -757,6 +766,9 @@
       <Filter>Source\Daydream\Scene</Filter>
     </ClInclude>
     <ClInclude Include="Source\Daydream\Scene\SceneFile.h">
+      <Filter>Source\Daydream\Scene</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Daydream\Scene\UpdateList.h">
       <Filter>Source\Daydream\Scene</Filter>
     </ClInclude>
     <ClInclude Include="Source\DaydreamPCH.h">
@@ -1011,6 +1023,9 @@
       <Filter>Source\Daydream\Core</Filter>
     </ClCompile>
     <ClCompile Include="Source\Daydream\Core\Engine.cpp">
+      <Filter>Source\Daydream\Core</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Daydream\Core\EngineFolder.cpp">
       <Filter>Source\Daydream\Core</Filter>
     </ClCompile>
     <ClCompile Include="Source\Daydream\Core\EngineOptions.cpp">
@@ -1304,6 +1319,9 @@
     <ClCompile Include="Source\Daydream\Graphics\Resources\Mesh.cpp">
       <Filter>Source\Daydream\Graphics\Resources</Filter>
     </ClCompile>
+    <ClCompile Include="Source\Daydream\Graphics\Resources\MeshShape.cpp">
+      <Filter>Source\Daydream\Graphics\Resources</Filter>
+    </ClCompile>
     <ClCompile Include="Source\Daydream\Graphics\Resources\Model.cpp">
       <Filter>Source\Daydream\Graphics\Resources</Filter>
     </ClCompile>
@@ -1394,6 +1412,9 @@
     <ClCompile Include="Source\Daydream\Scene\Components\SkyComponent.cpp">
       <Filter>Source\Daydream\Scene\Components</Filter>
     </ClCompile>
+    <ClCompile Include="Source\Daydream\Scene\Components\SpinComponent.cpp">
+      <Filter>Source\Daydream\Scene\Components</Filter>
+    </ClCompile>
     <ClCompile Include="Source\Daydream\Scene\Components\TransformComponent.cpp">
       <Filter>Source\Daydream\Scene\Components</Filter>
     </ClCompile>
@@ -1407,6 +1428,9 @@
       <Filter>Source\Daydream\Scene</Filter>
     </ClCompile>
     <ClCompile Include="Source\Daydream\Scene\SceneFile.cpp">
+      <Filter>Source\Daydream\Scene</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Daydream\Scene\UpdateList.cpp">
       <Filter>Source\Daydream\Scene</Filter>
     </ClCompile>
     <ClCompile Include="Source\DaydreamPCH.cpp">

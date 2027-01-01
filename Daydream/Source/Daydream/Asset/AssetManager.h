@@ -25,7 +25,7 @@ namespace Daydream
 		bool Init();   // Creates the shader compiler. False if that fails, and the log has the reason.
 
 		void LoadAssetMetadataFromDirectory(const Path& _directoryPath, bool _isRecursive = true);
-		bool CreateBuiltinAssets();   // False if a shader, texture or mesh of the engine could not be created. The log has the reason. Nothing can be drawn then
+		bool CreateBuiltinAssets(const Path& _shaderFolder);   // False if a shader, texture or mesh of the engine could not be created. The log has the reason. Nothing can be drawn then
 
 		const AssetMetadata& GetAssetMetadata(AssetHandle _handle) const;
 		AssetHandle GetAssetHandleByPath(const Path& _path) const;
@@ -62,7 +62,7 @@ namespace Daydream
 	private:
 		void CreateBuiltinTexture2D();
 		void CreateBuiltinMesh();
-		void CreateBuiltinShaderPipeline();
+		void CreateBuiltinShaderPipeline(const Path& _shaderFolder);
 		void CreateBuiltinMaterial();
 
 		void ProcessDirectory(const Path& _directoryPath, bool _isRecursive = true);

@@ -121,7 +121,6 @@
     <ClInclude Include="Source\Base\Container\HashMap.h" />
     <ClInclude Include="Source\Base\Container\HashSet.h" />
     <ClInclude Include="Source\Base\Container\Queue.h" />
-    <ClInclude Include="Source\Base\Container\SortedMap.h" />
     <ClInclude Include="Source\Base\Data\DataFile.h" />
     <ClInclude Include="Source\Base\Data\DataValue.h" />
     <ClInclude Include="Source\Base\Data\Json.h" />
@@ -133,6 +132,7 @@
     <ClInclude Include="Source\Base\IO\LocalServer.h" />
     <ClInclude Include="Source\Base\IO\Path.h" />
     <ClInclude Include="Source\Base\Math\Color.h" />
+    <ClInclude Include="Source\Base\Math\Ray.h" />
     <ClInclude Include="Source\Base\Math\Transform.h" />
     <ClInclude Include="Source\Base\Math\TypeTraits.h" />
     <ClInclude Include="Source\Base\StringID.h" />
@@ -157,6 +157,7 @@
     <ClInclude Include="Source\Daydream\Core\Core.h" />
     <ClInclude Include="Source\Daydream\Core\CrashHandler.h" />
     <ClInclude Include="Source\Daydream\Core\Engine.h" />
+    <ClInclude Include="Source\Daydream\Core\EngineFolder.h" />
     <ClInclude Include="Source\Daydream\Core\EngineOptions.h" />
     <ClInclude Include="Source\Daydream\Core\ErrorBox.h" />
     <ClInclude Include="Source\Daydream\Core\Input.h" />
@@ -269,6 +270,7 @@
     <ClInclude Include="Source\Daydream\Graphics\Resources\GPUResource.h" />
     <ClInclude Include="Source\Daydream\Graphics\Resources\Material.h" />
     <ClInclude Include="Source\Daydream\Graphics\Resources\Mesh.h" />
+    <ClInclude Include="Source\Daydream\Graphics\Resources\MeshShape.h" />
     <ClInclude Include="Source\Daydream\Graphics\Resources\Model.h" />
     <ClInclude Include="Source\Daydream\Graphics\Resources\Sampler.h" />
     <ClInclude Include="Source\Daydream\Graphics\Resources\Shader.h" />
@@ -310,12 +312,14 @@
     <ClInclude Include="Source\Daydream\Scene\Components\NameComponent.h" />
     <ClInclude Include="Source\Daydream\Scene\Components\PropertyType.h" />
     <ClInclude Include="Source\Daydream\Scene\Components\SkyComponent.h" />
+    <ClInclude Include="Source\Daydream\Scene\Components\SpinComponent.h" />
     <ClInclude Include="Source\Daydream\Scene\Components\TransformComponent.h" />
     <ClInclude Include="Source\Daydream\Scene\Components\UnknownComponents.h" />
     <ClInclude Include="Source\Daydream\Scene\EntityId.h" />
     <ClInclude Include="Source\Daydream\Scene\ModelEntities.h" />
     <ClInclude Include="Source\Daydream\Scene\Scene.h" />
     <ClInclude Include="Source\Daydream\Scene\SceneFile.h" />
+    <ClInclude Include="Source\Daydream\Scene\UpdateList.h" />
     <ClInclude Include="Source\DaydreamPCH.h" />
     <ClInclude Include="Source\Platform\Liminal\LiminalWindow.h" />
     <ClInclude Include="Source\Platform\OSWindows\WGLContext.h" />
@@ -402,6 +406,7 @@
     <ClCompile Include="Source\Daydream\Asset\MaterialFile.cpp" />
     <ClCompile Include="Source\Daydream\Core\ConsoleLogSink.cpp" />
     <ClCompile Include="Source\Daydream\Core\Engine.cpp" />
+    <ClCompile Include="Source\Daydream\Core\EngineFolder.cpp" />
     <ClCompile Include="Source\Daydream\Core\EngineOptions.cpp" />
     <ClCompile Include="Source\Daydream\Core\ErrorBox.cpp" />
     <ClCompile Include="Source\Daydream\Core\Input.cpp" />
@@ -499,6 +504,7 @@
     <ClCompile Include="Source\Daydream\Graphics\Resources\GPUResource.cpp" />
     <ClCompile Include="Source\Daydream\Graphics\Resources\Material.cpp" />
     <ClCompile Include="Source\Daydream\Graphics\Resources\Mesh.cpp" />
+    <ClCompile Include="Source\Daydream\Graphics\Resources\MeshShape.cpp" />
     <ClCompile Include="Source\Daydream\Graphics\Resources\Model.cpp" />
     <ClCompile Include="Source\Daydream\Graphics\Resources\Shader.cpp" />
     <ClCompile Include="Source\Daydream\Graphics\Resources\ShaderPipeline.cpp" />
@@ -529,11 +535,13 @@
     <ClCompile Include="Source\Daydream\Scene\Components\LightComponents.cpp" />
     <ClCompile Include="Source\Daydream\Scene\Components\MeshRendererComponent.cpp" />
     <ClCompile Include="Source\Daydream\Scene\Components\SkyComponent.cpp" />
+    <ClCompile Include="Source\Daydream\Scene\Components\SpinComponent.cpp" />
     <ClCompile Include="Source\Daydream\Scene\Components\TransformComponent.cpp" />
     <ClCompile Include="Source\Daydream\Scene\EntityId.cpp" />
     <ClCompile Include="Source\Daydream\Scene\ModelEntities.cpp" />
     <ClCompile Include="Source\Daydream\Scene\Scene.cpp" />
     <ClCompile Include="Source\Daydream\Scene\SceneFile.cpp" />
+    <ClCompile Include="Source\Daydream\Scene\UpdateList.cpp" />
     <ClCompile Include="Source\DaydreamPCH.cpp">
       <PrecompiledHeader>Create</PrecompiledHeader>
     </ClCompile>

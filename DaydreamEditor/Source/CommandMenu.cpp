@@ -1,11 +1,27 @@
 #include "CommandMenu.h"
 
 #include "DialogQueue.h"
+#include "EditorIcons.h"
 #include "Workspace.h"
 #include "ReverieGUI/ReverieGUI.h"
 
 namespace Daydream
 {
+	namespace
+	{
+		constexpr Float32 IconSize = 16.0f;
+
+		// "Undo Change Parent (Ctrl+Z)"
+		String GetTooltip(const EditorCommand& _command)
+		{
+			String text = _command.label;
+			if (const String detail = _command.getDetail ? _command.getDetail() : String(); !detail.IsEmpty()) text += " " + detail;
+			if (!_command.shortcuts.IsEmpty()) text += " (" + ToString(Reverie::ToText(_command.shortcuts[0])) + ")";
+			if (const String obstacle = _command.GetObstacle(); !obstacle.IsEmpty()) text += ": " + obstacle;
+			return text;
+		}
+	}
+
 	void CommandMenu::HandleShortcuts(Reverie::Context& _gui)
 	{
 		// 무언가를 끄는 중에 씬이 바뀌면 놓을 때까지의 변경이 섞인다
@@ -33,6 +49,33 @@ namespace Daydream
 		const EditorCommand* command = commands.Find(_command);
 		DAYDREAM_ASSERT(command != nullptr, "There is no such command!");
 		return command != nullptr && Draw(_gui, *command, _label, _arguments);
+	}
+
+	bool CommandMenu::DrawButton(Reverie::Context& _gui, StringView _command, EditorIcon _icon)
+	{
+		const EditorCommand* command = commands.Find(_command);
+		DAYDREAM_ASSERT(command != nullptr, "There is no such command!");
+		if (command == nullptr) return false;
+
+		const DataValue arguments = GetArguments(*command);
+		const bool canRun = CanRun(*command, arguments);
+		const bool isChecked = command->isChecked && command->isChecked();
+
+		// 키보드로는 고르지 않는다. 눌러도 포커스가 남아 있어서 하던 일을 이어서 할 수 있고, 키보드로는 메뉴와 단축키를 쓰면 된다
+		const Reverie::Theme& theme = _gui.GetTheme();
+		const Reverie::WidgetId id = _gui.GetId(ToStdView(_command));
+		const Reverie::ButtonState state = _gui.ButtonBehavior(id);
+		Reverie::Color background = Reverie::Transparent;
+		if (isChecked) background = theme.selection;
+		else if (canRun && state.held) background = theme.controlHeld;
+		else if (canRun && state.hovered) background = theme.rowHovered;
+		const Reverie::Color dimColor = Reverie::Color::FromBytes(theme.textDim.R(), theme.textDim.G(), theme.textDim.B(), 110);
+		{
+			const Reverie::BoxScope button(_gui, { .padding = Reverie::Padding::All(4.0f), .style = { .background = background, .rounding = theme.rounding } }, id);
+			DrawIcon(_gui, _icon, IconSize, canRun ? theme.text : dimColor);
+		}
+		Reverie::Tooltip(_gui, ToStdView(GetTooltip(*command)));
+		return state.clicked && canRun && Run(*command, arguments);
 	}
 
 	bool CommandMenu::Draw(Reverie::Context& _gui, const EditorCommand& _command, const String& _label, const DataValue& _arguments)

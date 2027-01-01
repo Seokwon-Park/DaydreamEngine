@@ -158,6 +158,54 @@ namespace Daydream
 				_painter.Line({ { 3.5f, 3.5f }, { 12.5f, 12.5f } });
 				_painter.Line({ { 12.5f, 3.5f }, { 3.5f, 12.5f } });
 				break;
+			case EditorIcon::Save:   // 디스켓
+				_painter.Fill({ { 2.5f, 2.5f }, { 10.5f, 2.5f }, { 13.5f, 5.5f }, { 13.5f, 13.5f }, { 2.5f, 13.5f } }, 1.0f);
+				_painter.Shape({ { 2.5f, 2.5f }, { 10.5f, 2.5f }, { 13.5f, 5.5f }, { 13.5f, 13.5f }, { 2.5f, 13.5f } }, 1.0f);
+				_painter.Line({ { 5.5f, 2.5f }, { 5.5f, 5.5f }, { 9.5f, 5.5f }, { 9.5f, 2.5f } });
+				_painter.Line({ { 4.5f, 13.5f }, { 4.5f, 9.5f }, { 11.5f, 9.5f }, { 11.5f, 13.5f } });
+				break;
+			case EditorIcon::Undo:
+				_painter.Line({ { 5.5f, 3.5f }, { 2.5f, 6.5f }, { 5.5f, 9.5f } });
+				_painter.Line({ { 2.5f, 6.5f }, { 10.0f, 6.5f } });
+				_painter.Arc({ 10.0f, 9.5f }, 3.0f, -90.0f, 90.0f);
+				_painter.Line({ { 10.0f, 12.5f }, { 6.5f, 12.5f } });
+				break;
+			case EditorIcon::Redo:
+				_painter.Line({ { 10.5f, 3.5f }, { 13.5f, 6.5f }, { 10.5f, 9.5f } });
+				_painter.Line({ { 13.5f, 6.5f }, { 6.0f, 6.5f } });
+				_painter.Arc({ 6.0f, 9.5f }, 3.0f, 90.0f, 270.0f);
+				_painter.Line({ { 6.0f, 12.5f }, { 9.5f, 12.5f } });
+				break;
+			case EditorIcon::HideGizmo:
+				_painter.Shape({ { 3.5f, 2.5f }, { 12.5f, 8.0f }, { 8.2f, 9.2f }, { 6.5f, 13.5f } }, 0.5f);
+				break;
+			case EditorIcon::MoveGizmo:
+				_painter.Line({ { 8.5f, 2.5f }, { 8.5f, 14.5f } });
+				_painter.Line({ { 2.5f, 8.5f }, { 14.5f, 8.5f } });
+				_painter.Line({ { 6.5f, 4.5f }, { 8.5f, 2.5f }, { 10.5f, 4.5f } });
+				_painter.Line({ { 6.5f, 12.5f }, { 8.5f, 14.5f }, { 10.5f, 12.5f } });
+				_painter.Line({ { 4.5f, 6.5f }, { 2.5f, 8.5f }, { 4.5f, 10.5f } });
+				_painter.Line({ { 12.5f, 6.5f }, { 14.5f, 8.5f }, { 12.5f, 10.5f } });
+				break;
+			case EditorIcon::RotateGizmo:
+				_painter.Arc({ 8.0f, 8.0f }, 5.5f, 30.0f, 180.0f);
+				_painter.Arc({ 8.0f, 8.0f }, 5.5f, 180.0f, 330.0f);
+				_painter.Line({ { 12.75f, 1.75f }, { 12.75f, 5.25f }, { 9.25f, 5.25f } });
+				break;
+			case EditorIcon::ScaleGizmo:   // 작은 상자를 바깥으로 당긴다
+				_painter.Fill({ { 2.5f, 9.5f }, { 6.5f, 9.5f }, { 6.5f, 13.5f }, { 2.5f, 13.5f } }, 0.5f);
+				_painter.Shape({ { 2.5f, 9.5f }, { 6.5f, 9.5f }, { 6.5f, 13.5f }, { 2.5f, 13.5f } }, 0.5f);
+				_painter.Line({ { 8.0f, 8.0f }, { 13.5f, 2.5f } });
+				_painter.Line({ { 9.5f, 2.5f }, { 13.5f, 2.5f }, { 13.5f, 6.5f } });
+				break;
+			case EditorIcon::Play:
+				_painter.Fill({ { 4.5f, 2.5f }, { 13.0f, 8.0f }, { 4.5f, 13.5f } }, 0.5f);
+				_painter.Shape({ { 4.5f, 2.5f }, { 13.0f, 8.0f }, { 4.5f, 13.5f } }, 0.5f);
+				break;
+			case EditorIcon::Stop:
+				_painter.Fill({ { 3.5f, 3.5f }, { 12.5f, 3.5f }, { 12.5f, 12.5f }, { 3.5f, 12.5f } }, 1.0f);
+				_painter.Shape({ { 3.5f, 3.5f }, { 12.5f, 3.5f }, { 12.5f, 12.5f }, { 3.5f, 12.5f } }, 1.0f);
+				break;
 			}
 		}
 	}

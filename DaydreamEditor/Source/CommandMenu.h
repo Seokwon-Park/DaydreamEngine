@@ -7,9 +7,10 @@ namespace Reverie { class Context; }
 namespace Daydream
 {
 	class DialogQueue;
+	enum class EditorIcon;
 	class Workspace;
 
-	// 명령을 메뉴와 단축키로 부른다. 꼭 필요한 엔티티 인자에는 선택한 엔티티를 넣는다. 실패하면 이유를 창으로 보여 준다
+	// 명령을 메뉴, 단축키, 아이콘 버튼으로 부른다. 꼭 필요한 엔티티 인자에는 선택한 엔티티를 넣는다. 실패하면 이유를 창으로 보여 준다
 	class CommandMenu
 	{
 	public:
@@ -23,6 +24,8 @@ namespace Daydream
 		bool DrawItem(Reverie::Context& _gui, StringView _command);
 		// 같은 명령을 다른 인자로 부르는 항목
 		bool DrawItem(Reverie::Context& _gui, StringView _command, const String& _label, const DataValue& _arguments);
+		// 메뉴 밖에 놓는 아이콘 버튼. 메뉴와 같은 때에 흐려지고, 체크 대신 눌린 색이다. 마우스를 올리면 이름과 단축키, 쓸 수 없는 이유가 보인다
+		bool DrawButton(Reverie::Context& _gui, StringView _command, EditorIcon _icon);
 	private:
 		bool Draw(Reverie::Context& _gui, const EditorCommand& _command, const String& _label, const DataValue& _arguments);
 		DataValue GetArguments(const EditorCommand& _command) const;

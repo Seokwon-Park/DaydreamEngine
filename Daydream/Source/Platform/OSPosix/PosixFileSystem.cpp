@@ -4,12 +4,16 @@
 #if defined(__linux__) || defined(__APPLE__)
 
 #include <cerrno>
+#include <climits>
 #include <cstdio>
 #include <cstdlib>
 #include <dirent.h>
 #include <fcntl.h>
 #include <sys/stat.h>
 #include <unistd.h>
+#if defined(__APPLE__)
+	#include <mach-o/dyld.h>
+#endif
 
 #include "Base/IO/File.h"
 #include "Base/IO/FileSystem.h"
@@ -94,6 +98,20 @@ namespace Daydream
 		return home != nullptr ? Path(home) : Path();
 	}
 
+	Path FileSystem::GetUserDataDirectory()
+	{
+#if !defined(__APPLE__)
+		if (const char* config = std::getenv("XDG_CONFIG_HOME"); config != nullptr && Path(config).IsAbsolute()) return Path(config);
+#endif
+		const Path home = GetHomeDirectory();
+		if (home.IsEmpty()) return Path();
+#if defined(__APPLE__)
+		return home / "Library/Application Support";
+#else
+		return home / ".config";
+#endif
+	}
+
 	bool FileSystem::MakeSingleDirectory(const Path& _dirPath)
 	{
 		return mkdir(_dirPath.ToString().CStr(), 0777) == 0; // 실제 권한은 사용자의 umask가 정한다
@@ -114,6 +132,24 @@ namespace Daydream
 	bool FileSystem::RemoveFile(const Path& _filePath)
 	{
 		return unlink(_filePath.ToString().CStr()) == 0;
+	}
+
+	Path FileSystem::GetExecutablePath()
+	{
+#if defined(__APPLE__)
+		char link[PATH_MAX];
+		uint32_t size = sizeof(link);
+		if (_NSGetExecutablePath(link, &size) != 0) return Path();
+#else
+		const char* link = "/proc/self/exe";
+#endif
+		Path path;
+		return GetRealPath(link, path) ? path : Path();
+	}
+
+	bool FileSystem::SetWorkingDirectory(const Path& _dirPath)
+	{
+		return !_dirPath.IsEmpty() && chdir(_dirPath.ToString().CStr()) == 0;
 	}
 
 	Path FileSystem::GetAbsolutePath(const Path& _path)

@@ -1,5 +1,6 @@
 #pragma once
 
+#include "PlaySession.h"
 #include "Daydream/Scene/SceneFile.h"
 #include "Daydream/Scene/Components/TransformComponent.h"
 
@@ -32,26 +33,35 @@ namespace Daydream
 	public:
 		static constexpr UInt32 MaxRecords = 500;   // 넘으면 오래된 것부터 버린다
 
-		explicit Workspace(const ComponentList& _components) : components(_components) {}
+		// _updates는 플레이할 때 돌리는 것. 둘 다 이것보다 오래 살아야 한다
+		Workspace(const ComponentList& _components, const UpdateList& _updates) : components(_components), updates(_updates) {}
 		Workspace(const Workspace&) = delete;
 		Workspace& operator=(const Workspace&) = delete;
 
-		const Scene& GetScene() const { return scene; }
+		const Scene& GetScene() const { return scene; }   // 편집하는 씬. 저장하는 것도 이것이다. 플레이해도 바뀌지 않는다
+		const Scene& GetShownScene() const { return play != nullptr ? play->GetScene() : scene; }   // 화면과 AI가 보는 씬. 플레이 중이면 그 복사본이다
 		const ComponentList& GetComponents() const { return components; }
-		void SetScene(Scene _scene);   // 선택과 기록을 비운다
+		void SetScene(Scene _scene);   // 플레이를 정지하고 선택과 기록을 비운다
+
+		// 플레이하는 동안에는 씬을 고칠 수 없다. 실행 취소도 할 수 없다
+		void Play();
+		void Stop();
+		bool IsPlaying() const { return play != nullptr; }
+		PlaySession* GetPlay() { return play.Get(); }   // 플레이 중이 아니면 nullptr
+		bool CanEdit(String& _outError) const;          // 플레이 중이면 이유를 쓰고 false를 돌려준다. 씬을 고치는 명령은 이것부터 부른다
 
 		// 되돌리지 않는 것
 		void SetSceneName(const String& _name) { scene.name = _name; }
 		void UpdateWorldTransforms() { Daydream::UpdateWorldTransforms(scene); }   // 매 프레임 그리기 전에 부른다
 
 		EntityId GetSelection() const { return selection; }   // 없으면 null
-		void Select(EntityId _entity);                        // 씬에 없는 엔티티면 선택이 없어진다. 기록하지 않는다
+		void Select(EntityId _entity);                        // 보이는 씬에 없는 엔티티면 선택이 없어진다. 기록하지 않는다
 
 		bool CanUndo() const { return position > 0; }
 		bool CanRedo() const { return position < records.Size(); }
 		StringView GetUndoName() const { return CanUndo() ? StringView(records[position - 1].name) : StringView(); }   // "Change Parent"
 		StringView GetRedoName() const { return CanRedo() ? StringView(records[position].name) : StringView(); }
-		bool Undo();   // 되돌릴 것이 없으면 false
+		bool Undo();   // 되돌릴 것이 없거나 플레이 중이면 false
 		bool Redo();
 
 		// mergeKey가 같은 편집들은 이것을 부를 때까지 기록 하나가 된다
@@ -80,7 +90,9 @@ namespace Daydream
 		void AddRecord(Record _record);   // after와 selectionAfter는 여기서 채운다
 
 		const ComponentList& components;
+		const UpdateList& updates;
 		Scene scene;
+		UniquePtr<PlaySession> play;     // 플레이하는 동안만 있다
 		EntityId selection;
 
 		Array<Record> records;

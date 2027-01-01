@@ -78,6 +78,12 @@ namespace Daydream
 			return true;
 		}
 
+		bool ParseProject(StringView _value, EngineOptions& _outOptions)
+		{
+			_outOptions.projectPath = _value;
+			return true;
+		}
+
 		bool ParseScene(StringView _value, EngineOptions& _outOptions)
 		{
 			_outOptions.scenePath = _value;
@@ -135,6 +141,7 @@ namespace Daydream
 			if (name == "--api") parseValue = ParseAPI;
 			else if (name == "--size") parseValue = ParseSize;
 			else if (name == "--frames") parseValue = ParseFrames;
+			else if (name == "--project") parseValue = ParseProject;
 			else if (name == "--scene") parseValue = ParseScene;
 			else if (name == "--script") parseValue = ParseScript;
 			else if (name == "--report") parseValue = ParseReport;
@@ -178,7 +185,11 @@ namespace Daydream
 			"  --api <name>      Graphics API: opengl, d3d11, d3d12 or vulkan\n"
 			"  --size <WxH>      Window size, for example 1280x720\n"
 			"  --frames <count>  Draw this many frames, then exit\n"
-			"  --scene <path>    Scene to open, for example Asset/Scene/Main.ddscene\n"
+			"  --project <path>  Project to open: its folder or its .ddproj file.\n"
+			"                    Without it, the editor asks which one to open.\n"
+			"                    With --frames or --script, the project in the current folder\n"
+			"  --scene <path>    Scene to open, for example Asset/Scene/Main.ddscene.\n"
+			"                    The path starts from the folder of the project\n"
 			"  --script <path>   Run the commands in this file, one JSON object per line, then exit.\n"
 			"                    { \"do\": \"ListCommands\" } lists them in the report\n"
 			"  --report <path>   Write the result to this JSON file\n"

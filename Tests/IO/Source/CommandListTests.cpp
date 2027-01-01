@@ -34,7 +34,8 @@ namespace
 	struct Fixture
 	{
 		ComponentList components = MakeComponents();
-		Workspace workspace{ components };
+		UpdateList updates;
+		Workspace workspace{ components, updates };
 		EditorCommandList commands;
 		DataValue result;   // 마지막으로 부른 명령의 것
 		String error;

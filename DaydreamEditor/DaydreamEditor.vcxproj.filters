@@ -47,11 +47,17 @@
     <ClInclude Include="Source\EditorSettings.h" />
     <ClInclude Include="Source\FileDialog.h" />
     <ClInclude Include="Source\FileList.h" />
+    <ClInclude Include="Source\NewProject.h" />
+    <ClInclude Include="Source\Picking.h" />
+    <ClInclude Include="Source\PlaySession.h" />
+    <ClInclude Include="Source\ProjectBrowser.h" />
+    <ClInclude Include="Source\RecentProjects.h" />
     <ClInclude Include="Source\RunReport.h" />
     <ClInclude Include="Source\SceneCommands.h" />
     <ClInclude Include="Source\SceneEdit.h" />
     <ClInclude Include="Source\TitleBar.h" />
     <ClInclude Include="Source\TitleBarHitTest.h" />
+    <ClInclude Include="Source\Toolbar.h" />
     <ClInclude Include="Source\Workspace.h" />
   </ItemGroup>
   <ItemGroup>
@@ -96,11 +102,18 @@
     <ClCompile Include="Source\FileDialog.cpp" />
     <ClCompile Include="Source\FileList.cpp" />
     <ClCompile Include="Source\ModelCommands.cpp" />
+    <ClCompile Include="Source\NewProject.cpp" />
+    <ClCompile Include="Source\Picking.cpp" />
+    <ClCompile Include="Source\PlaySession.cpp" />
+    <ClCompile Include="Source\ProjectBrowser.cpp" />
+    <ClCompile Include="Source\RecentProjects.cpp" />
     <ClCompile Include="Source\RunReport.cpp" />
     <ClCompile Include="Source\SceneCommands.cpp" />
     <ClCompile Include="Source\SceneEdit.cpp" />
     <ClCompile Include="Source\TitleBar.cpp" />
     <ClCompile Include="Source\TitleBarHitTest.cpp" />
+    <ClCompile Include="Source\Toolbar.cpp" />
+    <ClCompile Include="Source\ToolbarDrawing.cpp" />
     <ClCompile Include="Source\Workspace.cpp" />
   </ItemGroup>
   <ItemGroup>

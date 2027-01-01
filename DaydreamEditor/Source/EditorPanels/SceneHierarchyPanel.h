@@ -19,6 +19,7 @@ namespace Daydream
 		SceneHierarchyPanel(Workspace& _workspace, CommandMenu& _commandMenu) : workspace(_workspace), commandMenu(_commandMenu) {}
 
 		void OnGuiRender(Reverie::Context& _gui) override;
+		void ShowSelection() { isShowRequested = true; }       // 선택한 엔티티의 줄이 보이게 부모를 펼치고 스크롤한다
 		void StartRenaming() { isRenameRequested = true; }   // 선택한 엔티티의 줄에 이름을 치는 칸을 띄운다
 	private:
 		struct ParentChange
@@ -54,6 +55,8 @@ namespace Daydream
 		bool shouldOpenMenu = false;
 		EntityId menuEntity;   // 우클릭한 엔티티. 비어 있으면 빈 곳을 눌렀다
 		Reverie::WidgetId menuNode = Reverie::InvalidWidgetId;   // 그 엔티티의 줄
+
+		bool isShowRequested = false;
 
 		bool isRenameRequested = false;
 		EntityId renamedEntity;

@@ -320,6 +320,28 @@ TEST(File, BrokenCount)
 	CHECK(text.IsEmpty() && !reader.IsValid());
 }
 
+TEST(FileSystem, ExecutablePath)
+{
+	const Path path = FileSystem::GetExecutablePath();
+	CHECK(path.IsAbsolute() && FileSystem::IsFile(path));
+	CHECK(path.GetFileNameWithoutExt() == "IOTests");
+}
+
+TEST(FileSystem, WorkingDirectory)
+{
+	TempFolder temp;
+	const Path before = FileSystem::GetAbsolutePath(".");
+	fs::create_directories(temp.native / u8"프로젝트");
+
+	CHECK(FileSystem::SetWorkingDirectory(temp.path / "프로젝트"));
+	CHECK(FileSystem::MakeTextFile("a.txt", "a"));
+	CHECK(!FileSystem::SetWorkingDirectory("none") && !FileSystem::SetWorkingDirectory(""));
+	CHECK(FileSystem::IsFile("a.txt"));   // 실패하면 그대로다
+
+	CHECK(FileSystem::SetWorkingDirectory(before));   // 작업 폴더인 채로는 지울 수 없다
+	CHECK(fs::is_regular_file(temp.native / u8"프로젝트" / "a.txt"));
+}
+
 TEST(File, OpenFailures)
 {
 	TempFolder temp;

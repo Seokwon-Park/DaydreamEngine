@@ -18,7 +18,7 @@ namespace Daydream
 
 	bool RunReport::Start(const Path& _path)
 	{
-		path = _path;
+		path = FileSystem::GetAbsolutePath(_path);   // 프로젝트를 열면 작업 폴더가 바뀐다
 		DataValue data;
 		data.Set("finished", false);
 		return WriteFile(data);

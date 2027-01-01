@@ -12,7 +12,7 @@ namespace Daydream
         static const AssetHandle MetallicHandle;  // 보통 검은색
         static const AssetHandle AOHandle;        // 보통 흰색
 
-        static const AssetHandle SkyPanoramaHandle; // Resource/skybox.hdr. Same ID as in its .ddmeta file
+        static const AssetHandle SkyPanoramaHandle; // Texture/skybox.hdr of the engine. Same ID as in its .ddmeta file
 
         static const AssetHandle MaterialHandle;  
 

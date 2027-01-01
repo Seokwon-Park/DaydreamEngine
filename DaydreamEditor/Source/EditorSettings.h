@@ -18,7 +18,7 @@ namespace Daydream
 		bool operator==(const SavedCamera& _other) const { return scene == _other.scene && position == _other.position && rotation == _other.rotation; }
 	};
 
-	// 껐다 켜도 남는 에디터의 상태. 작업 폴더의 Saved/Editor.json에 있다. 지우면 처음 상태로 돌아간다
+	// 껐다 켜도 남는 에디터의 상태. 프로젝트 폴더의 Saved/Editor.json에 있다. 지우면 처음 상태로 돌아간다
 	struct EditorSettings
 	{
 		Optional<WindowPlacement> window;
@@ -28,6 +28,7 @@ namespace Daydream
 		bool isTestOpen = true;
 		bool isGridVisible = true;
 		bool isAxisVisible = true;
+		Array<String> hiddenToolbars;   // Toolbar::GetHiddenGroups의 결과
 		Path lastFolder;           // 파일 창에서 마지막으로 파일을 고른 폴더
 		FileOrder fileOrder = FileOrder::Name;
 		bool isFileOrderDescending = false;
@@ -41,7 +42,7 @@ namespace Daydream
 			return IsSame(window, _other.window) && IsSame(camera, _other.camera) && cameraSpeed == _other.cameraSpeed
 				&& panelLayout == _other.panelLayout && isVSync == _other.isVSync
 				&& isRenderGraphOpen == _other.isRenderGraphOpen && isTestOpen == _other.isTestOpen && lastFolder == _other.lastFolder
-				&& isGridVisible == _other.isGridVisible && isAxisVisible == _other.isAxisVisible
+				&& isGridVisible == _other.isGridVisible && isAxisVisible == _other.isAxisVisible && hiddenToolbars == _other.hiddenToolbars
 				&& fileOrder == _other.fileOrder && isFileOrderDescending == _other.isFileOrderDescending
 				&& assetFolder == _other.assetFolder && consoleLevel == _other.consoleLevel;
 		}
