@@ -179,6 +179,10 @@ namespace Daydream
 			.Label("Style")
 			.CheckedIf([this] { return isStyleOpen; })
 			.Description("Show or hide the Style window with the colors and sizes of the editor.");
+		commands.Add("ShowGuiDebug", [this] { isGuiDebugOpen = !isGuiDebugOpen; })
+			.Label("GUI Debug")
+			.CheckedIf([this] { return isGuiDebugOpen; })
+			.Description("Show or hide the GUI Debug window with the size, position and ID of every part of the screen.");
 		commands.Add("ToggleLightTheme", [this] { theme.isLight = !theme.isLight; })
 			.Label("Light Theme")
 			.CheckedIf([this] { return theme.isLight; })

@@ -1,7 +1,5 @@
 #pragma once
 
-#include <string>
-
 #include <Daydream.h>
 #include "Base/Data/DataValue.h"
 #include "DialogQueue.h"
@@ -100,9 +98,10 @@ namespace Daydream
 		Function<void()> requestExit;   // 물을 것을 다 물은 뒤에 부른다
 
 		bool isTestOpen = true;
-		bool isSettingsOpen = false;   // 이것과 isStyleOpen은 켤 때는 언제나 닫혀 있다
+		bool isSettingsOpen = false;   // 이것과 아래 둘은 켤 때는 언제나 닫혀 있다
 		bool isStyleOpen = false;
-		std::string styleFilter;
+		bool isGuiDebugOpen = false;
+		String styleFilter;
 		bool isGridVisible = true;
 		bool isAxisVisible = true;
 		bool keepsSettings = false;

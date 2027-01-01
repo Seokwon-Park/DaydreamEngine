@@ -1,5 +1,6 @@
 #include "Editor.h"
 
+#include "InputText.h"
 
 #include "ReverieGUI/ReverieGUI.h"
 
@@ -313,6 +314,7 @@ namespace Daydream
 		if (isTestOpen) DrawTestWindow(gui);
 		if (isSettingsOpen) DrawSettingsWindow(gui);
 		if (isStyleOpen) DrawStyleWindow(gui);
+		if (isGuiDebugOpen) Reverie::DebugWindow(gui, { .open = &isGuiDebugOpen });
 		fileDialog->Draw(gui);
 		dialogs.Draw(gui);
 		workspace.UpdateEditSource(GetEditingWidget(gui));
@@ -364,6 +366,7 @@ namespace Daydream
 		{
 			commandMenu.DrawItem(_gui, "ShowRenderGraph");
 			commandMenu.DrawItem(_gui, "ShowTest");
+			commandMenu.DrawItem(_gui, "ShowGuiDebug");
 			if (const Reverie::MenuScope toolbars(_gui, "Toolbars"); toolbars) toolbar.DrawMenu(_gui, commandMenu);
 			Reverie::Separator(_gui);
 			commandMenu.DrawItem(_gui, "ShowGrid");
@@ -405,10 +408,10 @@ namespace Daydream
 			if (Reverie::Button(_gui, "Copy as C++", Reverie::Size::Grow())) _gui.SetClipboardText(Reverie::WriteThemeCode(theme.GetUsed(), defaultTheme));
 			Reverie::Tooltip(_gui, "Copy the changed values as code for Reverie::Theme.");
 		}
-		(void)Reverie::InputText(_gui, "##Search", styleFilter, { .hint = "Search" });
+		(void)InputText(_gui, "##Search", styleFilter, { .hint = "Search" });
 
 		const Reverie::ScrollScope list(_gui, "Fields", { .gap = 4.0f });
-		Reverie::ThemeEdit(_gui, theme.GetUsed(), defaultTheme, { .filter = styleFilter });
+		Reverie::ThemeEdit(_gui, theme.GetUsed(), defaultTheme, { .filter = ToStdView(styleFilter) });
 	}
 
 	void Editor::DrawTestWindow(Reverie::Context& _gui)
