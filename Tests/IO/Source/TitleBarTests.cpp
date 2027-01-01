@@ -48,7 +48,7 @@ namespace
 		{
 			const Reverie::WidgetId id = context.GetId(_name);
 			if (_isButton) (void)context.ButtonBehavior(id);
-			const Reverie::BoxScope box(context, { .width = Size::Fixed(_width), .height = Size::Fixed(30.0f) }, id);
+			const Reverie::BoxScope box(context, { .width = Size::Fixed(_width), .height = Size::Fixed(30.0f), .padding = {}, .style = {} }, id);
 			return id;
 		}
 
