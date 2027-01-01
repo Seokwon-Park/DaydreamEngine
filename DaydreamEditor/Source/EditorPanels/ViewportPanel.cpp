@@ -144,11 +144,15 @@ namespace Daydream
 		if (!isClick || _rect.IsEmpty()) return;
 
 		const Ray ray = camera->GetRay({ (mouse.x - _rect.x) / _rect.w * 2.0f - 1.0f, 1.0f - (mouse.y - _rect.y) / _rect.h * 2.0f });
-		workspace.Select(FindEntityOnRay(workspace.GetShownScene(), ray, camera->GetFarPlane(), [this](const MeshRendererComponent& _renderer) -> const MeshShape*
+		const EntityId picked = FindEntityOnRay(workspace.GetShownScene(), ray, camera->GetFarPlane(), [this](const MeshRendererComponent& _renderer) -> const MeshShape*
 			{
 				const Mesh* mesh = assetManager.GetAsset<Mesh>(_renderer.mesh);
 				return mesh != nullptr && assetManager.GetAsset<Material>(_renderer.material) != nullptr ? &mesh->GetShape() : nullptr;
-			}));
+			});
+		// Ctrl이나 Shift를 누르고 있으면 넣거나 뺀다. 빈 곳이면 그대로 둔다
+		const Reverie::KeyModifiers modifiers = _input.mouseModifiers;
+		if (!modifiers.ctrl && !modifiers.shift) workspace.Select(picked);
+		else if (!picked.IsNull()) workspace.ToggleSelection(picked);
 		onPicked();
 	}
 }

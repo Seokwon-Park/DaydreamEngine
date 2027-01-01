@@ -343,6 +343,49 @@ TEST(Undo, Selection)
 	CHECK(test.CountUndo() == 3u);   // 선택은 기록하지 않는다
 }
 
+TEST(Undo, SelectSeveral)
+{
+	Fixture test;
+	const EntityId a = test.Create("A"), b = test.Create("B"), c = test.Create("C");
+	const Array<EntityId> onlyC{ c }, ab{ a, b }, ba{ b, a };
+	test.workspace.SelectEntities({ a, EntityId{ 0x99 }, b, a });   // 없는 것은 빠지고 a는 마지막 자리에 남는다
+	CHECK(test.workspace.GetSelectedEntities() == ba);
+	CHECK(test.workspace.GetSelection() == a);
+	CHECK(test.workspace.IsSelected(b) && !test.workspace.IsSelected(c) && !test.workspace.IsSelected({}));
+
+	test.workspace.ToggleSelection(a);
+	CHECK(test.workspace.GetSelection() == b);
+	test.workspace.ToggleSelection(a);
+	CHECK(test.workspace.GetSelectedEntities() == ba);
+	test.workspace.ToggleSelection(EntityId{ 0x99 });
+	CHECK(test.workspace.GetSelectedEntities() == ba);
+
+	// 하나만 지우면 나머지는 골라져 있다
+	test.workspace.SelectEntities({ a, c });
+	{
+		SceneEdit edit(test.workspace, "Delete Entity");
+		edit.Destroy(FindEntity(test.GetScene(), a));
+		edit.Finish();
+	}
+	CHECK(test.workspace.GetSelectedEntities() == onlyC);
+	test.workspace.Select({});
+	CHECK(test.workspace.GetSelectedEntities().IsEmpty());
+	test.workspace.Undo();
+	CHECK(test.workspace.GetSelectedEntities() == (Array<EntityId>{ a, c }));
+	test.workspace.Redo();
+	CHECK(test.workspace.GetSelectedEntities() == onlyC);
+	test.workspace.Undo();
+
+	// 끝내지 않은 편집은 선택도 돌려놓는다
+	test.workspace.SelectEntities(ab);
+	{
+		SceneEdit edit(test.workspace, "Delete Entity");
+		edit.Destroy(FindEntity(test.GetScene(), a));
+		test.workspace.Select(c);
+	}
+	CHECK(test.workspace.GetSelectedEntities() == ab);
+}
+
 TEST(Undo, Limit)
 {
 	Fixture test;

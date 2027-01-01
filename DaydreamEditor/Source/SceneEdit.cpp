@@ -31,7 +31,7 @@ namespace Daydream
 
 		workspace.currentEdit = outer;
 		workspace.Restore(changes, &EntityChange::before);
-		workspace.Select(selectionBefore);
+		workspace.SelectEntities(selectionBefore);
 	}
 
 	Scene& SceneEdit::Change(Entity _entity)

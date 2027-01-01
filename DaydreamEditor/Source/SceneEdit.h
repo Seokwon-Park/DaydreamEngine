@@ -44,7 +44,7 @@ namespace Daydream
 		SceneEdit* outer;
 		String name;
 		String mergeKey;
-		EntityId selectionBefore;
+		Array<EntityId> selectionBefore;
 		Array<EntityChange> changes;
 		HashMap<EntityId, bool> changedIds;
 		Array<Siblings> siblingsBefore;

@@ -16,6 +16,7 @@ namespace Daydream
 			switch (_type)
 			{
 			case ParameterType::Entity: return { "Entity", "the ID of an entity, like \"5f0c1d9ab37e4821\"" };
+			case ParameterType::Entities: return { "Entities", "the ID of an entity, like \"5f0c1d9ab37e4821\", or a list of them" };
 			case ParameterType::Asset:  return { "Asset", "the handle of an asset, like \"e1e7a0b6-a0a8-4c2d-9baa-7053ab0ba9f7\"" };
 			case ParameterType::String: return { "String", "a text" };
 			case ParameterType::Bool:   return { "Bool", "true or false" };
@@ -36,6 +37,17 @@ namespace Daydream
 			return true;
 		}
 
+		bool IsEntities(const DataValue& _value)
+		{
+			EntityId entity;
+			if (_value.GetType() != DataValue::Type::List) return EntityId::Parse(_value.AsString(), entity);
+			for (UInt32 i = 0; i < _value.GetSize(); i++)
+			{
+				if (!EntityId::Parse(_value.At(i).AsString(), entity)) return false;
+			}
+			return _value.GetSize() > 0;
+		}
+
 		bool IsOfType(const DataValue& _value, ParameterType _type)
 		{
 			EntityId entity;
@@ -43,6 +55,7 @@ namespace Daydream
 			switch (_type)
 			{
 			case ParameterType::Entity: return EntityId::Parse(_value.AsString(), entity);
+			case ParameterType::Entities: return IsEntities(_value);
 			case ParameterType::Asset:  return AssetHandle::Parse(_value.AsString(), asset);
 			case ParameterType::String: return _value.GetType() == DataValue::Type::String;
 			case ParameterType::Bool:   return _value.GetType() == DataValue::Type::Bool;
@@ -103,6 +116,19 @@ namespace Daydream
 		EntityId entity;
 		EntityId::Parse(GetString(_name), entity);
 		return entity;
+	}
+
+	Array<EntityId> CommandCall::GetEntities(StringView _name) const
+	{
+		const DataValue& value = arguments.Find(_name);
+		Array<EntityId> entities;
+		EntityId entity;
+		if (EntityId::Parse(value.AsString(), entity)) entities.Add(entity);
+		for (UInt32 i = 0; i < value.GetSize(); i++)
+		{
+			if (EntityId::Parse(value.At(i).AsString(), entity)) entities.Add(entity);
+		}
+		return entities;
 	}
 
 	AssetHandle CommandCall::GetAsset(StringView _name) const

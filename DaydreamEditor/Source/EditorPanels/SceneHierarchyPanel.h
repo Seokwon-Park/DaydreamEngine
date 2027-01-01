@@ -24,7 +24,7 @@ namespace Daydream
 	private:
 		struct ParentChange
 		{
-			EntityId entity;
+			Array<EntityId> entities;
 			EntityId parent;   // 비어 있으면 루트로 옮긴다
 		};
 
@@ -41,7 +41,10 @@ namespace Daydream
 		void CollectSearchResult(const Array<Entity>& _entities);
 		void AddRow(const Row& _row);
 		void DrawTree(Reverie::Context& _gui);
-		void DrawRow(Reverie::Context& _gui, const Row& _row);
+		bool DrawRow(Reverie::Context& _gui, const Row& _row);   // 줄을 골랐으면 true
+		void SelectRow(const Reverie::Context& _gui, int _row);   // 함께 누른 Ctrl과 Shift에 따라 선택을 바꾼다
+		Array<EntityId> GetDragged(EntityId _entity) const;       // 고른 줄을 끌면 고른 것 전부, 아니면 그 줄만
+		bool CanMove(EntityId _dragged, Entity _parent) const;
 		void DrawMenu(Reverie::Context& _gui);
 		void OpenMenu(EntityId _entity, Reverie::WidgetId _node);
 		void ExpandParents(Reverie::Context& _gui);
@@ -65,8 +68,8 @@ namespace Daydream
 
 		std::string searchQuery;
 		Array<Row> rows;        // 매 프레임 다시 모은다. 위젯은 이 가운데 보이는 것만 만든다
-		int selectedRow = -1;   // 고른 엔티티가 접힌 부모 안에 있으면 -1
-		Reverie::WidgetId selectedNode = Reverie::InvalidWidgetId;   // 고른 줄. selectedRow가 -1이면 예전 것이다
+		int selectedRow = -1;   // 선택의 기준인 엔티티. 접힌 부모 안에 있으면 -1
+		Reverie::WidgetId selectedNode = Reverie::InvalidWidgetId;   // 그 줄. selectedRow가 -1이면 예전 것이다
 		Reverie::WidgetId listNode = Reverie::InvalidWidgetId;
 	};
 }

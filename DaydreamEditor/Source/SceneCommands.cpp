@@ -27,6 +27,13 @@ namespace Daydream
 			}
 		}
 
+		DataValue WriteIds(const Array<EntityId>& _entities)
+		{
+			DataValue list = DataValue::MakeList();
+			for (EntityId id : _entities) list.Add(id.ToString());
+			return list;
+		}
+
 		// 컴포넌트는 이름만 준다. 값까지 주면 엔티티가 많을 때 너무 길다
 		DataValue DescribeScene(const Workspace& _workspace)
 		{
@@ -34,7 +41,9 @@ namespace Daydream
 			DataValue result;
 			result.Set("name", scene.Find("name"));
 			if (_workspace.IsPlaying()) result.Set("isPlaying", true);
-			if (!_workspace.GetSelection().IsNull()) result.Set("selection", _workspace.GetSelection().ToString());
+			const Array<EntityId>& selection = _workspace.GetSelectedEntities();
+			if (selection.Size() == 1) result.Set("selection", selection[0].ToString());
+			if (selection.Size() > 1) result.Set("selection", WriteIds(selection));
 
 			DataValue entities = DataValue::MakeList();
 			for (UInt32 i = 0; i < scene.Find("entities").GetSize(); i++)
@@ -108,7 +117,7 @@ namespace Daydream
 					return true;
 				})
 				.ReadOnly()
-				.Description("List the entities of the scene with their IDs, names, parents and the names of their components. While it is playing, this is the copy that is playing.");
+				.Description("List the entities of the scene with their IDs, names, parents and the names of their components. \"selection\" is the selected entity, or a list if there are several. While it is playing, this is the copy that is playing.");
 
 			_commands.Add("GetEntity", [&_workspace](CommandCall& _call)
 				{
@@ -227,17 +236,18 @@ namespace Daydream
 
 			_commands.Add("Select", [&_workspace](CommandCall& _call)
 				{
-					const EntityId id = _call.GetEntity("entity");
-					if (!id.IsNull() && FindEntity(_workspace.GetShownScene(), id).IsNull())
+					const Array<EntityId> entities = _call.GetEntities("entity");
+					for (EntityId id : entities)
 					{
+						if (!FindEntity(_workspace.GetShownScene(), id).IsNull()) continue;
 						_call.error = "there is no entity " + id.ToString();
 						return false;
 					}
-					_workspace.Select(id);
+					_workspace.SelectEntities(entities);
 					return true;
 				})
-				.OptionalParameter("entity", ParameterType::Entity, "Without it nothing is selected.")
-				.Description("Select an entity.");
+				.OptionalParameter("entity", ParameterType::Entities, "Without it nothing is selected.")
+				.Description("Select an entity or several. The Properties window and the gizmo show the last one.");
 
 			_commands.Add("CreateEntity", [&_workspace](CommandCall& _call)
 				{
@@ -254,34 +264,38 @@ namespace Daydream
 				.BlockedBy(whilePlaying)
 				.Description("Create an entity with a Camera at the top level and select it.");
 
-			_commands.Add("DeleteEntity", [&_workspace](CommandCall& _call) { return DeleteEntity(_workspace, _call.GetEntity("entity"), _call.error); })
+			_commands.Add("DeleteEntity", [&_workspace](CommandCall& _call) { return DeleteEntities(_workspace, _call.GetEntities("entity"), _call.error); })
 				.Label("Delete")
 				.Shortcut("Del")
-				.Parameter("entity", ParameterType::Entity)
+				.Parameter("entity", ParameterType::Entities)
 				.EditsScene()
 				.BlockedBy(whilePlaying)
-				.Description("Delete an entity and its children.");
+				.Description("Delete an entity or several, and their children.");
 
 			_commands.Add("DuplicateEntity", [&_workspace](CommandCall& _call)
 				{
-					return ReturnEntity(_call, DuplicateEntity(_workspace, _call.GetEntity("entity"), _call.error));
+					const Array<EntityId> copies = DuplicateEntities(_workspace, _call.GetEntities("entity"), _call.error);
+					if (_call.GetValue("entity").GetType() != DataValue::Type::List) return ReturnEntity(_call, copies.IsEmpty() ? EntityId{} : copies[0]);
+					if (copies.IsEmpty()) return false;
+					_call.result.Set("entities", WriteIds(copies));
+					return true;
 				})
 				.Label("Duplicate")
 				.Shortcut("Ctrl+D")
-				.Parameter("entity", ParameterType::Entity)
+				.Parameter("entity", ParameterType::Entities, "An entity whose parent is in the list too is copied only with its parent.")
 				.EditsScene()
 				.BlockedBy(whilePlaying)
-				.Description("Copy an entity and its children, put the copy after it and select it. The copy of \"Box\" is named \"Box 2\".");
+				.Description("Copy an entity or several with their children, put each copy after the original and select the copies. The copy of \"Box\" is named \"Box 2\". Returns \"entity\", or \"entities\" if a list was given.");
 
 			_commands.Add("SetParent", [&_workspace](CommandCall& _call)
 				{
-					return SetParent(_workspace, _call.GetEntity("entity"), _call.GetEntity("parent"), _call.error);
+					return SetParents(_workspace, _call.GetEntities("entity"), _call.GetEntity("parent"), _call.error);
 				})
-				.Parameter("entity", ParameterType::Entity)
+				.Parameter("entity", ParameterType::Entities, "An entity whose parent is in the list too stays with its parent.")
 				.OptionalParameter("parent", ParameterType::Entity, "Without it the entity moves to the top level.")
 				.EditsScene()
 				.BlockedBy(whilePlaying)
-				.Description("Make an entity the last child of another one. Its Transform stays the same, so it can move in the world.");
+				.Description("Make an entity or several the last children of another one. Their Transforms stay the same, so they can move in the world.");
 
 			// 이어서 부르면 합쳐지는 것은 앞뒤에서 끊는다. 한 번 부른 것이 기록 하나다
 			_commands.Add("RenameEntity", [&_workspace](CommandCall& _call)

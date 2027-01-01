@@ -191,6 +191,13 @@ TEST(CommandServer, WithPerson)
 	CHECK(test.workspace.Undo());
 	CHECK(test.workspace.GetSelection() == mine);
 
+	// 여러 개를 골랐어도 그대로다
+	test.workspace.SelectEntities({ mine, CreateEntity(test.workspace, "Other", {}, error) });
+	const Array<EntityId> selection = test.workspace.GetSelectedEntities();
+	CHECK(selection.Size() == 2u);
+	test.Ask(client, R"({ "do": "CreateEntity", "name": "More" })");
+	CHECK(test.workspace.GetSelectedEntities() == selection);
+
 	// 놓을 때까지 기다린다. 읽는 것은 바로 된다
 	test.person.isHolding = true;
 	CHECK(test.Ask(client, R"({ "do": "GetScene" })").Find("ok").AsBool());

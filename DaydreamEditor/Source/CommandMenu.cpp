@@ -95,11 +95,22 @@ namespace Daydream
 	DataValue CommandMenu::GetArguments(const EditorCommand& _command) const
 	{
 		DataValue arguments;
-		if (workspace.GetSelection().IsNull()) return arguments;
+		const Array<EntityId>& selection = workspace.GetSelectedEntities();
+		if (selection.IsEmpty()) return arguments;
 
 		for (const CommandParameter& parameter : _command.parameters)
 		{
-			if (parameter.isRequired && parameter.type == ParameterType::Entity) arguments.Set(parameter.name, workspace.GetSelection().ToString());
+			if (!parameter.isRequired) continue;
+			if (parameter.type == ParameterType::Entity || (parameter.type == ParameterType::Entities && selection.Size() == 1))
+			{
+				arguments.Set(parameter.name, workspace.GetSelection().ToString());
+			}
+			else if (parameter.type == ParameterType::Entities)
+			{
+				DataValue list = DataValue::MakeList();
+				for (EntityId id : selection) list.Add(id.ToString());
+				arguments.Set(parameter.name, Move(list));
+			}
 		}
 		return arguments;
 	}

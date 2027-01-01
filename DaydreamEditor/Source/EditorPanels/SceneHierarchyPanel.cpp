@@ -48,7 +48,7 @@ namespace Daydream
 		if (parentChange)
 		{
 			String error;
-			if (!SetParent(workspace, parentChange->entity, parentChange->parent, error)) DAYDREAM_ERROR("Could not change the parent: {}", error);
+			if (!SetParents(workspace, parentChange->entities, parentChange->parent, error)) DAYDREAM_ERROR("Could not change the parent: {}", error);
 			parentChange.Reset();
 		}
 	}
@@ -61,7 +61,7 @@ namespace Daydream
 		const Reverie::ScrollScope list(_gui, "Entities", { .padding = Reverie::Padding::All(1.0f), .style = { .background = theme.field, .border = theme.border, .rounding = theme.rounding } });
 
 		// 빈 곳에서 받는 것은 줄보다 먼저 부른다. 그래야 줄 위에서는 줄이 대신 받는다
-		if (_gui.ButtonBehavior(listId).clicked)
+		if (_gui.ButtonBehavior(listId).clicked && _gui.GetClickModifiers() == Reverie::KeyModifiers{})
 		{
 			workspace.Select({});
 		}
@@ -70,10 +70,9 @@ namespace Daydream
 			OpenMenu({}, Reverie::InvalidWidgetId);
 		}
 		const Scene& scene = workspace.GetShownScene();
-		const auto hasParent = [this, &scene](const EntityDrag& _drag) { return !workspace.IsPlaying() && !GetParent(scene, FindEntity(scene, _drag.entity)).IsNull(); };
-		if (const auto dropped = Reverie::DropTarget<EntityDrag>(_gui, listId, hasParent))
+		if (const auto dropped = Reverie::DropTarget<EntityDrag>(_gui, listId, [this](const EntityDrag& _drag) { return CanMove(_drag.entity, {}); }))
 		{
-			parentChange = ParentChange{ dropped->entity, {} };
+			parentChange = ParentChange{ GetDragged(dropped->entity), {} };
 		}
 
 		if (isShowRequested || isRenameRequested) ExpandParents(_gui);
@@ -87,10 +86,12 @@ namespace Daydream
 		{
 			CollectSearchResult(scene.rootEntities);
 		}
+		int clickedRow = -1;
 		for (const int i : Reverie::ListRows(_gui, static_cast<int>(rows.Size()), { .selected = selectedRow }))
 		{
-			DrawRow(_gui, rows[i]);
+			if (DrawRow(_gui, rows[i])) clickedRow = i;
 		}
+		if (clickedRow >= 0) SelectRow(_gui, clickedRow);
 		if (isShowRequested && selectedRow >= 0) _gui.SetFocus(selectedNode);   // 줄을 클릭한 것과 같아지고, 가려져 있으면 다음 프레임에 스크롤된다
 		isShowRequested = false;
 
@@ -134,40 +135,78 @@ namespace Daydream
 		rows.Add(_row);
 	}
 
-	void SceneHierarchyPanel::DrawRow(Reverie::Context& _gui, const Row& _row)
+	void SceneHierarchyPanel::SelectRow(const Reverie::Context& _gui, int _row)
+	{
+		const Scene& scene = workspace.GetShownScene();
+		const auto getId = [this, &scene](int _index) { return GetId(scene, rows[_index].entity); };
+		const EntityId clicked = getId(_row);
+		const Reverie::SelectionChange change = Reverie::GetSelectionChange(_gui, _row, workspace.IsSelected(clicked), selectedRow);
+
+		// 접힌 부모 안에 있어서 줄이 없는 것도 keepsOthers면 남는다
+		Array<EntityId> entities;
+		if (change.keepsOthers) entities = workspace.GetSelectedEntities();
+		if (!change.selected)
+		{
+			workspace.ToggleSelection(clicked);
+			return;
+		}
+		for (int i = change.first; i <= change.last; i++) entities.Add(getId(i));
+		entities.Add(getId(change.anchor));   // 마지막 것이 기준이 된다. 다음에 Shift를 누르면 여기부터 고른다
+		workspace.SelectEntities(Move(entities));
+	}
+
+	Array<EntityId> SceneHierarchyPanel::GetDragged(EntityId _entity) const
+	{
+		return workspace.IsSelected(_entity) ? workspace.GetSelectedEntities() : Array<EntityId>{ _entity };
+	}
+
+	bool SceneHierarchyPanel::CanMove(EntityId _dragged, Entity _parent) const
+	{
+		if (workspace.IsPlaying()) return false;
+
+		const Scene& scene = workspace.GetShownScene();
+		bool hasOtherParent = false;
+		for (const EntityId id : GetDragged(_dragged))
+		{
+			const Entity entity = FindEntity(scene, id);
+			if (entity.IsNull() || IsInside(scene, _parent, entity)) return false;
+			hasOtherParent |= GetParent(scene, entity) != _parent;
+		}
+		return hasOtherParent;
+	}
+
+	bool SceneHierarchyPanel::DrawRow(Reverie::Context& _gui, const Row& _row)
 	{
 		const Scene& scene = workspace.GetShownScene();
 		const Entity entity = _row.entity;
 		const EntityId id = GetId(scene, entity);
 		const String label = GetLabel(scene, entity);
-		const Reverie::TreeScope node(_gui, ToStdView(label), { .selected = id == workspace.GetSelection(), .leaf = _row.isLeaf, .depth = _row.depth, .parentRow = _row.parent });
+		const Reverie::TreeScope node(_gui, ToStdView(label), { .selected = workspace.IsSelected(id), .leaf = _row.isLeaf, .depth = _row.depth, .parentRow = _row.parent });
 		if (id == workspace.GetSelection()) selectedNode = node.GetId();
-		Reverie::DragSource(_gui, EntityDrag{ id }, ToStdView(label));
+		const UInt32 dragCount = workspace.IsSelected(id) ? static_cast<UInt32>(workspace.GetSelectedEntities().Size()) : 1;
+		const String dragLabel = dragCount > 1 ? ToString(dragCount) + " entities" : label;
+		Reverie::DragSource(_gui, EntityDrag{ id }, ToStdView(dragLabel));
 
-		const auto canBeChild = [this, &scene, entity](const EntityDrag& _drag)
-			{
-				const Entity dragged = FindEntity(scene, _drag.entity);
-				return !workspace.IsPlaying() && !dragged.IsNull() && GetParent(scene, dragged) != entity && !IsInside(scene, entity, dragged);
-			};
-		if (const auto dropped = Reverie::DropTarget<EntityDrag>(_gui, canBeChild))
+		if (const auto dropped = Reverie::DropTarget<EntityDrag>(_gui, [this, entity](const EntityDrag& _drag) { return CanMove(_drag.entity, entity); }))
 		{
-			parentChange = ParentChange{ dropped->entity, id };
+			parentChange = ParentChange{ GetDragged(dropped->entity), id };
 			_gui.SetExpanded(node.GetId(), true); // 접힌 줄에 놓아도 어디로 갔는지 보인다
 		}
 
-		if (node.IsClicked())
-		{
-			workspace.Select(id);
-		}
 		if (node.IsDoubleClicked() && !_row.isLeaf)
 		{
 			_gui.SetExpanded(node.GetId(), !_gui.IsExpanded(node.GetId()));
 		}
 		if (_gui.IsRightClicked(node.GetId()))
 		{
-			workspace.Select(id);
+			// 고른 것 가운데 하나면 나머지도 남기고 이것을 기준으로 한다
+			Array<EntityId> entities;
+			if (workspace.IsSelected(id)) entities = workspace.GetSelectedEntities();
+			entities.Add(id);
+			workspace.SelectEntities(Move(entities));
 			OpenMenu(id, node.GetId());
 		}
+		return node.IsClicked();
 	}
 
 	void SceneHierarchyPanel::OpenMenu(EntityId _entity, Reverie::WidgetId _node)
@@ -259,7 +298,7 @@ namespace Daydream
 		arguments.Set("parent", menuEntity.ToString());
 		if (commandMenu.DrawItem(_gui, "CreateEntity", "Create Child Entity", arguments)) _gui.SetExpanded(menuNode, true);
 		Reverie::Separator(_gui);
-		// 우클릭하면 그 엔티티가 선택된다. 셋 다 선택한 것에 한다
+		// 우클릭하면 그 엔티티가 선택의 기준이 된다. 이름은 기준만 바꾸고, 나머지는 고른 것 전부에 한다
 		commandMenu.DrawItem(_gui, "StartRenaming");
 		commandMenu.DrawItem(_gui, "DuplicateEntity");
 		commandMenu.DrawItem(_gui, "DeleteEntity");

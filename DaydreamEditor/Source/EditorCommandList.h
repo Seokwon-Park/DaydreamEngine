@@ -14,6 +14,7 @@ namespace Daydream
 	enum class ParameterType
 	{
 		Entity,   // EntityId를 쓴 글자. "5f0c1d9ab37e4821"
+		Entities, // Entity 하나이거나, 비어 있지 않은 목록
 		Asset,    // AssetHandle을 쓴 글자
 		String,
 		Bool,
@@ -46,6 +47,7 @@ namespace Daydream
 
 		// 부르기 전에 종류를 검사하므로 그대로 써도 된다. 적지 않은 인자면 null, 빈 글자, false, 0이다
 		EntityId GetEntity(StringView _name) const;
+		Array<EntityId> GetEntities(StringView _name) const;   // 하나만 주었으면 하나가 든 것. 적지 않았으면 비어 있다
 		AssetHandle GetAsset(StringView _name) const;
 		const String& GetString(StringView _name) const { return arguments.Find(_name).AsString(); }
 		bool GetBool(StringView _name) const { return arguments.Find(_name).AsBool(); }

@@ -155,6 +155,10 @@ namespace Daydream
 		}
 
 		const Reverie::ScrollScope list(_gui, "Fields", { .gap = RowGap });
+		if (const UInt32 count = static_cast<UInt32>(workspace.GetSelectedEntities().Size()); count > 1)
+		{
+			Reverie::TextWrapped(_gui, ToStdView(ToString(count) + " entities are selected. Only this one is shown and changed."), _gui.GetTheme().textDim);
+		}
 		if (workspace.IsPlaying()) Reverie::Text(_gui, "Playing. Stop to change values.", _gui.GetTheme().textDim);
 		_gui.PushId(selectedId.value);   // 치던 글자가 다른 엔티티로 넘어가지 않는다
 		(void)DrawNameField(_gui, "Name", workspace, selectedId);

@@ -10,7 +10,7 @@ namespace Daydream
 		DAYDREAM_ASSERT(currentEdit == nullptr, "The scene is being edited!");
 		play.Reset();
 		scene = Move(_scene);
-		selection = {};
+		Select({});
 		records.Clear();
 		position = 0;
 		isMerging = false;
@@ -27,7 +27,7 @@ namespace Daydream
 	void Workspace::Stop()
 	{
 		play.Reset();
-		Select(selection);   // 플레이 중에 만든 엔티티였을 수 있다
+		SelectEntities(selection);   // 플레이 중에 만든 엔티티였을 수 있다
 	}
 
 	bool Workspace::CanEdit(String& _outError) const
@@ -39,7 +39,29 @@ namespace Daydream
 
 	void Workspace::Select(EntityId _entity)
 	{
-		selection = FindEntity(GetShownScene(), _entity).IsNull() ? EntityId{} : _entity;
+		SelectEntities({ _entity });
+	}
+
+	void Workspace::SelectEntities(Array<EntityId> _entities)
+	{
+		selection.Clear();
+		selectedIds.Clear();
+		for (UInt32 i = static_cast<UInt32>(_entities.Size()); i-- > 0;)
+		{
+			const EntityId id = _entities[i];
+			if (selectedIds.Contains(id) || FindEntity(GetShownScene(), id).IsNull()) continue;
+			selectedIds.Add(id);
+			selection.Add(id);
+		}
+		for (UInt32 i = 0, j = static_cast<UInt32>(selection.Size()); i + 1 < j; i++) DreamTL::Swap(selection[i], selection[--j]);   // 뒤에서부터 모았다
+	}
+
+	void Workspace::ToggleSelection(EntityId _entity)
+	{
+		Array<EntityId> entities = selection;
+		if (IsSelected(_entity)) entities.RemoveAt(entities.Find(_entity));
+		else entities.Add(_entity);
+		SelectEntities(Move(entities));
 	}
 
 	bool Workspace::Undo()
@@ -50,7 +72,7 @@ namespace Daydream
 
 		const Record& record = records[--position];
 		Restore(record.changes, &EntityChange::before);
-		Select(record.selectionBefore);
+		SelectEntities(record.selectionBefore);
 		return true;
 	}
 
@@ -62,7 +84,7 @@ namespace Daydream
 
 		const Record& record = records[position++];
 		Restore(record.changes, &EntityChange::after);
-		Select(record.selectionAfter);
+		SelectEntities(record.selectionAfter);
 		return true;
 	}
 
@@ -153,7 +175,7 @@ namespace Daydream
 	void Workspace::AddRecord(Record _record)
 	{
 		for (EntityChange& change : _record.changes) change.after = GetState(change.id);
-		Select(selection);   // 선택한 엔티티를 지웠을 수 있다
+		SelectEntities(selection);   // 선택한 엔티티를 지웠을 수 있다
 		_record.selectionAfter = selection;
 
 		if (IsSame(_record.changes)) return;

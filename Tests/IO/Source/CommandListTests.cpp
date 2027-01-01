@@ -204,6 +204,64 @@ TEST(SceneCommands, Edit)
 	test.CheckFails("there is no entity " + parent, "Select", Parse(("{ \"entity\": \"" + parent + "\" }").CStr()));
 }
 
+// "entity"에 목록을 주면 여러 개를 한 번에 한다
+TEST(SceneCommands, Several)
+{
+	Fixture test;
+	const String a = test.Create("A"), b = test.Create("B"), target = test.Create("Target");
+	const auto list = [](const String& _first, const String& _second)
+		{
+			DataValue arguments;
+			DataValue entities = DataValue::MakeList();
+			entities.Add(_first);
+			entities.Add(_second);
+			arguments.Set("entity", Move(entities));
+			return arguments;
+		};
+
+	CHECK(test.Run("Select", list(a, b)));
+	CHECK(test.workspace.GetSelectedEntities().Size() == 2u);
+	CHECK(test.workspace.GetSelection().ToString() == b);
+	CHECK(test.Run("GetScene"));
+	CHECK(test.result.Find("selection") == list(a, b).Find("entity"));
+	test.CheckFails("there is no entity 0000000000000099", "Select", list(a, "0000000000000099"));
+	CHECK(test.workspace.GetSelectedEntities().Size() == 2u);
+
+	DataValue arguments = list(a, b);
+	arguments.Set("parent", target);
+	CHECK(test.Run("SetParent", arguments));
+	CHECK(test.RunOn(a, "GetEntity"));
+	CHECK(test.result.Find("parent").AsString() == target);
+
+	CHECK(test.Run("DuplicateEntity", list(a, b)));
+	const DataValue copies = test.result.Find("entities");
+	CHECK(copies.GetSize() == 2u);
+	CHECK(!test.result.Contains("entity"));
+	DataValue copied;
+	copied.Set("entity", copies);
+	CHECK(test.Run("DeleteEntity", copied));
+	CHECK(test.workspace.GetUndoName() == "Delete 2 Entities");
+	CHECK(test.Run("Undo"));
+	CHECK(test.workspace.GetSelectedEntities().Size() == 2u);
+
+	const StringView mistake = "the argument entity of Select must be the ID of an entity, like \"5f0c1d9ab37e4821\", or a list of them";
+	for (const char* json : { R"({ "entity": [] })", R"({ "entity": ["Sun"] })", R"({ "entity": "Sun" })", R"({ "entity": null })" })
+	{
+		test.CheckFails(mistake, "Select", Parse(json));
+	}
+
+	// 목록 안에서도 "as"로 붙인 이름을 쓴다
+	const char* group = R"({ "name": "Boxes", "commands": [
+		{ "do": "CreateEntity", "name": "X", "as": "x" }, { "do": "CreateEntity", "name": "Y", "as": "y" },
+		{ "do": "CreateEntity", "name": "Z", "as": "z" }, { "do": "SetParent", "entity": ["@x", "@y"], "parent": "@z" }] })";
+	CHECK(test.Run("Group", Parse(group)));
+	const EntityId z = test.workspace.GetSelection();
+	const Scene& scene = test.workspace.GetScene();
+	CHECK(scene.store.Find<HierarchyComponent>(FindEntity(scene, z))->children.Size() == 2u);
+	test.CheckFails("command 1 (DeleteEntity): there is no @q. Name the entity with \"as\" in the command that creates it", "Group",
+		Parse(R"({ "name": "Bad", "commands": [{ "do": "DeleteEntity", "entity": ["@q"] }] })"));
+}
+
 // 이어서 부르면 합쳐지는 편집도 명령으로 부르면 하나씩 되돌아간다
 TEST(SceneCommands, Undo)
 {

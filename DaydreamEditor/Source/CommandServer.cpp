@@ -74,10 +74,10 @@ namespace Daydream
 				if (_person.isHolding) return;
 			}
 
-			const EntityId selection = workspace.GetSelection();
+			const Array<EntityId> selection = workspace.GetSelectedEntities();
 			_client.isStarted = true;
 			const bool isDone = _client.runner.Run(commands, _client.step, _frame);
-			if (_client.step.command != "Select") workspace.Select(selection);   // 명령이 만든 것 대신 사람이 고른 것을 둔다
+			if (_client.step.command != "Select") workspace.SelectEntities(selection);   // 명령이 만든 것 대신 사람이 고른 것을 둔다
 			if (!isDone) continue;
 
 			_client.hasStep = false;

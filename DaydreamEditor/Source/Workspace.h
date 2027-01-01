@@ -54,8 +54,13 @@ namespace Daydream
 		void SetSceneName(const String& _name) { scene.name = _name; }
 		void UpdateWorldTransforms() { Daydream::UpdateWorldTransforms(scene); }   // 매 프레임 그리기 전에 부른다
 
-		EntityId GetSelection() const { return selection; }   // 없으면 null
-		void Select(EntityId _entity);                        // 보이는 씬에 없는 엔티티면 선택이 없어진다. 기록하지 않는다
+		// 여러 개를 고를 수 있고 마지막 것이 기준이다. 속성과 기즈모는 기준 하나만 보여 준다. 선택을 바꾸는 것은 기록하지 않는다
+		EntityId GetSelection() const { return selection.IsEmpty() ? EntityId{} : selection.Last(); }   // 기준. 없으면 null
+		const Array<EntityId>& GetSelectedEntities() const { return selection; }
+		bool IsSelected(EntityId _entity) const { return selectedIds.Contains(_entity); }
+		void Select(EntityId _entity);                     // 이것만 고른다. 보이는 씬에 없는 엔티티면 선택이 없어진다
+		void SelectEntities(Array<EntityId> _entities);    // 보이는 씬에 없는 것은 빠진다. 같은 것이 여러 번 있으면 마지막 자리에만 남는다
+		void ToggleSelection(EntityId _entity);            // 넣거나 뺀다. 넣으면 기준이 된다
 
 		bool CanUndo() const { return position > 0; }
 		bool CanRedo() const { return position < records.Size(); }
@@ -80,8 +85,8 @@ namespace Daydream
 			String name;
 			String mergeKey;
 			Array<EntityChange> changes;
-			EntityId selectionBefore;
-			EntityId selectionAfter;
+			Array<EntityId> selectionBefore;
+			Array<EntityId> selectionAfter;
 		};
 
 		static bool IsSame(const Array<EntityChange>& _changes);
@@ -93,7 +98,8 @@ namespace Daydream
 		const UpdateList& updates;
 		Scene scene;
 		UniquePtr<PlaySession> play;     // 플레이하는 동안만 있다
-		EntityId selection;
+		Array<EntityId> selection;
+		HashSet<EntityId> selectedIds;   // selection에 있는 것
 
 		Array<Record> records;
 		UInt32 position = 0;             // 이 앞의 기록은 되돌릴 수 있고, 여기부터는 다시 실행할 수 있다

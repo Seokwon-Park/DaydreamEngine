@@ -22,6 +22,37 @@ namespace Daydream
 			return entity;
 		}
 
+		void AddTopmost(const Scene& _scene, const Array<Entity>& _siblings, const HashSet<EntityId>& _ids, Array<Entity>& _result)
+		{
+			for (Entity entity : _siblings)
+			{
+				if (_ids.Contains(GetId(_scene, entity))) _result.Add(entity);
+				else AddTopmost(_scene, _scene.store.Find<HierarchyComponent>(entity)->children, _ids, _result);
+			}
+		}
+
+		// 고칠 엔티티들을 목록에 보이는 순서로 찾는다. 부모도 들어 있는 것은 뺀다.
+		// 하나라도 없거나 지금 고칠 수 없으면 비어 있는 것을 돌려주고 이유를 쓴다
+		Array<Entity> FindTopmostToEdit(const Workspace& _workspace, const Array<EntityId>& _entities, String& _outError)
+		{
+			if (_entities.IsEmpty()) Fail(_outError, "there are no entities to change");
+			HashSet<EntityId> ids;
+			for (EntityId id : _entities)
+			{
+				if (FindToEdit(_workspace, id, _outError).IsNull()) return {};
+				ids.Add(id);
+			}
+			Array<Entity> result;
+			AddTopmost(_workspace.GetScene(), _workspace.GetScene().rootEntities, ids, result);
+			return result;
+		}
+
+		// 실행 취소에 보이는 이름. "Delete Entity", "Delete 3 Entities"
+		String MakeEditName(StringView _verb, const Array<Entity>& _entities)
+		{
+			return String(_verb) + (_entities.Size() == 1 ? String(" Entity") : " " + ToString(_entities.Size()) + " Entities");
+		}
+
 		const ComponentType* FindType(const Workspace& _workspace, StringView _name, String& _outError)
 		{
 			const ComponentType* type = _workspace.GetComponents().Find(_name);
@@ -126,45 +157,68 @@ namespace Daydream
 
 	bool DeleteEntity(Workspace& _workspace, EntityId _entity, String& _outError)
 	{
-		const Entity entity = FindToEdit(_workspace, _entity, _outError);
-		if (entity.IsNull()) return false;
+		return DeleteEntities(_workspace, { _entity }, _outError);
+	}
 
-		SceneEdit edit(_workspace, "Delete Entity");
-		edit.Destroy(entity);
+	bool DeleteEntities(Workspace& _workspace, const Array<EntityId>& _entities, String& _outError)
+	{
+		const Array<Entity> entities = FindTopmostToEdit(_workspace, _entities, _outError);
+		if (entities.IsEmpty()) return false;
+
+		SceneEdit edit(_workspace, MakeEditName("Delete", entities));
+		for (Entity entity : entities) edit.Destroy(entity);
 		edit.Finish();
 		return true;
 	}
 
 	EntityId DuplicateEntity(Workspace& _workspace, EntityId _entity, String& _outError)
 	{
-		const Entity entity = FindToEdit(_workspace, _entity, _outError);
-		if (entity.IsNull()) return {};
+		const Array<EntityId> copies = DuplicateEntities(_workspace, { _entity }, _outError);
+		return copies.IsEmpty() ? EntityId{} : copies[0];
+	}
+
+	Array<EntityId> DuplicateEntities(Workspace& _workspace, const Array<EntityId>& _entities, String& _outError)
+	{
+		const Array<Entity> entities = FindTopmostToEdit(_workspace, _entities, _outError);
+		if (entities.IsEmpty()) return {};
 
 		const Scene& scene = _workspace.GetScene();
-		const String name = MakeCopyName(scene, entity);
-		SceneEdit edit(_workspace, "Duplicate Entity");
-		const Entity copy = CopyEntity(edit, _workspace, entity, GetParent(scene, entity), _outError);
-		if (copy.IsNull()) return {};
+		Array<EntityId> copies;
+		SceneEdit edit(_workspace, MakeEditName("Duplicate", entities));
+		for (Entity entity : entities)
+		{
+			const String name = MakeCopyName(scene, entity);
+			const Entity copy = CopyEntity(edit, _workspace, entity, GetParent(scene, entity), _outError);
+			if (copy.IsNull()) return {};
 
-		Scene& changedScene = edit.Change(copy);
-		if (!name.IsEmpty()) changedScene.store.Set(copy, NameComponent{ name });
-		SetParent(changedScene, copy, GetParent(scene, entity), GetSiblingIndex(scene, entity) + 1);
-		const EntityId id = GetId(scene, copy);
-		_workspace.Select(id);
+			Scene& changedScene = edit.Change(copy);
+			if (!name.IsEmpty()) changedScene.store.Set(copy, NameComponent{ name });
+			SetParent(changedScene, copy, GetParent(scene, entity), GetSiblingIndex(scene, entity) + 1);
+			copies.Add(GetId(scene, copy));
+		}
+		_workspace.SelectEntities(copies);
 		edit.Finish();
-		return id;
+		return copies;
 	}
 
 	bool SetParent(Workspace& _workspace, EntityId _entity, EntityId _parent, String& _outError)
 	{
-		const Entity entity = FindToEdit(_workspace, _entity, _outError);
-		if (entity.IsNull()) return false;
+		return SetParents(_workspace, { _entity }, _parent, _outError);
+	}
+
+	bool SetParents(Workspace& _workspace, const Array<EntityId>& _entities, EntityId _parent, String& _outError)
+	{
+		const Array<Entity> entities = FindTopmostToEdit(_workspace, _entities, _outError);
+		if (entities.IsEmpty()) return false;
 		const Entity parent = _parent.IsNull() ? Entity{} : FindToEdit(_workspace, _parent, _outError);
 		if (parent.IsNull() && !_parent.IsNull()) return false;
-		if (IsInside(_workspace.GetScene(), parent, entity)) return Fail(_outError, "an entity cannot be moved into itself or its children");
+		for (Entity entity : entities)
+		{
+			if (IsInside(_workspace.GetScene(), parent, entity)) return Fail(_outError, "an entity cannot be moved into itself or its children");
+		}
 
 		SceneEdit edit(_workspace, "Change Parent");
-		SetParent(edit.Change(entity), entity, parent);
+		for (Entity entity : entities) SetParent(edit.Change(entity), entity, parent);
 		edit.Finish();
 		return true;
 	}

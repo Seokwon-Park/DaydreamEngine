@@ -7,21 +7,44 @@ namespace Daydream
 {
 	namespace
 	{
+		// "@box"면 ID로 바꾼다. 그런 이름이 없으면 이유를 쓰고 false를 돌려준다
+		bool ReplaceName(const EntityNames& _names, DataValue& _value, String& _outError)
+		{
+			const String text = _value.AsString();
+			if (!text.StartsWith("@")) return true;
+
+			const String* id = _names.Find(text.Substring(1));
+			if (id == nullptr)
+			{
+				_outError = "there is no " + text + ". Name the entity with \"as\" in the command that creates it";
+				return false;
+			}
+			_value = *id;
+			return true;
+		}
+
 		// 엔티티를 받는 인자의 "@box"를 ID로 바꾼다. 다른 인자의 글자는 그대로 둔다
 		bool ReplaceNames(const EditorCommand& _command, const EntityNames& _names, CommandCall& _call)
 		{
 			for (const CommandParameter& parameter : _command.parameters)
 			{
-				const String text = _call.arguments.Find(parameter.name).AsString();
-				if (parameter.type != ParameterType::Entity || !text.StartsWith("@")) continue;
+				const bool isEntity = parameter.type == ParameterType::Entity || parameter.type == ParameterType::Entities;
+				if (!isEntity || !_call.arguments.Contains(parameter.name)) continue;
 
-				const String* id = _names.Find(text.Substring(1));
-				if (id == nullptr)
+				DataValue value = _call.arguments.Find(parameter.name);
+				if (parameter.type == ParameterType::Entities && value.GetType() == DataValue::Type::List)
 				{
-					_call.error = "there is no " + text + ". Name the entity with \"as\" in the command that creates it";
-					return false;
+					DataValue list = DataValue::MakeList();
+					for (UInt32 i = 0; i < value.GetSize(); i++)
+					{
+						DataValue item = value.At(i);
+						if (!ReplaceName(_names, item, _call.error)) return false;
+						list.Add(Move(item));
+					}
+					value = Move(list);
 				}
-				_call.arguments.Set(parameter.name, *id);
+				else if (!ReplaceName(_names, value, _call.error)) return false;
+				_call.arguments.Set(parameter.name, Move(value));
 			}
 			return true;
 		}

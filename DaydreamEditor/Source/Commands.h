@@ -22,6 +22,13 @@ namespace Daydream
 	// 자식까지 복사해서 바로 다음 형제로 두고 선택한다. "Box"를 복사하면 "Box 2"가 된다. 실패하면 null
 	EntityId DuplicateEntity(Workspace& _workspace, EntityId _entity, String& _outError);
 
+	// 여러 엔티티에 한 번에 한다. 기록도 하나다. 부모도 들어 있는 엔티티는 부모를 따라가므로 따로 하지 않는다
+	bool DeleteEntities(Workspace& _workspace, const Array<EntityId>& _entities, String& _outError);
+	// 복사한 것들을 목록에 보이는 순서로 돌려주고 모두 선택한다. 실패하면 비어 있다
+	Array<EntityId> DuplicateEntities(Workspace& _workspace, const Array<EntityId>& _entities, String& _outError);
+	// 목록에 보이는 순서대로 새 부모의 끝에 놓인다
+	bool SetParents(Workspace& _workspace, const Array<EntityId>& _entities, EntityId _parent, String& _outError);
+
 	// 새 부모의 마지막 자식이 된다. _parent가 null이면 맨 위로 옮긴다
 	bool SetParent(Workspace& _workspace, EntityId _entity, EntityId _parent, String& _outError);
 	// 비어 있으면 이름을 없앤다. 이어서 부르면 Workspace::EndMerging까지 기록 하나로 합친다

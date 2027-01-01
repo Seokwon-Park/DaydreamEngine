@@ -293,6 +293,67 @@ TEST(Commands, Duplicate)
 	test.CheckFails("there is no entity 0000000000000099", [&] { return !DuplicateEntity(test.workspace, Missing, test.error).IsNull(); });
 }
 
+// 여러 개를 한 번에 해도 기록은 하나이고, 취소하면 선택까지 돌아온다
+TEST(Commands, DeleteSeveral)
+{
+	Fixture test;
+	const EntityId a = test.Create("A"), b = test.Create("B"), child = test.Create("Child", a), c = test.Create("C");
+	test.workspace.SelectEntities({ c, child, a });
+	const Array<EntityId> selection = test.workspace.GetSelectedEntities();
+	const DataValue before = test.Write();
+
+	CHECK(DeleteEntities(test.workspace, selection, test.error));
+	CHECK(test.GetScene().store.GetAliveCount() == 1u);
+	CHECK(!test.Find(b).IsNull());
+	CHECK(test.workspace.GetSelectedEntities().IsEmpty());
+	test.CheckUndo(before, "Delete 2 Entities");   // 자식은 부모와 함께 센다
+	CHECK(test.workspace.Undo());
+	CHECK(test.workspace.GetSelectedEntities() == selection);
+
+	test.CheckFails("there is no entity 0000000000000099", [&] { return DeleteEntities(test.workspace, { a, Missing }, test.error); });
+	test.CheckFails("there are no entities to change", [&] { return DeleteEntities(test.workspace, {}, test.error); });
+	CHECK(DeleteEntities(test.workspace, { a, child }, test.error));
+	CHECK(test.workspace.GetUndoName() == "Delete Entity");
+}
+
+TEST(Commands, DuplicateSeveral)
+{
+	Fixture test;
+	const EntityId a = test.Create("A"), child = test.Create("Child", a), b = test.Create("B");
+	const DataValue before = test.Write();
+	const Array<EntityId> copies = DuplicateEntities(test.workspace, { b, child, a }, test.error);
+	CHECK(copies.Size() == 2u);
+	test.CheckUndo(before, "Duplicate 2 Entities");
+	CHECK(test.workspace.GetSelectedEntities() == copies);
+
+	// 각각 원래 것의 바로 다음에 놓인다
+	const Array<Entity>& roots = test.GetScene().rootEntities;
+	CHECK(roots.Size() == 4u);
+	CHECK(roots[0] == test.Find(a) && roots[1] == test.Find(copies[0]));
+	CHECK(roots[2] == test.Find(b) && roots[3] == test.Find(copies[1]));
+	CHECK(test.Get<HierarchyComponent>(copies[0])->children.Size() == 1u);
+	CHECK(test.Get<HierarchyComponent>(a)->children.Size() == 1u);
+
+	test.CheckFails("there is no entity 0000000000000099", [&] { return !DuplicateEntities(test.workspace, { a, Missing }, test.error).IsEmpty(); });
+}
+
+TEST(Commands, SetParentOfSeveral)
+{
+	Fixture test;
+	const EntityId a = test.Create("A"), child = test.Create("Child", a), b = test.Create("B"), target = test.Create("Target");
+	const DataValue before = test.Write();
+	CHECK(SetParents(test.workspace, { b, child, a }, target, test.error));
+	const Array<Entity>& children = test.Get<HierarchyComponent>(target)->children;
+	CHECK(children.Size() == 2u);
+	CHECK(children[0] == test.Find(a) && children[1] == test.Find(b));   // 고른 순서가 아니라 목록의 순서다
+	CHECK(GetParent(test.GetScene(), test.Find(child)) == test.Find(a));
+	test.CheckUndo(before, "Change Parent");
+
+	// 하나라도 옮길 수 없으면 아무것도 옮기지 않는다
+	test.CheckFails("an entity cannot be moved into itself or its children", [&] { return SetParents(test.workspace, { b, a }, child, test.error); });
+	test.CheckFails("there is no entity 0000000000000099", [&] { return SetParents(test.workspace, { b, Missing }, {}, test.error); });
+}
+
 TEST(Commands, DuplicateNames)
 {
 	const struct { const char* name; const char* sibling; const char* expected; } cases[] =
