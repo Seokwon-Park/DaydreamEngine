@@ -1,13 +1,6 @@
 #include "DaydreamPCH.h"
 #include "Unicode.h"
 
-#if defined(_WIN32)
-	#ifndef NOMINMAX
-		#define NOMINMAX
-	#endif
-	#include <Windows.h>
-#endif
-
 namespace Daydream
 {
 	namespace
@@ -111,21 +104,6 @@ namespace Daydream
 			if (!isValid) return false;
 		}
 		return true;
-	}
-
-	String SystemEncodingToString([[maybe_unused]] StringView _text)
-	{
-#if defined(_WIN32)
-		const int size = static_cast<int>(_text.Size());
-		const int length = MultiByteToWideChar(CP_ACP, MB_ERR_INVALID_CHARS, _text.Data(), size, nullptr, 0);
-		if (length <= 0) return String();
-
-		WideString wide(static_cast<UInt32>(length));
-		MultiByteToWideChar(CP_ACP, MB_ERR_INVALID_CHARS, _text.Data(), size, wide.Data(), length);
-		return WideToString(wide.CStr(), wide.Size());
-#else
-		return String();
-#endif
 	}
 
 	String WideToString(const wchar_t* _text, size_t _length)

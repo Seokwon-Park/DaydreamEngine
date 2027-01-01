@@ -154,6 +154,7 @@
     <ClInclude Include="Source\Daydream\Asset\MaterialFile.h" />
     <ClInclude Include="Source\Daydream\Core\Assert.h" />
     <ClInclude Include="Source\Daydream\Core\ConsoleLogSink.h" />
+    <ClInclude Include="Source\Daydream\Core\ConsoleMode.h" />
     <ClInclude Include="Source\Daydream\Core\Core.h" />
     <ClInclude Include="Source\Daydream\Core\CrashHandler.h" />
     <ClInclude Include="Source\Daydream\Core\Engine.h" />
@@ -547,19 +548,23 @@
     </ClCompile>
     <ClCompile Include="Source\Platform\Liminal\LiminalWindow.cpp" />
     <ClCompile Include="Source\Platform\OSPosix\PosixConditionVariable.cpp" />
+    <ClCompile Include="Source\Platform\OSPosix\PosixConsoleMode.cpp" />
     <ClCompile Include="Source\Platform\OSPosix\PosixCrashHandler.cpp" />
     <ClCompile Include="Source\Platform\OSPosix\PosixFileSystem.cpp" />
     <ClCompile Include="Source\Platform\OSPosix\PosixLocalConnection.cpp" />
     <ClCompile Include="Source\Platform\OSPosix\PosixMutex.cpp" />
     <ClCompile Include="Source\Platform\OSPosix\PosixThread.cpp" />
+    <ClCompile Include="Source\Platform\OSPosix\PosixUnicode.cpp" />
     <ClCompile Include="Source\Platform\OSWindows\WGLContext.cpp" />
     <ClCompile Include="Source\Platform\OSWindows\WindowsConditionVariable.cpp" />
+    <ClCompile Include="Source\Platform\OSWindows\WindowsConsoleMode.cpp" />
     <ClCompile Include="Source\Platform\OSWindows\WindowsCrashHandler.cpp" />
     <ClCompile Include="Source\Platform\OSWindows\WindowsFileSystem.cpp" />
     <ClCompile Include="Source\Platform\OSWindows\WindowsLocalConnection.cpp" />
     <ClCompile Include="Source\Platform\OSWindows\WindowsMutex.cpp" />
     <ClCompile Include="Source\Platform\OSWindows\WindowsPlatform.cpp" />
     <ClCompile Include="Source\Platform\OSWindows\WindowsThread.cpp" />
+    <ClCompile Include="Source\Platform\OSWindows\WindowsUnicode.cpp" />
     <ClCompile Include="Vendor\D3D12MemoryAllocator\D3D12MemAlloc.cpp" />
     <ClCompile Include="Vendor\VulkanMemoryAllocator\vk_mem_alloc.cpp" />
     <ClCompile Include="Vendor\stb\stb_image.cpp" />

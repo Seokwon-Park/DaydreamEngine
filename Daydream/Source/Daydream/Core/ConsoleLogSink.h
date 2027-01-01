@@ -2,6 +2,7 @@
 
 #include <cstdio>
 
+#include "ConsoleMode.h"
 #include "Logger.h"
 
 namespace Daydream
@@ -12,15 +13,11 @@ namespace Daydream
 	{
 	public:
 		explicit ConsoleLogSink(std::FILE* _stream);
-		virtual ~ConsoleLogSink() override;
 
 		virtual void Write(const LogRecord& _record) override;
 	private:
 		std::FILE* stream;
-		void* console = nullptr; // 콘솔로 나가지 않으면 nullptr
-		unsigned long oldMode = 0;
-		unsigned int oldCodePage = 0;
-		bool useColor = false;
+		ConsoleMode mode;
 
 		DreamTL::String line; // 메모리를 다시 쓰려고 남겨 둔다
 	};

@@ -273,6 +273,9 @@
     <ClInclude Include="Source\Daydream\Core\ConsoleLogSink.h">
       <Filter>Source\Daydream\Core</Filter>
     </ClInclude>
+    <ClInclude Include="Source\Daydream\Core\ConsoleMode.h">
+      <Filter>Source\Daydream\Core</Filter>
+    </ClInclude>
     <ClInclude Include="Source\Daydream\Core\Core.h">
       <Filter>Source\Daydream\Core</Filter>
     </ClInclude>
@@ -1442,6 +1445,9 @@
     <ClCompile Include="Source\Platform\OSPosix\PosixConditionVariable.cpp">
       <Filter>Source\Platform\OSPosix</Filter>
     </ClCompile>
+    <ClCompile Include="Source\Platform\OSPosix\PosixConsoleMode.cpp">
+      <Filter>Source\Platform\OSPosix</Filter>
+    </ClCompile>
     <ClCompile Include="Source\Platform\OSPosix\PosixCrashHandler.cpp">
       <Filter>Source\Platform\OSPosix</Filter>
     </ClCompile>
@@ -1457,10 +1463,16 @@
     <ClCompile Include="Source\Platform\OSPosix\PosixThread.cpp">
       <Filter>Source\Platform\OSPosix</Filter>
     </ClCompile>
+    <ClCompile Include="Source\Platform\OSPosix\PosixUnicode.cpp">
+      <Filter>Source\Platform\OSPosix</Filter>
+    </ClCompile>
     <ClCompile Include="Source\Platform\OSWindows\WGLContext.cpp">
       <Filter>Source\Platform\OSWindows</Filter>
     </ClCompile>
     <ClCompile Include="Source\Platform\OSWindows\WindowsConditionVariable.cpp">
+      <Filter>Source\Platform\OSWindows</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Platform\OSWindows\WindowsConsoleMode.cpp">
       <Filter>Source\Platform\OSWindows</Filter>
     </ClCompile>
     <ClCompile Include="Source\Platform\OSWindows\WindowsCrashHandler.cpp">
@@ -1479,6 +1491,9 @@
       <Filter>Source\Platform\OSWindows</Filter>
     </ClCompile>
     <ClCompile Include="Source\Platform\OSWindows\WindowsThread.cpp">
+      <Filter>Source\Platform\OSWindows</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Platform\OSWindows\WindowsUnicode.cpp">
       <Filter>Source\Platform\OSWindows</Filter>
     </ClCompile>
     <ClCompile Include="Vendor\D3D12MemoryAllocator\D3D12MemAlloc.cpp">
