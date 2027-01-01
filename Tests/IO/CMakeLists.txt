@@ -20,6 +20,7 @@ add_executable(IOTests
 	Source/FileListTests.cpp
 	Source/ProjectTests.cpp
 	Source/RecentProjectsTests.cpp
+	Source/EditorThemeTests.cpp
 	Source/EngineFolderTests.cpp
 	Source/PngTests.cpp
 	Source/ImageLoaderTests.cpp
@@ -27,6 +28,7 @@ add_executable(IOTests
 	Source/RemoteTests.cpp
 	Source/McpServerTests.cpp
 	${DREAMTL}/Tests/Source/main.cpp
+	${ROOT}/DaydreamEditor/Source/EditorTheme.cpp
 	${ROOT}/DaydreamEditor/Source/FileList.cpp
 	${ROOT}/DaydreamEditor/Source/NewProject.cpp
 	${ROOT}/DaydreamEditor/Source/RecentProjects.cpp
@@ -148,6 +150,7 @@ file(GLOB REVERIEGUI_SOURCES ${REVERIEGUI}/Source/*.cpp)
 add_library(ReverieGUI STATIC ${REVERIEGUI_SOURCES})
 target_compile_features(ReverieGUI PUBLIC cxx_std_20)
 target_include_directories(ReverieGUI SYSTEM PUBLIC ${REVERIEGUI}/Include ${ROOT}/Daydream/Vendor/DaydreamMath PRIVATE ${REVERIEGUI}/Vendor)
+target_link_libraries(IOTests PRIVATE ReverieGUI)   # 에디터의 테마
 add_executable(TitleBarTests
 	Source/TitleBarTests.cpp
 	${DREAMTL}/Tests/Source/main.cpp

@@ -175,6 +175,14 @@ namespace Daydream
 			.Label("Settings")
 			.CheckedIf([this] { return isSettingsOpen; })
 			.Description("Show or hide the Settings window with the speed of the camera.");
+		commands.Add("ShowStyle", [this] { isStyleOpen = !isStyleOpen; })
+			.Label("Style")
+			.CheckedIf([this] { return isStyleOpen; })
+			.Description("Show or hide the Style window with the colors and sizes of the editor.");
+		commands.Add("ToggleLightTheme", [this] { theme.isLight = !theme.isLight; })
+			.Label("Light Theme")
+			.CheckedIf([this] { return theme.isLight; })
+			.Description("Switch between the dark and the light theme of the editor.");
 		commands.Add("ShowGrid", [this] { isGridVisible = !isGridVisible; })
 			.Label("Grid")
 			.CheckedIf([this] { return isGridVisible; })

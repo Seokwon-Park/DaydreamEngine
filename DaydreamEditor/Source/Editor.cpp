@@ -16,8 +16,8 @@ namespace Daydream
 		constexpr Float32 SaveInterval = 1.0f;   // 초. 에디터가 갑자기 꺼져도 배치가 남도록 끌 때만이 아니라 중간에도 저장한다
 	}
 
-	Editor::Editor(Engine& _engine, ConsolePanel& _consolePanel, const ComponentList& _components, const UpdateList& _updates, const EditorSettings& _settings, bool _keepsSettings)
-		: window(_engine.GetWindow()), renderer(_engine.GetRenderer()), assetManager(_engine.GetAssetManager()), input(_engine.GetWindow()), gui(_engine.GetGuiContext()), consolePanel(_consolePanel), requestExit([&_engine]() { _engine.RequestExit(); }), keepsSettings(_keepsSettings), savedSettings(_settings), startCamera(_settings.camera), workspace(_components, _updates)
+	Editor::Editor(Engine& _engine, ConsolePanel& _consolePanel, const ComponentList& _components, const UpdateList& _updates, const EditorSettings& _settings, const EditorTheme& _theme, bool _keepsSettings)
+		: window(_engine.GetWindow()), renderer(_engine.GetRenderer()), assetManager(_engine.GetAssetManager()), input(_engine.GetWindow()), gui(_engine.GetGuiContext()), consolePanel(_consolePanel), requestExit([&_engine]() { _engine.RequestExit(); }), keepsSettings(_keepsSettings), savedSettings(_settings), theme(_theme), savedTheme(_theme), startCamera(_settings.camera), workspace(_components, _updates)
 	{
 		editorCamera = MakeUnique<EditorCamera>();
 		editorCamera->LookAt({ 3.0f, 2.5f, -5.0f }, {});
@@ -125,6 +125,14 @@ namespace Daydream
 	void Editor::SaveSettingsIfChanged()
 	{
 		if (!keepsSettings) return;
+
+		if (!(theme == savedTheme))
+		{
+			String error;
+			const Path file = GetEditorThemePath();
+			if (!file.IsEmpty() && !SaveEditorTheme(file, theme, error)) DAYDREAM_WARN("Could not save the theme of the editor. {0}", error);
+			savedTheme = theme;   // 아래와 같다
+		}
 
 		EditorSettings settings = GetSettings();
 		if (settings == savedSettings) return;
@@ -287,6 +295,7 @@ namespace Daydream
 
 	void Editor::DrawGui()
 	{
+		gui.GetTheme() = theme.GetUsed();   // 그리는 동안에는 바꾸지 않는다. 스타일 창에서 고친 것은 다음 프레임부터 모든 창에 보인다
 		if (!viewportPanel->IsControllingCamera()) commandMenu.HandleShortcuts(gui);   // 카메라를 움직이는 동안 W와 E 같은 글자는 카메라의 키다
 
 		gui.BeginLayout("Main", gui.GetDisplayRect(), { .direction = Reverie::Direction::Column, .style = { .background = gui.GetTheme().background } });
@@ -303,6 +312,7 @@ namespace Daydream
 		}
 		if (isTestOpen) DrawTestWindow(gui);
 		if (isSettingsOpen) DrawSettingsWindow(gui);
+		if (isStyleOpen) DrawStyleWindow(gui);
 		fileDialog->Draw(gui);
 		dialogs.Draw(gui);
 		workspace.UpdateEditSource(GetEditingWidget(gui));
@@ -342,6 +352,8 @@ namespace Daydream
 			commandMenu.DrawItem(_gui, "Redo");
 			Reverie::Separator(_gui);
 			commandMenu.DrawItem(_gui, "ShowSettings");
+			commandMenu.DrawItem(_gui, "ShowStyle");
+			commandMenu.DrawItem(_gui, "ToggleLightTheme");
 		}
 		if (const Reverie::MenuScope menu(_gui, "Play"); menu)
 		{
@@ -377,6 +389,26 @@ namespace Daydream
 			if (Reverie::Button(_gui, "Reset")) speed = {};
 			editorCamera->SetSpeed(speed);
 		}
+	}
+
+	void Editor::DrawStyleWindow(Reverie::Context& _gui)
+	{
+		const Reverie::WindowScope window(_gui, "Style", { .rect = { 440.0f, 120.0f, 460.0f, 520.0f }, .minSize = { 340.0f, 200.0f }, .open = &isStyleOpen });
+		if (!window) return;
+
+		const Reverie::Theme defaultTheme = theme.GetDefault();
+		{
+			const Reverie::BoxScope row(_gui, { .width = Reverie::Size::Grow(), .gap = _gui.GetTheme().gap });
+			const Reverie::DisabledScope disabled(_gui, theme.GetUsed() == defaultTheme);
+			if (Reverie::Button(_gui, "Reset All", Reverie::Size::Grow())) theme.GetUsed() = defaultTheme;
+			Reverie::Tooltip(_gui, theme.isLight ? "Undo every change to the light theme. The dark theme stays as it is." : "Undo every change to the dark theme. The light theme stays as it is.");
+			if (Reverie::Button(_gui, "Copy as C++", Reverie::Size::Grow())) _gui.SetClipboardText(Reverie::WriteThemeCode(theme.GetUsed(), defaultTheme));
+			Reverie::Tooltip(_gui, "Copy the changed values as code for Reverie::Theme.");
+		}
+		(void)Reverie::InputText(_gui, "##Search", styleFilter, { .hint = "Search" });
+
+		const Reverie::ScrollScope list(_gui, "Fields", { .gap = 4.0f });
+		Reverie::ThemeEdit(_gui, theme.GetUsed(), defaultTheme, { .filter = styleFilter });
 	}
 
 	void Editor::DrawTestWindow(Reverie::Context& _gui)

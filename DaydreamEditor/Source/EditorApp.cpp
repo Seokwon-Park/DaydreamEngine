@@ -7,6 +7,7 @@
 #include "CommandScript.h"
 #include "Editor.h"
 #include "EditorSettings.h"
+#include "EditorTheme.h"
 #include "ProjectBrowser.h"
 #include "RunReport.h"
 
@@ -68,6 +69,15 @@ namespace Daydream
 			return false;
 		}
 
+		EditorTheme LoadThemeOrWarn()
+		{
+			EditorTheme theme;
+			String error;
+			const Path file = GetEditorThemePath();
+			if (!file.IsEmpty() && !LoadEditorTheme(file, theme, error)) DAYDREAM_WARN("The editor starts with the default theme. {0}", error);
+			return theme;
+		}
+
 		// 지난번에 에디터가 있던 자리. 처음 여는 프로젝트면 탐색 창이 있던 곳에서 넓힌다
 		WindowPlacement GetEditorPlacement(const DaydreamWindow& _window, const EngineOptions& _options, const EditorSettings& _settings)
 		{
@@ -125,6 +135,10 @@ namespace Daydream
 				return StartFailed;
 			}
 
+			EditorTheme theme;
+			if (keepsSettings) theme = LoadThemeOrWarn();
+			engine.GetGuiContext().GetTheme() = theme.GetUsed();   // 프로젝트 탐색 창에도 쓴다
+
 			if (asksForProject)
 			{
 				if (!ChooseProject(engine, project))
@@ -145,7 +159,7 @@ namespace Daydream
 			UpdateList updates;
 			AddEngineUpdates(updates);
 
-			Editor editor(engine, consolePanel, components, updates, settings, keepsSettings);
+			Editor editor(engine, consolePanel, components, updates, settings, theme, keepsSettings);
 			if (!editor.IsValid())
 			{
 				_report.reason = "the editor could not create what it draws the scene with";

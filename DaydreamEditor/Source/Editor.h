@@ -1,5 +1,7 @@
 #pragma once
 
+#include <string>
+
 #include <Daydream.h>
 #include "Base/Data/DataValue.h"
 #include "DialogQueue.h"
@@ -15,6 +17,7 @@
 #include "EditorPanels/RenderGraphPanel.h"
 #include "EditorCamera.h"
 #include "EditorSettings.h"
+#include "EditorTheme.h"
 #include "TitleBar.h"
 #include "Toolbar.h"
 #include "Workspace.h"
@@ -31,8 +34,8 @@ namespace Daydream
 	{
 	public:
 		// 앞의 넷은 에디터보다 오래 살아야 한다. 콘솔 패널은 엔진이 시작하면서 남기는 로그부터 모으려고 밖에서 먼저 만든다.
-		// _keepsSettings면 바뀐 설정을 파일에 저장한다
-		Editor(Engine& _engine, ConsolePanel& _consolePanel, const ComponentList& _components, const UpdateList& _updates, const EditorSettings& _settings, bool _keepsSettings);
+		// _keepsSettings면 바뀐 설정과 테마를 파일에 저장한다
+		Editor(Engine& _engine, ConsolePanel& _consolePanel, const ComponentList& _components, const UpdateList& _updates, const EditorSettings& _settings, const EditorTheme& _theme, bool _keepsSettings);
 		~Editor();
 
 		// 화면을 그리는 데 필요한 것을 만들지 못했으면 false. 그러면 지우기만 한다
@@ -86,6 +89,7 @@ namespace Daydream
 		void DrawMenuBar(Reverie::Context& _gui);
 		void DrawTestWindow(Reverie::Context& _gui);
 		void DrawSettingsWindow(Reverie::Context& _gui);
+		void DrawStyleWindow(Reverie::Context& _gui);
 
 		DaydreamWindow& window;
 		Renderer& renderer;
@@ -96,11 +100,15 @@ namespace Daydream
 		Function<void()> requestExit;   // 물을 것을 다 물은 뒤에 부른다
 
 		bool isTestOpen = true;
-		bool isSettingsOpen = false;   // 켤 때는 언제나 닫혀 있다
+		bool isSettingsOpen = false;   // 이것과 isStyleOpen은 켤 때는 언제나 닫혀 있다
+		bool isStyleOpen = false;
+		std::string styleFilter;
 		bool isGridVisible = true;
 		bool isAxisVisible = true;
 		bool keepsSettings = false;
 		EditorSettings savedSettings;       // 파일에 있는 것
+		EditorTheme theme;                  // 프레임마다 GUI에 넣는다
+		EditorTheme savedTheme;             // 파일에 있는 것
 		Optional<SavedCamera> startCamera;  // 지난번에 보던 자리. 처음 여는 씬이 그때의 씬이면 쓴다
 		Float32 timeUntilSave = 0.0f;
 		Float32 smoothedFrameTime = 0.0f;
