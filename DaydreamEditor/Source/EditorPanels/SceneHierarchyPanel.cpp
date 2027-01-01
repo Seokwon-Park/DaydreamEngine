@@ -4,6 +4,7 @@
 
 #include "NameField.h"
 #include "../Commands.h"
+#include "../InputText.h"
 
 #include "ReverieGUI/ReverieGUI.h"
 
@@ -38,7 +39,7 @@ namespace Daydream
 			return;
 		}
 
-		(void)Reverie::InputText(_gui, "##Search", searchQuery, { .hint = "Search" });
+		(void)InputText(_gui, "##Search", searchQuery, { .hint = "Search" });
 		Reverie::Tooltip(_gui, "Search for entities by name.");
 		DrawTree(_gui);
 		OpenRename(_gui);
@@ -78,7 +79,7 @@ namespace Daydream
 		if (isShowRequested || isRenameRequested) ExpandParents(_gui);
 		rows.Clear();
 		selectedRow = -1;
-		if (searchQuery.empty())
+		if (searchQuery.IsEmpty())
 		{
 			CollectRows(_gui, scene.rootEntities, 0, -1);
 		}
@@ -118,7 +119,7 @@ namespace Daydream
 	{
 		for (const Entity entity : _entities)
 		{
-			if (GetDisplayName(workspace.GetShownScene(), entity).Contains(searchQuery.c_str()))
+			if (GetDisplayName(workspace.GetShownScene(), entity).Contains(searchQuery))
 			{
 				AddRow({ entity, 0, -1, true });
 			}
@@ -236,7 +237,7 @@ namespace Daydream
 		}
 		if (selectedRow < 0)
 		{
-			searchQuery.clear();   // 찾은 것 가운데 없다. 다음 프레임에 줄이 생긴다
+			searchQuery.Clear();   // 찾은 것 가운데 없다. 다음 프레임에 줄이 생긴다
 			return;
 		}
 

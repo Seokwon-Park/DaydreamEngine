@@ -2,12 +2,6 @@
 #include "ConsoleLogSink.h"
 
 #include <ctime>
-#include <io.h>
-
-#ifndef NOMINMAX
-#define NOMINMAX
-#endif
-#include <Windows.h>
 
 namespace Daydream
 {
@@ -40,33 +34,8 @@ namespace Daydream
 	}
 
 	ConsoleLogSink::ConsoleLogSink(std::FILE* _stream)
-		: stream(_stream)
+		: stream(_stream), mode(_stream)
 	{
-		// 콘솔이 아니면 GetConsoleMode가 실패한다
-		const HANDLE handle = reinterpret_cast<HANDLE>(_get_osfhandle(_fileno(stream)));
-		DWORD mode = 0;
-		if (!GetConsoleMode(handle, &mode))
-		{
-			return;
-		}
-
-		console = handle;
-		oldMode = mode;
-		oldCodePage = GetConsoleOutputCP();
-
-		// 엔진 문자열은 UTF-8이라서 콘솔의 기본 코드 페이지로는 한글이 깨진다
-		SetConsoleOutputCP(CP_UTF8);
-		useColor = SetConsoleMode(handle, mode | ENABLE_PROCESSED_OUTPUT | ENABLE_VIRTUAL_TERMINAL_PROCESSING) != 0;
-	}
-
-	ConsoleLogSink::~ConsoleLogSink()
-	{
-		if (console != nullptr)
-		{
-			// 터미널에서 실행했으면 엔진이 끝난 뒤에도 콘솔이 남는다
-			SetConsoleMode(console, oldMode);
-			SetConsoleOutputCP(oldCodePage);
-		}
 	}
 
 	void ConsoleLogSink::Write(const LogRecord& _record)
@@ -77,14 +46,14 @@ namespace Daydream
 		localtime_s(&local, &seconds);
 
 		line.Clear();
-		if (useColor)
+		if (mode.HasColor())
 		{
 			line.Append(GetLevelColor(_record.level));
 		}
 		DreamTL::FormatTo(line, "[{:02}:{:02}:{:02}.{:03}] {:<8} {:<5} ",
 			local.tm_hour, local.tm_min, local.tm_sec, milliseconds, _record.category, GetLevelName(_record.level));
 		line.Append(_record.message);
-		if (useColor)
+		if (mode.HasColor())
 		{
 			line.Append("\x1b[0m");
 		}

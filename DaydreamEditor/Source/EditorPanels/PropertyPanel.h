@@ -1,7 +1,5 @@
 #pragma once
 
-#include <string>
-
 #include "Daydream.h"
 #include "UIPanel.h"
 #include "../Workspace.h"
@@ -37,7 +35,7 @@ namespace Daydream
 		Array<AssetMetadata> materials;
 		Array<AssetMetadata> textures;
 
-		std::string componentQuery;
+		String componentQuery;
 		const ComponentType* menuType = nullptr;   // 제목을 우클릭한 컴포넌트
 		bool shouldOpenMenu = false;
 	};

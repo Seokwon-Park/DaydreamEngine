@@ -2,6 +2,7 @@
 #include "AssetBrowserPanel.h"
 #include "NameField.h"
 #include "../Commands.h"
+#include "../InputText.h"
 
 #include "Daydream/Graphics/Resources/Material.h"
 
@@ -294,7 +295,7 @@ namespace Daydream
 		const bool isOpened = Reverie::Button(_gui, "Add Component");
 		if (isOpened)
 		{
-			componentQuery.clear();
+			componentQuery.Clear();
 			_gui.OpenPopup(_gui.GetId("Components"), _gui.GetLayoutRect(buttonId).value_or(Reverie::LayoutRect{}).rect);
 		}
 
@@ -305,10 +306,10 @@ namespace Daydream
 		{
 			_gui.SetFocus(_gui.GetId("##Search"));
 		}
-		(void)Reverie::InputText(_gui, "##Search", componentQuery, { .hint = "Search Component..." });
+		(void)InputText(_gui, "##Search", componentQuery, { .hint = "Search Component..." });
 		Reverie::Separator(_gui);
 
-		String query(componentQuery.c_str());
+		String query = componentQuery;
 		query.ToLower();
 		const auto isFound = [&query](String _name)
 			{

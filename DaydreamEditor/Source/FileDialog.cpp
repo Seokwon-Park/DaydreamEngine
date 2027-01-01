@@ -1,6 +1,7 @@
 #include "FileDialog.h"
 
 #include "EditorIcons.h"
+#include "InputText.h"
 #include "ReverieGUI/ReverieGUI.h"
 
 namespace Daydream
@@ -22,9 +23,6 @@ namespace Daydream
 			{ .name = "Size", .width = Reverie::Size::Fixed(70.0f), .align = Reverie::Align::End, .descendingFirst = true },
 		};
 		constexpr Reverie::Color ErrorColor = Reverie::Color::FromBytes(232, 108, 98);
-
-		std::string ToStd(StringView _text) { return std::string(ToStdView(_text)); }
-		StringView FromStd(const std::string& _text) { return StringView(_text.data(), static_cast<UInt32>(_text.size())); }
 
 		// "Scene (*.ddscene)"
 		String MakeFilterName(const FileFilter& _filter)
@@ -53,7 +51,7 @@ namespace Daydream
 		if (const Path home = FileSystem::GetHomeDirectory(); !home.IsEmpty()) places.Add({ "Home", home });
 		for (const Path& root : FileSystem::GetRootDirectories()) places.Add({ root.ToString(), root });
 
-		nameText = ToStd(desc.fileName);
+		nameText = desc.fileName;
 		folder = Path();
 		items.Clear();
 		if (desc.folder.IsEmpty() || !OpenFolder(desc.folder))
@@ -135,14 +133,14 @@ namespace Daydream
 			OpenFolder(Path(selected));
 			return;
 		}
-		if (const Path path = ResolveTypedPath(folder, FromStd(nameText)); !path.IsEmpty()) SubmitFile(path);
+		if (const Path path = ResolveTypedPath(folder, nameText); !path.IsEmpty()) SubmitFile(path);
 	}
 
 	void FileDialog::SubmitFile(const Path& _path)
 	{
 		if (FileSystem::IsDirectory(_path))
 		{
-			if (OpenFolder(_path)) nameText.clear();
+			if (OpenFolder(_path)) nameText.Clear();
 			return;
 		}
 
@@ -205,7 +203,7 @@ namespace Daydream
 		if (desc.kind != FileDialogKind::Folder)
 		{
 			const Reverie::BoxScope row(_gui, { .width = Reverie::Size::Grow(), .gap = _gui.GetTheme().gap });
-			if (Reverie::InputText(_gui, "File Name", nameText).changed)
+			if (InputText(_gui, "File Name", nameText).changed)
 			{
 				selected = Path();
 				error.Clear();
@@ -225,7 +223,7 @@ namespace Daydream
 			}
 			const char* label = desc.kind == FileDialogKind::Open ? "Open" : desc.kind == FileDialogKind::Save ? "Save" : "Choose";
 			{
-				const bool hasTarget = desc.kind == FileDialogKind::Folder || !selected.IsEmpty() || !ResolveTypedPath(folder, FromStd(nameText)).IsEmpty();
+				const bool hasTarget = desc.kind == FileDialogKind::Folder || !selected.IsEmpty() || !ResolveTypedPath(folder, nameText).IsEmpty();
 				const Reverie::DisabledScope disabled(_gui, !hasTarget);
 				isSubmitted = Reverie::ModalButton(_gui, label, Reverie::ModalKey::Enter);
 			}
@@ -253,11 +251,11 @@ namespace Daydream
 			if (Reverie::Button(_gui, "Up")) OpenFolder(parent);
 		}
 
-		if (!_gui.IsEditing(_gui.GetId("##Path"))) pathText = ToStd(folder.ToString());
-		if (Reverie::InputText(_gui, "##Path", pathText).submitted)
+		if (!_gui.IsEditing(_gui.GetId("##Path"))) pathText = folder.ToString();
+		if (InputText(_gui, "##Path", pathText).submitted)
 		{
 			isPathSubmitted = true;
-			if (const Path path = ResolveTypedPath(folder, FromStd(pathText)); !path.IsEmpty())
+			if (const Path path = ResolveTypedPath(folder, pathText); !path.IsEmpty())
 			{
 				// 파일의 경로를 붙여 넣었으면 그 파일을 고른 것이다
 				if (desc.kind != FileDialogKind::Folder && FileSystem::IsFile(path)) SubmitFile(path);
@@ -268,7 +266,7 @@ namespace Daydream
 		if (Reverie::Button(_gui, "New Folder"))
 		{
 			newFolderName = "New Folder";
-			for (UInt32 i = 2; FileSystem::IsExist(folder / Path(FromStd(newFolderName))); i++) newFolderName = ToStd("New Folder " + ToString(i));
+			for (UInt32 i = 2; FileSystem::IsExist(folder / Path(newFolderName)); i++) newFolderName = "New Folder " + ToString(i);
 			newFolderError.Clear();
 			newFolderIsNew = true;
 			_gui.OpenModal(_gui.GetId("NewFolder"));
@@ -332,7 +330,7 @@ namespace Daydream
 		{
 			selected = _item.path;
 			error.Clear();
-			if (!_item.isDirectory) nameText = ToStd(name);
+			if (!_item.isDirectory) nameText = name;
 		}
 
 		row.NextColumn();
@@ -353,12 +351,12 @@ namespace Daydream
 		if (!modal) return;
 
 		if (isNew) _gui.SetFocus(_gui.GetId("Name"));
-		if (Reverie::InputText(_gui, "Name", newFolderName).changed) newFolderError.Clear();
+		if (InputText(_gui, "Name", newFolderName).changed) newFolderError.Clear();
 		if (!newFolderError.IsEmpty()) Reverie::TextWrapped(_gui, ToStdView(newFolderError), ErrorColor);
 
 		const Reverie::BoxScope row(_gui, { .width = Reverie::Size::Grow(), .gap = _gui.GetTheme().gap });
 		Reverie::Spacer(_gui);
-		const String name = FromStd(newFolderName).Trim();
+		const String name = StringView(newFolderName).Trim();
 		bool isCreated = false;
 		{
 			const Reverie::DisabledScope disabled(_gui, name.IsEmpty());

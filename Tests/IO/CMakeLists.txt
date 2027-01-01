@@ -13,6 +13,7 @@ add_executable(IOTests
 	Source/PathTests.cpp
 	Source/FileSystemTests.cpp
 	Source/StringIDTests.cpp
+	Source/ConsoleModeTests.cpp
 	Source/MutexTests.cpp
 	Source/ConditionVariableTests.cpp
 	Source/ThreadTests.cpp
@@ -48,6 +49,10 @@ add_executable(IOTests
 	${SOURCE}/Daydream/Graphics/Utility/ImageLoader.cpp
 	${SOURCE}/Daydream/Core/EngineFolder.cpp
 	${SOURCE}/Daydream/Project/Project.cpp
+	${SOURCE}/Platform/OSWindows/WindowsUnicode.cpp
+	${SOURCE}/Platform/OSPosix/PosixUnicode.cpp
+	${SOURCE}/Platform/OSWindows/WindowsConsoleMode.cpp
+	${SOURCE}/Platform/OSPosix/PosixConsoleMode.cpp
 	${SOURCE}/Platform/OSWindows/WindowsFileSystem.cpp
 	${SOURCE}/Platform/OSPosix/PosixFileSystem.cpp
 	${SOURCE}/Platform/OSWindows/WindowsLocalConnection.cpp
