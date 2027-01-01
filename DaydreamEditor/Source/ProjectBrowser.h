@@ -1,7 +1,5 @@
 #pragma once
 
-#include <string>
-
 #include <Daydream.h>
 #include "DialogQueue.h"
 #include "FileDialog.h"
@@ -59,8 +57,8 @@ namespace Daydream
 		bool isDone = false;
 
 		bool isNewProjectFirstFrame = false;
-		std::string newName;
-		std::string newLocation;
+		String newName;
+		String newLocation;
 		String newError;
 	};
 

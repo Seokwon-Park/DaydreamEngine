@@ -1,6 +1,7 @@
 #include "ProjectBrowser.h"
 
 #include "EditorIcons.h"
+#include "InputText.h"
 #include "NewProject.h"
 #include "ReverieGUI/ReverieGUI.h"
 
@@ -20,9 +21,6 @@ namespace Daydream
 			{ .name = "Name", .width = Reverie::Size::Fixed(240.0f) },
 			{ .name = "Folder" },
 		};
-
-		std::string ToStd(StringView _text) { return std::string(ToStdView(_text)); }
-		StringView FromStd(const std::string& _text) { return StringView(_text.data(), static_cast<UInt32>(_text.size())); }
 
 		RecentProjects LoadOrWarn()
 		{
@@ -194,8 +192,8 @@ namespace Daydream
 	{
 		const Path& location = recentProjects.newProjectFolder;
 		newName = "New Project";
-		for (UInt32 i = 2; FileSystem::IsExist(location / Path(FromStd(newName))); i++) newName = ToStd("New Project " + ToString(i));
-		newLocation = ToStd(location.ToString());
+		for (UInt32 i = 2; FileSystem::IsExist(location / Path(newName)); i++) newName = "New Project " + ToString(i);
+		newLocation = location.ToString();
 		newError.Clear();
 		isNewProjectFirstFrame = true;
 	}
@@ -209,16 +207,16 @@ namespace Daydream
 		isNewProjectFirstFrame = false;
 
 		if (isFirstFrame) gui.SetFocus(gui.GetId("Name"));
-		if (Reverie::InputText(gui, "Name", newName).changed) newError.Clear();
+		if (InputText(gui, "Name", newName).changed) newError.Clear();
 		{
 			const Reverie::BoxScope row(gui, { .width = Reverie::Size::Grow(), .gap = gui.GetTheme().gap });
-			if (Reverie::InputText(gui, "Location", newLocation).changed) newError.Clear();
+			if (InputText(gui, "Location", newLocation).changed) newError.Clear();
 			if (Reverie::Button(gui, "Browse..."))
 			{
-				fileDialog.Show({ .kind = FileDialogKind::Folder, .title = "Location of the Project", .folder = Path(FromStd(newLocation)),
+				fileDialog.Show({ .kind = FileDialogKind::Folder, .title = "Location of the Project", .folder = Path(newLocation),
 					.action = [this](const Path& _path)
 					{
-						newLocation = ToStd(FileSystem::GetAbsolutePath(_path).ToString());
+						newLocation = FileSystem::GetAbsolutePath(_path).ToString();
 						newError.Clear();
 					} });
 			}
@@ -238,8 +236,8 @@ namespace Daydream
 	void ProjectBrowser::Create()
 	{
 		newError.Clear();
-		const Path location = ResolveTypedPath(FileSystem::GetHomeDirectory(), FromStd(newLocation));
-		const String name = FromStd(newName).Trim();
+		const Path location = ResolveTypedPath(FileSystem::GetHomeDirectory(), newLocation);
+		const String name = StringView(newName).Trim();
 		Project project;
 		if (!CreateProject(location, name, project, newError)) return;
 

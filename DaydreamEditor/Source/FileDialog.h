@@ -1,7 +1,5 @@
 #pragma once
 
-#include <string>
-
 #include <Daydream.h>
 #include "DialogQueue.h"
 #include "FileList.h"
@@ -86,10 +84,10 @@ namespace Daydream
 		Reverie::TableSort sort;   // column은 FileOrder의 번호다
 
 		Path selected;              // 목록에서 고른 줄
-		std::string pathText;       // 경로 칸. 입력하지 않는 동안에는 folder와 같다
-		std::string nameText;
+		String pathText;            // 경로 칸. 입력하지 않는 동안에는 folder와 같다
+		String nameText;
 		bool isPathSubmitted = false;   // 이번 프레임에 경로 칸에서 Enter를 쳤다
-		std::string newFolderName;
+		String newFolderName;
 		bool newFolderIsNew = false;    // 이번 프레임에 새 폴더 창을 열었다
 		String error;               // 버튼 옆에 보인다
 		String newFolderError;
