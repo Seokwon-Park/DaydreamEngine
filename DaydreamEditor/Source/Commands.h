@@ -29,13 +29,22 @@ namespace Daydream
 	// 목록에 보이는 순서대로 새 부모의 끝에 놓인다
 	bool SetParents(Workspace& _workspace, const Array<EntityId>& _entities, EntityId _parent, String& _outError);
 
+	// 아래 넷은 하나만 고치는 같은 이름의 명령과 같고, 부모와 자식이 함께 들어 있으면 둘 다 고친다.
+	// 한 엔티티라도 할 수 없으면 아무것도 바꾸지 않는다
+	bool SetFields(Workspace& _workspace, const Array<EntityId>& _entities, StringView _component, StringView _field, const DataValue& _value, String& _outError);
+	bool AddComponents(Workspace& _workspace, const Array<EntityId>& _entities, StringView _component, String& _outError);
+	bool RemoveComponents(Workspace& _workspace, const Array<EntityId>& _entities, StringView _component, String& _outError);
+	bool ReplaceComponents(Workspace& _workspace, const Array<EntityId>& _entities, StringView _from, StringView _to, String& _outError);
+	bool CanAddComponents(const Workspace& _workspace, const Array<EntityId>& _entities, StringView _component, String& _outError);
+
 	// 새 부모의 마지막 자식이 된다. _parent가 null이면 맨 위로 옮긴다
 	bool SetParent(Workspace& _workspace, EntityId _entity, EntityId _parent, String& _outError);
 	// 비어 있으면 이름을 없앤다. 이어서 부르면 Workspace::EndMerging까지 기록 하나로 합친다
 	bool RenameEntity(Workspace& _workspace, EntityId _entity, const String& _name, String& _outError);
 
-	// _value는 씬 파일의 값과 같다. Transform은 {"position": [0, 1, 0]}처럼 바꿀 부분만 주어도 된다. min과 max를 벗어나면 실패한다.
-	// 같은 필드에 이어서 부르면 Workspace::EndMerging까지 기록 하나로 합친다
+	// _value는 씬 파일의 값과 같다. Transform은 {"position": [0, 1, 0]}처럼 바꿀 부분만 주어도 된다.
+	// 목록 안의 null은 지금 값을 남긴다. [null, 2, null]은 y만 바꾼다. min과 max를 벗어나면 실패한다.
+	// 같은 엔티티들의 같은 필드에 이어서 부르면 Workspace::EndMerging까지 기록 하나로 합친다
 	bool SetField(Workspace& _workspace, EntityId _entity, StringView _component, StringView _field, const DataValue& _value, String& _outError);
 
 	// 기본값으로 붙인다

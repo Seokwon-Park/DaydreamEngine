@@ -233,6 +233,19 @@ TEST(SceneCommands, Several)
 	CHECK(test.RunOn(a, "GetEntity"));
 	CHECK(test.result.Find("parent").AsString() == target);
 
+	// 컴포넌트와 값도 한 번에 바꾼다
+	DataValue light = list(a, b);
+	light.Set("component", "PointLight");
+	CHECK(test.Run("AddComponent", light));
+	light.Set("field", "intensity");
+	light.Set("value", 3.0f);
+	CHECK(test.Run("SetField", light));
+	for (const String& id : { a, b })
+	{
+		CHECK(test.RunOn(id, "GetEntity"));
+		CHECK(test.result.Find("components").Find("PointLight").Find("intensity").AsFloat() == 3.0f);
+	}
+
 	CHECK(test.Run("DuplicateEntity", list(a, b)));
 	const DataValue copies = test.result.Find("entities");
 	CHECK(copies.GetSize() == 2u);

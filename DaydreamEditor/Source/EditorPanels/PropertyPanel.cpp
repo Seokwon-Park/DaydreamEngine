@@ -39,8 +39,39 @@ namespace Daydream
 			Reverie::Text(_gui, ToStdView(_label));
 		}
 
-		// [라벨 | X 숫자 | Y 숫자 | Z 숫자]. 축의 이름을 누르면 _resetValue가 된다
-		bool DrawVector3(Reverie::Context& _gui, StringView _label, Vector3& _value, Float32 _resetValue = 0.0f)
+		constexpr const char* MixedText = "\xE2\x80\x94";   // —. 엔티티마다 값이 다르다
+
+		// _field에서 따로 고칠 수 있는 부분마다 값이 다른지. Vector3은 x, y, z, Transform은 position, rotation, scale의 순서로 셋씩이고 나머지는 하나다
+		void AddDifferences(const Field& _field, const Field& _other, Array<bool>& _mixed)
+		{
+			const auto addVector = [&_mixed](UInt32 _first, const Vector3& _a, const Vector3& _b)
+				{
+					_mixed[_first] |= _a.x != _b.x;
+					_mixed[_first + 1] |= _a.y != _b.y;
+					_mixed[_first + 2] |= _a.z != _b.z;
+				};
+			switch (_field.type)
+			{
+			case FieldType::Vector3:
+				addVector(0, *static_cast<const Vector3*>(_field.data), *static_cast<const Vector3*>(_other.data));
+				break;
+			case FieldType::Transform:
+			{
+				const Transform& a = *static_cast<const Transform*>(_field.data);
+				const Transform& b = *static_cast<const Transform*>(_other.data);
+				addVector(0, a.position, b.position);
+				addVector(3, a.rotation, b.rotation);
+				addVector(6, a.scale, b.scale);
+				break;
+			}
+			default:
+				_mixed[0] |= !(WriteField(_field) == WriteField(_other));
+				break;
+			}
+		}
+
+		// [라벨 | X 숫자 | Y 숫자 | Z 숫자]. 축의 이름을 누르면 _resetValue가 된다. 바꿨으면 [null, 2, null]처럼 바꾼 축만 있는 목록
+		Optional<DataValue> DrawVector3(Reverie::Context& _gui, StringView _label, Vector3 _value, const bool* _mixed, Float32 _resetValue = 0.0f)
 		{
 			struct Axis
 			{
@@ -57,12 +88,15 @@ namespace Daydream
 				{ "Z", "##Z", _value.z, Reverie::Color::FromBytes(54, 88, 146), Reverie::Color::FromBytes(68, 106, 172) },
 			};
 
-			bool isChanged = false;
+			bool isAnyChanged = false;
+			DataValue changed = DataValue::MakeList();
 			const Reverie::BoxScope row(_gui, { .width = Reverie::Size::Grow(), .gap = _gui.GetTheme().gap, .alignY = Reverie::Align::Center });
 			DrawLabel(_gui, _label);
 			_gui.PushId(ToStdView(_label));
-			for (const Axis& axis : axes)
+			for (UInt32 i = 0; i < 3; i++)
 			{
+				const Axis& axis = axes[i];
+				bool isChanged = false;
 				const Reverie::BoxScope cell(_gui, { .width = Reverie::Size::Grow() });
 				{
 					Reverie::ThemeScope theme(_gui);
@@ -75,33 +109,38 @@ namespace Daydream
 						isChanged = true;
 					}
 				}
-				isChanged |= Reverie::DragFloat(_gui, axis.field, axis.value);
+				isChanged |= Reverie::DragFloat(_gui, axis.field, axis.value, { .mixed = _mixed[i] && !isChanged });
+				changed.Add(isChanged ? DataValue(axis.value) : DataValue());
+				isAnyChanged |= isChanged;
 			}
 			_gui.PopId();
-			return isChanged;
+			if (!isAnyChanged) return {};
+			return changed;
 		}
 
-		bool DrawColor(Reverie::Context& _gui, StringView _label, Vector3& _color)
+		bool DrawColor(Reverie::Context& _gui, StringView _label, Vector3& _color, bool _isMixed)
 		{
 			float rgb[3] = { _color.x, _color.y, _color.z };
-			if (!Reverie::ColorEdit(_gui, ToStdView(_label), rgb)) return false;
+			if (!Reverie::ColorEdit(_gui, ToStdView(_label), rgb, { .mixed = _isMixed })) return false;
 
 			_color = Vector3(rgb[0], rgb[1], rgb[2]);
 			return true;
 		}
 
-		bool DrawTransform(Reverie::Context& _gui, Transform& _transform)
+		Optional<DataValue> DrawTransform(Reverie::Context& _gui, const Transform& _transform, const bool* _mixed)
 		{
-			bool isChanged = DrawVector3(_gui, "Position", _transform.position);
-			isChanged |= DrawVector3(_gui, "Rotation", _transform.rotation);
-			isChanged |= DrawVector3(_gui, "Scale", _transform.scale, 1.0f);
-			return isChanged;
+			DataValue changed;
+			if (const auto value = DrawVector3(_gui, "Position", _transform.position, _mixed)) changed.Set("position", *value);
+			if (const auto value = DrawVector3(_gui, "Rotation", _transform.rotation, _mixed + 3)) changed.Set("rotation", *value);
+			if (const auto value = DrawVector3(_gui, "Scale", _transform.scale, _mixed + 6, 1.0f)) changed.Set("scale", *value);
+			if (changed.IsNull()) return {};
+			return changed;
 		}
 
-		bool DrawAsset(Reverie::Context& _gui, StringView _label, AssetHandle& _handle, const Array<AssetMetadata>& _assets, AssetType _type)
+		bool DrawAsset(Reverie::Context& _gui, StringView _label, AssetHandle& _handle, const Array<AssetMetadata>& _assets, AssetType _type, bool _isMixed)
 		{
 			int index = -1;
-			for (UInt32 i = 0; i < _assets.Size() && index < 0; ++i)
+			for (UInt32 i = 0; i < _assets.Size() && index < 0 && !_isMixed; ++i)
 			{
 				if (_assets[i].handle == _handle)
 				{
@@ -114,7 +153,7 @@ namespace Daydream
 					const String& name = _assets[static_cast<UInt32>(_index)].name;
 					return ToStdView(name.IsEmpty() ? "(Unnamed)" : StringView(name));
 				};
-			const bool isChosen = Reverie::Combo(_gui, ToStdView(_label), index, static_cast<int>(_assets.Size()), getName, { .hint = "None" });
+			const bool isChosen = Reverie::Combo(_gui, ToStdView(_label), index, static_cast<int>(_assets.Size()), getName, { .hint = _isMixed ? MixedText : "None" });
 			if (isChosen)
 			{
 				_handle = _assets[static_cast<UInt32>(index)].handle;
@@ -145,9 +184,18 @@ namespace Daydream
 	void PropertyPanel::OnGuiRender(Reverie::Context& _gui)
 	{
 		const Reverie::WindowScope window(_gui, "Properties", { .rect = { 330.0f, 80.0f, 390.0f, 380.0f }, .minSize = { 280.0f, 160.0f } });
-		selectedId = workspace.GetSelection();
-		selectedEntity = FindEntity(workspace.GetShownScene(), selectedId);
-		if (!window || selectedEntity.IsNull()) return;
+		selectedIds.Clear();
+		selectedEntities.Clear();
+		selectionKey = 0;
+		for (EntityId id : workspace.GetSelectedEntities())
+		{
+			const Entity entity = FindEntity(workspace.GetShownScene(), id);
+			if (entity.IsNull()) continue;   // 플레이하는 동안 없어졌다
+			selectedIds.Add(id);
+			selectedEntities.Add(entity);
+			selectionKey = (selectionKey ^ id.value) * 1099511628211ull;
+		}
+		if (!window || selectedEntities.IsEmpty()) return;
 
 		// 콤보는 누르는 순간 열리므로 그때의 목록이면 늘 최신이다
 		if (meshes.IsEmpty() || _gui.GetInput().IsPressed(Reverie::MouseButton::Left))
@@ -156,17 +204,42 @@ namespace Daydream
 		}
 
 		const Reverie::ScrollScope list(_gui, "Fields", { .gap = RowGap });
-		if (const UInt32 count = static_cast<UInt32>(workspace.GetSelectedEntities().Size()); count > 1)
+		const bool isSingle = selectedEntities.Size() == 1;
+		if (!isSingle)
 		{
-			Reverie::TextWrapped(_gui, ToStdView(ToString(count) + " entities are selected. Only this one is shown and changed."), _gui.GetTheme().textDim);
+			bool isHidden = false;
+			for (const ComponentType& type : workspace.GetComponents().GetTypes()) isHidden |= HasAny(type) && !HasAll(type);
+			const String text = ToString(selectedEntities.Size()) + " entities are selected. A change goes to all of them." + (isHidden ? " Components that only some of them have are hidden." : "");
+			Reverie::TextWrapped(_gui, ToStdView(text), _gui.GetTheme().textDim);
 		}
 		if (workspace.IsPlaying()) Reverie::Text(_gui, "Playing. Stop to change values.", _gui.GetTheme().textDim);
-		_gui.PushId(selectedId.value);   // 치던 글자가 다른 엔티티로 넘어가지 않는다
-		(void)DrawNameField(_gui, "Name", workspace, selectedId);
-		_gui.PopId();
+		if (isSingle)
+		{
+			_gui.PushId(selectionKey);
+			(void)DrawNameField(_gui, "Name", workspace, selectedIds[0]);
+			_gui.PopId();
+		}
 		DrawComponents(_gui);
 		DrawComponentMenu(_gui);
 		if (!workspace.IsPlaying()) DrawAddComponent(_gui);
+	}
+
+	bool PropertyPanel::HasAll(const ComponentType& _type) const
+	{
+		for (Entity entity : selectedEntities)
+		{
+			if (!_type.has(workspace.GetShownScene().store, entity)) return false;
+		}
+		return true;
+	}
+
+	bool PropertyPanel::HasAny(const ComponentType& _type) const
+	{
+		for (Entity entity : selectedEntities)
+		{
+			if (_type.has(workspace.GetShownScene().store, entity)) return true;
+		}
+		return false;
 	}
 
 	void PropertyPanel::DrawComponents(Reverie::Context& _gui)
@@ -175,7 +248,7 @@ namespace Daydream
 		const ComponentType* to = nullptr;
 		for (const ComponentType& type : workspace.GetComponents().GetTypes())
 		{
-			if (!type.has(workspace.GetShownScene().store, selectedEntity)) continue;
+			if (!HasAll(type)) continue;
 
 			// 다른 엔티티를 골라도 접은 것은 접힌 채로 있다
 			const Reverie::SectionScope section(_gui, ToStdView(type.name), { .gap = RowGap });
@@ -195,7 +268,7 @@ namespace Daydream
 		}
 
 		String error;
-		if (to != nullptr && !workspace.IsPlaying() && !ReplaceComponent(workspace, selectedId, from->name, to->name, error))
+		if (to != nullptr && !workspace.IsPlaying() && !ReplaceComponents(workspace, selectedIds, from->name, to->name, error))
 		{
 			DAYDREAM_ERROR("Could not change the component: {}", error);
 		}
@@ -205,7 +278,6 @@ namespace Daydream
 	{
 		if (_type.group.IsEmpty()) return nullptr;
 
-		const DreamECS::EntityStore& store = workspace.GetShownScene().store;
 		int index = 0;
 		Array<const ComponentType*> choices;
 		for (const ComponentType& type : workspace.GetComponents().GetTypes())
@@ -216,12 +288,12 @@ namespace Daydream
 			{
 				index = static_cast<int>(choices.Size());
 			}
-			else if (type.has(store, selectedEntity)) continue;   // 이미 있는 것을 덮어쓰지 않는다
+			else if (HasAny(type)) continue;   // 이미 있는 것을 덮어쓰지 않는다
 
 			choices.Add(&type);
 		}
 
-		_gui.PushId(selectedId.value);
+		_gui.PushId(selectionKey);
 		const auto getName = [&choices](int _index) { return ToStdView(choices[static_cast<UInt32>(_index)]->name); };
 		const bool isChosen = Reverie::Combo(_gui, "Type", index, static_cast<int>(choices.Size()), getName);
 		_gui.PopId();
@@ -231,17 +303,28 @@ namespace Daydream
 	void PropertyPanel::DrawFields(Reverie::Context& _gui, const ComponentType& _type)
 	{
 		// 칸은 엔티티마다 달라야 편집하던 글자가 다른 엔티티로 넘어가지 않는다
-		_gui.PushId(selectedId.value);
+		_gui.PushId(selectionKey);
 		// getFields는 쓸 수 있는 주소를 주지만 여기서는 읽기만 한다
 		DreamECS::EntityStore& store = const_cast<DreamECS::EntityStore&>(workspace.GetShownScene().store);
-		for (const Field& field : _type.getFields(store, selectedEntity))
+		const Array<Field> fields = _type.getFields(store, selectedEntities.Last());
+		// 명령이 값을 바꾸기 전에 모두 비교해 둔다
+		Array<Array<bool>> mixed;
+		for (const Field& field : fields) mixed.Add(Array<bool>()).Resize(field.type == FieldType::Transform ? 9 : field.type == FieldType::Vector3 ? 3 : 1, false);
+		for (UInt32 i = 0; i + 1 < selectedEntities.Size(); i++)
 		{
-			const Optional<DataValue> value = DrawField(_gui, field);
+			const Array<Field> others = _type.getFields(store, selectedEntities[i]);
+			for (UInt32 j = 0; j < fields.Size(); j++) AddDifferences(fields[j], others[j], mixed[j]);
+		}
+
+		for (UInt32 i = 0; i < fields.Size(); i++)
+		{
+			const Field& field = fields[i];
+			const Optional<DataValue> value = DrawField(_gui, field, mixed[i]);
 			if (!value || workspace.IsPlaying()) continue;   // 플레이 중에는 보기만 한다
 
 			workspace.SetEditSource(GetEditingWidget(_gui));
 			String error;
-			if (!SetField(workspace, selectedId, _type.name, field.name, *value, error))
+			if (!SetFields(workspace, selectedIds, _type.name, field.name, *value, error))
 			{
 				DAYDREAM_ERROR("Could not change the value: {}", error);
 			}
@@ -249,19 +332,19 @@ namespace Daydream
 		_gui.PopId();
 	}
 
-	Optional<DataValue> PropertyPanel::DrawField(Reverie::Context& _gui, const Field& _field)
+	Optional<DataValue> PropertyPanel::DrawField(Reverie::Context& _gui, const Field& _field, const Array<bool>& _mixed)
 	{
 		const String label = ToLabel(_field.name);
 		const auto drawAsset = [&](StringView _label, const Array<AssetMetadata>& _assets, AssetType _type)
 			{
-				return EditCopy<AssetHandle>(_field, [&](AssetHandle& _value) { return DrawAsset(_gui, _label, _value, _assets, _type); });
+				return EditCopy<AssetHandle>(_field, [&](AssetHandle& _value) { return DrawAsset(_gui, _label, _value, _assets, _type, _mixed[0]); });
 			};
 		switch (_field.type)
 		{
-		case FieldType::Float:     return EditCopy<Float32>(_field, [&](Float32& _value) { return Reverie::DragFloat(_gui, ToStdView(label), _value, { .min = _field.min, .max = _field.max }); });
-		case FieldType::Vector3:   return EditCopy<Vector3>(_field, [&](Vector3& _value) { return DrawVector3(_gui, label, _value); });
-		case FieldType::Transform: return EditCopy<Transform>(_field, [&](Transform& _value) { return DrawTransform(_gui, _value); });
-		case FieldType::Color:     return EditCopy<Vector3>(_field, [&](Vector3& _value) { return DrawColor(_gui, label, _value); });
+		case FieldType::Float:     return EditCopy<Float32>(_field, [&](Float32& _value) { return Reverie::DragFloat(_gui, ToStdView(label), _value, { .min = _field.min, .max = _field.max, .mixed = _mixed[0] }); });
+		case FieldType::Vector3:   return DrawVector3(_gui, label, *static_cast<const Vector3*>(_field.data), _mixed.Data());
+		case FieldType::Transform: return DrawTransform(_gui, *static_cast<const Transform*>(_field.data), _mixed.Data());
+		case FieldType::Color:     return EditCopy<Vector3>(_field, [&](Vector3& _value) { return DrawColor(_gui, label, _value, _mixed[0]); });
 		case FieldType::Mesh:      return drawAsset("Mesh", meshes, AssetType::Mesh);
 		case FieldType::Material:  return drawAsset("Material", materials, AssetType::Material);
 		case FieldType::Texture:   return drawAsset(label, textures, AssetType::Texture2D);
@@ -283,7 +366,7 @@ namespace Daydream
 		if (Reverie::MenuItem(_gui, "Remove Component", { .enabled = !menuType->isRequired && !workspace.IsPlaying() }))
 		{
 			String error;
-			if (!RemoveComponent(workspace, selectedId, menuType->name, error)) DAYDREAM_ERROR("Could not remove the component: {}", error);
+			if (!RemoveComponents(workspace, selectedIds, menuType->name, error)) DAYDREAM_ERROR("Could not remove the component: {}", error);
 		}
 	}
 
@@ -320,11 +403,11 @@ namespace Daydream
 		String error;
 		for (const ComponentType& type : workspace.GetComponents().GetTypes())
 		{
-			if (!isFound(type.name) || !CanAddComponent(workspace, selectedId, type.name, error)) continue;
+			if (!isFound(type.name) || !CanAddComponents(workspace, selectedIds, type.name, error)) continue;
 
 			if (Reverie::MenuItem(_gui, ToStdView(type.name)))
 			{
-				if (!AddComponent(workspace, selectedId, type.name, error)) DAYDREAM_ERROR("Could not add the component: {}", error);
+				if (!AddComponents(workspace, selectedIds, type.name, error)) DAYDREAM_ERROR("Could not add the component: {}", error);
 			}
 		}
 	}

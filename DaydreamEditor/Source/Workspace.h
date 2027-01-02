@@ -54,7 +54,7 @@ namespace Daydream
 		void SetSceneName(const String& _name) { scene.name = _name; }
 		void UpdateWorldTransforms() { Daydream::UpdateWorldTransforms(scene); }   // 매 프레임 그리기 전에 부른다
 
-		// 여러 개를 고를 수 있고 마지막 것이 기준이다. 속성과 기즈모는 기준 하나만 보여 준다. 선택을 바꾸는 것은 기록하지 않는다
+		// 여러 개를 고를 수 있고 마지막 것이 기준이다. 속성 창은 모두를 고치고 기즈모는 기준 하나만 옮긴다. 선택을 바꾸는 것은 기록하지 않는다
 		EntityId GetSelection() const { return selection.IsEmpty() ? EntityId{} : selection.Last(); }   // 기준. 없으면 null
 		const Array<EntityId>& GetSelectedEntities() const { return selection; }
 		bool IsSelected(EntityId _entity) const { return selectedIds.Contains(_entity); }

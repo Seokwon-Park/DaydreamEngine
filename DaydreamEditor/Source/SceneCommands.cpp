@@ -247,7 +247,7 @@ namespace Daydream
 					return true;
 				})
 				.OptionalParameter("entity", ParameterType::Entities, "Without it nothing is selected.")
-				.Description("Select an entity or several. The Properties window and the gizmo show the last one.");
+				.Description("Select an entity or several. The Properties window changes all of them, the gizmo moves the last one.");
 
 			_commands.Add("CreateEntity", [&_workspace](CommandCall& _call)
 				{
@@ -314,43 +314,43 @@ namespace Daydream
 			_commands.Add("SetField", [&_workspace](CommandCall& _call)
 				{
 					_workspace.EndMerging();
-					const bool isDone = SetField(_workspace, _call.GetEntity("entity"), _call.GetString("component"), _call.GetString("field"), _call.GetValue("value"), _call.error);
+					const bool isDone = SetFields(_workspace, _call.GetEntities("entity"), _call.GetString("component"), _call.GetString("field"), _call.GetValue("value"), _call.error);
 					_workspace.EndMerging();
 					return isDone;
 				})
-				.Parameter("entity", ParameterType::Entity)
+				.Parameter("entity", ParameterType::Entities)
 				.Parameter("component", ParameterType::String)
 				.Parameter("field", ParameterType::String)
-				.Parameter("value", ParameterType::Value, "Looks like the default that ListComponents gives. A Transform can have only the parts to change.")
+				.Parameter("value", ParameterType::Value, "Looks like the default that ListComponents gives. A Transform can have only the parts to change, and null in a list keeps that number: [null, 2, null] changes only y.")
 				.EditsScene()
 				.BlockedBy(whilePlaying)
-				.Description("Change one field of a component.");
+				.Description("Change one field of a component. With several entities all of them get the value.");
 
 			_commands.Add("AddComponent", [&_workspace](CommandCall& _call)
 				{
-					return AddComponent(_workspace, _call.GetEntity("entity"), _call.GetString("component"), _call.error);
+					return AddComponents(_workspace, _call.GetEntities("entity"), _call.GetString("component"), _call.error);
 				})
-				.Parameter("entity", ParameterType::Entity)
+				.Parameter("entity", ParameterType::Entities)
 				.Parameter("component", ParameterType::String)
 				.EditsScene()
 				.BlockedBy(whilePlaying)
-				.Description("Add a component with its default values.");
+				.Description("Add a component with its default values to an entity or several.");
 
 			_commands.Add("RemoveComponent", [&_workspace](CommandCall& _call)
 				{
-					return RemoveComponent(_workspace, _call.GetEntity("entity"), _call.GetString("component"), _call.error);
+					return RemoveComponents(_workspace, _call.GetEntities("entity"), _call.GetString("component"), _call.error);
 				})
-				.Parameter("entity", ParameterType::Entity)
+				.Parameter("entity", ParameterType::Entities)
 				.Parameter("component", ParameterType::String)
 				.EditsScene()
 				.BlockedBy(whilePlaying)
-				.Description("Remove a component.");
+				.Description("Remove a component from an entity or several.");
 
 			_commands.Add("ReplaceComponent", [&_workspace](CommandCall& _call)
 				{
-					return ReplaceComponent(_workspace, _call.GetEntity("entity"), _call.GetString("from"), _call.GetString("to"), _call.error);
+					return ReplaceComponents(_workspace, _call.GetEntities("entity"), _call.GetString("from"), _call.GetString("to"), _call.error);
 				})
-				.Parameter("entity", ParameterType::Entity)
+				.Parameter("entity", ParameterType::Entities)
 				.Parameter("from", ParameterType::String)
 				.Parameter("to", ParameterType::String)
 				.EditsScene()

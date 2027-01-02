@@ -47,6 +47,24 @@ namespace Daydream
 			return result;
 		}
 
+		// 고칠 엔티티들을 준 순서로 찾는다. 같은 것이 여러 번 있으면 한 번만 넣는다.
+		// 하나라도 없거나 지금 고칠 수 없으면 비어 있는 것을 돌려주고 이유를 쓴다
+		Array<Entity> FindAllToEdit(const Workspace& _workspace, const Array<EntityId>& _entities, String& _outError)
+		{
+			if (_entities.IsEmpty()) Fail(_outError, "there are no entities to change");
+			Array<Entity> result;
+			HashSet<EntityId> ids;
+			for (EntityId id : _entities)
+			{
+				const Entity entity = FindToEdit(_workspace, id, _outError);
+				if (entity.IsNull()) return {};
+				if (ids.Contains(id)) continue;
+				ids.Add(id);
+				result.Add(entity);
+			}
+			return result;
+		}
+
 		// 실행 취소에 보이는 이름. "Delete Entity", "Delete 3 Entities"
 		String MakeEditName(StringView _verb, const Array<Entity>& _entities)
 		{
@@ -60,14 +78,59 @@ namespace Daydream
 			return type;
 		}
 
-		// 이 엔티티가 가진 컴포넌트만 찾는다
-		const ComponentType* FindOwnType(const Workspace& _workspace, Entity _entity, StringView _name, String& _outError)
+		// 실패한 이유에 쓴다. 여럿이면 어느 것인지 알려 준다
+		String Describe(const Workspace& _workspace, const Array<Entity>& _entities, Entity _entity)
+		{
+			return _entities.Size() == 1 ? String("the entity") : "the entity " + GetId(_workspace.GetScene(), _entity).ToString();
+		}
+
+		// 모두가 가진 컴포넌트만 찾는다
+		const ComponentType* FindOwnType(const Workspace& _workspace, const Array<Entity>& _entities, StringView _name, String& _outError)
 		{
 			const ComponentType* type = FindType(_workspace, _name, _outError);
-			if (type == nullptr || type->has(_workspace.GetScene().store, _entity)) return type;
+			if (type == nullptr) return nullptr;
+			for (Entity entity : _entities)
+			{
+				if (type->has(_workspace.GetScene().store, entity)) continue;
+				Fail(_outError, Describe(_workspace, _entities, entity) + " has no " + type->name);
+				return nullptr;
+			}
+			return type;
+		}
 
-			Fail(_outError, "the entity has no " + type->name);
-			return nullptr;
+		// _value에 없는 이름과 목록 안의 null을 지금 값으로 채운다
+		DataValue FillMissing(const DataValue& _value, const DataValue& _current)
+		{
+			if (_value.GetType() != _current.GetType()) return _value;
+			if (_value.GetType() == DataValue::Type::Object)
+			{
+				DataValue filled = _current;
+				for (UInt32 i = 0; i < _value.GetSize(); i++) filled.Set(_value.GetKey(i), FillMissing(_value.At(i), _current.Find(_value.GetKey(i))));
+				return filled;
+			}
+			if (_value.GetType() == DataValue::Type::List && _value.GetSize() == _current.GetSize())
+			{
+				DataValue filled = DataValue::MakeList();
+				for (UInt32 i = 0; i < _value.GetSize(); i++) filled.Add(_value.At(i).IsNull() ? _current.At(i) : _value.At(i));
+				return filled;
+			}
+			return _value;
+		}
+
+		// 실패하면 필드가 이미 바뀌어 있을 수 있다. 편집을 Finish하지 않으면 돌아온다
+		bool WriteToField(const Field& _field, const DataValue& _value, const String& _path, String& _outError)
+		{
+			if (!ReadField(FillMissing(_value, WriteField(_field)), _field, _outError))
+			{
+				_outError = _path + _outError;
+				return false;
+			}
+			if (_field.type != FieldType::Float) return true;
+
+			const Float32 number = *static_cast<const Float32*>(_field.data);
+			if (number < _field.min) return Fail(_outError, _path + " must be at least " + ToString(_field.min));
+			if (number > _field.max) return Fail(_outError, _path + " must be at most " + ToString(_field.max));
+			return true;
 		}
 
 		// "Box 12"를 "Box"와 12로 나눈다. 번호가 없으면 1
@@ -238,95 +301,115 @@ namespace Daydream
 
 	bool SetField(Workspace& _workspace, EntityId _entity, StringView _component, StringView _field, const DataValue& _value, String& _outError)
 	{
-		const Entity entity = FindToEdit(_workspace, _entity, _outError);
-		if (entity.IsNull()) return false;
-		const ComponentType* type = FindOwnType(_workspace, entity, _component, _outError);
+		return SetFields(_workspace, { _entity }, _component, _field, _value, _outError);
+	}
+
+	bool SetFields(Workspace& _workspace, const Array<EntityId>& _entities, StringView _component, StringView _field, const DataValue& _value, String& _outError)
+	{
+		const Array<Entity> entities = FindAllToEdit(_workspace, _entities, _outError);
+		if (entities.IsEmpty()) return false;
+		const ComponentType* type = FindOwnType(_workspace, entities, _component, _outError);
 		if (type == nullptr) return false;
 
 		const String path = type->name + "." + String(_field);
 		SceneEdit edit(_workspace, "Change " + type->name, path);
-		for (const Field& field : type->getFields(edit.Change(entity).store, entity))
+		for (Entity entity : entities)
 		{
-			if (field.name != _field) continue;
-
-			DataValue value = _value;
-			if (field.type == FieldType::Transform && _value.GetType() == DataValue::Type::Object)
+			bool isFound = false;
+			for (const Field& field : type->getFields(edit.Change(entity).store, entity))
 			{
-				value = WriteField(field);
-				for (UInt32 i = 0; i < _value.GetSize(); i++) value.Set(_value.GetKey(i), _value.At(i));
+				if (field.name != _field) continue;
+				if (!WriteToField(field, _value, path, _outError)) return false;
+				isFound = true;
+				break;
 			}
-			if (!ReadField(value, field, _outError))
-			{
-				_outError = path + _outError;
-				return false;
-			}
-			if (field.type == FieldType::Float)
-			{
-				const Float32 number = *static_cast<const Float32*>(field.data);
-				if (number < field.min) return Fail(_outError, path + " must be at least " + ToString(field.min));
-				if (number > field.max) return Fail(_outError, path + " must be at most " + ToString(field.max));
-			}
-			edit.Finish();
-			return true;
+			if (!isFound) return Fail(_outError, type->name + " has no field " + String(_field));
 		}
-		return Fail(_outError, type->name + " has no field " + String(_field));
+		edit.Finish();
+		return true;
 	}
 
 	bool CanAddComponent(const Workspace& _workspace, EntityId _entity, StringView _component, String& _outError)
 	{
-		const Entity entity = FindToEdit(_workspace, _entity, _outError);
-		if (entity.IsNull()) return false;
+		return CanAddComponents(_workspace, { _entity }, _component, _outError);
+	}
+
+	bool CanAddComponents(const Workspace& _workspace, const Array<EntityId>& _entities, StringView _component, String& _outError)
+	{
+		const Array<Entity> entities = FindAllToEdit(_workspace, _entities, _outError);
+		if (entities.IsEmpty()) return false;
 		const ComponentType* type = FindType(_workspace, _component, _outError);
 		if (type == nullptr) return false;
 
 		for (const ComponentType& other : _workspace.GetComponents().GetTypes())
 		{
 			const bool isInTheWay = &other == type || (!type->group.IsEmpty() && other.group == type->group);
-			if (isInTheWay && other.has(_workspace.GetScene().store, entity)) return Fail(_outError, "the entity has a " + other.name + " already");
+			if (!isInTheWay) continue;
+			for (Entity entity : entities)
+			{
+				if (other.has(_workspace.GetScene().store, entity)) return Fail(_outError, Describe(_workspace, entities, entity) + " has a " + other.name + " already");
+			}
 		}
 		return true;
 	}
 
 	bool AddComponent(Workspace& _workspace, EntityId _entity, StringView _component, String& _outError)
 	{
-		if (!CanAddComponent(_workspace, _entity, _component, _outError)) return false;
+		return AddComponents(_workspace, { _entity }, _component, _outError);
+	}
 
-		const Entity entity = FindEntity(_workspace.GetScene(), _entity);
+	bool AddComponents(Workspace& _workspace, const Array<EntityId>& _entities, StringView _component, String& _outError)
+	{
+		if (!CanAddComponents(_workspace, _entities, _component, _outError)) return false;
+
 		const ComponentType* type = _workspace.GetComponents().Find(_component);
 		SceneEdit edit(_workspace, "Add " + type->name);
-		type->add(edit.Change(entity).store, entity);
+		for (Entity entity : FindAllToEdit(_workspace, _entities, _outError)) type->add(edit.Change(entity).store, entity);
 		edit.Finish();
 		return true;
 	}
 
 	bool RemoveComponent(Workspace& _workspace, EntityId _entity, StringView _component, String& _outError)
 	{
-		const Entity entity = FindToEdit(_workspace, _entity, _outError);
-		if (entity.IsNull()) return false;
-		const ComponentType* type = FindOwnType(_workspace, entity, _component, _outError);
+		return RemoveComponents(_workspace, { _entity }, _component, _outError);
+	}
+
+	bool RemoveComponents(Workspace& _workspace, const Array<EntityId>& _entities, StringView _component, String& _outError)
+	{
+		const Array<Entity> entities = FindAllToEdit(_workspace, _entities, _outError);
+		if (entities.IsEmpty()) return false;
+		const ComponentType* type = FindOwnType(_workspace, entities, _component, _outError);
 		if (type == nullptr) return false;
 		if (type->isRequired) return Fail(_outError, "every entity needs a " + type->name);
 
 		SceneEdit edit(_workspace, "Remove " + type->name);
-		type->remove(edit.Change(entity).store, entity);
+		for (Entity entity : entities) type->remove(edit.Change(entity).store, entity);
 		edit.Finish();
 		return true;
 	}
 
 	bool ReplaceComponent(Workspace& _workspace, EntityId _entity, StringView _from, StringView _to, String& _outError)
 	{
-		const Entity entity = FindToEdit(_workspace, _entity, _outError);
-		if (entity.IsNull()) return false;
-		const ComponentType* from = FindOwnType(_workspace, entity, _from, _outError);
+		return ReplaceComponents(_workspace, { _entity }, _from, _to, _outError);
+	}
+
+	bool ReplaceComponents(Workspace& _workspace, const Array<EntityId>& _entities, StringView _from, StringView _to, String& _outError)
+	{
+		const Array<Entity> entities = FindAllToEdit(_workspace, _entities, _outError);
+		if (entities.IsEmpty()) return false;
+		const ComponentType* from = FindOwnType(_workspace, entities, _from, _outError);
 		if (from == nullptr) return false;
 		const ComponentType* to = FindType(_workspace, _to, _outError);
 		if (to == nullptr) return false;
 		if (from == to) return true;
 		if (from->group.IsEmpty() || from->group != to->group) return Fail(_outError, from->name + " cannot become a " + to->name);
-		if (to->has(_workspace.GetScene().store, entity)) return Fail(_outError, "the entity has a " + to->name + " already");
+		for (Entity entity : entities)
+		{
+			if (to->has(_workspace.GetScene().store, entity)) return Fail(_outError, Describe(_workspace, entities, entity) + " has a " + to->name + " already");
+		}
 
 		SceneEdit edit(_workspace, "Change " + from->name + " to " + to->name);
-		ReplaceComponent(edit.Change(entity).store, entity, *from, *to);
+		for (Entity entity : entities) ReplaceComponent(edit.Change(entity).store, entity, *from, *to);
 		edit.Finish();
 		return true;
 	}

@@ -209,6 +209,106 @@ TEST(Commands, SetFieldMerges)
 	CHECK(test.workspace.GetUndoName() == "Add PointLight");
 }
 
+// 목록 안의 null은 지금 값을 남긴다
+TEST(Commands, SetFieldKeepsNull)
+{
+	Fixture test;
+	const EntityId a = test.Create("A");
+	CHECK(test.Set(a, "Transform", "local", "{ \"position\": [1, 2, 3], \"rotation\": [0, 90, 0] }"));
+	CHECK(test.Set(a, "Transform", "local", "{ \"position\": [null, 5, null] }"));
+	const Transform& local = test.Get<TransformComponent>(a)->local;
+	CHECK(local.position.x == 1.0f && local.position.y == 5.0f && local.position.z == 3.0f);
+	CHECK(local.rotation.y == 90.0f);
+
+	CHECK(AddComponent(test.workspace, a, "PointLight", test.error));
+	CHECK(test.Set(a, "PointLight", "color", "[1, 0.5, 0.25]"));
+	CHECK(test.Set(a, "PointLight", "color", "[null, null, 0]"));
+	CHECK(test.Get<PointLightComponent>(a)->color.y == 0.5f && test.Get<PointLightComponent>(a)->color.z == 0.0f);
+
+	test.workspace.EndMerging();
+	test.CheckFails("PointLight.color must be a list of 3 numbers", [&] { return test.Set(a, "PointLight", "color", "[null, 1]"); });
+	test.CheckFails("PointLight.intensity must be a number", [&] { return test.Set(a, "PointLight", "intensity", "null"); });
+	test.CheckFails("Transform.local.position must be a list of 3 numbers", [&] { return test.Set(a, "Transform", "local", "{ \"position\": null }"); });
+	test.CheckFails("Transform.local.size is not a part of a transform", [&] { return test.Set(a, "Transform", "local", "{ \"size\": null }"); });
+}
+
+TEST(Commands, SetFields)
+{
+	Fixture test;
+	const EntityId a = test.Create("A"), b = test.Create("B"), child = test.Create("Child", a);
+	CHECK(test.Set(a, "Transform", "local", "{ \"position\": [1, 2, 3] }"));
+	CHECK(test.Set(b, "Transform", "local", "{ \"position\": [4, 5, 6] }"));
+	test.workspace.EndMerging();
+	const auto move = [&](const Array<EntityId>& _entities, const char* _json)
+		{
+			DataValue data;
+			CHECK(ReadJson(_json, data, test.error));
+			return SetFields(test.workspace, _entities, "Transform", "local", data, test.error);
+		};
+	const auto get = [&](EntityId _id) { return test.Get<TransformComponent>(_id)->local.position; };
+
+	// y만 바꾸면 x와 z는 저마다 가진 값이 남는다. 부모와 자식을 함께 주면 둘 다 바뀐다
+	DataValue before = test.Write();
+	CHECK(move({ a, b, child, a }, "{ \"position\": [null, 9, null] }"));
+	CHECK(get(a).x == 1.0f && get(a).y == 9.0f && get(a).z == 3.0f);
+	CHECK(get(b).x == 4.0f && get(b).y == 9.0f && get(b).z == 6.0f);
+	CHECK(get(child).y == 9.0f);
+	test.CheckUndo(before, "Change Transform");
+
+	// 이어서 바꾸면 기록 하나로 합치지만, 다른 엔티티들을 바꾼 것과는 합치지 않는다
+	test.workspace.EndMerging();
+	before = test.Write();
+	for (const char* json : { "{ \"position\": [1, null, null] }", "{ \"position\": [2, null, null] }", "{ \"position\": [3, null, null] }" }) CHECK(move({ a, b }, json));
+	const DataValue dragged = test.Write();
+	CHECK(move({ a }, "{ \"position\": [7, null, null] }"));
+	CHECK(get(a).x == 7.0f && get(b).x == 3.0f);
+	CHECK(test.workspace.Undo());
+	CHECK(test.Write() == dragged);
+	CHECK(test.workspace.Undo());
+	CHECK(test.Write() == before);
+
+	test.CheckFails("there are no entities to change", [&] { return move({}, "{}"); });
+	test.CheckFails("there is no entity 0000000000000099", [&] { return move({ a, Missing }, "{ \"position\": [0, 0, 0] }"); });
+	CHECK(AddComponent(test.workspace, a, "SpotLight", test.error));
+	const String noLight = "the entity " + b.ToString() + " has no SpotLight";
+	test.CheckFails(noLight, [&] { return SetFields(test.workspace, { a, b }, "SpotLight", "intensity", 2.0f, test.error); });
+	CHECK(AddComponent(test.workspace, b, "SpotLight", test.error));
+	test.CheckFails("SpotLight.intensity must be at least 0", [&] { return SetFields(test.workspace, { a, b }, "SpotLight", "intensity", -1.0f, test.error); });
+	test.CheckFails("SpotLight has no field size", [&] { return SetFields(test.workspace, { a, b }, "SpotLight", "size", 1.0f, test.error); });
+}
+
+TEST(Commands, ComponentsOfSeveral)
+{
+	Fixture test;
+	const EntityId a = test.Create("A"), b = test.Create("B"), c = test.Create("C");
+	DataValue before = test.Write();
+	CHECK(CanAddComponents(test.workspace, { a, b }, "PointLight", test.error));
+	CHECK(AddComponents(test.workspace, { a, b, a }, "PointLight", test.error));
+	CHECK(test.Get<PointLightComponent>(a) != nullptr && test.Get<PointLightComponent>(b) != nullptr && test.Get<PointLightComponent>(c) == nullptr);
+	test.CheckUndo(before, "Add PointLight");
+
+	// 하나라도 안 되면 아무것도 바꾸지 않는다
+	const String hasLight = "the entity " + a.ToString() + " has a PointLight already";
+	const String noLight = "the entity " + c.ToString() + " has no PointLight";
+	CHECK(!CanAddComponents(test.workspace, { c, a }, "SpotLight", test.error));
+	test.CheckFails(hasLight, [&] { return AddComponents(test.workspace, { c, a }, "SpotLight", test.error); });
+	test.CheckFails(noLight, [&] { return RemoveComponents(test.workspace, { a, c }, "PointLight", test.error); });
+	test.CheckFails(noLight, [&] { return ReplaceComponents(test.workspace, { a, c }, "PointLight", "SpotLight", test.error); });
+	test.CheckFails("every entity needs a Transform", [&] { return RemoveComponents(test.workspace, { a, b }, "Transform", test.error); });
+
+	CHECK(SetField(test.workspace, a, "PointLight", "range", 4.0f, test.error));
+	CHECK(SetField(test.workspace, b, "PointLight", "range", 6.0f, test.error));
+	before = test.Write();
+	CHECK(ReplaceComponents(test.workspace, { a, b }, "PointLight", "SpotLight", test.error));
+	CHECK(test.Get<SpotLightComponent>(a)->range == 4.0f && test.Get<SpotLightComponent>(b)->range == 6.0f);
+	test.CheckUndo(before, "Change PointLight to SpotLight");
+
+	before = test.Write();
+	CHECK(RemoveComponents(test.workspace, { a, b }, "SpotLight", test.error));
+	CHECK(test.Get<SpotLightComponent>(a) == nullptr && test.Get<SpotLightComponent>(b) == nullptr);
+	test.CheckUndo(before, "Remove SpotLight");
+}
+
 TEST(Commands, Components)
 {
 	Fixture test;
